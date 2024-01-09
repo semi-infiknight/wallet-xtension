@@ -6,7 +6,7 @@ import Web3Provider from "./js/Web3Provider/Web3Provider";
 // } else {
 (function () {
   // // log(Number(new Date()), 'ok, loaded content script');
-  // // const uniqid = 0;
+  // // const uniqId = 0;
   // // const events = {};
   // // const state = {
   // //   accounts: false,
@@ -14,12 +14,8 @@ import Web3Provider from "./js/Web3Provider/Web3Provider";
   // //   connected: false,
   // // };
 
-  // // window.walletX = new Web3Provider();
-  // window.ethereum = new Web3Provider();
-
-  // console.log(Number(new Date()), 'ok, loaded content script');
-
   window.walletX = new Web3Provider();
+  // window.ethereum = new Web3Provider();
 })();
 
 // }

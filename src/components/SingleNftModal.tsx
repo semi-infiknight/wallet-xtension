@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
-import copy from "../assets/copy (1).svg";
+import copy from "../assets/copy-blue.svg";
 import close from "../assets/NftDiscoveryPage/close.svg";
 import { getShortDisplayString, log } from "../utils/helper";
 import { SingleNftModalType } from "../constants/Types";
