@@ -11,6 +11,8 @@ type collectionParams = {
   name: string;
   nft_Data: nftdata[];
   tokenAddress: string;
+  canOpenNFTDetailsPage: boolean;
+  onNFTClick?:any;
 };
 
 type openNftData = {
@@ -30,10 +32,13 @@ export const Collection = ({
   name,
   tokenAddress,
   nft_Data,
+  canOpenNFTDetailsPage,
+  onNFTClick,
 }: collectionParams) => {
   const [showDropbox, setShowDropbox] = useState(false);
   const [showSingleNftModal, setshowSingleNftModal] = useState(false);
   const [singleNftModalData, setSingleNftModal] = useState<data>();
+  const [hoveredTokenId, setHoveredTokenId] = useState<string | null>(null);
 
   const toggleDropbox = () => {
     setShowDropbox(!showDropbox);
@@ -61,33 +66,45 @@ export const Collection = ({
 
   return (
     <div>
-      <div className="flex justify-between mb-2">
+      <div className="flex justify-between mb-2" onClick={toggleDropbox}>
         <p>
           {name} ({nft_Data.length})
         </p>
         <img
           src={downArrow}
           className={showDropbox ? "h-6 origin-center rotate-180" : "h-6"}
-          onClick={toggleDropbox}
         />
       </div>
 
       {showDropbox && (
         <div className="flex gap-2 flex-wrap justify-center">
           {nft_Data.map((item: any, index: any) => (
-            <img
-              src={item.nftLink}
-              key={index}
-              onClick={() => {
-                openNftData({
-                  name: name,
-                  imgSrc: item.nftLink,
-                  tokenId: item.tokenId,
-                  token_Address: tokenAddress,
-                });
-              }}
-              className="h-20 aspect-square object-scale-down border rounded"
-            />
+            <div key={index} className="relative">
+              <img
+                src={item.nftLink}
+                onMouseEnter={() => setHoveredTokenId(item.tokenId)}
+                onMouseLeave={() => setHoveredTokenId(null)}
+                onClick={() => {
+                  if (canOpenNFTDetailsPage === true) {
+                    console.log("should open single nft modal");
+                    openNftData({
+                      name: name,
+                      imgSrc: item.nftLink,
+                      tokenId: item.tokenId,
+                      token_Address: tokenAddress,
+                    });
+                  } else {
+                    onNFTClick(item.tokenId);
+                  }
+                }}
+                className="h-20 aspect-square object-scale-down border rounded hover:opacity-30"
+              />
+              {hoveredTokenId === item.tokenId && (
+                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white p-1 z-[-1]">
+                  #{item.tokenId}
+                </div>
+              )}
+            </div>
           ))}
         </div>
       )}

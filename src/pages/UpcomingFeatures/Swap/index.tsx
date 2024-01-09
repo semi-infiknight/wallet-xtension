@@ -1,5 +1,3 @@
-import React from "react";
-
 const Swap = () => {
   return (
     <div className="flex h-full items-center justify-center py-4">

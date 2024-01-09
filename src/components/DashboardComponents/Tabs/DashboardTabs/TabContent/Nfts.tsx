@@ -5,8 +5,8 @@ import { useConfig } from "../../../../../context/ConfigProvider";
 import ImportNfts from "../../../../Modals/ImportNfts";
 import plus from "../../../../../assets/NftDiscoveryPage/add-file.svg";
 import defaultImg from "../../../../../assets/NftDiscoveryPage/nft_default.jpg";
-import toast from "react-hot-toast";
 import Loader from "../../../../common/Loader";
+import localforage from "localforage";
 
 type nftdata = {
   tokenId: string;
@@ -32,6 +32,48 @@ const Nfts = () => {
 
   const [isLoading, setIsLoading] = useState(true);
 
+  // Store and update data in localforage
+  const storeNftDataInIndexedDB = async (nftSrcArray: any) => {
+    try {
+      const userAccount = smartAccountAddress;
+      const chainID: any = chainId;
+
+      // change it from any to a type and then use the type here
+      const storedNftData: any = (await localforage.getItem("NftData")) || {};
+
+      if (!storedNftData[userAccount]) {
+        storedNftData[userAccount] = {};
+      }
+
+      storedNftData[userAccount][chainID] = nftSrcArray;
+
+      await localforage.setItem("NftData", storedNftData);
+    } catch (error) {
+      console.error("Error storing NFT data in IndexedDB", error);
+    }
+  };
+
+  const updateNftDataInIndexedDB = async (
+    userAccount: string,
+    chainId: string,
+    updatedNftData: any
+  ) => {
+    try {
+      const storedNftData: any = (await localforage.getItem("NftData")) || {};
+
+      if (!storedNftData[userAccount]) {
+        storedNftData[userAccount] = {};
+      }
+
+      storedNftData[userAccount][chainId] = updatedNftData;
+
+      await localforage.setItem("NftData", storedNftData);
+    } catch (error) {
+      console.error("Error updating NFT data in IndexedDB", error);
+    }
+  };
+
+  // Import single nft data
   const updateSingleImportedNftData = (data: nftsource) => {
     const existingNftIndex = nftsource.findIndex(
       (item: any) => item.tokenAddress === data.tokenAddress
@@ -48,6 +90,8 @@ const Nfts = () => {
         ...updatedNftSource[existingNftIndex],
         nfts: [...updatedNftSource[existingNftIndex].nfts, nftData],
       };
+
+      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
     } else {
       const newNftData = {
         tokenAddress: data.tokenAddress,
@@ -56,6 +100,8 @@ const Nfts = () => {
       };
       const updatedNftSource: any = [...nftsource, newNftData];
       setNftSource(updatedNftSource);
+
+      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
     }
   };
 
@@ -134,12 +180,12 @@ const Nfts = () => {
             response.raw.result[i].name,
             singleNftData
           );
-
         }
       }
 
       setNftSource(nftSrcArray);
       setIsLoading(false);
+      await storeNftDataInIndexedDB(nftSrcArray);
     } catch (e) {
       console.error(e);
     }
@@ -160,6 +206,7 @@ const Nfts = () => {
                   name={item.name}
                   tokenAddress={item.tokenAddress}
                   nft_Data={nftsource[index].nfts}
+                  canOpenNFTDetailsPage={true}
                 />
               </div>
             );

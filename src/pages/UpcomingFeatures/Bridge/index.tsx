@@ -1,5 +1,3 @@
-import React from 'react'
-
 const Bridge = () => {
   return (
     <div className="flex h-full items-center justify-center py-4">
@@ -28,6 +26,6 @@ const Bridge = () => {
       </div>
     </div>
   );
-}
+};
 
-export default Bridge
+export default Bridge;
