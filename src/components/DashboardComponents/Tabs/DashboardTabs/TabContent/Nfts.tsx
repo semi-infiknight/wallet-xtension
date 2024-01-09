@@ -161,7 +161,11 @@ const Nfts = () => {
           );
         })}
       <div className="flex flex-col h-full justify-center items-center">
-        {!nftsource && <p className="mb-4">Oops, No NFTs yet</p>}
+        {nftsource.length <= 0 && (
+          <p className="mb-4 mt-8 text-center px-2">
+            Oops,It seem you dont have nft. You can also import it{" "}
+          </p>
+        )}
         <button
           onClick={() => openImportNftsModal()}
           className="flex gap-2 p-2 mt-4 bg-[#3B82F6] rounded items-center"
