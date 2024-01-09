@@ -10,5 +10,11 @@
       "source.fixAll.format"
     ]
   },
-  "cSpell.words": ["middlewares"]
+  "cSpell.words": [
+    "localforage",
+    "middlewares",
+    "Moralis",
+    "tailwindcss"
+  ],
+  "editor.acceptSuggestionOnEnter": "on"
 }

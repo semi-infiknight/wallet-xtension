@@ -1,19 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { useEffect, useState, useRef } from "react";
-import { useRecoilState } from "recoil";
-import { Search } from "react-feather";
+import { useEffect, useState } from "react";
 import localforage from "localforage";
-import { transferState } from "../../src/state/TransferState";
-import Tokens from "../constants/tokens";
-import { useConfig } from "../context/ConfigProvider";
-import { getItemFromStorage, generateSHA256Hash, log } from "../utils/helper";
-import TokenCardTransaction from "./TokenCardTransaction";
-
-type searchTokenPara = {
-  isOpen: boolean;
-  onClose: () => void;
-  uid: string;
-};
+import { useRecoilState } from "recoil";
+import TokenCardTransaction from "../../../TokenCardTransaction";
+import Tokens from "../../../../constants/tokens";
+import { useConfig } from "../../../../context/ConfigProvider";
+import {
+  generateSHA256Hash,
+  getItemFromStorage,
+  log,
+} from "../../../../utils/helper";
+import { transferState } from "../../../../state/TransferState";
 
 type Token = [
   name: string,
@@ -32,20 +28,23 @@ type tokenDataT = {
   tokenDecimal: number;
 };
 
-const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
-  const { chainId } = useConfig();
+type params = {
+  uid: string;
+  onClose: () => any;
+};
 
+const Token = ({ uid, onClose }: params) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [transferData, setTransferData] = useRecoilState(transferState);
 
-  const [selectedToken, setSelectedToken] = useState<Token>();
-  const [tokenIsSelected, setTokenIsSelected] = useState<boolean>(false);
-  const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>(); // can also use token id for this
-  const [balanceOfToken, setBalanceOfToken] = useState<number>(); // use it in handelAddButton
-  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<any>([]);
-  const drawer = useRef(null);
-
-  const { smartAccountAddress } = useConfig();
+  const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
+
+  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<any>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>(); // can also use token id for this
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [tokenIsSelected, setTokenIsSelected] = useState<boolean>(false);
 
   const addToken = ([
     _tokenName,
@@ -67,6 +66,7 @@ const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
         transferDetails.uid === uid
           ? {
               ...transferDetails,
+              assetType: "token",
               tokenName,
               tokenSymbol,
               tokenAddress,
@@ -81,7 +81,6 @@ const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
     onClose();
   };
 
-  // function to fetch the data form Indexed DB using localFORage
   const getTokenDataForKey = async (key: string) => {
     try {
       const data = await localforage.getItem(
@@ -105,53 +104,8 @@ const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
     if (!tokenListFromIndexedDB.length) fetchData();
   }, [chainId]);
 
-  useEffect(() => {
-    const closeDrawerOnOutsideClick = (e: any) => {
-      if (!(drawer.current as any).contains(e.target)) {
-        onClose();
-      }
-    };
-
-    document.addEventListener("mousedown", closeDrawerOnOutsideClick);
-
-    return () => {
-      document.removeEventListener("mousedown", closeDrawerOnOutsideClick);
-    };
-  });
-
   return (
-    <div
-      ref={drawer}
-      className={`${
-        isOpen ? "bottom-0" : " translate-y-full"
-      }  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-slate-900 border-gray-300 text-white border rounded-t-3xl rounded-b-lg mt-10  py-5 transition duration-500  transform z-50 `}
-    >
-      <h1
-        onClick={() => onClose()}
-        className="text-center font-semibold text-xl"
-      >
-        Select Token
-      </h1>
-
-      {/* SEARCH BOX  */}
-      <div className="px-4">
-        <div className="flex items-center max-w-[95%] mx-auto border border-gray-300 rounded-lg my-4 p-2">
-          <button className="min-w-fit  pr-1 opacity-60">
-            <Search className="h-5 mx-auto my-auto" />
-          </button>
-          <input
-            type="text"
-            placeholder="Search..."
-            className="w-full focus:outline-none pl-1 bg-transparent"
-            value=""
-            //   onChange={handleInputChange}
-            //   onFocus={handleFocus}
-          />
-        </div>
-      </div>
-
-      {/* TOKEN CARD  */}
-
+    <>
       <div className="overflow-y-scroll  max-h-[315px]">
         {Tokens[chainId].map((token, index) => (
           <>
@@ -185,8 +139,8 @@ const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
             </>
           ))}
       </div>
-    </div>
+    </>
   );
 };
 
-export default SearchToken;
+export default Token;

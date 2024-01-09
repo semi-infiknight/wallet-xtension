@@ -1,6 +1,4 @@
-import React from "react";
-
-const Swap = () => (
+const Bridge = () => (
   <div className="flex h-full items-center justify-center py-4">
     <div className="relative mt-12">
       <h2 className="text-white text-3xl md:text-4xl font-bold flex flex-row justify-center items-center">
@@ -28,4 +26,4 @@ const Swap = () => (
   </div>
 );
 
-export default Swap;
+export default Bridge;

@@ -3,7 +3,7 @@ import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash } from "react-feather";
 
-import SearchToken from "../../components/SearchToken";
+import SearchToken from "../../components/AssetSelectionDrawer";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -93,7 +93,7 @@ const AddTokens = () => {
     );
   };
 
-  //  REMOVE TOKEN FUNCIOTNS
+  //  REMOVE TOKEN FUNCTIONS
   const openRemoveTokenModal = (uid: string) => {
     setUidToRemoveToken(uid);
     setIsRemoveTokenModalOpen(true);
@@ -122,7 +122,7 @@ const AddTokens = () => {
     setIsRemoveTokenModalOpen(false);
   };
 
-  // Reomve Address Functions
+  // Remove Address Functions
   const openRemoveAddressModal = (uid: string) => {
     setUidToRemoveAddress(uid);
     setIsRemoveAddressModalOpen(true);

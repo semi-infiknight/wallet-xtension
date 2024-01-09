@@ -2,11 +2,17 @@ import { BrowserRouter } from "react-router-dom";
 import "./App.css";
 import { RecoilRoot } from "recoil";
 import { Toaster } from "react-hot-toast";
+import Moralis from "moralis";
 import AppRoutes from "./routes";
 import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
+import { SERVICES_ENV } from "./config/index";
 
 function App() {
+  Moralis.start({
+    apiKey: SERVICES_ENV.MORALIS_NFT_API,
+  });
+
   return (
     <ConfigProvider>
       <BrowserRouter>
