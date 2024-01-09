@@ -5,29 +5,35 @@ import { SingleNftModal } from "./SingleNftModal";
 type nftdata = {
   tokenId: string;
   nftLink: string;
+  tokenName: string;
+  tokenDescription: string
 };
 
 type collectionParams = {
-  name: string;
+  collectionName: string;
   nft_Data: nftdata[];
   tokenAddress: string;
 };
 
 type openNftData = {
-  name: string;
+  collectionName: string;
   imgSrc: string;
   tokenId: string;
   token_Address: string;
+  tokenName: string;
+  tokenDescription: string;
 };
 type data = {
-  name: string;
+  collectionName: string;
   imgSrc: string;
   tokenId: string;
   tokenAddress: string;
+  tokenName: string;
+  tokenDescription: string;
 };
 
 export const Collection = ({
-  name,
+  collectionName,
   tokenAddress,
   nft_Data,
 }: collectionParams) => {
@@ -44,17 +50,21 @@ export const Collection = ({
   };
 
   const openNftData = ({
-    name,
+    collectionName,
     imgSrc,
     tokenId,
     token_Address,
+    tokenName,
+    tokenDescription
   }: openNftData) => {
     toggleShowSingleNftModal();
     const data = {
-      name: name,
+      collectionName: collectionName,
       imgSrc: imgSrc,
       tokenId: tokenId,
       tokenAddress: token_Address,
+      tokenName: tokenName,
+      tokenDescription: tokenDescription
     };
     setSingleNftModal(data);
   };
@@ -63,7 +73,7 @@ export const Collection = ({
     <div>
       <div className="flex justify-between mb-2">
         <p>
-          {name} ({nft_Data.length})
+          {collectionName} ({nft_Data.length})
         </p>
         <img
           src={downArrow}
@@ -80,10 +90,12 @@ export const Collection = ({
               key={index}
               onClick={() => {
                 openNftData({
-                  name: name,
+                  collectionName: collectionName,
                   imgSrc: item.nftLink,
                   tokenId: item.tokenId,
                   token_Address: tokenAddress,
+                  tokenName: item.nftName,
+                  tokenDescription: item.description
                 });
               }}
               className="h-20 aspect-square object-scale-down border rounded"
@@ -94,7 +106,9 @@ export const Collection = ({
       {showSingleNftModal && (
         <div className="absolute top-0 left-0 h-full w-full p-2 bg-[#1f1f20]">
           <SingleNftModal
-            name={singleNftModalData?.name}
+            collectionName={singleNftModalData?.collectionName}
+            tokenName={singleNftModalData?.tokenName}
+            tokenDescription={singleNftModalData?.tokenDescription}
             imgSrc={singleNftModalData?.imgSrc}
             tokenId={singleNftModalData?.tokenId}
             tokenAddress={singleNftModalData?.tokenAddress}

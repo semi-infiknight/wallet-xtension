@@ -5,10 +5,12 @@ import { useConfig } from "../../context/ConfigProvider";
 import defaultNft from "../../assets/NftDiscoveryPage/nft_default.jpg"
 
 type nftsource = {
-  name: string;
+  collectionName: string;
   tokenAddress: string;
   tokenId: string;
   nftLink: any;
+  tokenName: string;
+  description: string
 };
 
 type ImportNftsModalParams = {
@@ -57,10 +59,12 @@ const ImportNfts = ({
 
       if (smartAccountAddress === response.raw.owner_of) {
         const fetchedData: nftsource = {
-          name: response.raw.name,
+          collectionName: response.raw.name,
           tokenAddress: response.raw.token_address,
           tokenId: response.raw.token_id,
           nftLink: response.raw.media.original_media_url || defaultNft,
+          tokenName: response.raw.normalized_metadata.name || "",
+          description: response.raw.normalized_metadata.description || ""
         };
         updateSingleImportedNftData(fetchedData);
         setAddress("");

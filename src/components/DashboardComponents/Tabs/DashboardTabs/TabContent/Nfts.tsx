@@ -11,14 +11,25 @@ import Loader from "../../../../common/Loader";
 type nftdata = {
   tokenId: string;
   nftLink: string;
+  tokenName: string;
+  tokenDescription: string
 };
 
 type nftsource = {
-  name: string;
+  collectionName: string;
   tokenAddress: string;
   tokenId: number;
   nftLink: any;
   nfts: nftdata[];
+};
+
+type nftsourceForSingleImport = {
+  collectionName: string;
+  tokenAddress: string;
+  tokenId: number;
+  nftLink: any;
+  tokenName: string;
+  description: string
 };
 
 const Nfts = () => {
@@ -32,7 +43,7 @@ const Nfts = () => {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const updateSingleImportedNftData = (data: nftsource) => {
+  const updateSingleImportedNftData = (data: nftsourceForSingleImport) => {
     const existingNftIndex = nftsource.findIndex(
       (item: any) => item.tokenAddress === data.tokenAddress
     );
@@ -40,6 +51,8 @@ const Nfts = () => {
     const nftData: nftdata = {
       tokenId: data.tokenId.toString(),
       nftLink: data.nftLink.replace("ipfs://", "https://ipfs.io/ipfs/"),
+      tokenName: data.tokenName,
+      tokenDescription: data.description
     };
 
     if (existingNftIndex !== -1) {
@@ -51,7 +64,7 @@ const Nfts = () => {
     } else {
       const newNftData = {
         tokenAddress: data.tokenAddress,
-        name: data.name,
+        name: data.collectionName,
         nfts: [nftData],
       };
       const updatedNftSource: any = [...nftsource, newNftData];
@@ -63,7 +76,7 @@ const Nfts = () => {
     nftSrcArray: any[],
     index: number,
     tokenAddress: string,
-    name: string,
+    collectionName: string,
     nftData: any
   ) => {
     if (index !== -1) {
@@ -71,7 +84,7 @@ const Nfts = () => {
     } else {
       const newNftData = {
         tokenAddress,
-        name,
+        collectionName,
         nfts: [nftData],
       };
       nftSrcArray.push(newNftData);
@@ -93,7 +106,6 @@ const Nfts = () => {
         try {
           const token_uri = await fetch(response.raw.result[i].token_uri);
           const dataFromTokenUri = await token_uri.json();
-
           const existingNftIndex = nftSrcArray.findIndex(
             (item: any) =>
               item.tokenAddress === response.raw.result[i].token_address
@@ -107,6 +119,8 @@ const Nfts = () => {
                   "https://ipfs.io/ipfs/"
                 )
               : defaultImg,
+            nftName: dataFromTokenUri.name,
+            description: dataFromTokenUri.description
           };
 
           sortNftUsingTokenAddress(
@@ -125,6 +139,8 @@ const Nfts = () => {
           const singleNftData = {
             tokenId: response.raw.result[i].token_id,
             nftLink: defaultImg,
+            nftName: "",
+            description: ""
           };
 
           sortNftUsingTokenAddress(
@@ -134,14 +150,15 @@ const Nfts = () => {
             response.raw.result[i].name,
             singleNftData
           );
-
+          toast.error("Couldn't get your NFT");
         }
       }
 
       setNftSource(nftSrcArray);
-      setIsLoading(false);
+      setIsLoading(false)
     } catch (e) {
       console.error(e);
+      setIsLoading(false)
     }
   };
 
@@ -150,22 +167,21 @@ const Nfts = () => {
   }, []);
 
   return (
-    <>
-      <div className="p-4 pt-0  h-[275px] overflow-y-scroll">
-        {nftsource &&
-          nftsource.map((item: nftsource, index) => {
-            return (
-              <div key={index}>
-                <Collection
-                  name={item.name}
-                  tokenAddress={item.tokenAddress}
-                  nft_Data={nftsource[index].nfts}
-                />
-              </div>
-            );
-          })}
-        <div className="flex flex-col justify-center items-center">
-          {isLoading === true ? (
+    <div className="p-4 pt-0 max-h-[275px] overflow-y-scroll">
+      {nftsource &&
+        nftsource.map((item: nftsource, index) => {
+          return (
+            <div key={index}>
+              <Collection
+                collectionName={item.collectionName}
+                tokenAddress={item.tokenAddress}
+                nft_Data={nftsource[index].nfts}
+              />
+            </div>
+          );
+        })}
+      <div className="flex flex-col h-full justify-center items-center">
+      {isLoading === true ? (
             <>
               <Loader />
             </>
@@ -178,23 +194,21 @@ const Nfts = () => {
               )}
             </>
           )}
+        <button
+          onClick={() => openImportNftsModal()}
+          className="flex gap-2 p-2 mt-4 bg-[#3B82F6] rounded items-center"
+        >
+          <img src={plus} className="h-5" alt="add" />
+          <p>Import NFT</p>
+        </button>
 
-          <button
-            onClick={() => openImportNftsModal()}
-            className="flex gap-2 p-2 mt-4 mb-1  bg-[#3B82F6] rounded items-center"
-          >
-            <img src={plus} className="h-5" alt="add" />
-            <p>Import NFT</p>
-          </button>
-        </div>
+        <ImportNfts
+          isOpen={isImportNftsModalOpen}
+          onClose={closeImportNftsDrawer}
+          updateSingleImportedNftData={updateSingleImportedNftData}
+        />
       </div>
-
-      <ImportNfts
-        isOpen={isImportNftsModalOpen}
-        onClose={closeImportNftsDrawer}
-        updateSingleImportedNftData={updateSingleImportedNftData}
-      />
-    </>
+    </div>
   );
 };
 
