@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/no-var-requires */
 /* eslint-disable no-undef */
-import { DAPP_CONNECTION_ENV } from "../../../config/index";
+import { DAPP_CONNECTION_ENV } from "../../../config/env";
 import { log } from "../../../utils/helper";
 
 const CryptoJS = require("crypto-js");

@@ -6,7 +6,7 @@ import Moralis from "moralis";
 import AppRoutes from "./routes";
 import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
-import { SERVICES_ENV } from "./config/index";
+import { SERVICES_ENV } from "./config/env";
 
 function App() {
   Moralis.start({
