@@ -7,6 +7,7 @@ type transferData = {
   uid: string;
   name: string;
   address: string;
+  assetType: string;
   tokenName: string | undefined;
   tokenSymbol: string | undefined;
   tokenAddress: string | undefined;

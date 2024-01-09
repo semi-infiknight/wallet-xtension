@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import Modal from "../../components/common/Modal";
 
 import { useConfig } from "../../context/ConfigProvider";
 import notificationIcon from "../../../src/assets/notifications.svg";
@@ -11,17 +10,15 @@ import threeDots from "../../../src/assets/dots-three-vertical (2).svg";
 import {
   generateAddressIcon,
   getItemFromStorage,
-  getShortDisplayString,
   removeItemFromStorage,
   setItemInStorage,
 } from "../../utils/helper";
 import Chains from "../../constants/chains";
 import { ChevronDown, Plus } from "react-feather";
 import toast from "react-hot-toast";
-import ChainSelectionDrawer from "../../components/ChainSelectionDrawer";
-import ChainSelection from "../../components/Modals/ChainSelection";
-import AccountSelection from "../../components/Modals/AccountSelection";
-import QuickSettings from "../../components/Modals/QuickSettings";
+import ChainSelection from "../Modals/ChainSelection";
+import AccountSelection from "../Modals/AccountSelection";
+import QuickSettings from "../Modals/QuickSettings";
 
 export default function Header() {
   const [toggle, setToggle] = useState(false);
@@ -51,14 +48,6 @@ export default function Header() {
     EOA,
     balance: { SCW: SCWBalance, EOA: EOABalance },
   } = useConfig();
-
-  // const openChainSelectionDrawer = () => {
-  //   setIsChainSelectionDrawerOpen(!isChainSelectionDrawerOpen);
-  // };
-
-  // const closeChainSelectionDrawer = () => {
-  //   setIsChainSelectionDrawerOpen(false);
-  // };
 
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
@@ -237,152 +226,8 @@ export default function Header() {
               </ul> */}
           </>
         </div>
-        {/* This is for  account Selection  */}
-        {/* <Modal
-          isOpen={openAccountModal}
-          onClose={() => {
-            setOpenAccountModal(false);
-          }}
-          headerText="Select an Account"
-        >
-          <div className="flex flex-col gap-2 ">
-            <div
-              className="flex items-center space-x-4 py-2 px-2 bg-gray-800 border rounded-lg border-gray-200 my-2 cursor-pointer"
-              onClick={() => {
-                setOpenAccountModal(false);
-              }}
-            >
-              <div className="border rounded-lg ">
-                <img
-                  className="w-8 h-8 rounded-full"
-                  src={generateAddressIcon(SCW)}
-                  alt="Wallet x"
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-base font-medium truncate dark:text-white">
-                  Smart Account
-                </p>
-                <p className="text-sm truncate dark:text-gray-400">
-                  {getShortDisplayString(SCW || smartWalletAddress)}
-                </p>
-              </div>
-              <div className="flex flex-col text-right text-md">
-                <div className="inline-flex items-center text-base font-semibold dark:text-white">
-                  {SCWBalance && Number(SCWBalance).toFixed(2).toString()}{" "}
-                  {currentCoinName}
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="flex items-center space-x-4 py-2 px-2 bg-gray-800 border rounded-lg border-gray-200 my-2 cursor-pointer"
-              onClick={() => {
-                setOpenAccountModal(false);
-              }}
-            >
-              <div className="border rounded-lg">
-                <img
-                  className="w-8 h-8 rounded-full"
-                  src={generateAddressIcon(EOA)}
-                  alt="Wallet x"
-                />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-base font-medium truncate dark:text-white">
-                  EOA
-                </p>
-                <p className="text-sm truncate dark:text-gray-400">
-                  {EOA && getShortDisplayString(EOA)}
-                </p>
-              </div>
-              <div className="flex flex-col text-right text-md">
-                <div className="inline-flex items-center text-base font-semibold dark:text-white">
-                  {EOABalance && Number(EOABalance).toFixed(2).toString()}{" "}
-                  {currentCoinName}
-                </div>
-              </div>
-            </div>
-          </div>
-        </Modal> */}
-
-        <>
-          {/* This is for the network Selecton  */}
-          {/* <Modal
-        isOpen={openNetworkModal}
-        onClose={() => {
-          setOpenNetworkModal(false);
-        }}
-        headerText="Select an Network"
-      >
-        <div
-          className="py-3 px-3 sm:py-4 cursor-pointer max-h-60 overflow-auto"
-          onClick={() => {
-            setOpenNetworkModal(false);
-          }}
-        >
-          {Chains.map((chain) => {
-            return !chain.isEnabled ? null : (
-              <button
-                className={`flex items-center space-x-4 ${
-                  chain.chainId === storageChainId
-                    ? "border-l-4 rounded border-gray-400"
-                    : ""
-                }`}
-                style={{
-                  width: "100%",
-                  paddingTop: "7px",
-                  marginBottom: "5px",
-                  marginTop: "5px",
-                  paddingBottom: "7px",
-                  textAlign: "left",
-                  boxShadow: "2px 0px 1px 1px rgba(0, 0, 0, 0.1)",
-                }}
-                onClick={() =>
-                  handleNetworkSwitch(
-                    chain.chainId,
-                    chain.chainUri,
-                    chain.nativeAsset
-                  )
-                }
-              >
-                <div className={`flex items-center space-x-4`}>
-                  <div className="flex-shrink-0 ml-2">
-                    <img
-                      className="w-7 h-7 rounded-full"
-                      src={chain.chainUri}
-                      alt="ETH"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate dark:text-white">
-                      {chain.name}
-                    </p>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        <Button
-          className="text-white bg-gray-900 border hover:bg-gray-950 rounded-3xl flex justify-center m-auto
-        transition duration-500 hover:scale-110 mt-10"
-          onClick={() => {
-            setOpenNetworkModal(true);
-          }}
-        >
-          <div className="p-2 flex justify-between items-center gap-5 font-bold">
-            <Plus /> Add Network
-          </div>
-        </Button>
-      </Modal> */}
-        </>
       </nav>
-      {/* <ChainSelectionDrawer
-        isOpen={isChainSelectionDrawerOpen}
-        onSelectedClose={closeChainSelectionDrawer}
-      /> */}
+
       <ChainSelection
         isOpen={isChainSelectionModalOpen}
         onClose={closeChainSelectionModal}

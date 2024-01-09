@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "react-feather";
 import AddressesCard from "../../components/AddressCard";
 import paste from "../../assets/paste.svg";
@@ -19,10 +19,14 @@ const AddAddresses = () => {
   const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(
     null
   );
+
   const [cardAddress, setCardAddress] = useState<string>("");
   const [isCardSelected, setIsCardSelected] = useState<boolean>(false);
   const [isBackModalOpen, setIsBackModalOpen] = useState<boolean>(false);
+
   const navigate = useNavigate();
+  const location = useLocation();
+  const locationState = location.state;
 
   const openBackModal = () => {
     if (transferData.length > 0) {
@@ -71,7 +75,7 @@ const AddAddresses = () => {
     try {
       setSendToAddresses("");
       handleCardClick(null);
-      const address:string = await navigator.clipboard.readText();
+      const address: string = await navigator.clipboard.readText();
       setEnteredAddresses(address);
       setIsValid(isEthereumAddress(address));
     } catch (error) {
@@ -110,21 +114,44 @@ const AddAddresses = () => {
 
   const handelProceed = (address: string) => {
     const uuid = crypto.randomUUID();
-    setTransferData((prevAddresses) => [
-      ...prevAddresses,
-      {
-        uid: uuid,
-        address: sendToAddresses || address,
-        name: "",
-        tokenName: "",
-        tokenAddress: "",
-        tokenSymbol: "",
-        amount: 0,
-        tokenDecimal: 0,
-        tokenBalance: 0,
-        tokenLogo: "",
-      },
-    ]);
+
+    if (locationState) {
+      console.log("This is in the if statement ", locationState);
+      setTransferData((prevAddresses) => [
+        ...prevAddresses,
+        {
+          uid: uuid,
+          address: sendToAddresses || address,
+          assetType: "nft",
+          name: "",
+          tokenName: locationState.collectionName,
+          tokenAddress: locationState.tokenAddress,
+          tokenSymbol: locationState.tokenId,
+          amount: 0,
+          tokenDecimal: 0,
+          tokenBalance: 0,
+          tokenLogo: locationState.image_uri,
+        },
+      ]);
+    } else {
+      setTransferData((prevAddresses) => [
+        ...prevAddresses,
+        {
+          uid: uuid,
+          address: sendToAddresses || address,
+          assetType: "",
+          name: "",
+          tokenName: "",
+          tokenAddress: "",
+          tokenSymbol: "",
+          amount: 0,
+          tokenDecimal: 0,
+          tokenBalance: 0,
+          tokenLogo: "",
+        },
+      ]);
+    }
+
     log("Transfer Data : ", transferData, "info");
     navigate("/dashboard/transaction/add-tokens");
   };
