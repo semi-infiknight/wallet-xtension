@@ -3,7 +3,7 @@ import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash } from "react-feather";
 
-import SearchToken from "../../components/SearchToken";
+import SearchToken from "../../components/AssetSelectionDrawer";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -147,10 +147,12 @@ const AddTokens = () => {
   };
 
   const handelProceedButton = () => {
+    console.log(transferData);
     if (
       transferData.length > 0 &&
-      isTokenAddedForAddresses &&
-      isTokenAmountValidForAddresses
+      isTokenAddedForAddresses
+      // &&
+      // isTokenAmountValidForAddresses
     ) {
       navigate("/dashboard/transaction/approve-transactions");
     }
@@ -378,11 +380,8 @@ const AddTokens = () => {
       {/* ######################## PROCEED SECTION ######################## */}
       <button
         onClick={handelProceedButton}
-        disabled={
-          isTokenAddedForAddresses && isTokenAmountValidForAddresses
-            ? false
-            : true
-        }
+        //  adn this in the check as well in line wioth istokeaddedforaddress && isTokenAmountValidForAddresses
+        disabled={isTokenAddedForAddresses ? false : true}
         className={`${
           isTokenAddedForAddresses && isTokenAmountValidForAddresses
             ? "border-white"
