@@ -3,6 +3,7 @@ import copy from "../assets/copy (1).svg";
 import close from "../assets/NftDiscoveryPage/close.svg";
 import toast from "react-hot-toast";
 import { getShortDisplayString } from "../utils/helper";
+import { useNavigate } from "react-router-dom";
 
 type singleNftModalParams = {
   name?: string;
@@ -19,6 +20,8 @@ export const SingleNftModal = ({
   tokenAddress,
   onClose,
 }: singleNftModalParams) => {
+  const navigate = useNavigate();
+
   const copyToClipboard = async () => {
     try {
       await navigator.clipboard.writeText(tokenAddress || "");
@@ -26,6 +29,19 @@ export const SingleNftModal = ({
     } catch (error) {
       console.error("Copy failed due to: ", error);
     }
+  };
+
+  const trasnferNFTDataAndNavigate = () => {
+    const nftData = {
+      collectionName: name,
+      tokenAddress: tokenAddress,
+      tokenId: tokenId,
+      image_uri: imgSrc,
+    };
+
+    navigate("/dashboard/transaction/add-address", {
+      state: nftData,
+    });
   };
 
   return (
@@ -49,7 +65,12 @@ export const SingleNftModal = ({
         </div>
       </div>
 
-      <button className=" p-2 px-4 mt-8 block mx-auto bg-[#3B82F6] rounded">
+      <button
+        className=" p-2 px-4 mt-8 block mx-auto bg-[#3B82F6] rounded"
+        onClick={() => {
+          trasnferNFTDataAndNavigate();
+        }}
+      >
         Send
       </button>
     </div>
