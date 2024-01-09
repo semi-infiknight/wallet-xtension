@@ -135,7 +135,6 @@ const Nfts = () => {
             singleNftData
           );
 
-          toast.error("Couldn't get your NFT");
         }
       }
 
