@@ -6,6 +6,7 @@ import ImportNfts from "../../../../Modals/ImportNfts";
 import plus from "../../../../../assets/NftDiscoveryPage/add-file.svg";
 import defaultImg from "../../../../../assets/NftDiscoveryPage/nft_default.jpg";
 import toast from "react-hot-toast";
+import Loader from "../../../../common/Loader";
 
 type nftdata = {
   tokenId: string;
@@ -28,6 +29,8 @@ const Nfts = () => {
 
   const openImportNftsModal = () => setImportNftsModalOpen(true);
   const closeImportNftsDrawer = () => setImportNftsModalOpen(false);
+
+  const [isLoading, setIsLoading] = useState(true);
 
   const updateSingleImportedNftData = (data: nftsource) => {
     const existingNftIndex = nftsource.findIndex(
@@ -137,6 +140,7 @@ const Nfts = () => {
       }
 
       setNftSource(nftSrcArray);
+      setIsLoading(false);
     } catch (e) {
       console.error(e);
     }
@@ -147,40 +151,51 @@ const Nfts = () => {
   }, []);
 
   return (
-    <div className="p-4 pt-0 max-h-[275px] overflow-y-scroll">
-      {nftsource &&
-        nftsource.map((item: nftsource, index) => {
-          return (
-            <div key={index}>
-              <Collection
-                name={item.name}
-                tokenAddress={item.tokenAddress}
-                nft_Data={nftsource[index].nfts}
-              />
-            </div>
-          );
-        })}
-      <div className="flex flex-col h-full justify-center items-center">
-        {nftsource.length <= 0 && (
-          <p className="mb-4 mt-8 text-center px-2">
-            Oops,It seem you dont have nft. You can also import it{" "}
-          </p>
-        )}
-        <button
-          onClick={() => openImportNftsModal()}
-          className="flex gap-2 p-2 mt-4 bg-[#3B82F6] rounded items-center"
-        >
-          <img src={plus} className="h-5" alt="add" />
-          <p>Import NFT</p>
-        </button>
+    <>
+      <div className="p-4 pt-0  h-[275px] overflow-y-scroll">
+        {nftsource &&
+          nftsource.map((item: nftsource, index) => {
+            return (
+              <div key={index}>
+                <Collection
+                  name={item.name}
+                  tokenAddress={item.tokenAddress}
+                  nft_Data={nftsource[index].nfts}
+                />
+              </div>
+            );
+          })}
+        <div className="flex flex-col justify-center items-center">
+          {isLoading === true ? (
+            <>
+              <Loader />
+            </>
+          ) : (
+            <>
+              {nftsource.length <= 0 && (
+                <p className="mb-4 mt-8 text-center px-2">
+                  Oops,It seem you dont have nft. You can also import it{" "}
+                </p>
+              )}
+            </>
+          )}
 
-        <ImportNfts
-          isOpen={isImportNftsModalOpen}
-          onClose={closeImportNftsDrawer}
-          updateSingleImportedNftData={updateSingleImportedNftData}
-        />
+          <button
+            onClick={() => openImportNftsModal()}
+            className="flex gap-2 p-2 mt-4 mb-1  bg-[#3B82F6] rounded items-center"
+          >
+            <img src={plus} className="h-5" alt="add" />
+            <p>Import NFT</p>
+          </button>
+        </div>
       </div>
-    </div>
+
+      <ImportNfts
+        isOpen={isImportNftsModalOpen}
+        onClose={closeImportNftsDrawer}
+        updateSingleImportedNftData={updateSingleImportedNftData}
+      />
+    </>
   );
 };
 
