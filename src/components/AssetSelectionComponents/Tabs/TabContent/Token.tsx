@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import localforage from "localforage";
+import { useRecoilState } from "recoil";
 import TokenCardTransaction from "../../../TokenCardTransaction";
 import Tokens from "../../../../constants/tokens";
 import { useConfig } from "../../../../context/ConfigProvider";
 import {
   generateSHA256Hash,
   getItemFromStorage,
+  log,
 } from "../../../../utils/helper";
-import localforage from "localforage";
-import { useRecoilState } from "recoil";
 import { transferState } from "../../../../state/TransferState";
 
 type Token = [
@@ -16,7 +17,7 @@ type Token = [
   address: string,
   decimals: number | string,
   logoUri: string,
-  balance: number | undefined
+  balance: number | undefined,
 ];
 
 type tokenDataT = {
@@ -29,17 +30,20 @@ type tokenDataT = {
 
 type params = {
   uid: string;
-  onClose: Function;
+  onClose: () => any;
 };
 
 const Token = ({ uid, onClose }: params) => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [transferData, setTransferData] = useRecoilState(transferState);
 
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
 
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<any>([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>(); // can also use token id for this
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [tokenIsSelected, setTokenIsSelected] = useState<boolean>(false);
 
   const addToken = ([
@@ -70,8 +74,8 @@ const Token = ({ uid, onClose }: params) => {
               tokenLogo,
               tokenBalance,
             }
-          : transferDetails
-      )
+          : transferDetails,
+      ),
     );
     setTokenIsSelected(false);
     onClose();
@@ -80,12 +84,13 @@ const Token = ({ uid, onClose }: params) => {
   const getTokenDataForKey = async (key: string) => {
     try {
       const data = await localforage.getItem(
-        generateSHA256Hash(key.toString())
+        generateSHA256Hash(key.toString()),
       );
+
       setTokenListFromIndexedDB(data);
       return data || [];
     } catch (error) {
-      console.error("Error getting token data:", error);
+      log("Error getting token data:", error, "error");
       return [];
     }
   };
@@ -93,6 +98,7 @@ const Token = ({ uid, onClose }: params) => {
   useEffect(() => {
     async function fetchData() {
       const retrievedData = await getTokenDataForKey(chainId); // put chainID
+
       setTokenListFromIndexedDB(retrievedData);
     }
     if (!tokenListFromIndexedDB.length) fetchData();
@@ -101,41 +107,37 @@ const Token = ({ uid, onClose }: params) => {
   return (
     <>
       <div className="overflow-y-scroll  max-h-[315px]">
-        {Tokens[chainId].map((token, index) => {
-          return (
+        {Tokens[chainId].map((token, index) => (
+          <>
+            <TokenCardTransaction
+              tokenIcon={token.logoUri}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token?.decimals}
+              userAddress={SCW || smartAccountAddress}
+              isSelected={selectedTokenIndex === index}
+              index={index}
+              clickedTokenData={addToken}
+            />
+          </>
+        ))}
+        {tokenListFromIndexedDB &&
+          tokenListFromIndexedDB.map((tokens: tokenDataT, index: any) => (
             <>
               <TokenCardTransaction
-                tokenIcon={token.logoUri}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token?.decimals}
+                tokenIcon={tokens.tokenLogoUrl}
+                tokenName={tokens.tokenName}
+                tokenSymbol={tokens.tokenSymbol}
+                tokenAddress={tokens.tokenAddress}
+                tokenDecimal={tokens?.tokenDecimal}
                 userAddress={SCW || smartAccountAddress}
                 isSelected={selectedTokenIndex === index}
                 index={index}
                 clickedTokenData={addToken}
               />
             </>
-          );
-        })}
-        {tokenListFromIndexedDB &&
-          tokenListFromIndexedDB.map((tokens: tokenDataT, index: any) => {
-            return (
-              <>
-                <TokenCardTransaction
-                  tokenIcon={tokens.tokenLogoUrl}
-                  tokenName={tokens.tokenName}
-                  tokenSymbol={tokens.tokenSymbol}
-                  tokenAddress={tokens.tokenAddress}
-                  tokenDecimal={tokens?.tokenDecimal}
-                  userAddress={SCW || smartAccountAddress}
-                  isSelected={selectedTokenIndex == index}
-                  index={index}
-                  clickedTokenData={addToken}
-                />
-              </>
-            );
-          })}
+          ))}
       </div>
     </>
   );

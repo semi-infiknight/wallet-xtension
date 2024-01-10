@@ -1,21 +1,11 @@
-import React from "react";
-import copy from "../assets/copy (1).svg";
-import close from "../assets/NftDiscoveryPage/close.svg";
 import toast from "react-hot-toast";
-import { getShortDisplayString } from "../utils/helper";
 import { useNavigate } from "react-router-dom";
+import copy from "../assets/copy-blue.svg";
+import close from "../assets/NftDiscoveryPage/close.svg";
+import { getShortDisplayString, log } from "../utils/helper";
+import { SingleNftModalType } from "../constants/Types";
 
-type singleNftModalParams = {
-  collectionName?: string;
-  imgSrc?: string;
-  tokenId?: string;
-  tokenAddress?: string;
-  tokenName?: string;
-  tokenDescription?: string
-  onClose: () => void;
-};
-
-export const SingleNftModal = ({
+const SingleNftModal = ({
   collectionName,
   imgSrc,
   tokenId,
@@ -23,7 +13,7 @@ export const SingleNftModal = ({
   tokenName,
   tokenDescription,
   onClose,
-}: singleNftModalParams) => {
+}: SingleNftModalType) => {
   const navigate = useNavigate();
 
   const copyToClipboard = async () => {
@@ -31,15 +21,15 @@ export const SingleNftModal = ({
       await navigator.clipboard.writeText(tokenAddress || "");
       toast.success("Text Copied To clipboard");
     } catch (error) {
-      console.error("Copy failed due to: ", error);
+      log("Copy failed due to: ", error, "error");
     }
   };
 
-  const trasnferNFTDataAndNavigate = () => {
+  const transferNFTDataAndNavigate = () => {
     const nftData = {
-      collectionName: name,
-      tokenAddress: tokenAddress,
-      tokenId: tokenId,
+      collectionName,
+      tokenAddress,
+      tokenId,
       image_uri: imgSrc,
     };
 
@@ -62,10 +52,14 @@ export const SingleNftModal = ({
         <p className="text-slate-200">{tokenName}</p>
         <p className="text-slate-400"># {tokenId}</p>
 
-        {tokenDescription !="" && <>
-          <p className="text-slate-200">Description </p>
-          <p className="text-slate-400 text-[13px] max-h-[75px] overflow-y-scroll">{tokenDescription}</p>
-        </>}
+        {tokenDescription !== "" && (
+          <>
+            <p className="text-slate-200">Description </p>
+            <p className="text-slate-400 text-[13px] max-h-[75px] overflow-y-scroll">
+              {tokenDescription}
+            </p>
+          </>
+        )}
         <div className="mt-4 flex justify-between">
           <p>Contract Address: </p>
           <div className="flex gap-2">
@@ -80,7 +74,7 @@ export const SingleNftModal = ({
       <button
         className=" p-2 px-4 mt-8 block mx-auto bg-[#3B82F6] rounded"
         onClick={() => {
-          trasnferNFTDataAndNavigate();
+          transferNFTDataAndNavigate();
         }}
       >
         Send
@@ -88,3 +82,5 @@ export const SingleNftModal = ({
     </div>
   );
 };
+
+export default SingleNftModal;

@@ -4,7 +4,7 @@ import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
 
 type searchTokenPara = {
   isOpen: boolean;
-  onClose: Function;
+  onClose: () => any;
   uid: string;
 };
 

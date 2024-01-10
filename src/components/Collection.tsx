@@ -1,49 +1,19 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import downArrow from "../assets/angleDown.svg";
-import { SingleNftModal } from "./SingleNftModal";
+import SingleNftModal from "./SingleNftModal";
+import { CollectionType, CollectionDataType } from "../constants/Types";
 
-type nftdata = {
-  tokenId: string;
-  nftLink: string;
-  tokenName: string;
-  tokenDescription: string;
-};
-
-type collectionParams = {
-  collectionName: string;
-  nft_Data: nftdata[];
-  tokenAddress: string;
-  canOpenNFTDetailsPage: boolean;
-  onNFTClick?: any;
-};
-
-type openNftData = {
-  collectionName: string;
-  imgSrc: string;
-  tokenId: string;
-  token_Address: string;
-  tokenName: string;
-  tokenDescription: string;
-};
-type data = {
-  collectionName: string;
-  imgSrc: string;
-  tokenId: string;
-  tokenAddress: string;
-  tokenName: string;
-  tokenDescription: string;
-};
-
-export const Collection = ({
+const Collection = ({
   collectionName,
   tokenAddress,
-  nft_Data,
+  nftData,
   canOpenNFTDetailsPage,
   onNFTClick,
-}: collectionParams) => {
+}: CollectionType) => {
   const [showDropbox, setShowDropbox] = useState(false);
-  const [showSingleNftModal, setshowSingleNftModal] = useState(false);
-  const [singleNftModalData, setSingleNftModal] = useState<data>();
+  const [showSingleNftModal, setShowSingleNftModal] = useState(false);
+  const [singleNftModalData, setSingleNftModal] =
+    useState<CollectionDataType>();
   const [hoveredTokenId, setHoveredTokenId] = useState<string | null>(null);
 
   const toggleDropbox = () => {
@@ -51,26 +21,11 @@ export const Collection = ({
   };
 
   const toggleShowSingleNftModal = () => {
-    setshowSingleNftModal(!showSingleNftModal);
+    setShowSingleNftModal(!showSingleNftModal);
   };
 
-  const openNftData = ({
-    collectionName,
-    imgSrc,
-    tokenId,
-    token_Address,
-    tokenName,
-    tokenDescription,
-  }: openNftData) => {
+  const showNftData = (data: CollectionDataType) => {
     toggleShowSingleNftModal();
-    const data = {
-      collectionName: collectionName,
-      imgSrc: imgSrc,
-      tokenId: tokenId,
-      tokenAddress: token_Address,
-      tokenName: tokenName,
-      tokenDescription: tokenDescription,
-    };
     setSingleNftModal(data);
   };
 
@@ -78,7 +33,7 @@ export const Collection = ({
     <div>
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
         <p>
-          {collectionName} ({nft_Data.length})
+          {collectionName} ({nftData.length})
         </p>
         <img
           src={downArrow}
@@ -88,7 +43,7 @@ export const Collection = ({
 
       {showDropbox && (
         <div className="flex gap-2 flex-wrap justify-center">
-          {nft_Data.map((item: any, index: any) => (
+          {nftData.map((item: any, index: any) => (
             <div key={index} className="relative">
               <img
                 src={item.nftLink}
@@ -96,12 +51,11 @@ export const Collection = ({
                 onMouseLeave={() => setHoveredTokenId(null)}
                 onClick={() => {
                   if (canOpenNFTDetailsPage === true) {
-                    console.log("should open single nft modal");
-                    openNftData({
-                      collectionName: collectionName,
+                    showNftData({
+                      collectionName,
                       imgSrc: item.nftLink,
                       tokenId: item.tokenId,
-                      token_Address: tokenAddress,
+                      tokenAddress,
                       tokenName: item.nftName,
                       tokenDescription: item.description,
                     });
@@ -136,3 +90,5 @@ export const Collection = ({
     </div>
   );
 };
+
+export default Collection;

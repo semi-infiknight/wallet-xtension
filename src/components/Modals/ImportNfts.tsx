@@ -1,21 +1,14 @@
-import React, { useState } from "react";
-import { Search, X } from "react-feather";
+import { useState } from "react";
+import { X } from "react-feather";
 import Moralis from "moralis";
 import { useConfig } from "../../context/ConfigProvider";
-import defaultNft from "../../assets/NftDiscoveryPage/nft_default.jpg"
-
-type nftsource = {
-  collectionName: string;
-  tokenAddress: string;
-  tokenId: string;
-  nftLink: any;
-  tokenName: string;
-  description: string
-};
+import defaultNft from "../../assets/NftDiscoveryPage/nft_default.jpg";
+import { log } from "../../utils/helper";
+import { NftSourceType } from "../../constants/Types";
 
 type ImportNftsModalParams = {
   isOpen: boolean;
-  onClose: Function;
+  onClose: () => any;
   updateSingleImportedNftData: (data: any) => void;
 };
 
@@ -26,7 +19,7 @@ const ImportNfts = ({
 }: ImportNftsModalParams) => {
   const [address, setAddress] = useState("");
   const [tokenId, setTokenId] = useState("");
-  const [showError, setshowError] = useState(false);
+  const [showError, setShowError] = useState(false);
   const { smartAccountAddress, chainId } = useConfig();
 
   const handleAddressChange = (event: any) => {
@@ -40,42 +33,42 @@ const ImportNfts = ({
   const handleClose = () => {
     setAddress("");
     setTokenId("");
-    setshowError(false);
+    setShowError(false);
     onClose();
   };
 
   const importSingleNft = async (e: any) => {
     e.preventDefault();
     try {
-
       const response: any = await Moralis.EvmApi.nft.getNFTMetadata({
         chain: chainId,
         format: "decimal",
         normalizeMetadata: true,
         mediaItems: true,
-        address: address,
-        tokenId: tokenId,
+        address,
+        tokenId,
       });
 
       if (smartAccountAddress === response.raw.owner_of) {
-        const fetchedData: nftsource = {
+        const fetchedData: NftSourceType = {
           collectionName: response.raw.name,
           tokenAddress: response.raw.token_address,
           tokenId: response.raw.token_id,
           nftLink: response.raw.media.original_media_url || defaultNft,
           tokenName: response.raw.normalized_metadata.name || "",
-          description: response.raw.normalized_metadata.description || ""
+          description: response.raw.normalized_metadata.description || "",
         };
+
         updateSingleImportedNftData(fetchedData);
         setAddress("");
         setTokenId("");
         onClose();
       } else {
-        setshowError(true);
+        setShowError(true);
       }
-    } catch (e) {
-      //Do error handling 
-      console.error(e);
+    } catch (error: any) {
+      // Do error handling
+      log("error in ImportNfts.tsx:importSingleNft()", error, "error");
     }
   };
 

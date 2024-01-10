@@ -7,6 +7,7 @@ type switchParam = {
 
 const Switch = ({ value, onChange }: switchParam) => {
   const toggleClass = "transform  translate-x-6";
+
   return (
     <>
       <div

@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import Token from "./TabConent/Token";
-import Nft from "./TabConent/Nfts";
+import Token from "./TabContent/Token";
+import Nft from "./TabContent/Nfts";
+
 type params = {
   uid: string;
-  onClose: Function;
+  onClose: () => any;
 };
 
 const SelectAssets = ({ uid, onClose }: params) => {

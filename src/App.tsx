@@ -1,22 +1,17 @@
 import { BrowserRouter } from "react-router-dom";
 import "./App.css";
-import AppRoutes from "./routes";
-import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import { RecoilRoot } from "recoil";
 import { Toaster } from "react-hot-toast";
+import Moralis from "moralis";
+import AppRoutes from "./routes";
+import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
-import Moralis from 'moralis';
-import { useEffect } from "react";
-import dotenv from "dotenv";
+import { SERVICES_ENV } from "./config/env";
 
 function App() {
-
-  useEffect(() => {
-    Moralis.start({
-    apiKey: process.env.REACT_APP_MORALIS_NFT_API,
+  Moralis.start({
+    apiKey: SERVICES_ENV.MORALIS_NFT_API,
   });
-
-  }, []);
 
   return (
     <ConfigProvider>
