@@ -52,14 +52,7 @@ const TokenCardTransaction = ({
   return (
     <div
       onClick={() => {
-        clickedTokenData([
-          tokenName,
-          tokenSymbol,
-          tokenAddress,
-          tokenDecimal,
-          tokenIcon,
-          balance,
-        ]);
+        clickedTokenData(balance);
       }}
       className=" mx-auto "
     >

@@ -35,7 +35,7 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
   const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();
   const [tokenIsSelected, setTokenIsSelected] = useState<boolean>(false);
 
-  const addToken = (token: Token) => {
+  const addToken = (token: Token, _balance: any) => {
     log("This is add token function ", token, "error");
     const newTransferData = transferData.map((transferDetail) =>
       transferDetail.uid === uid
@@ -48,7 +48,7 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
               logo: token.logo,
               name: token.name,
               symbol: token.symbol,
-              balance: token.balance,
+              balance: _balance,
               amount: 0,
             },
           }
@@ -97,7 +97,7 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
             tokenDecimal={token.decimal}
             userAddress={SCW || smartAccountAddress}
             isSelected={selectedTokenIndex === index}
-            clickedTokenData={() => addToken(token)}
+            clickedTokenData={(_balance) => addToken(token, _balance)}
           />
         ))}
         {tokenListFromIndexedDB.map((token: any, index) => (
@@ -110,7 +110,7 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
             tokenDecimal={token.tokenDecimal}
             userAddress={SCW || smartAccountAddress}
             isSelected={selectedTokenIndex === index}
-            clickedTokenData={() => addToken(token)}
+            clickedTokenData={(_balance) => addToken(token, _balance)}
           />
         ))}
       </div>

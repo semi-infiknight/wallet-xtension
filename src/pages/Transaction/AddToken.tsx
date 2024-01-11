@@ -14,6 +14,7 @@ import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
 import addMoreAddress from "../../assets/addUser.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
+import { TransferStateType } from "../../constants/Types";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -33,8 +34,8 @@ const AddTokens = () => {
   const [isTokenAmountValidForAddresses, setIsTokenAmountValidForAddresses] =
     useState<boolean>(false);
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
-  const [uidToAddTokenToAddress, setUidToAddTokenToAddress] =
-    useState<string>("");
+  const [uidForAddingAsset, setUidForAddingAsset] = useState<string>("");
+
   const [isRemoveTokenModalOpen, setIsRemoveTokenModalOpen] = useState(false);
 
   const [uidToRemoveToken, setUidToRemoveToken] = useState<string>("");
@@ -46,8 +47,8 @@ const AddTokens = () => {
   });
 
   // ADD TOKEN FUNCTIONS
-  const openAddTokenModal = (uid: string) => {
-    setUidToAddTokenToAddress(uid);
+  const openAddAssetModal = (uid: string) => {
+    setUidForAddingAsset(uid);
     setTokenModalOpen(true);
   };
 
@@ -159,6 +160,78 @@ const AddTokens = () => {
       navigate("/dashboard/transaction/add-address");
     }
   };
+  const validateTransferDetails = (_transferData: TransferStateType[]) => {
+    const assetTypeArray: any = [];
+
+    _transferData.map((transaction: TransferStateType) => {
+      if (transaction.assetType === "nft") {
+        assetTypeArray.push("nft");
+      } else if (transaction.assetType === "token") {
+        assetTypeArray.push("token");
+      }
+
+      return null;
+    });
+
+    const uniqueAssetTypes = Array.from(new Set(assetTypeArray));
+
+    if (
+      uniqueAssetTypes.includes("nft") &&
+      uniqueAssetTypes.includes("token")
+    ) {
+      // Check if every transaction of asset type nft has address and id
+      const nftValid = _transferData.every(
+        (transaction) =>
+          transaction.assetType === "nft" &&
+          transaction.nft &&
+          transaction.nft.address &&
+          transaction.nft.id,
+      );
+
+      const tokenValid = _transferData.every(
+        (transaction) =>
+          transaction.assetType === "token" &&
+          transaction.token &&
+          transaction.token.address &&
+          transaction.token.symbol &&
+          transaction.token.decimal &&
+          transaction.token.balance &&
+          transaction.token.balance > 0 &&
+          transaction.token.amount &&
+          transaction.token.amount > 0 &&
+          transaction.token.amount < transaction.token.balance,
+      );
+
+      return nftValid && tokenValid;
+    }
+
+    if (uniqueAssetTypes.includes("nft")) {
+      return _transferData.every(
+        (transaction) =>
+          transaction.assetType === "nft" &&
+          transaction.nft &&
+          transaction.nft.address &&
+          transaction.nft.id,
+      );
+    }
+
+    if (uniqueAssetTypes.includes("token")) {
+      return _transferData.every(
+        (transaction) =>
+          transaction.assetType === "token" &&
+          transaction.token &&
+          transaction.token.address &&
+          transaction.token.symbol &&
+          transaction.token.decimal &&
+          transaction.token.balance &&
+          transaction.token.balance > 0 &&
+          transaction.token.amount &&
+          transaction.token.amount < transaction.token.balance,
+      );
+    }
+
+    return true; // If no specific asset types found, consider it valid
+  };
 
   const handelProceedButton = () => {
     log(
@@ -166,39 +239,13 @@ const AddTokens = () => {
       transferData,
       "success",
     );
-    if (
-      transferData.length > 0 &&
-      isTokenAddedForAddresses &&
-      isTokenAmountValidForAddresses
-    ) {
+    if (validateTransferDetails(transferData)) {
       navigate("/dashboard/transaction/approve-transactions");
     }
   };
 
-  const validateTransferDetails = () => {
-    const propertyName = "assetType";
-    const property2Name = "token";
-
-    const tokenIsAddedForAll = transferData.every(
-      (address) => !!address[propertyName],
-    );
-
-    const tokenAmountIsGreaterThanZero = transferData.every(
-      (address) =>
-        address[property2Name]?.amount && address[property2Name]?.amount > 0,
-    );
-
-    setIsTokenAddedForAddresses(tokenIsAddedForAll);
-    log(
-      "This is checking for the token address in every block ",
-      tokenIsAddedForAll,
-    );
-    setIsTokenAmountValidForAddresses(tokenAmountIsGreaterThanZero);
-    log("The token amout is greater then zero ", tokenAmountIsGreaterThanZero);
-  };
-
   useEffect(() => {
-    validateTransferDetails();
+    validateTransferDetails(transferData);
   }, [transferData]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
@@ -292,7 +339,7 @@ const AddTokens = () => {
                     <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
                       <div
                         onClick={() => {
-                          openAddTokenModal(transaction.uid);
+                          openAddAssetModal(transaction.uid);
                         }}
                         className="flex justify-center items-center gap-2"
                       >
@@ -388,7 +435,7 @@ const AddTokens = () => {
                     <div className="self-center  bg-gray-900 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
                       <button
                         onClick={() => {
-                          openAddTokenModal(transaction.uid);
+                          openAddAssetModal(transaction.uid);
                         }}
                         className="font-semibold tracking-widest "
                       >
@@ -401,7 +448,7 @@ const AddTokens = () => {
                 <AssetSelectionDrawer
                   isOpen={isTokenModalOpen}
                   onClose={() => closeAddTokenModal()}
-                  uid={uidToAddTokenToAddress}
+                  uid={uidForAddingAsset}
                 />
               </div>
             </>
@@ -441,13 +488,15 @@ const AddTokens = () => {
       </div>
       {/* ######################## PROCEED SECTION ######################## */}
       <button
+        disabled={!validateTransferDetails(transferData)}
         onClick={handelProceedButton}
-        disabled={!isTokenAddedForAddresses && isTokenAmountValidForAddresses}
         className={`${
           isTokenAddedForAddresses && isTokenAmountValidForAddresses
             ? "border-white"
             : "text-opacity-50 "
-        } bg-gray-950 border-gray-500 hover:bg-black fixed left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px]  `}
+        } bg-gray-950 border-gray-500 hover:bg-black fixed left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
+          ${!validateTransferDetails(transferData) ? "bg-red-600" : ""}
+        `}
       >
         <h1 className="text-xl font-semibold tracking-wider">Review</h1>
       </button>
