@@ -9,6 +9,7 @@ import search from "../../assets/search.svg";
 import { transferState } from "../../state/TransferState";
 import RemoveModal from "../../components/Modal";
 import { log } from "../../utils/helper";
+import { NFT, TransferStateType } from "../../constants/Types";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -27,7 +28,7 @@ const AddAddresses = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state;
+  const locationState: NFT = location.state;
 
   const openBackModal = () => {
     if (transferData.length > 0) {
@@ -90,20 +91,22 @@ const AddAddresses = () => {
     const uuid = crypto.randomUUID();
 
     if (locationState) {
-      setTransferData((prevAddresses) => [
+      setTransferData((prevAddresses: TransferStateType[]) => [
         ...prevAddresses,
         {
           uid: uuid,
+          name: "",
           address: sendToAddresses || address,
           assetType: "nft",
-          name: "",
-          tokenName: locationState.collectionName,
-          tokenAddress: locationState.tokenAddress,
-          tokenSymbol: locationState.tokenId,
-          amount: 0,
-          tokenDecimal: 0,
-          tokenBalance: 0,
-          tokenLogo: locationState.image_uri,
+
+          nft: {
+            address: locationState.address,
+            collectionName: locationState.collectionName,
+            id: locationState.id,
+            imageUrl: locationState.imageUrl,
+            name: locationState.name,
+            description: locationState.description,
+          },
         },
       ]);
     } else {
@@ -112,15 +115,8 @@ const AddAddresses = () => {
         {
           uid: uuid,
           address: sendToAddresses || address,
-          assetType: "",
           name: "",
-          tokenName: "",
-          tokenAddress: "",
-          tokenSymbol: "",
-          amount: 0,
-          tokenDecimal: 0,
-          tokenBalance: 0,
-          tokenLogo: "",
+          assetType: "",
         },
       ]);
     }

@@ -4,11 +4,11 @@ import { getTokenBalance } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 
 type tokenCardParams = {
-  tokenIcon: string;
-  tokenName: string;
-  tokenSymbol: string;
+  tokenIcon: string | undefined;
+  tokenName: string | undefined;
+  tokenSymbol: string | undefined;
   tokenAddress: string;
-  tokenDecimal: string | number;
+  tokenDecimal: number | undefined;
 
   userAddress: string;
 

@@ -302,13 +302,19 @@ const ApproveTransaction = () => {
                   <div className="flex justify-center items-center gap-2">
                     <img
                       className="h-8 w-8 "
-                      src={transferData.tokenLogo}
+                      src={
+                        transferData.token?.logo || transferData.nft?.imageUrl
+                      }
                       alt="tokenIcon"
                     />
 
                     <div className="flex flex-col items-start ">
-                      <p>{transferData.tokenSymbol}</p>
-                      <p className="text-sm">{transferData.tokenName}</p>
+                      <p>
+                        {transferData.token?.symbol ||
+                          (transferData.nft?.collectionName,
+                          transferData.nft?.id)}
+                      </p>
+                      <p className="text-sm">{transferData.token?.name}</p>
                     </div>
                   </div>
 
@@ -316,7 +322,7 @@ const ApproveTransaction = () => {
                     <input
                       className="bg-transparent  border-black outline-none max-w-[80px] text-right"
                       type="number"
-                      value={transferData.amount}
+                      value={transferData.token?.amount}
                       readOnly
                     />
                     <p className="text-sm ">$0.25</p>

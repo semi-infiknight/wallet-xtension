@@ -9,18 +9,33 @@
  */
 
 // ----- Transfer State ----- //
+
+export type Token = {
+  address: string;
+  decimal: number | undefined;
+  logo: string | undefined;
+  name: string | undefined;
+  symbol: string | undefined;
+  balance?: number | undefined;
+  amount?: number | undefined;
+};
+
+export type NFT = {
+  address: string | undefined;
+  collectionName: string | undefined;
+  id: string | undefined;
+  imageUrl: string | undefined;
+  name: string | undefined;
+  description: string | undefined;
+};
+
 export type TransferStateType = {
   uid: string;
   name: string;
   address: string;
   assetType: string;
-  tokenName: string | undefined;
-  tokenSymbol: string | undefined;
-  tokenAddress: string | undefined;
-  tokenDecimal: number | string;
-  tokenBalance: number | undefined;
-  tokenLogo: string;
-  amount: number;
+  token?: Token;
+  nft?: NFT;
 };
 
 // -----

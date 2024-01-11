@@ -10,14 +10,8 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
+import { Token } from "../../constants/Types";
 
-type Token = {
-  name: string;
-  symbol: string;
-  address: string;
-  decimals: number | string;
-  logoUri: string;
-};
 type tokenDataT = {
   tokenAddress: string;
   tokenSymbol: string;
@@ -64,7 +58,7 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
   };
 
   useEffect(() => {
-    const tokenList = Tokens[chainId] || [];
+    const tokenList = Tokens[chainId];
 
     setTokens(tokenList);
 
@@ -84,11 +78,11 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
           tokens.map((token: Token) => (
             <>
               <TokenCardTransaction
-                tokenIcon={token.logoUri}
+                tokenIcon={token.logo}
                 tokenName={token.name}
                 tokenSymbol={token.symbol}
                 tokenAddress={token.address}
-                tokenDecimal={token.decimals}
+                tokenDecimal={token.decimal}
                 userAddress={SCW || smartAccountAddress}
                 isSelected={false}
                 clickedTokenData={() => null}

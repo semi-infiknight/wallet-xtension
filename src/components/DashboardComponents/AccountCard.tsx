@@ -110,7 +110,14 @@ const AccountCard = () => {
             </div>
 
             <div className="text-center   text-4xl ">
-              {Number(!balance ? 0 : balance).toFixed(5)} {currentCoinName}
+              <>
+                {balance && Number(balance) > 0 ? (
+                  <>{Number(balance).toFixed(5)} </>
+                ) : (
+                  <>{Number(balance)} </>
+                )}
+                {currentCoinName}
+              </>
             </div>
           </div>
 

@@ -47,33 +47,44 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
         return { nftUrl, nftName };
       }
 
-      log("Token ID not found in the collection", null, "error");
+      log("Token ID not found in the collection", _collection, "error");
       return null;
     };
 
-    const tokenName = _collection.collectionName;
-    const { tokenAddress } = _collection;
-    const tokenSymbol = getNameAndImageUrl()?.nftName;
-    const tokenLogo = getNameAndImageUrl()?.nftUrl;
-    const tokenDecimal = _tokenID;
-    const tokenBalance = 0;
+    const { collectionName } = _collection;
+    const address = _collection.tokenAddress;
+    const name = getNameAndImageUrl()?.nftName;
+    const imageUrl = getNameAndImageUrl()?.nftUrl;
+    const id = _tokenID;
 
-    setTransferData((prevData) =>
-      prevData.map((transferDetails) =>
-        transferDetails.uid === uid
-          ? {
-              ...transferDetails,
-              assetType: "nft",
-              tokenName,
-              tokenSymbol,
-              tokenAddress,
-              tokenDecimal,
-              tokenLogo,
-              tokenBalance,
-            }
-          : transferDetails,
-      ),
+    const newTransferData = transferData.map((transferDetail) =>
+      transferDetail.uid === uid
+        ? {
+            ...transferDetail,
+            assetType: "nft",
+            nft: {
+              address,
+              collectionName,
+              id,
+              imageUrl,
+              name,
+              description: "",
+            },
+            token: {
+              address: "",
+              decimal: 0,
+              logo: "",
+              name: "",
+              symbol: "",
+              balance: 0,
+              amount: 0,
+            },
+          }
+        : transferDetail,
     );
+
+    setTransferData(newTransferData);
+
     log("transfer data added sucessfully", transferData, "success");
     onClose();
   };

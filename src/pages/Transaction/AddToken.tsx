@@ -3,7 +3,6 @@ import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash } from "react-feather";
 
-import SearchToken from "../../components/AssetSelectionDrawer";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -14,6 +13,7 @@ import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
 import addMoreAddress from "../../assets/addUser.svg";
+import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -67,8 +67,8 @@ const AddTokens = () => {
     const isAmountValid = transferData.some(
       (transferDetails) =>
         transferDetails.uid === uid &&
-        transferDetails.tokenBalance &&
-        transferDetails.tokenBalance >= _enteredAmount,
+        transferDetails.token?.balance &&
+        transferDetails.token.balance >= _enteredAmount,
     );
 
     if (isAmountValid) {
@@ -105,21 +105,34 @@ const AddTokens = () => {
   };
 
   const handelRemoveToken = () => {
-    setTransferData((prevData) =>
-      prevData.map((transferDetails) =>
-        transferDetails.uid === uidToRemoveToken
-          ? {
-              ...transferDetails,
-              tokenName: "",
-              tokenSymbol: "",
-              tokenAddress: "",
-              tokenBalance: 0,
-              tokenDecimal: 0,
+    const updatedTransferData = transferData.map((transferDetail) =>
+      transferDetail.uid === uidToRemoveToken
+        ? {
+            ...transferDetail,
+            assetType: "",
+            nft: {
+              address: "",
+              collectionName: "",
+              id: "",
+              imageUrl: "",
+              name: "",
+              description: "",
+            },
+            token: {
+              address: "",
+              decimal: 0,
+              logo: "",
+              name: "",
+              symbol: "",
+              balance: 0,
               amount: 0,
-            }
-          : transferDetails,
-      ),
+            },
+          }
+        : transferDetail,
     );
+
+    setTransferData(updatedTransferData);
+
     setIsRemoveTokenModalOpen(false);
   };
 
@@ -163,15 +176,16 @@ const AddTokens = () => {
   };
 
   const validateTransferDetails = () => {
-    const propertyName = "tokenAddress";
-    const property2Name = "amount";
+    const propertyName = "assetType";
+    const property2Name = "token";
 
     const tokenIsAddedForAll = transferData.every(
       (address) => !!address[propertyName],
     );
 
     const tokenAmountIsGreaterThanZero = transferData.every(
-      (address) => address[property2Name] > 0,
+      (address) =>
+        address[property2Name]?.amount && address[property2Name]?.amount > 0,
     );
 
     setIsTokenAddedForAddresses(tokenIsAddedForAll);
@@ -273,8 +287,7 @@ const AddTokens = () => {
                 )}
 
                 {/* TOKEN CARD SECTION */}
-                {transaction.tokenAddress &&
-                (transaction.tokenSymbol || transaction.assetType === "nft") ? (
+                {transaction.assetType ? (
                   <>
                     <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
                       <div
@@ -285,28 +298,34 @@ const AddTokens = () => {
                       >
                         <img
                           className="h-8 w-8 object-scale-down "
-                          src={transaction.tokenLogo}
+                          src={
+                            transaction.assetType === "token"
+                              ? transaction.token?.logo
+                              : transaction.nft?.imageUrl
+                          }
                           alt="tokenIcon"
                         />
 
                         <div className="flex flex-col items-start ">
                           {transaction.assetType === "token" ? (
                             <>
-                              <p>{transaction.tokenSymbol}</p>
-                              <p className="text-sm">{transaction.tokenName}</p>
+                              <p>{transaction.token?.symbol}</p>
+                              <p className="text-sm">
+                                {transaction.token?.name}
+                              </p>
                             </>
                           ) : (
                             <>
                               <p className="tracking-wide">
-                                {transaction.tokenName} #
-                                {transaction.tokenDecimal}
+                                {transaction.nft?.collectionName} #
+                                {transaction.nft?.id}
                               </p>
                               <p className="text-[11px]">
                                 <span className="font-semibold mr-1">
                                   Token Address:
                                 </span>
                                 {getShortDisplayString(
-                                  transaction.tokenAddress,
+                                  transaction.nft?.address,
                                 )}
                               </p>
                             </>
@@ -323,9 +342,9 @@ const AddTokens = () => {
                               min={0}
                               placeholder="0"
                               defaultValue={`${
-                                transaction.amount === 0
+                                transaction.token?.amount === 0
                                   ? ""
-                                  : transaction.amount
+                                  : transaction.token?.amount
                               }`}
                               onChange={(e: any) =>
                                 handelAmountChange(e, transaction.uid)
@@ -347,10 +366,10 @@ const AddTokens = () => {
                       <p className="font-semibold">
                         {transaction.assetType === "token" ? (
                           <>
-                            Balance <span>{transaction.tokenBalance}</span>
+                            Balance <span>{transaction.token?.balance}</span>
                           </>
                         ) : (
-                          <>{transaction.tokenName}</>
+                          <>{transaction.nft?.collectionName}</>
                         )}
                       </p>
                       {/* Make a function to create the data of tokens added from the transferData  */}
@@ -379,9 +398,9 @@ const AddTokens = () => {
                   </>
                 )}
                 {/* MODAL FOR SELECTING THE TOKENS  */}
-                <SearchToken
+                <AssetSelectionDrawer
                   isOpen={isTokenModalOpen}
-                  onClose={closeAddTokenModal}
+                  onClose={() => closeAddTokenModal()}
                   uid={uidToAddTokenToAddress}
                 />
               </div>
