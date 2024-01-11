@@ -1,6 +1,6 @@
-import React, { useState } from "react";
-import Token from "./TabContent/Token";
-import Nft from "./TabContent/Nfts";
+import { useState } from "react";
+import TokenForAssetSelection from "./TabContent/TokenForAssetSelection";
+import NftsForAssetSelection from "./TabContent/NftsForAssetSelection";
 
 type params = {
   uid: string;
@@ -39,8 +39,12 @@ const SelectAssets = ({ uid, onClose }: params) => {
         </div>
       </div>
       <div className="mt-4 w-full">
-        {activeTab === "token" && <Token onClose={onClose} uid={uid} />}
-        {activeTab === "nfts" && <Nft />}
+        {activeTab === "token" && (
+          <TokenForAssetSelection onClose={onClose} uid={uid} />
+        )}
+        {activeTab === "nfts" && (
+          <NftsForAssetSelection onClose={onClose} uid={uid} />
+        )}
       </div>
     </div>
   );

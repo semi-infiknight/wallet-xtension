@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import downArrow from "../assets/angleDown.svg";
 import SingleNftModal from "./SingleNftModal";
 import { CollectionType, CollectionDataType } from "../constants/Types";
@@ -32,9 +32,7 @@ const Collection = ({
   return (
     <div>
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
-        <p>
-          {collectionName} ({nftData.length})
-        </p>
+        <p>{collectionName}</p>
         <img
           src={downArrow}
           className={showDropbox ? "h-6 origin-center rotate-180" : "h-6"}

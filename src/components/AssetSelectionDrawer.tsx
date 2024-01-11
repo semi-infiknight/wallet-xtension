@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Search } from "react-feather";
 import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
+import { log } from "../utils/helper";
 
 type searchTokenPara = {
   isOpen: boolean;
@@ -8,13 +9,14 @@ type searchTokenPara = {
   uid: string;
 };
 
-const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
+const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
   const drawer = useRef(null);
 
   useEffect(() => {
     const closeDrawerOnOutsideClick = (e: any) => {
       if (!(drawer.current as any).contains(e.target)) {
         onClose();
+        log("this means it is outside drawer", drawer, "error");
       }
     };
 
@@ -57,9 +59,9 @@ const SearchToken = ({ isOpen, onClose, uid }: searchTokenPara) => {
       </div>
 
       {/* Tabs for token and nft selection  */}
-      <SelectAsset onClose={onClose} uid={uid} />
+      <SelectAsset onClose={() => onClose} uid={uid} />
     </div>
   );
 };
 
-export default SearchToken;
+export default AssetSelectionDrawer;

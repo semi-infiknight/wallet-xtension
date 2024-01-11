@@ -1,12 +1,21 @@
 import localforage from "localforage";
 import { useEffect, useState } from "react";
+import { useRecoilState } from "recoil";
 import { useConfig } from "../../../../context/ConfigProvider";
+
+import { transferState } from "../../../../state/TransferState";
 import Collection from "../../../Collection";
 import { log } from "../../../../utils/helper";
 
-const Nfts = () => {
+type params = {
+  uid: string;
+  onClose: () => any;
+};
+
+const NftsForAssetSelection = ({ uid, onClose }: params) => {
   const [nftData, setNftData] = useState<any>(null);
   const { smartAccountAddress, chainId } = useConfig();
+  const [transferData, setTransferData] = useRecoilState(transferState);
 
   const getNftDataFromIndexedDB = async () => {
     try {
@@ -25,11 +34,48 @@ const Nfts = () => {
     }
   };
 
-  /// Set the transfer state in this function
+  const addNFT = (_collection: any, _tokenID: any) => {
+    const getNameAndImageUrl = () => {
+      const selectedNFT = _collection.nfts.find(
+        (nft: any) => nft.tokenId === _tokenID,
+      );
 
-  const addNFT = (_nftData: any, _tokenID: any) => {
-    log("This is addNFT function ", nftData);
-    log("TokenId in addNFT", _tokenID);
+      if (selectedNFT) {
+        const nftUrl = selectedNFT.nftLink;
+        const { nftName } = selectedNFT;
+
+        return { nftUrl, nftName };
+      }
+
+      log("Token ID not found in the collection", null, "error");
+      return null;
+    };
+
+    const tokenName = _collection.collectionName;
+    const { tokenAddress } = _collection;
+    const tokenSymbol = getNameAndImageUrl()?.nftName;
+    const tokenLogo = getNameAndImageUrl()?.nftUrl;
+    const tokenDecimal = _tokenID;
+    const tokenBalance = 0;
+
+    setTransferData((prevData) =>
+      prevData.map((transferDetails) =>
+        transferDetails.uid === uid
+          ? {
+              ...transferDetails,
+              assetType: "nft",
+              tokenName,
+              tokenSymbol,
+              tokenAddress,
+              tokenDecimal,
+              tokenLogo,
+              tokenBalance,
+            }
+          : transferDetails,
+      ),
+    );
+    log("transfer data added sucessfully", transferData, "success");
+    onClose();
   };
 
   useEffect(() => {
@@ -44,7 +90,7 @@ const Nfts = () => {
             <>
               <div key={index}>
                 <Collection
-                  collectionName={collection.name}
+                  collectionName={collection.collectionName}
                   tokenAddress={collection.tokenAddress}
                   nftData={collection.nfts}
                   canOpenNFTDetailsPage={false}
@@ -61,4 +107,4 @@ const Nfts = () => {
   );
 };
 
-export default Nfts;
+export default NftsForAssetSelection;

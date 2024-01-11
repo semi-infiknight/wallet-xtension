@@ -33,7 +33,7 @@ type params = {
   onClose: () => any;
 };
 
-const Token = ({ uid, onClose }: params) => {
+const TokenForAssetSelection = ({ uid, onClose }: params) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [transferData, setTransferData] = useRecoilState(transferState);
 
@@ -77,6 +77,7 @@ const Token = ({ uid, onClose }: params) => {
           : transferDetails,
       ),
     );
+    log("transfer data added sucessfully", transferData, "success");
     setTokenIsSelected(false);
     onClose();
   };
@@ -143,4 +144,4 @@ const Token = ({ uid, onClose }: params) => {
   );
 };
 
-export default Token;
+export default TokenForAssetSelection;

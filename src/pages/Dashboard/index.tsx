@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSetRecoilState } from "recoil";
 import { getItemFromStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 
@@ -6,9 +7,11 @@ import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import Tabs from "../../components/DashboardComponents/Tabs/DashboardTabs/Tabs";
+import { transferState } from "../../state/TransferState";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
+  const setTransferData = useSetRecoilState(transferState);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -44,6 +47,10 @@ function Dashboard() {
 
     if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
+
+  useEffect(() => {
+    setTransferData([]);
+  }, []);
 
   return (
     <>
