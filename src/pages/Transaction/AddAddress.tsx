@@ -156,6 +156,30 @@ const AddAddresses = () => {
     handleCardClick(null);
   };
 
+  const uniqueAddresses = Array.from(
+    new Set(transferData.map((data) => data.address)),
+  );
+
+  const generateUniqueAddressCards = () =>
+    uniqueAddresses.map((address, index) => (
+      <AddressesCard
+        key={index}
+        name=""
+        addresses={address}
+        isSelected={selectedCardIndex === index}
+        getClickedAddress={receivedAddress}
+        onClick={() => {
+          handleCardClick(index);
+          setIsCardSelected(true);
+          if (isEthereumAddress(address)) {
+            setSendToAddresses(address);
+          }
+
+          handleProceed(address);
+        }}
+      />
+    ));
+
   useEffect(() => {
     setIsValid(isEthereumAddress(enteredAddresses));
     setIsValid(isEthereumAddress(cardAddress));
@@ -211,27 +235,14 @@ const AddAddresses = () => {
         <>
           {transferData.length > 0 && (
             <div>
-              <p className=" text-xl text-center font-semibold text-gray-500">
-                Add Addresses
-              </p>
-              {transferData.map((address, index) => (
-                <AddressesCard
-                  key={index}
-                  name={address.name}
-                  addresses={address.address}
-                  isSelected={selectedCardIndex === index}
-                  getClickedAddress={receivedAddress}
-                  onClick={() => {
-                    handleCardClick(index);
-                    setIsCardSelected(true);
-                    if (isEthereumAddress(address.address)) {
-                      setSendToAddresses(address.address);
-                    }
-
-                    handleProceed(address.address);
-                  }}
-                />
-              ))}
+              {transferData.length > 0 && (
+                <div>
+                  <p className="text-xl text-center font-semibold text-gray-500">
+                    Add Addresses
+                  </p>
+                  {generateUniqueAddressCards()}
+                </div>
+              )}
             </div>
           )}
         </>
