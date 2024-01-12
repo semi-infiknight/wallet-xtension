@@ -215,7 +215,7 @@ const AddTokens = () => {
           transaction.token.amount < transaction.token.balance,
       );
 
-      return nftValid && tokenValid;
+      return !(nftValid && tokenValid);
     }
 
     if (uniqueAssetTypes.includes("nft")) {

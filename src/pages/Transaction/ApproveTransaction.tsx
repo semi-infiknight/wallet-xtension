@@ -284,49 +284,63 @@ const ApproveTransaction = () => {
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transferData) => (
+            {transferDataList.map((transaction) => (
               <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
                       className="h-7 border rounded-lg my-auto"
-                      src={generateAddressIcon(transferData.address)}
+                      src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
                     <p className="font-medium">
-                      {getShortDisplayString(transferData.address)}
+                      {getShortDisplayString(transaction.address)}
                     </p>
                   </div>
                 </div>
                 <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
                   <div className="flex justify-center items-center gap-2">
                     <img
-                      className="h-8 w-8 "
-                      src={
-                        transferData.token?.logo || transferData.nft?.imageUrl
-                      }
+                      className="h-8 w-8 object-scale-down "
+                      src={transaction.token?.logo || transaction.nft?.imageUrl}
                       alt="tokenIcon"
                     />
 
                     <div className="flex flex-col items-start ">
-                      <p>
-                        {transferData.token?.symbol ||
-                          (transferData.nft?.collectionName,
-                          transferData.nft?.id)}
-                      </p>
-                      <p className="text-sm">{transferData.token?.name}</p>
+                      {transaction.assetType === "token" ? (
+                        <>
+                          <p>{transaction.token?.symbol}</p>
+                          <p className="text-sm">{transaction.token?.name}</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="tracking-wide">
+                            {transaction.nft?.collectionName} #
+                            {transaction.nft?.id}
+                          </p>
+                          <p className="text-[11px]">
+                            <span className="font-semibold mr-1">
+                              Token Address:
+                            </span>
+                            {getShortDisplayString(transaction.nft?.address)}
+                          </p>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end ">
-                    <input
-                      className="bg-transparent  border-black outline-none max-w-[80px] text-right"
-                      type="number"
-                      value={transferData.token?.amount}
-                      readOnly
-                    />
-                    <p className="text-sm ">$0.25</p>
-                  </div>
+                  {transaction.assetType === "token" ? (
+                    <>
+                      <div className="flex flex-col items-end ">
+                        <p className=" bg-transparent  border-black outline-none max-w-[80px] text-right">
+                          {transaction.token?.amount}
+                        </p>
+                        <p className="text-sm ">$0.25</p>
+                      </div>
+                    </>
+                  ) : (
+                    <></>
+                  )}
                 </div>
               </div>
             ))}
