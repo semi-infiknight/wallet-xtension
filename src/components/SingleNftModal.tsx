@@ -1,8 +1,7 @@
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import copy from "../assets/copy-blue.svg";
 import close from "../assets/NftDiscoveryPage/close.svg";
-import { getShortDisplayString, log } from "../utils/helper";
+import { copyToClipboard, getShortDisplayString } from "../utils/helper";
 import { SingleNftModalType } from "../constants/Types";
 
 const SingleNftModal = ({
@@ -15,15 +14,6 @@ const SingleNftModal = ({
   onClose,
 }: SingleNftModalType) => {
   const navigate = useNavigate();
-
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(tokenAddress || "");
-      toast.success("Text Copied To clipboard");
-    } catch (error) {
-      log("Copy failed due to: ", error, "error");
-    }
-  };
 
   const transferNFTDataAndNavigate = () => {
     const nftData = {
@@ -66,7 +56,11 @@ const SingleNftModal = ({
             <p className="text-ellipsis overflow-hidden whitespace-nowrap ">
               {getShortDisplayString(tokenAddress)}
             </p>
-            <img src={copy} onClick={copyToClipboard} className="h-6 " />
+            <img
+              src={copy}
+              onClick={() => copyToClipboard(tokenAddress || "")}
+              className="h-6 "
+            />
           </div>
         </div>
       </div>

@@ -1,23 +1,13 @@
-import toast from "react-hot-toast";
 import QRCode from "react-qr-code";
 import { ArrowLeft } from "react-feather";
 
 import { useNavigate } from "react-router";
 import copy from "../../../assets/copy&paste.png";
-import { getItemFromStorage, log } from "../../../utils/helper";
+import { getItemFromStorage, copyToClipboard } from "../../../utils/helper";
 
 const Receive = () => {
   const navigate = useNavigate();
   const walletAddress = getItemFromStorage("smartAccount");
-
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(walletAddress);
-      toast.success("Text Copied To clipboard");
-    } catch (error) {
-      log("Copy failed due to: ", error, "error");
-    }
-  };
 
   return (
     <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
@@ -41,7 +31,7 @@ const Receive = () => {
 
           <button className="w-[10%] flex justify-center  ">
             <img
-              onClick={() => copyToClipboard()}
+              onClick={() => copyToClipboard(walletAddress)}
               className="h-6"
               src={copy}
               alt="copyWalletAddresses"

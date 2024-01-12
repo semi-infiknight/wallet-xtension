@@ -138,7 +138,7 @@ const Nfts = () => {
       for (let i = 0; i < response?.raw?.result?.length; i++) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          const tokenUri = await fetch(response.raw.result[i].tokenUri);
+          const tokenUri = await fetch(response.raw.result[i].token_uri);
           // eslint-disable-next-line no-await-in-loop
           const dataFromTokenUri = await tokenUri.json();
           const existingNftIndex = nftSrcArray.findIndex(
@@ -223,7 +223,7 @@ const Nfts = () => {
           ) : (
             <>
               {nftSource.length <= 0 && (
-                <p className="mb-4 mt-8 text-center px-2">
+                <p className="mb-4 mt-8 text-center px-2 text-slate-500 text-[17px]">
                   Oops,It seem you don't have nft. You can also import it{" "}
                 </p>
               )}
