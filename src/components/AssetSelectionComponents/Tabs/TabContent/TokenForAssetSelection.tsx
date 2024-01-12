@@ -32,8 +32,8 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<
     TokenDataT[]
   >([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();
-  const [tokenIsSelected, setTokenIsSelected] = useState<boolean>(false);
 
   const addToken = (token: Token, _balance: any) => {
     log("This is add token function ", token, "error");
@@ -57,7 +57,6 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
 
     setTransferData(newTransferData);
     log("transfer data added successfully", newTransferData, "success");
-    setTokenIsSelected(false);
     onClose();
   };
 

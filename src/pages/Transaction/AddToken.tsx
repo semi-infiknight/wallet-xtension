@@ -29,8 +29,10 @@ const AddTokens = () => {
   const [isRemoveAddressModalOpen, setIsRemoveAddressModalOpen] =
     useState(false);
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isTokenAddedForAddresses, setIsTokenAddedForAddresses] =
     useState(false);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isTokenAmountValidForAddresses, setIsTokenAmountValidForAddresses] =
     useState<boolean>(false);
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
@@ -52,8 +54,8 @@ const AddTokens = () => {
     setTokenModalOpen(true);
   };
 
-  const closeAddTokenModal = () => {
-    setTokenModalOpen(false);
+  const closeAddTokenModal = (uid: string) => {
+    if (uid === uidForAddingAsset) setTokenModalOpen(false);
   };
 
   // Adding Amount
@@ -294,7 +296,7 @@ const AddTokens = () => {
         {/* CardSection  */}
         <div className="overflow-y-scroll max-h-[450px]  mt-2">
           {transferData.map((transaction) => (
-            <>
+            <div key={transaction.uid}>
               <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
                 <div className=" flex  justify-between   bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
@@ -446,12 +448,14 @@ const AddTokens = () => {
                 )}
                 {/* MODAL FOR SELECTING THE TOKENS  */}
                 <AssetSelectionDrawer
-                  isOpen={isTokenModalOpen}
-                  onClose={() => closeAddTokenModal()}
-                  uid={uidForAddingAsset}
+                  isOpen={
+                    isTokenModalOpen && uidForAddingAsset === transaction.uid
+                  }
+                  onClose={closeAddTokenModal}
+                  uid={transaction.uid}
                 />
               </div>
-            </>
+            </div>
           ))}
           {/* Add more addresses  */}
           <div className="flex justify-center item-center mt-10 pb-28  ">

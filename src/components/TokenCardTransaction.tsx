@@ -22,6 +22,7 @@ const TokenCardTransaction = ({
   tokenName,
   tokenSymbol,
   tokenAddress,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   tokenDecimal,
   userAddress,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
