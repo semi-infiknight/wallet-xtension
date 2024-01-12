@@ -243,7 +243,7 @@ const AddTokens = () => {
       );
     }
 
-    return true; // If no specific asset types found, consider it valid
+    return false;
   };
 
   const handelProceedButton = () => {
@@ -252,7 +252,7 @@ const AddTokens = () => {
       transferData,
       "success",
     );
-    if (validateTransferDetails(transferData)) {
+    if (validateTransferDetails(transferData) && transferData.length > 0) {
       navigate("/dashboard/transaction/approve-transactions");
     }
   };
@@ -506,11 +506,10 @@ const AddTokens = () => {
         disabled={!validateTransferDetails(transferData)}
         onClick={handelProceedButton}
         className={`${
-          isTokenAddedForAddresses && isTokenAmountValidForAddresses
+          validateTransferDetails(transferData)
             ? "border-white"
             : "text-opacity-50 "
         } bg-gray-950 border-gray-500 hover:bg-black fixed left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
-          ${!validateTransferDetails(transferData) ? "bg-red-600" : ""}
         `}
       >
         <h1 className="text-xl font-semibold tracking-wider">Review</h1>
