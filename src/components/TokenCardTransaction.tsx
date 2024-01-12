@@ -7,7 +7,7 @@ type tokenCardParams = {
   tokenIcon: string | undefined;
   tokenName: string | undefined;
   tokenSymbol: string | undefined;
-  tokenAddress: string;
+  tokenAddress: string | undefined;
   tokenDecimal: number | undefined;
 
   userAddress: string;
@@ -36,7 +36,7 @@ const TokenCardTransaction = ({
 
   useEffect(() => {
     async function getBalance() {
-      if (provider) {
+      if (provider && tokenAddress) {
         const tokenBalance = await getTokenBalance(
           tokenAddress,
           provider,

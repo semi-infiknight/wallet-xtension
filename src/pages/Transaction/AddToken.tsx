@@ -42,7 +42,7 @@ const AddTokens = () => {
 
   const [uidToRemoveToken, setUidToRemoveToken] = useState<string>("");
 
-  const [enteredAmount, setEnteredAmount] = useState<any>();
+  const [enteredAmount, setEnteredAmount] = useState<number>();
   const [isEnteredAmountValid, setIsEnteredAmountValid] = useState({
     valid: false,
     uid: "",
@@ -65,7 +65,7 @@ const AddTokens = () => {
       valid: true,
       uid,
     });
-    const _enteredAmount = e.target.value;
+    const _enteredAmount = parseFloat(e.target.value);
 
     const isAmountValid = transferData.some(
       (transferDetails) =>
@@ -75,7 +75,7 @@ const AddTokens = () => {
     );
 
     if (isAmountValid) {
-      setEnteredAmount(enteredAmount);
+      setEnteredAmount(_enteredAmount);
     } else {
       setIsEnteredAmountValid({
         valid: false,
@@ -85,16 +85,27 @@ const AddTokens = () => {
   };
 
   const updateAmount = (uid: string) => {
-    setTransferData((prevData) =>
-      prevData.map((transferDetails) =>
-        transferDetails.uid === uid
+    const updatedAmount = transferData.map(
+      (transferDetail: TransferStateType) =>
+        transferDetail.uid === uid
           ? {
-              ...transferDetails,
-              amount: enteredAmount,
+              ...transferDetail,
+              assetType: "token",
+              token: {
+                amount: enteredAmount,
+
+                address: transferDetail.token?.address,
+                decimal: transferDetail.token?.decimal,
+                logo: transferDetail.token?.logo,
+                name: transferDetail.token?.name,
+                symbol: transferDetail.token?.symbol,
+                balance: transferDetail.token?.balance,
+              },
             }
-          : transferDetails,
-      ),
+          : transferDetail,
     );
+
+    setTransferData(updatedAmount);
   };
 
   //  REMOVE TOKEN FUNCIOTNS

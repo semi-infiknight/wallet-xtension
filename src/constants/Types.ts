@@ -11,7 +11,7 @@
 // ----- Transfer State ----- //
 
 export type Token = {
-  address: string;
+  address: string | undefined;
   decimal: number | undefined;
   logo: string | undefined;
   name: string | undefined;

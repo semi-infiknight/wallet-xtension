@@ -343,8 +343,8 @@ const ApproveTransaction = () => {
             }  w-full flex flex-col justify-center items-center transition duration-700  transform`}
           >
             <div className="flex items-center justify-between w-[85%] pr-1 text-white text-base  ">
-              <p className=" font-sans font-semibold tracking-wide ">
-                Go Gas Less
+              <p className="text-[16px] font-sans font-semibold tracking-wide ">
+                Watch Ads and go gasless
               </p>
               <Switch value={switchValue} onChange={toggleSwitch} />
             </div>
