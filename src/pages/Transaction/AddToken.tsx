@@ -273,7 +273,7 @@ const AddTokens = () => {
             >
               <ArrowLeft className="h-11 w-6 mx-3" />
             </button>
-            <h1 className="text-xl font-semibold mx-auto">Add Tokens</h1>
+            <h1 className="text-xl font-semibold mx-auto">Add Assets</h1>
           </div>
         </header>
 

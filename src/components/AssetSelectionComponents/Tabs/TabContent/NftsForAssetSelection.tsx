@@ -1,6 +1,7 @@
 import localforage from "localforage";
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
+import toast from "react-hot-toast";
 import { useConfig } from "../../../../context/ConfigProvider";
 
 import { transferState } from "../../../../state/TransferState";
@@ -57,35 +58,50 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
     const imageUrl = getNameAndImageUrl()?.nftUrl;
     const id = _tokenID;
 
-    const newTransferData = transferData.map((transferDetail) =>
-      transferDetail.uid === uid
-        ? {
-            ...transferDetail,
-            assetType: "nft",
-            nft: {
-              address,
-              collectionName,
-              id,
-              imageUrl,
-              name,
-              description: "",
-            },
-            token: {
-              address: "",
-              decimal: 0,
-              logo: "",
-              name: "",
-              symbol: "",
-              balance: 0,
-              amount: 0,
-            },
-          }
-        : transferDetail,
+    const isNFTDetailsExist = transferData.some(
+      (transferDetail) =>
+        transferDetail.assetType === "nft" &&
+        transferDetail.nft?.address &&
+        transferDetail.nft.address === address &&
+        transferDetail.nft.id === id,
     );
 
-    setTransferData(newTransferData);
+    if (!isNFTDetailsExist) {
+      const newTransferData = transferData.map((transferDetail) =>
+        transferDetail.uid === uid
+          ? {
+              ...transferDetail,
+              assetType: "nft",
+              nft: {
+                address,
+                collectionName,
+                id,
+                imageUrl,
+                name,
+                description: "",
+              },
+              token: {
+                address: "",
+                decimal: 0,
+                logo: "",
+                name: "",
+                symbol: "",
+                balance: 0,
+                amount: 0,
+              },
+            }
+          : transferDetail,
+      );
 
-    log("transfer data added sucessfully", transferData, "success");
+      setTransferData(newTransferData);
+      log("transfer data added successfully", newTransferData, "success");
+    } else {
+      log("NFT details already exist in transferData", uid, "warning");
+      toast.error(
+        ` You have already added the ${collectionName} #${id} in the transaction. `,
+      );
+    }
+
     onClose();
   };
 
