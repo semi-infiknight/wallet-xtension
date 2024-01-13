@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { BeatLoader } from "react-spinners";
 import { useRecoilState } from "recoil";
 import gasState from "../state/GasState";

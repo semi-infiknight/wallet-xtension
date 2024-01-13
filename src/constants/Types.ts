@@ -8,32 +8,34 @@
  * 5. Start and end type of a file with // -----
  */
 
+import { ASSET_TYPE } from "./Enums";
+
 // ----- Transfer State ----- //
 
 export type Token = {
-  address: string | undefined;
-  decimal: number | undefined;
-  logo: string | undefined;
-  name: string | undefined;
-  symbol: string | undefined;
-  balance?: number | undefined;
-  amount?: number | undefined;
+  address?: string;
+  decimal?: number;
+  logo?: string;
+  name?: string;
+  symbol?: string;
+  balance?: number;
+  amount?: number;
 };
 
 export type NFT = {
-  address: string | undefined;
-  collectionName: string | undefined;
-  id: string | undefined;
-  imageUrl: string | undefined;
-  name: string | undefined;
-  description: string | undefined;
+  address: string;
+  collectionName: string;
+  id: string;
+  imageUrl: string;
+  name: string;
+  description: string;
 };
 
 export type TransferStateType = {
   uid: string;
-  name: string;
+  name?: string;
   address: string;
-  assetType: string;
+  assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
   token?: Token;
   nft?: NFT;
 };

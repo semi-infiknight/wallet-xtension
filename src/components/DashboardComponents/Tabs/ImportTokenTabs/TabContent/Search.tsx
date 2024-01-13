@@ -1,5 +1,3 @@
-import React from "react";
-
 const Search = () => (
   <div className="py-4">
     <div className="relative mt-12">

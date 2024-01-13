@@ -15,6 +15,7 @@ import { transferState } from "../../state/TransferState";
 import addMoreAddress from "../../assets/addUser.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import { TransferStateType } from "../../constants/Types";
+import { ASSET_TYPE } from "../../constants/Enums";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -90,7 +91,7 @@ const AddTokens = () => {
         transferDetail.uid === uid
           ? {
               ...transferDetail,
-              assetType: "token",
+              assetType: ASSET_TYPE.TOKEN,
               token: {
                 amount: enteredAmount,
 
@@ -119,31 +120,15 @@ const AddTokens = () => {
   };
 
   const handelRemoveToken = () => {
-    const updatedTransferData = transferData.map((transferDetail) =>
-      transferDetail.uid === uidToRemoveToken
-        ? {
-            ...transferDetail,
-            assetType: "",
-            nft: {
-              address: "",
-              collectionName: "",
-              id: "",
-              imageUrl: "",
-              name: "",
-              description: "",
-            },
-            token: {
-              address: "",
-              decimal: 0,
-              logo: "",
-              name: "",
-              symbol: "",
-              balance: 0,
-              amount: 0,
-            },
-          }
-        : transferDetail,
-    );
+    const updatedTransferData = transferData.map((transferDetail) => {
+      if (transferDetail.uid === uidToRemoveToken) {
+        delete transferDetail.assetType;
+        delete transferDetail.nft;
+        delete transferDetail.token;
+      }
+
+      return transferDetail;
+    });
 
     setTransferData(updatedTransferData);
 
@@ -180,21 +165,21 @@ const AddTokens = () => {
     );
 
     if (
-      uniqueAssetTypes.includes("nft") &&
-      uniqueAssetTypes.includes("token")
+      uniqueAssetTypes.includes(ASSET_TYPE.NFT) &&
+      uniqueAssetTypes.includes(ASSET_TYPE.TOKEN)
     ) {
       const checkValid: boolean[] = [];
 
       _transferData.forEach((transaction) => {
         if (
-          transaction.assetType === "nft" &&
+          transaction.assetType === ASSET_TYPE.NFT &&
           transaction.nft &&
           transaction.nft.address &&
           transaction.nft.id
         ) {
           checkValid.push(true);
         } else if (
-          transaction.assetType === "token" &&
+          transaction.assetType === ASSET_TYPE.TOKEN &&
           transaction.token &&
           transaction.token.address &&
           transaction.token.symbol &&
@@ -214,20 +199,20 @@ const AddTokens = () => {
       return !checkValid.filter((x) => x === false).length;
     }
 
-    if (uniqueAssetTypes.includes("nft")) {
+    if (uniqueAssetTypes.includes(ASSET_TYPE.NFT)) {
       return _transferData.every(
         (transaction) =>
-          transaction.assetType === "nft" &&
+          transaction.assetType === ASSET_TYPE.NFT &&
           transaction.nft &&
           transaction.nft.address &&
           transaction.nft.id,
       );
     }
 
-    if (uniqueAssetTypes.includes("token")) {
+    if (uniqueAssetTypes.includes(ASSET_TYPE.TOKEN)) {
       return _transferData.every(
         (transaction) =>
-          transaction.assetType === "token" &&
+          transaction.assetType === ASSET_TYPE.TOKEN &&
           transaction.token &&
           transaction.token.address &&
           transaction.token.symbol &&
@@ -332,7 +317,7 @@ const AddTokens = () => {
 
                 {isEnteredAmountValid.valid === false &&
                 isEnteredAmountValid.uid === transaction.uid &&
-                transaction.assetType === "token" ? (
+                transaction.assetType === ASSET_TYPE.TOKEN ? (
                   <div>
                     <h1 className="font-semibold text-sm text-red-500 px-2 tracking-wide  text-center">
                       Amount exceeds available balance. Please adjust.
@@ -355,7 +340,7 @@ const AddTokens = () => {
                         <img
                           className="h-8 w-8 object-scale-down "
                           src={
-                            transaction.assetType === "token"
+                            transaction.assetType === ASSET_TYPE.TOKEN
                               ? transaction.token?.logo
                               : transaction.nft?.imageUrl
                           }
@@ -363,7 +348,7 @@ const AddTokens = () => {
                         />
 
                         <div className="flex flex-col items-start ">
-                          {transaction.assetType === "token" ? (
+                          {transaction.assetType === ASSET_TYPE.TOKEN ? (
                             <>
                               <p>{transaction.token?.symbol}</p>
                               <p className="text-sm">
@@ -389,7 +374,7 @@ const AddTokens = () => {
                         </div>
                       </div>
 
-                      {transaction.assetType === "token" ? (
+                      {transaction.assetType === ASSET_TYPE.TOKEN ? (
                         <>
                           <div className="flex flex-col items-end ">
                             <input
@@ -420,7 +405,7 @@ const AddTokens = () => {
                     {/* balance and remove token  */}
                     <div className="flex justify-between px-2 text-sm ">
                       <p className="font-semibold">
-                        {transaction.assetType === "token" ? (
+                        {transaction.assetType === ASSET_TYPE.TOKEN ? (
                           <>
                             Balance <span>{transaction.token?.balance}</span>
                           </>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import downArrow from "../assets/angleDown.svg";
 import SingleNftModal from "./SingleNftModal";
 import { CollectionType, CollectionDataType } from "../constants/Types";

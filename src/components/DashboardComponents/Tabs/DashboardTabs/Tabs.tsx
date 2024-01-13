@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Nfts from "../DashboardTabs/TabContent/Nfts";
 import Activity from "../DashboardTabs/TabContent/Activity";
 import Tokens from "../DashboardTabs/TabContent/Tokens";

@@ -24,6 +24,7 @@ import TransactionModal from "../../components/TransactionModal";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
+import { ASSET_TYPE } from "../../constants/Enums";
 
 type selectedTokenForGasType = {
   icon: string;
@@ -307,7 +308,7 @@ const ApproveTransaction = () => {
                     />
 
                     <div className="flex flex-col items-start ">
-                      {transaction.assetType === "token" ? (
+                      {transaction.assetType === ASSET_TYPE.TOKEN ? (
                         <>
                           <p>{transaction.token?.symbol}</p>
                           <p className="text-sm">{transaction.token?.name}</p>
@@ -329,7 +330,7 @@ const ApproveTransaction = () => {
                     </div>
                   </div>
 
-                  {transaction.assetType === "token" ? (
+                  {transaction.assetType === ASSET_TYPE.TOKEN ? (
                     <>
                       <div className="flex flex-col items-end ">
                         <p className=" bg-transparent  border-black outline-none max-w-[80px] text-right">

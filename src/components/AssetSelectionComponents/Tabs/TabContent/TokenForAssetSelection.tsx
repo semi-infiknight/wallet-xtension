@@ -11,6 +11,7 @@ import {
 } from "../../../../utils/helper";
 import { transferState } from "../../../../state/TransferState";
 import { Token } from "../../../../constants/Types";
+import { ASSET_TYPE } from "../../../../constants/Enums";
 
 type TokenDataT = {
   tokenAddress: string;
@@ -41,7 +42,7 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
       transferDetail.uid === uid
         ? {
             ...transferDetail,
-            assetType: "token",
+            assetType: ASSET_TYPE.TOKEN,
             token: {
               address: token.address,
               decimal: token.decimal,

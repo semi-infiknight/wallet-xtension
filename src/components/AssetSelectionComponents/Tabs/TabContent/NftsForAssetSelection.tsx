@@ -7,6 +7,7 @@ import { useConfig } from "../../../../context/ConfigProvider";
 import { transferState } from "../../../../state/TransferState";
 import Collection from "../../../Collection";
 import { log } from "../../../../utils/helper";
+import { ASSET_TYPE } from "../../../../constants/Enums";
 
 type params = {
   uid: string;
@@ -60,7 +61,7 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
 
     const isNFTDetailsExist = transferData.some(
       (transferDetail) =>
-        transferDetail.assetType === "nft" &&
+        transferDetail.assetType === ASSET_TYPE.NFT &&
         transferDetail.nft?.address &&
         transferDetail.nft.address === address &&
         transferDetail.nft.id === id,
@@ -71,7 +72,7 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
         transferDetail.uid === uid
           ? {
               ...transferDetail,
-              assetType: "nft",
+              assetType: ASSET_TYPE.NFT,
               nft: {
                 address,
                 collectionName,

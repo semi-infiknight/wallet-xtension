@@ -1,5 +1,3 @@
-import React from "react";
-
 const Collectables = () => (
   <div className="flex h-full items-center justify-center py-4">
     <div className="relative mt-12">

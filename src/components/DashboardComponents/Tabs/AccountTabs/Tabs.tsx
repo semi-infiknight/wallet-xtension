@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import GeneralWallets from "./TabContent/GeneralWallets";
 import SmartWallets from "./TabContent/SmartWallets";
 

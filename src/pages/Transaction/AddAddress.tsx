@@ -10,6 +10,7 @@ import { transferState } from "../../state/TransferState";
 import RemoveModal from "../../components/Modal";
 import { log } from "../../utils/helper";
 import { NFT, TransferStateType } from "../../constants/Types";
+import { ASSET_TYPE } from "../../constants/Enums";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -97,7 +98,7 @@ const AddAddresses = () => {
           uid: uuid,
           name: "",
           address: sendToAddresses || address,
-          assetType: "nft",
+          assetType: ASSET_TYPE.NFT,
 
           nft: {
             address: locationState.address,
@@ -115,8 +116,6 @@ const AddAddresses = () => {
         {
           uid: uuid,
           address: sendToAddresses || address,
-          name: "",
-          assetType: "",
         },
       ]);
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import localforage from "localforage";
 import { Plus } from "react-feather";
 import TokenCardTransaction from "../TokenCardTransaction";
