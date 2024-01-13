@@ -2,34 +2,11 @@ import { useState, useEffect } from "react";
 import Moralis from "moralis";
 import localforage from "localforage";
 import { useConfig } from "../../../../../context/ConfigProvider";
-import TransactionHistory from "./TransactionHistory";
+import TransactionHistory from "../../../TransactionHistory";
 import { log } from "../../../../../utils/helper";
 import Loader from "../../../../common/Loader";
-
-type TransactionData = {
-  date: string;
-  transaction_id: string;
-  from_address: string;
-  to_address: string;
-  nonce: string;
-  amount: string;
-  gas_limit: string;
-  gas_price: string;
-  label: string;
-  status: string;
-};
-
-type TransactionsByDate = {
-  [date: string]: TransactionData[];
-};
-
-type TransactionsByChainId = {
-  [chainId: string]: TransactionsByDate;
-};
-
-type AllPreviousTransactions = {
-  [address: string]: TransactionsByChainId;
-};
+import supportedChains from "../../../../../constants/chains";
+import { AllPreviousTransactions } from "../../../../../constants/Types";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -73,6 +50,10 @@ const Activity = () => {
         Object.keys(previousTransactions[smartAccountAddress][chainId])[0] ||
         "";
 
+      const explorerUrl: string =
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl ?? "";
+
       const response =
         await Moralis.EvmApi.transaction.getWalletTransactionsVerbose({
           chain: chainId,
@@ -98,6 +79,7 @@ const Activity = () => {
               ? transaction.decoded_call.label
               : "Receive",
           status: transaction.receipt_status,
+          explorer: explorerUrl,
         };
 
         previousTransactions[smartAccountAddress][chainId][dateOnly] =

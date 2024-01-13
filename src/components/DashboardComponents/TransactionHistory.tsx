@@ -1,24 +1,12 @@
 import { useState } from "react";
-import arrow from "../../../../../assets/diagonal-right-up-arrow.svg";
-import TransactionHistoryModal from "./TransactionHistoryModal";
-
-type transactionParams = {
-  date: string;
-  transaction_id: string;
-  from_address: string;
-  to_address: string;
-  nonce: string;
-  amount: string;
-  gas_limit: string;
-  gas_price: string;
-  label: string;
-  status: string;
-};
+import arrow from "../../assets/diagonal-right-up-arrow.svg";
+import TransactionHistoryModal from "../Modals/TransactionHistoryModal";
+import { TransactionData } from "../../constants/Types";
 
 const TransactionHistory = ({
   transaction,
 }: {
-  transaction: transactionParams;
+  transaction: TransactionData;
 }) => {
   const [showTransactionDetail, setShowTransactionDetail] = useState(false);
 

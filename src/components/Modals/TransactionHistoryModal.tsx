@@ -1,27 +1,11 @@
-import { useRef, useEffect } from "react";
-import close from "../../../../../assets/NftDiscoveryPage/close.svg";
-import arrow from "../../../../../assets/arrow-right-white.svg";
-import {
-  getShortDisplayString,
-  log,
-  copyToClipboard,
-} from "../../../../../utils/helper";
-
-type transactionParams = {
-  date: string;
-  transaction_id: string;
-  from_address: string;
-  to_address: string;
-  nonce: string;
-  amount: string;
-  gas_limit: string;
-  gas_price: string;
-  label: string;
-  status: string;
-};
+import { useState, useRef, useEffect } from "react";
+import close from "../../assets/NftDiscoveryPage/close.svg";
+import arrow from "../../assets/arrow-right-white.svg";
+import { getShortDisplayString, copyToClipboard } from "../../utils/helper";
+import { TransactionData } from "../../constants/Types";
 
 type TransactionHistoryModalParams = {
-  txnDetails: transactionParams;
+  txnDetails: TransactionData;
   onClose: () => void;
 };
 
@@ -31,6 +15,8 @@ const TransactionHistoryModal = ({
 }: TransactionHistoryModalParams) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
+  const [addABlockExplorer, setAddABlockExplorer] = useState(false);
+
   const handleClickOutside = (event: MouseEvent) => {
     if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
       onClose();
@@ -38,7 +24,6 @@ const TransactionHistoryModal = ({
   };
 
   useEffect(() => {
-    log("This is drawer", modalRef, "warning");
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
@@ -47,7 +32,7 @@ const TransactionHistoryModal = ({
 
   return (
     <div
-      className="absolute top-1/2 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 p-3 z-10 rounded-xl"
+      className="absolute top-1/2 p-3 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 z-10 rounded-xl"
       ref={modalRef}
     >
       <img
@@ -60,7 +45,22 @@ const TransactionHistoryModal = ({
 
       <div className="flex justify-between mb-2">
         <p className="font-semibold">Status</p>
-        <a className="text-blue-600">Add a block explorer</a>
+        {txnDetails.explorer ? (
+          <a
+            className="text-blue-600"
+            href={txnDetails.explorer + txnDetails.transaction_id}
+            target="_blank"
+          >
+            View on block explorer
+          </a>
+        ) : (
+          <p
+            className="text-blue-600"
+            onClick={() => setAddABlockExplorer(true)}
+          >
+            Add on block explorer
+          </p>
+        )}
       </div>
       <div className="flex justify-between gap-2 mb-2">
         {txnDetails.status === "1" ? (
@@ -100,7 +100,9 @@ const TransactionHistoryModal = ({
         </div>
         <div className="flex justify-between mb-2 text-slate-400">
           <p>Amount</p>
-          <p className="text-white">{txnDetails.amount}</p>
+          <p className="text-white">
+            {(Number(txnDetails.amount) / 10 ** 18).toFixed(5)}
+          </p>
         </div>
         <div className="flex justify-between mb-2 text-slate-400">
           <p>Gas Limit</p>
@@ -110,11 +112,45 @@ const TransactionHistoryModal = ({
           <p>Gas Price</p>
           <p>{txnDetails.gas_price}</p>
         </div>
-        <div className="flex justify-between mb-2 text-slate-400">
-          <p>Total</p>
-          <p>Total amount</p>
-        </div>
       </div>
+      {addABlockExplorer && (
+        <div className="absolute rounded-lg top-0 left-0 h-full w-full bg-[#1f1f20] p-2 overflow-y-scroll">
+          <div className="mb-2">
+            <p className="semibold">Network name</p>
+            <input type="text" className="p-1 rounded w-full" />
+          </div>
+          <div className="mb-2">
+            <p className="semibold">New RPC URL</p>
+            <input type="text" className="p-1 rounded w-full" />
+          </div>
+          <div className="mb-2">
+            <p className="semibold">Chain ID</p>
+            <input type="text" className="p-1 rounded w-full" />
+          </div>
+          <div className="mb-2">
+            <p className="semibold">Currency Symbol</p>
+            <input type="text" className="p-1 rounded w-full" />
+          </div>
+          <div className="mb-4">
+            <p className="semibold">Block explorer URL (Optional)</p>
+            <input type="text" className="p-1 rounded w-full" />
+          </div>
+          <div className="flex justify-around gap-2">
+            <button
+              className="w-[48%] bg-blue-600 p-2 rounded"
+              onClick={() => setAddABlockExplorer(false)}
+            >
+              Add
+            </button>
+            <button
+              className="w-[48%] bg-blue-600 p-2 rounded"
+              onClick={() => setAddABlockExplorer(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
