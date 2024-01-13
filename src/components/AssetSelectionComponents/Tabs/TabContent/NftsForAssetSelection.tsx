@@ -68,30 +68,42 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
     );
 
     if (!isNFTDetailsExist) {
-      const newTransferData = transferData.map((transferDetail) =>
-        transferDetail.uid === uid
-          ? {
-              ...transferDetail,
-              assetType: ASSET_TYPE.NFT,
-              nft: {
-                address,
-                collectionName,
-                id,
-                imageUrl,
-                name,
-                description: "",
-              },
-              token: {
-                address: "",
-                decimal: 0,
-                logo: "",
-                name: "",
-                symbol: "",
-                balance: 0,
-                amount: 0,
-              },
-            }
-          : transferDetail,
+      const newTransferData = transferData.map(
+        (transferDetail) => {
+          const data = transferDetail;
+
+          delete data.token;
+
+          log("this is transfer data", transferData, "warning");
+          log("this is  data", data, "warning");
+          if (transferDetail.uid === uid) {
+            data.assetType = ASSET_TYPE.NFT;
+            data.nft = {
+              address,
+              collectionName,
+              id,
+              imageUrl,
+              name,
+              description: "",
+            };
+          }
+
+          return data;
+        },
+        // transferDetail.uid === uid
+        //   ? {
+        //       ...transferDetail,
+        //       assetType: ASSET_TYPE.NFT,
+        //       nft: {
+        //         address,
+        //         collectionName,
+        //         id,
+        //         imageUrl,
+        //         name,
+        //         description: "",
+        //       },
+        //     }
+        //   : transferDetail,
       );
 
       setTransferData(newTransferData);

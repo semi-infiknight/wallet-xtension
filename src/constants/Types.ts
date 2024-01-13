@@ -13,12 +13,12 @@ import { ASSET_TYPE } from "./Enums";
 // ----- Transfer State ----- //
 
 export type Token = {
-  address?: string;
-  decimal?: number;
-  logo?: string;
-  name?: string;
-  symbol?: string;
-  balance?: number;
+  address: string;
+  decimal: number;
+  logo: string;
+  name: string;
+  symbol: string;
+  balance: number;
   amount?: number;
 };
 
@@ -97,11 +97,11 @@ export type DashboardTabNftSourceType = {
 // ----- SingleNftModal ----- //
 // ./src/components/SingleNftModal.tsx
 export type SingleNftModalType = {
-  collectionName?: string;
-  imgSrc?: string;
-  tokenId?: string;
-  tokenAddress?: string;
-  tokenName?: string;
-  tokenDescription?: string;
+  collectionName: string;
+  imgSrc: string;
+  tokenId: string;
+  tokenAddress: string;
+  tokenName: string;
+  tokenDescription: string;
   onClose: () => void;
 };

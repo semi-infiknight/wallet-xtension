@@ -86,25 +86,23 @@ const AddTokens = () => {
   };
 
   const updateAmount = (uid: string) => {
-    const updatedAmount = transferData.map(
-      (transferDetail: TransferStateType) =>
-        transferDetail.uid === uid
-          ? {
-              ...transferDetail,
-              assetType: ASSET_TYPE.TOKEN,
-              token: {
-                amount: enteredAmount,
+    const updatedAmount =
+      transferData &&
+      transferData.map((transferDetail: TransferStateType) => {
+        const data = transferDetail;
 
-                address: transferDetail.token?.address,
-                decimal: transferDetail.token?.decimal,
-                logo: transferDetail.token?.logo,
-                name: transferDetail.token?.name,
-                symbol: transferDetail.token?.symbol,
-                balance: transferDetail.token?.balance,
-              },
-            }
-          : transferDetail,
-    );
+        log("this is transfer data", transferData, "warning");
+        log("this is  data", data, "warning");
+        if (transferDetail.uid === uid) {
+          const { token } = data;
+
+          if (token) {
+            token.amount = enteredAmount;
+          }
+        }
+
+        return data;
+      });
 
     setTransferData(updatedAmount);
   };

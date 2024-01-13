@@ -10,7 +10,7 @@ import {
   log,
 } from "../../../../utils/helper";
 import { transferState } from "../../../../state/TransferState";
-import { Token } from "../../../../constants/Types";
+import { Token, TransferStateType } from "../../../../constants/Types";
 import { ASSET_TYPE } from "../../../../constants/Enums";
 
 type TokenDataT = {
@@ -38,22 +38,28 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
 
   const addToken = (token: Token, _balance: any) => {
     log("This is add token function ", token, "error");
-    const newTransferData = transferData.map((transferDetail) =>
-      transferDetail.uid === uid
-        ? {
-            ...transferDetail,
-            assetType: ASSET_TYPE.TOKEN,
-            token: {
-              address: token.address,
-              decimal: token.decimal,
-              logo: token.logo,
-              name: token.name,
-              symbol: token.symbol,
-              balance: _balance,
-              amount: 0,
-            },
-          }
-        : transferDetail,
+    const newTransferData = transferData.map(
+      (transferDetail: TransferStateType) => {
+        const data: TransferStateType = transferDetail;
+
+        delete data.nft;
+
+        if (transferDetail.uid === uid) {
+          data.assetType = ASSET_TYPE.TOKEN;
+          Object.preventExtensions(data);
+          data.token = {
+            address: token.address,
+            decimal: token.decimal,
+            logo: token.logo,
+            name: token.name,
+            symbol: token.symbol,
+            balance: _balance,
+            amount: 0,
+          };
+        }
+
+        return data;
+      },
     );
 
     setTransferData(newTransferData);
