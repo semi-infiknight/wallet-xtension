@@ -40,21 +40,23 @@ const TokenForAssetSelection = ({ uid, onClose }: Params) => {
     log("This is add token function ", token, "error");
     const newTransferData = transferData.map(
       (transferDetail: TransferStateType) => {
-        const data: TransferStateType = transferDetail;
+        let data: any = { ...transferDetail };
 
         delete data.nft;
 
         if (transferDetail.uid === uid) {
-          data.assetType = ASSET_TYPE.TOKEN;
-          Object.preventExtensions(data);
-          data.token = {
-            address: token.address,
-            decimal: token.decimal,
-            logo: token.logo,
-            name: token.name,
-            symbol: token.symbol,
-            balance: _balance,
-            amount: 0,
+          data = {
+            ...data,
+            assetType: ASSET_TYPE.TOKEN,
+            token: {
+              address: token.address,
+              decimal: token.decimal,
+              logo: token.logo,
+              name: token.name,
+              symbol: token.symbol,
+              balance: _balance,
+              amount: 0,
+            },
           };
         }
 

@@ -43,7 +43,7 @@ const AddTokens = () => {
 
   const [uidToRemoveToken, setUidToRemoveToken] = useState<string>("");
 
-  const [enteredAmount, setEnteredAmount] = useState<number>();
+  const [enteredAmount, setEnteredAmount] = useState<number>(0);
   const [isEnteredAmountValid, setIsEnteredAmountValid] = useState({
     valid: false,
     uid: "",
@@ -89,15 +89,16 @@ const AddTokens = () => {
     const updatedAmount =
       transferData &&
       transferData.map((transferDetail: TransferStateType) => {
-        const data = transferDetail;
+        const data: TransferStateType = { ...transferDetail };
 
-        log("this is transfer data", transferData, "warning");
-        log("this is  data", data, "warning");
         if (transferDetail.uid === uid) {
           const { token } = data;
 
           if (token) {
-            token.amount = enteredAmount;
+            data.token = {
+              ...token,
+              amount: enteredAmount,
+            };
           }
         }
 
