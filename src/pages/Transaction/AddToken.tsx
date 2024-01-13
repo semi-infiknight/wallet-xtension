@@ -173,36 +173,27 @@ const AddTokens = () => {
       navigate("/dashboard/transaction/add-address");
     }
   };
+
   const validateTransferDetails = (_transferData: TransferStateType[]) => {
-    const assetTypeArray: any = [];
-
-    _transferData.map((transaction: TransferStateType) => {
-      if (transaction.assetType === "nft") {
-        assetTypeArray.push("nft");
-      } else if (transaction.assetType === "token") {
-        assetTypeArray.push("token");
-      }
-
-      return null;
-    });
-
-    const uniqueAssetTypes = Array.from(new Set(assetTypeArray));
+    const uniqueAssetTypes = Array.from(
+      new Set(_transferData.map((t) => t.assetType)),
+    );
 
     if (
       uniqueAssetTypes.includes("nft") &&
       uniqueAssetTypes.includes("token")
     ) {
-      // Check if every transaction of asset type nft has address and id
-      const nftValid = _transferData.every(
-        (transaction) =>
+      const checkValid: boolean[] = [];
+
+      _transferData.forEach((transaction) => {
+        if (
           transaction.assetType === "nft" &&
           transaction.nft &&
           transaction.nft.address &&
-          transaction.nft.id,
-      );
-
-      const tokenValid = _transferData.every(
-        (transaction) =>
+          transaction.nft.id
+        ) {
+          checkValid.push(true);
+        } else if (
           transaction.assetType === "token" &&
           transaction.token &&
           transaction.token.address &&
@@ -212,10 +203,15 @@ const AddTokens = () => {
           transaction.token.balance > 0 &&
           transaction.token.amount &&
           transaction.token.amount > 0 &&
-          transaction.token.amount < transaction.token.balance,
-      );
+          transaction.token.amount < transaction.token.balance
+        ) {
+          checkValid.push(true);
+        } else {
+          checkValid.push(false);
+        }
+      });
 
-      return !(nftValid && tokenValid);
+      return !checkValid.filter((x) => x === false).length;
     }
 
     if (uniqueAssetTypes.includes("nft")) {
