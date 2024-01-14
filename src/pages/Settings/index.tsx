@@ -1,4 +1,3 @@
-import React from "react";
 import SettingOptions from "./SettingOptions";
 import { settingOptions } from "./settingOptionsData";
 

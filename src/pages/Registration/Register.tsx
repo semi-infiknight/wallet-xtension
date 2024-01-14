@@ -86,7 +86,7 @@ const Register = () => {
     // if device entered in storage
 
     setSigner(localSigner);
-    log("signer execure");
+    log("signer execute");
   }
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {

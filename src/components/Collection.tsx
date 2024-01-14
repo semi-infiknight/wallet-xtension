@@ -12,8 +12,14 @@ const Collection = ({
 }: CollectionType) => {
   const [showDropbox, setShowDropbox] = useState(false);
   const [showSingleNftModal, setShowSingleNftModal] = useState(false);
-  const [singleNftModalData, setSingleNftModal] =
-    useState<CollectionDataType>();
+  const [singleNftModalData, setSingleNftModal] = useState<CollectionDataType>({
+    collectionName: "",
+    tokenName: "",
+    tokenDescription: "",
+    tokenAddress: "",
+    imgSrc: "",
+    tokenId: "",
+  });
   const [hoveredTokenId, setHoveredTokenId] = useState<string | null>(null);
 
   const toggleDropbox = () => {
@@ -32,9 +38,7 @@ const Collection = ({
   return (
     <div>
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
-        <p>
-          {collectionName} ({nftData.length})
-        </p>
+        <p>{collectionName}</p>
         <img
           src={downArrow}
           className={showDropbox ? "h-6 origin-center rotate-180" : "h-6"}
@@ -77,12 +81,12 @@ const Collection = ({
       {showSingleNftModal && (
         <div className="absolute top-0 left-0 h-full w-full p-2 bg-[#1f1f20]">
           <SingleNftModal
-            collectionName={singleNftModalData?.collectionName}
-            tokenName={singleNftModalData?.tokenName}
-            tokenDescription={singleNftModalData?.tokenDescription}
-            imgSrc={singleNftModalData?.imgSrc}
-            tokenId={singleNftModalData?.tokenId}
-            tokenAddress={singleNftModalData?.tokenAddress}
+            collectionName={singleNftModalData.collectionName}
+            tokenName={singleNftModalData.tokenName}
+            tokenDescription={singleNftModalData.tokenDescription}
+            imgSrc={singleNftModalData.imgSrc}
+            tokenId={singleNftModalData.tokenId}
+            tokenAddress={singleNftModalData.tokenAddress}
             onClose={toggleShowSingleNftModal}
           />
         </div>

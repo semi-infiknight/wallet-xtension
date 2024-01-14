@@ -1,4 +1,3 @@
-import React from "react";
 import QRCode from "react-qr-code";
 import cancel from "../assets/x.png";
 import copy from "../assets/copy&paste.png";

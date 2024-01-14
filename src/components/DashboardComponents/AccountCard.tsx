@@ -100,7 +100,14 @@ const AccountCard = () => {
             </div>
 
             <div className="text-center   text-4xl ">
-              {Number(!balance ? 0 : balance).toFixed(5)} {currentCoinName}
+              <>
+                {balance && Number(balance) > 0 ? (
+                  <>{Number(balance).toFixed(5)} </>
+                ) : (
+                  <>{Number(balance)} </>
+                )}
+                {currentCoinName}
+              </>
             </div>
           </div>
 
@@ -130,7 +137,12 @@ const AccountCard = () => {
               />
               <span className="text-[13px] ">Swap</span>
             </div>
-            <div className=" flex flex-col gap-2 justify-center items-center ">
+
+            {/* This should  be removed after dapp integration is done */}
+            <div
+              onClick={() => navigate("/switch-network")}
+              className=" flex flex-col gap-2 justify-center items-center "
+            >
               <img
                 src={bridge}
                 alt="swap button "

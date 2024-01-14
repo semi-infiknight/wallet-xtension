@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import angleRight from "../../assets/angleRight.svg";
 import arrowRight from "../../assets/arrow-right.svg";
 import logo from "../../assets/matic-logo.png";
@@ -27,7 +27,7 @@ const DappInteraction = () => {
   };
 
   return (
-    <div className="text-white">
+    <div className="relative top-1/2 translate-y-[-50%] text-white w-[357px] h-[600px] overflow-y-scroll p-2 m-auto">
       <div className="flex items-center">
         <div className="flex-grow text-sm p-1">
           <p className="text-center">1 of 2</p>
