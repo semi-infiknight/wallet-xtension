@@ -20,6 +20,8 @@ import DappConnectOld from "../pages/Dapp/DappConnect";
 import DappConnectAccount from "../pages/Dapp/DappConnectAccount";
 import DappConnecting from "../pages/Dapp/DappConnecting";
 import DappInteraction from "../pages/DappInteraction";
+import SwitchNetworkScreen from "../pages/SwitchNetworkScreen";
+import WebInteractionScreen from "../pages/WebInteractionScreen";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -71,6 +73,8 @@ export default function PrivateRoutes() {
       <Route path="*" element={<Navigate to="/" replace />} />
       {/* This is an temporary route and should be removed */}
       <Route path="dappinteraction" element={<DappInteraction />} />
+      <Route path="switch-network" element={<SwitchNetworkScreen />} />
+      <Route path="web-injection" element={<WebInteractionScreen />} />
     </Routes>
   );
 }
