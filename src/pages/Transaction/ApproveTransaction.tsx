@@ -18,20 +18,17 @@ import gasState from "../../state/GasState";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
 import selectArrow from "../../assets/angleDown.svg";
-import maticLogo from "../../assets/matic-logo.png";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionModal from "../../components/TransactionModal";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
-
-type selectedTokenForGasType = {
-  icon: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenGasValue: number;
-};
+import { ASSET_TYPE } from "../../constants/Enums";
+import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
+import {
+  TransferStateType,
+  SelectedTokenForGasType,
+} from "../../constants/Types";
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -53,13 +50,7 @@ const ApproveTransaction = () => {
   // const dName = getItemFromStorage(generateSHA256Hash("device"));
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
-    useState<selectedTokenForGasType>({
-      icon: `${maticLogo}`,
-      tokenName: "PolygonMatic",
-      tokenSymbol: "MATIC",
-      tokenAddress: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      tokenGasValue: 0,
-    });
+    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress } = useConfig();
@@ -95,8 +86,8 @@ const ApproveTransaction = () => {
     tokenSymbol,
     tokenAddress,
     tokenGasValue,
-  }: selectedTokenForGasType) => {
-    // takes the values in the parameter and then sets it up in the selectedTokenForGasType
+  }: SelectedTokenForGasType) => {
+    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
     setSelectedTokenForGas({
       icon,
       tokenName,
@@ -107,28 +98,31 @@ const ApproveTransaction = () => {
     closeGasSelectionDrawer();
   };
 
-  const supportedTokensForGas = async (transferData: any) => {
+  const supportedTokensForGas = async (transferData: TransferStateType[]) => {
     const rawTransaction: any[] = [];
 
-    transferData.forEach((data: any) => {
+    transferData.forEach((data: TransferStateType) => {
       const obj: any = {};
-      const isCoin =
-        data.tokenAddress.toString() ===
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
-      obj.to = isCoin ? data.address : data.tokenAddress;
-      obj.args = isCoin
-        ? []
-        : [
-            data.address,
-            ethers.utils
-              .parseUnits(data.amount.toString(), data.tokenDecimal)
-              .toString(),
-          ];
-      obj.value = isCoin
-        ? ethers.utils.parseEther(data.amount).toString()
-        : "0";
-      obj.from = smartAccountAddress;
+      if (data.token && data.token.amount) {
+        const isCoin =
+          data.token.address.toString() ===
+          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString())
+          : "0";
+        obj.from = smartAccountAddress;
+      }
 
       rawTransaction.push(obj);
     });
@@ -180,7 +174,7 @@ const ApproveTransaction = () => {
     supportedTokensForGas(transferDataList);
   }, [transferDataList]);
 
-  async function sendBatchTransaction(transferData: any) {
+  async function sendBatchTransaction(transferData: TransferStateType[]) {
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -192,23 +186,28 @@ const ApproveTransaction = () => {
 
     setTransactionInProcess(true);
 
-    transferData.forEach((data: any) => {
+    transferData.forEach((data: TransferStateType) => {
       const obj: any = {};
-      const isCoin =
-        data.tokenAddress.toString() ===
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
-      obj.to = isCoin ? data.address : data.tokenAddress;
-      obj.args = isCoin
-        ? []
-        : [
-            data.address,
-            ethers.utils.parseUnits(data.amount, data.tokenDecimal).toString(),
-          ];
-      obj.value = isCoin
-        ? ethers.utils.parseEther(data.amount).toString()
-        : "0";
-      obj.from = smartAccountAddress;
+      if (data.token && data.token.amount) {
+        const isCoin =
+          data.token.address.toString() ===
+          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString())
+          : "0";
+        obj.from = smartAccountAddress;
+      }
 
       rawTransaction.push(obj);
     });
@@ -229,7 +228,7 @@ const ApproveTransaction = () => {
         finalUserOp,
         selectedTokenForGas.tokenAddress,
       );
-      log("FINAL USEROP : ", finalUserOp, "info");
+      log("FINAL USER_OP : ", finalUserOp, "info");
     }
 
     try {
@@ -244,7 +243,9 @@ const ApproveTransaction = () => {
       log("Error while sending batch txn : ", e, "error");
     }
   }
+
   const [switchValue, setSwitchValue] = useState<boolean>(false);
+
   const toggleSwitch = () => {
     setSwitchValue(!switchValue);
   };
@@ -264,7 +265,7 @@ const ApproveTransaction = () => {
             </button>
             <h1 className="text-xl font-semibold text-white">Edit</h1>
           </div>
-          <div className="felx justify-center item-center text-base font-semibold mr-2">
+          <div className="flex justify-center item-center text-base font-semibold mr-2">
             <button
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
@@ -284,43 +285,63 @@ const ApproveTransaction = () => {
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transferData) => (
+            {transferDataList.map((transaction) => (
               <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
                       className="h-7 border rounded-lg my-auto"
-                      src={generateAddressIcon(transferData.address)}
+                      src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
                     <p className="font-medium">
-                      {getShortDisplayString(transferData.address)}
+                      {getShortDisplayString(transaction.address)}
                     </p>
                   </div>
                 </div>
                 <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
                   <div className="flex justify-center items-center gap-2">
                     <img
-                      className="h-8 w-8 "
-                      src={transferData.tokenLogo}
+                      className="h-8 w-8 object-scale-down "
+                      src={transaction.token?.logo || transaction.nft?.imageUrl}
                       alt="tokenIcon"
                     />
 
                     <div className="flex flex-col items-start ">
-                      <p>{transferData.tokenSymbol}</p>
-                      <p className="text-sm">{transferData.tokenName}</p>
+                      {transaction.assetType === ASSET_TYPE.TOKEN ? (
+                        <>
+                          <p>{transaction.token?.symbol}</p>
+                          <p className="text-sm">{transaction.token?.name}</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="tracking-wide">
+                            {transaction.nft?.collectionName} #
+                            {transaction.nft?.id}
+                          </p>
+                          <p className="text-[11px]">
+                            <span className="font-semibold mr-1">
+                              Token Address:
+                            </span>
+                            {getShortDisplayString(transaction.nft?.address)}
+                          </p>
+                        </>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-end ">
-                    <input
-                      className="bg-transparent  border-black outline-none max-w-[80px] text-right"
-                      type="number"
-                      value={transferData.amount}
-                      readOnly
-                    />
-                    <p className="text-sm ">$0.25</p>
-                  </div>
+                  {transaction.assetType === ASSET_TYPE.TOKEN ? (
+                    <>
+                      <div className="flex flex-col items-end ">
+                        <p className=" bg-transparent  border-black outline-none max-w-[80px] text-right">
+                          {transaction.token?.amount}
+                        </p>
+                        <p className="text-sm ">$0.25</p>
+                      </div>
+                    </>
+                  ) : (
+                    <></>
+                  )}
                 </div>
               </div>
             ))}
@@ -337,8 +358,8 @@ const ApproveTransaction = () => {
             }  w-full flex flex-col justify-center items-center transition duration-700  transform`}
           >
             <div className="flex items-center justify-between w-[85%] pr-1 text-white text-base  ">
-              <p className=" font-sans font-semibold tracking-wide ">
-                Go Gas Less
+              <p className="text-[16px] font-sans font-semibold tracking-wide ">
+                Watch Ads and go gasless
               </p>
               <Switch value={switchValue} onChange={toggleSwitch} />
             </div>
@@ -392,7 +413,7 @@ const ApproveTransaction = () => {
               ) : (
                 <div className="flex gap-3 w-full">
                   <p>{authError || "Approve Transaction"}</p>
-                  <img className="h-8" src={fingerPrint} alt="fingerPring" />
+                  <img className="h-8" src={fingerPrint} alt="fingerPrint" />
                 </div>
               )}
             </button>

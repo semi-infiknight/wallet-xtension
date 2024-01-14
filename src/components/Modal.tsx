@@ -1,5 +1,3 @@
-import React from "react";
-
 type removeModal = {
   onCancel: () => void;
   onRemove: () => void;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import angleRight from "../../assets/angleRight.svg";
 import arrowRight from "../../assets/arrow-right.svg";
 import logo from "../../assets/matic-logo.png";

@@ -53,8 +53,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "prepare": "husky install",
-    "lint": "eslint .",
-    "lint-fix": "eslint --fix .",
+    "lint": "eslint . --max-warnings=0",
+    "lint-fix": "eslint --fix . --max-warnings=0",
     "prettier-fix": "prettier . --write",
     "pre-commit": "lint-staged",
     "pre-push": "npm run lint",
@@ -78,6 +78,12 @@
       "pre-push": "npm run pre-push",
       "post-commit": "npm run post-commit"
     }
+  },
+  "lint-staged": {
+    "*.js, *.ts, *.jsx, *.tsx": [
+      "npm run prettier",
+      "npm run lint"
+    ]
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",

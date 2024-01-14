@@ -138,7 +138,7 @@ const Nfts = () => {
       for (let i = 0; i < response?.raw?.result?.length; i++) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          const tokenUri = await fetch(response.raw.result[i].tokenUri);
+          const tokenUri = await fetch(response.raw.result[i].token_uri);
           // eslint-disable-next-line no-await-in-loop
           const dataFromTokenUri = await tokenUri.json();
           const existingNftIndex = nftSrcArray.findIndex(

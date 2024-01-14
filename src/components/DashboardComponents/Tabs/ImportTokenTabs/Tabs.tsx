@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import CustomToken from "./TabContent/CustomToken";
 import Search from "./TabContent/Search";
 

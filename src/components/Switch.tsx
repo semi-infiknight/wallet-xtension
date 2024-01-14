@@ -1,5 +1,3 @@
-import React from "react";
-
 type switchParam = {
   value: boolean;
   onChange: () => void;

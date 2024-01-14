@@ -4,11 +4,11 @@ import { getTokenBalance } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 
 type tokenCardParams = {
-  tokenIcon: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenDecimal: string | number;
+  tokenIcon?: string;
+  tokenName?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
+  tokenDecimal?: number;
 
   userAddress: string;
 
@@ -22,6 +22,7 @@ const TokenCardTransaction = ({
   tokenName,
   tokenSymbol,
   tokenAddress,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   tokenDecimal,
   userAddress,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -35,7 +36,7 @@ const TokenCardTransaction = ({
 
   useEffect(() => {
     async function getBalance() {
-      if (provider) {
+      if (provider && tokenAddress) {
         const tokenBalance = await getTokenBalance(
           tokenAddress,
           provider,
@@ -52,14 +53,7 @@ const TokenCardTransaction = ({
   return (
     <div
       onClick={() => {
-        clickedTokenData([
-          tokenName,
-          tokenSymbol,
-          tokenAddress,
-          tokenDecimal,
-          tokenIcon,
-          balance,
-        ]);
+        clickedTokenData(balance);
       }}
       className=" mx-auto "
     >

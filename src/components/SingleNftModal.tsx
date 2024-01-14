@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import copy from "../assets/copy-blue.svg";
 import close from "../assets/NftDiscoveryPage/close.svg";
 import { getShortDisplayString, log } from "../utils/helper";
-import { SingleNftModalType } from "../constants/Types";
+import { NFT, SingleNftModalType } from "../constants/Types";
 
 const SingleNftModal = ({
   collectionName,
@@ -26,11 +26,13 @@ const SingleNftModal = ({
   };
 
   const transferNFTDataAndNavigate = () => {
-    const nftData = {
+    const nftData: NFT = {
       collectionName,
-      tokenAddress,
-      tokenId,
-      image_uri: imgSrc,
+      address: tokenAddress,
+      id: tokenId,
+      imageUrl: imgSrc,
+      name: tokenName,
+      description: tokenDescription,
     };
 
     navigate("/dashboard/transaction/add-address", {

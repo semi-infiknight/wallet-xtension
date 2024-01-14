@@ -1,4 +1,4 @@
-import React, { FC, ChangeEvent, useState, useEffect } from "react";
+import { FC, ChangeEvent, useState, useEffect } from "react";
 import { ChevronDown } from "react-feather";
 
 interface Option {

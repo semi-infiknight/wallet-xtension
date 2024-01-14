@@ -8,19 +8,47 @@
  * 5. Start and end type of a file with // -----
  */
 
+import { ASSET_TYPE } from "./Enums";
+
 // ----- Transfer State ----- //
+
+export type Token = {
+  address: string;
+  decimal: number;
+  logo: string;
+  name: string;
+  symbol: string;
+  balance: number;
+  amount?: number;
+};
+
+export type NFT = {
+  address: string;
+  collectionName: string;
+  id: string;
+  imageUrl: string;
+  name: string;
+  description: string;
+};
+
 export type TransferStateType = {
   uid: string;
-  name: string;
+  name?: string;
   address: string;
-  assetType: string;
-  tokenName: string | undefined;
-  tokenSymbol: string | undefined;
-  tokenAddress: string | undefined;
-  tokenDecimal: number | string;
-  tokenBalance: number | undefined;
+  assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  token?: Token;
+  nft?: NFT;
+};
+
+export type GasStateType = {
+  tokenUID: string; // it is for looping and other tasks
   tokenLogo: string;
-  amount: number;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenBalance: number;
+  tokenGas: number;
+  tokenGasValue: number;
 };
 
 // -----
@@ -80,11 +108,47 @@ export type DashboardTabNftSourceType = {
 // ----- SingleNftModal ----- //
 // ./src/components/SingleNftModal.tsx
 export type SingleNftModalType = {
-  collectionName?: string;
-  imgSrc?: string;
-  tokenId?: string;
-  tokenAddress?: string;
-  tokenName?: string;
-  tokenDescription?: string;
+  collectionName: string;
+  imgSrc: string;
+  tokenId: string;
+  tokenAddress: string;
+  tokenName: string;
+  tokenDescription: string;
   onClose: () => void;
 };
+
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/pages/Transaction/ApproveTransaction.tsx
+export type SelectedTokenForGasType = {
+  icon: string;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenGasValue: number;
+};
+
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/TokenForAssetSelection.tsx
+export type TokenDataType = {
+  tokenAddress: string;
+  tokenSymbol: string;
+  tokenName: string;
+  tokenLogoUrl: string;
+  tokenDecimal: number;
+};
+
+// ----- END
+
+// ----- AssetSelection ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/*ForAssetSelection.tsx
+
+export type AssetSelectionType = {
+  uid: string;
+  onClose: () => any;
+};
+
+// ----- END

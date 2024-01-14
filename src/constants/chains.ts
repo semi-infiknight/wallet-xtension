@@ -54,7 +54,7 @@ const supportedChains = [
   {
     name: "Polygon Mumbai",
     chainId: 80001,
-    rpc: "https://polygon-mumbai.infura.io/v3/de9db908d55647368373fdb42546104e",
+    rpc: "https://polygon-mumbai.infura.io/v3/513aa168689a498fb1a502b99b8793ae",
     wssRpc:
       "wss://polygon-mumbai.infura.io/ws/v3/de9db908d55647368373fdb42546104e",
     nativeAsset: "MATIC",

@@ -9,6 +9,8 @@ import search from "../../assets/search.svg";
 import { transferState } from "../../state/TransferState";
 import RemoveModal from "../../components/Modal";
 import { log } from "../../utils/helper";
+import { NFT, TransferStateType } from "../../constants/Types";
+import { ASSET_TYPE } from "../../constants/Enums";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -27,7 +29,7 @@ const AddAddresses = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState = location.state;
+  const locationState: NFT = location.state;
 
   const openBackModal = () => {
     if (transferData.length > 0) {
@@ -90,20 +92,22 @@ const AddAddresses = () => {
     const uuid = crypto.randomUUID();
 
     if (locationState) {
-      setTransferData((prevAddresses) => [
+      setTransferData((prevAddresses: TransferStateType[]) => [
         ...prevAddresses,
         {
           uid: uuid,
-          address: sendToAddresses || address,
-          assetType: "nft",
           name: "",
-          tokenName: locationState.collectionName,
-          tokenAddress: locationState.tokenAddress,
-          tokenSymbol: locationState.tokenId,
-          amount: 0,
-          tokenDecimal: 0,
-          tokenBalance: 0,
-          tokenLogo: locationState.image_uri,
+          address: sendToAddresses || address,
+          assetType: ASSET_TYPE.NFT,
+
+          nft: {
+            address: locationState.address,
+            collectionName: locationState.collectionName,
+            id: locationState.id,
+            imageUrl: locationState.imageUrl,
+            name: locationState.name,
+            description: locationState.description,
+          },
         },
       ]);
     } else {
@@ -112,15 +116,6 @@ const AddAddresses = () => {
         {
           uid: uuid,
           address: sendToAddresses || address,
-          assetType: "",
-          name: "",
-          tokenName: "",
-          tokenAddress: "",
-          tokenSymbol: "",
-          amount: 0,
-          tokenDecimal: 0,
-          tokenBalance: 0,
-          tokenLogo: "",
         },
       ]);
     }
@@ -159,6 +154,30 @@ const AddAddresses = () => {
     setSendToAddresses("");
     handleCardClick(null);
   };
+
+  const uniqueAddresses = Array.from(
+    new Set(transferData.map((data) => data.address)),
+  );
+
+  const generateUniqueAddressCards = () =>
+    uniqueAddresses.map((address, index) => (
+      <AddressesCard
+        key={index}
+        name=""
+        addresses={address}
+        isSelected={selectedCardIndex === index}
+        getClickedAddress={receivedAddress}
+        onClick={() => {
+          handleCardClick(index);
+          setIsCardSelected(true);
+          if (isEthereumAddress(address)) {
+            setSendToAddresses(address);
+          }
+
+          handleProceed(address);
+        }}
+      />
+    ));
 
   useEffect(() => {
     setIsValid(isEthereumAddress(enteredAddresses));
@@ -215,27 +234,14 @@ const AddAddresses = () => {
         <>
           {transferData.length > 0 && (
             <div>
-              <p className=" text-xl text-center font-semibold text-gray-500">
-                Add Addresses
-              </p>
-              {transferData.map((address, index) => (
-                <AddressesCard
-                  key={index}
-                  name={address.name}
-                  addresses={address.address}
-                  isSelected={selectedCardIndex === index}
-                  getClickedAddress={receivedAddress}
-                  onClick={() => {
-                    handleCardClick(index);
-                    setIsCardSelected(true);
-                    if (isEthereumAddress(address.address)) {
-                      setSendToAddresses(address.address);
-                    }
-
-                    handleProceed(address.address);
-                  }}
-                />
-              ))}
+              {transferData.length > 0 && (
+                <div>
+                  <p className="text-xl text-center font-semibold text-gray-500">
+                    Add Addresses
+                  </p>
+                  {generateUniqueAddressCards()}
+                </div>
+              )}
             </div>
           )}
         </>
