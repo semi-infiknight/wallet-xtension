@@ -65,11 +65,10 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
 
     if (!isNFTDetailsExist) {
       const newTransferData = transferData.map((transferDetail) => {
-        let data = transferDetail;
-
-        delete data.token;
+        let data = { ...transferDetail };
 
         if (transferDetail.uid === uid) {
+          delete data.token;
           data = {
             ...data,
             assetType: ASSET_TYPE.NFT,

@@ -34,9 +34,8 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       (transferDetail: TransferStateType) => {
         let data: any = { ...transferDetail };
 
-        delete data.nft;
-
         if (transferDetail.uid === uid) {
+          delete data.nft;
           data = {
             ...data,
             assetType: ASSET_TYPE.TOKEN,

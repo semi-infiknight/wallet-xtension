@@ -116,19 +116,6 @@ export const constructTransactionData: any = (transactions: any) => {
     }
 
     txns.push(txn);
-
-    // const contract = args.length ? new ethers.utils.Interface(erc20ABI) : null;
-
-    // // args me jisko bhejna hai wo wala
-    // const data = contract
-    //   ? contract.encodeFunctionData("transfer", args)
-    //   : "0x";
-    // const txn = {
-    //   from,
-    //   to, // contract address
-    //   data,
-    //   value: value ? ethers.utils.parseEther(value).toString() : "0",
-    // };
   });
 
   return txns;

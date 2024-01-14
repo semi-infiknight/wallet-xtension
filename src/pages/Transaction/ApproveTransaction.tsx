@@ -110,9 +110,17 @@ const ApproveTransaction = () => {
     const rawTransaction: any[] = [];
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: any = {};
+      const obj: objectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
 
       if (data.token && data.token.amount) {
+        obj.assetType = ASSET_TYPE.TOKEN;
+
         const isCoin =
           data.token.address.toString() ===
           "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
@@ -129,6 +137,11 @@ const ApproveTransaction = () => {
         obj.value = isCoin
           ? ethers.utils.parseEther(data.token.amount.toString())
           : "0";
+        obj.from = smartAccountAddress;
+      } else if (data.nft && data.address && smartAccountAddress) {
+        obj.assetType = ASSET_TYPE.NFT;
+        obj.to = data.nft.address;
+        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
         obj.from = smartAccountAddress;
       }
 
@@ -230,8 +243,6 @@ const ApproveTransaction = () => {
         obj.from = smartAccountAddress;
       }
 
-      log("this is the args for the nft", obj.args);
-      log("this is the obj", obj);
       rawTransaction.push(obj);
     });
 
