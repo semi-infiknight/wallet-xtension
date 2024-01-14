@@ -25,6 +25,7 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { TransferStateType } from "../../constants/Types";
 
 type selectedTokenForGasType = {
   icon: string;
@@ -108,28 +109,31 @@ const ApproveTransaction = () => {
     closeGasSelectionDrawer();
   };
 
-  const supportedTokensForGas = async (transferData: any) => {
+  const supportedTokensForGas = async (transferData: TransferStateType[]) => {
     const rawTransaction: any[] = [];
 
-    transferData.forEach((data: any) => {
+    transferData.forEach((data: TransferStateType) => {
       const obj: any = {};
-      const isCoin =
-        data.tokenAddress.toString() ===
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
-      obj.to = isCoin ? data.address : data.tokenAddress;
-      obj.args = isCoin
-        ? []
-        : [
-            data.address,
-            ethers.utils
-              .parseUnits(data.amount.toString(), data.tokenDecimal)
-              .toString(),
-          ];
-      obj.value = isCoin
-        ? ethers.utils.parseEther(data.amount).toString()
-        : "0";
-      obj.from = smartAccountAddress;
+      if (data.token && data.token.amount) {
+        const isCoin =
+          data.token.address.toString() ===
+          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString())
+          : "0";
+        obj.from = smartAccountAddress;
+      }
 
       rawTransaction.push(obj);
     });
@@ -181,7 +185,7 @@ const ApproveTransaction = () => {
     supportedTokensForGas(transferDataList);
   }, [transferDataList]);
 
-  async function sendBatchTransaction(transferData: any) {
+  async function sendBatchTransaction(transferData: TransferStateType[]) {
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -193,23 +197,28 @@ const ApproveTransaction = () => {
 
     setTransactionInProcess(true);
 
-    transferData.forEach((data: any) => {
+    transferData.forEach((data: TransferStateType) => {
       const obj: any = {};
-      const isCoin =
-        data.tokenAddress.toString() ===
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
 
-      obj.to = isCoin ? data.address : data.tokenAddress;
-      obj.args = isCoin
-        ? []
-        : [
-            data.address,
-            ethers.utils.parseUnits(data.amount, data.tokenDecimal).toString(),
-          ];
-      obj.value = isCoin
-        ? ethers.utils.parseEther(data.amount).toString()
-        : "0";
-      obj.from = smartAccountAddress;
+      if (data.token && data.token.amount) {
+        const isCoin =
+          data.token.address.toString() ===
+          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString())
+          : "0";
+        obj.from = smartAccountAddress;
+      }
 
       rawTransaction.push(obj);
     });
@@ -245,7 +254,9 @@ const ApproveTransaction = () => {
       log("Error while sending batch txn : ", e, "error");
     }
   }
+
   const [switchValue, setSwitchValue] = useState<boolean>(false);
+
   const toggleSwitch = () => {
     setSwitchValue(!switchValue);
   };
