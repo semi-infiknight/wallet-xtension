@@ -6,7 +6,10 @@ import TransactionHistory from "../../../TransactionHistory";
 import { log } from "../../../../../utils/helper";
 import Loader from "../../../../common/Loader";
 import supportedChains from "../../../../../constants/chains";
-import { AllPreviousTransactions } from "../../../../../constants/Types";
+import {
+  AllPreviousTransactions,
+  TransactionData,
+} from "../../../../../constants/Types";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -14,7 +17,7 @@ const Activity = () => {
     useState<AllPreviousTransactions>({});
   const { smartAccountAddress, chainId } = useConfig();
 
-  const formatDateToWords = (inputDate: string) => {
+  const formatDateToWords = (inputDate: string): string => {
     const months = [
       "Jan",
       "Feb",
@@ -31,14 +34,13 @@ const Activity = () => {
     ];
     const [year, month, day] = inputDate.split("-");
     const monthIndex = parseInt(month, 10) - 1;
-    const formattedDate = `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 
-    return formattedDate;
+    return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
   };
 
   const previousTransactionsHistory = async () => {
     try {
-      const previousTransactions: any =
+      const previousTransactions: AllPreviousTransactions =
         (await localforage.getItem("previousTransactions")) || {};
 
       previousTransactions[smartAccountAddress] =
@@ -63,21 +65,18 @@ const Activity = () => {
 
       const resultArray = response.raw.result;
 
-      resultArray.forEach((transaction) => {
+      resultArray.reverse().forEach((transaction) => {
         const dateOnly = transaction.block_timestamp.substring(0, 10);
-        const transactionData = {
+        const transactionData: TransactionData = {
           date: dateOnly,
           transaction_id: transaction.hash,
           from_address: transaction.from_address,
           to_address: transaction.to_address,
           nonce: transaction.nonce,
           amount: transaction.value,
-          gas_limit: transaction.gas,
+          gas_limit: transaction.gas || "",
           gas_price: transaction.gas_price,
-          label:
-            transaction.decoded_call && transaction.decoded_call.label
-              ? transaction.decoded_call.label
-              : "Receive",
+          label: transaction.decoded_call?.label || "Receive",
           status: transaction.receipt_status,
           explorer: explorerUrl,
         };
@@ -88,15 +87,18 @@ const Activity = () => {
         const existingTransaction = previousTransactions[smartAccountAddress][
           chainId
         ][dateOnly].find(
-          (existingTransactionInLocal: any) =>
+          (existingTransactionInLocal: TransactionData) =>
             existingTransactionInLocal.transaction_id ===
             transactionData.transaction_id,
         );
 
         if (!existingTransaction) {
-          previousTransactions[smartAccountAddress][chainId][dateOnly].push(
+          const newVar = [
             transactionData,
-          );
+            ...previousTransactions[smartAccountAddress][chainId][dateOnly],
+          ];
+
+          previousTransactions[smartAccountAddress][chainId][dateOnly] = newVar;
         }
       });
 
@@ -122,25 +124,23 @@ const Activity = () => {
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
             .length > 0 ? (
-            Object.keys(
-              allPreviousTransactions[smartAccountAddress][chainId],
-            ).map((transactionDate, index) => (
-              <div key={index}>
-                <p className="my-4 border-b border-slate-500">
-                  {formatDateToWords(transactionDate)}
-                </p>
-                {allPreviousTransactions[smartAccountAddress][chainId][
-                  transactionDate
-                ]
-                  .reverse()
-                  .map((transaction, transactionIndex) => (
+            Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+              .reverse()
+              .map((transactionDate, index) => (
+                <div key={index}>
+                  <p className="my-4 border-b border-slate-500">
+                    {formatDateToWords(transactionDate)}
+                  </p>
+                  {allPreviousTransactions[smartAccountAddress][chainId][
+                    transactionDate
+                  ].map((transaction, transactionIndex) => (
                     <TransactionHistory
                       key={transactionIndex}
                       transaction={transaction}
                     />
                   ))}
-              </div>
-            ))
+                </div>
+              ))
           ) : (
             <p className="text-center text-slate-500 text-[17px] mt-6">
               You have no transactions
