@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-import { ethers } from "ethers";
+import { BigNumber, ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
 
@@ -29,6 +29,14 @@ import {
   TransferStateType,
   SelectedTokenForGasType,
 } from "../../constants/Types";
+
+type objectType = {
+  to: string; // token address / nft contract address
+  args: string[]; // the parameter (the receivers address and the id of the token)
+  value?: "0" | BigNumber; // in the case of token this is the value of the token
+  from: string; // smart contract address
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+};
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -187,9 +195,17 @@ const ApproveTransaction = () => {
     setTransactionInProcess(true);
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: any = {};
+      const obj: objectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
 
       if (data.token && data.token.amount) {
+        obj.assetType = ASSET_TYPE.TOKEN;
+
         const isCoin =
           data.token.address.toString() ===
           "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
@@ -207,8 +223,15 @@ const ApproveTransaction = () => {
           ? ethers.utils.parseEther(data.token.amount.toString())
           : "0";
         obj.from = smartAccountAddress;
+      } else if (data.nft && data.address && smartAccountAddress) {
+        obj.assetType = ASSET_TYPE.NFT;
+        obj.to = data.nft.address;
+        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+        obj.from = smartAccountAddress;
       }
 
+      log("this is the args for the nft", obj.args);
+      log("this is the obj", obj);
       rawTransaction.push(obj);
     });
 

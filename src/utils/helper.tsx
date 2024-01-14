@@ -8,6 +8,8 @@ import chalk from "chalk";
 
 import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
+import { ASSET_TYPE } from "../constants/Enums";
+import erc721ABI from "../constants/erc721ABI";
 
 export const getItemFromStorage: any = (
   key: string,
@@ -78,19 +80,55 @@ export const getChainDetails: any = (chainId: number) => {
 export const constructTransactionData: any = (transactions: any) => {
   const txns: any = [];
 
-  transactions.map(({ to, args, value, from }: any) => {
-    const contract = args.length ? new ethers.utils.Interface(erc20ABI) : null;
-    const data = contract
-      ? contract.encodeFunctionData("transfer", args)
-      : "0x";
-    const txn = {
-      from,
-      to,
-      data,
-      value: value ? ethers.utils.parseEther(value).toString() : "0",
-    };
+  transactions.map(({ to, args, value, from, assetType }: any) => {
+    let txn: any = {};
+
+    if (assetType === ASSET_TYPE.TOKEN) {
+      const contract = args.length
+        ? new ethers.utils.Interface(erc20ABI)
+        : null;
+
+      // args me jisko bhejna hai wo wala
+      const data = contract
+        ? contract.encodeFunctionData("transfer", args)
+        : "0x";
+
+      txn = {
+        from,
+        to, // contract address
+        data,
+        value: value ? ethers.utils.parseEther(value).toString() : "0",
+      };
+    } else if (assetType === ASSET_TYPE.NFT) {
+      const nftContract = args.length
+        ? new ethers.utils.Interface(erc721ABI)
+        : null;
+
+      const data = nftContract
+        ? nftContract.encodeFunctionData("safeTransferFrom", args)
+        : "0x";
+
+      txn = {
+        from,
+        to,
+        data,
+      };
+    }
 
     txns.push(txn);
+
+    // const contract = args.length ? new ethers.utils.Interface(erc20ABI) : null;
+
+    // // args me jisko bhejna hai wo wala
+    // const data = contract
+    //   ? contract.encodeFunctionData("transfer", args)
+    //   : "0x";
+    // const txn = {
+    //   from,
+    //   to, // contract address
+    //   data,
+    //   value: value ? ethers.utils.parseEther(value).toString() : "0",
+    // };
   });
 
   return txns;

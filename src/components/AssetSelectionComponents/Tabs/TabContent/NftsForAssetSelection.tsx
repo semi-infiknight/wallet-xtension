@@ -11,14 +11,14 @@ import { ASSET_TYPE } from "../../../../constants/Enums";
 import { AssetSelectionType } from "../../../../constants/Types";
 
 const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
-  const [nftData, setNftData] = useState<any>([]);
+  const [nftData, setNftData] = useState<any>();
   const { smartAccountAddress, chainId } = useConfig();
   const [transferData, setTransferData] = useRecoilState(transferState);
 
   const getNftDataFromIndexedDB = async () => {
     try {
-      const userAccount = smartAccountAddress; // Replace with the actual user account
-      const chainID = chainId; // Replace with the actual chain ID
+      const userAccount = smartAccountAddress;
+      const chainID = chainId;
 
       const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
@@ -113,7 +113,7 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
                 <Collection
                   collectionName={collection.collectionName}
                   tokenAddress={collection.tokenAddress}
-                  nftData={collection.nftData}
+                  nftData={collection.nfts}
                   canOpenNFTDetailsPage={false}
                   onNFTClick={(_tokenID: string) =>
                     addNFT(collection, _tokenID)
