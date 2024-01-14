@@ -18,21 +18,14 @@ import gasState from "../../state/GasState";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
 import selectArrow from "../../assets/angleDown.svg";
-import maticLogo from "../../assets/matic-logo.png";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionModal from "../../components/TransactionModal";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
 import { ASSET_TYPE } from "../../constants/Enums";
-
-type selectedTokenForGasType = {
-  icon: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenGasValue: number;
-};
+import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
+import { SelectedTokenForGasType } from "../../constants/Types";
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -54,13 +47,7 @@ const ApproveTransaction = () => {
   // const dName = getItemFromStorage(generateSHA256Hash("device"));
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
-    useState<selectedTokenForGasType>({
-      icon: `${maticLogo}`,
-      tokenName: "PolygonMatic",
-      tokenSymbol: "MATIC",
-      tokenAddress: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      tokenGasValue: 0,
-    });
+    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress } = useConfig();
@@ -96,8 +83,8 @@ const ApproveTransaction = () => {
     tokenSymbol,
     tokenAddress,
     tokenGasValue,
-  }: selectedTokenForGasType) => {
-    // takes the values in the parameter and then sets it up in the selectedTokenForGasType
+  }: SelectedTokenForGasType) => {
+    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
     setSelectedTokenForGas({
       icon,
       tokenName,

@@ -8,14 +8,10 @@ import { transferState } from "../../../../state/TransferState";
 import Collection from "../../../Collection";
 import { log } from "../../../../utils/helper";
 import { ASSET_TYPE } from "../../../../constants/Enums";
+import { AssetSelectionType } from "../../../../constants/Types";
 
-type params = {
-  uid: string;
-  onClose: () => any;
-};
-
-const NftsForAssetSelection = ({ uid, onClose }: params) => {
-  const [nftData, setNftData] = useState<any>(null);
+const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
+  const [nftData, setNftData] = useState<any>([]);
   const { smartAccountAddress, chainId } = useConfig();
   const [transferData, setTransferData] = useRecoilState(transferState);
 
@@ -36,7 +32,7 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
     }
   };
 
-  const addNFT = (_collection: any, _tokenID: any) => {
+  const addNFT = (_collection: any, _tokenID: string) => {
     const getNameAndImageUrl = () => {
       const selectedNFT = _collection.nfts.find(
         (nft: any) => nft.tokenId === _tokenID,
@@ -68,44 +64,28 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
     );
 
     if (!isNFTDetailsExist) {
-      const newTransferData = transferData.map(
-        (transferDetail) => {
-          let data = transferDetail;
+      const newTransferData = transferData.map((transferDetail) => {
+        let data = transferDetail;
 
-          delete data.token;
+        delete data.token;
 
-          if (transferDetail.uid === uid) {
-            data = {
-              ...data,
-              assetType: ASSET_TYPE.NFT,
-              nft: {
-                address,
-                collectionName,
-                id,
-                imageUrl,
-                name,
-                description: "",
-              },
-            };
-          }
+        if (transferDetail.uid === uid) {
+          data = {
+            ...data,
+            assetType: ASSET_TYPE.NFT,
+            nft: {
+              address,
+              collectionName,
+              id,
+              imageUrl,
+              name,
+              description: "",
+            },
+          };
+        }
 
-          return data;
-        },
-        // transferDetail.uid === uid
-        //   ? {
-        //       ...transferDetail,
-        //       assetType: ASSET_TYPE.NFT,
-        //       nft: {
-        //         address,
-        //         collectionName,
-        //         id,
-        //         imageUrl,
-        //         name,
-        //         description: "",
-        //       },
-        //     }
-        //   : transferDetail,
-      );
+        return data;
+      });
 
       setTransferData(newTransferData);
       log("transfer data added successfully", newTransferData, "success");
@@ -125,17 +105,19 @@ const NftsForAssetSelection = ({ uid, onClose }: params) => {
 
   return (
     <div className="p-4 pt-0 h-[275px] overflow-y-scroll">
-      {nftData ? (
+      {nftData && nftData.length ? (
         <>
-          {nftData.map((collection: any, index: any) => (
+          {nftData.map((collection: any, index: number) => (
             <>
               <div key={index}>
                 <Collection
                   collectionName={collection.collectionName}
                   tokenAddress={collection.tokenAddress}
-                  nftData={collection.nfts}
+                  nftData={collection.nftData}
                   canOpenNFTDetailsPage={false}
-                  onNFTClick={(_tokenID: any) => addNFT(collection, _tokenID)}
+                  onNFTClick={(_tokenID: string) =>
+                    addNFT(collection, _tokenID)
+                  }
                 />
               </div>
             </>

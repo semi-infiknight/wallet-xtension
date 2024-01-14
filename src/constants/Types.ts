@@ -40,6 +40,17 @@ export type TransferStateType = {
   nft?: NFT;
 };
 
+export type GasStateType = {
+  tokenUID: string; // it is for looping and other tasks
+  tokenLogo: string;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenBalance: number;
+  tokenGas: number;
+  tokenGasValue: number;
+};
+
 // -----
 
 // ----- NFT DATA ----- //
@@ -105,3 +116,39 @@ export type SingleNftModalType = {
   tokenDescription: string;
   onClose: () => void;
 };
+
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/pages/Transaction/ApproveTransaction.tsx
+export type SelectedTokenForGasType = {
+  icon: string;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenGasValue: number;
+};
+
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/TokenForAssetSelection.tsx
+export type TokenDataType = {
+  tokenAddress: string;
+  tokenSymbol: string;
+  tokenName: string;
+  tokenLogoUrl: string;
+  tokenDecimal: number;
+};
+
+// ----- END
+
+// ----- AssetSelection ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/*ForAssetSelection.tsx
+
+export type AssetSelectionType = {
+  uid: string;
+  onClose: () => any;
+};
+
+// ----- END

@@ -10,28 +10,20 @@ import {
   log,
 } from "../../../../utils/helper";
 import { transferState } from "../../../../state/TransferState";
-import { Token, TransferStateType } from "../../../../constants/Types";
+import {
+  Token,
+  TransferStateType,
+  AssetSelectionType,
+  TokenDataType,
+} from "../../../../constants/Types";
 import { ASSET_TYPE } from "../../../../constants/Enums";
 
-type TokenDataT = {
-  tokenAddress: string;
-  tokenSymbol: string;
-  tokenName: string;
-  tokenLogoUrl: string;
-  tokenDecimal: number;
-};
-
-type Params = {
-  uid: string;
-  onClose: () => any;
-};
-
-const TokenForAssetSelection = ({ uid, onClose }: Params) => {
+const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<
-    TokenDataT[]
+    TokenDataType[]
   >([]);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();

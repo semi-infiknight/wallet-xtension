@@ -34,12 +34,7 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
         isOpen ? "bottom-0" : " translate-y-full"
       } ${uid}  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-slate-900 border-gray-300 text-white border rounded-t-3xl rounded-b-lg mt-10  py-5 transition duration-500  transform z-50 `}
     >
-      <h1
-        // onClick={() => onClose(uid)}
-        className="text-center font-semibold text-xl"
-      >
-        Select Asset
-      </h1>
+      <h1 className="text-center font-semibold text-xl">Select Asset</h1>
 
       {/* SEARCH BOX  */}
       <div className="px-4">
