@@ -8,9 +8,18 @@
  * 5. Start and end type of a file with // -----
  */
 import maticLogo from "../assets/matic-logo.png";
-import { TransferStateType, SelectedTokenForGasType } from "./Types";
+import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
 
 // ----- Transfer State ----- //
+
+export const NftDefault: NFT = {
+  collectionName: "",
+  address: "",
+  id: "",
+  name: "",
+  imageUrl: "",
+  description: "",
+};
 
 export const TransferStateDefault: TransferStateType = {
   uid: "",

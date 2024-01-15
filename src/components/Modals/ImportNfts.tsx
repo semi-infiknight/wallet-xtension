@@ -4,7 +4,7 @@ import Moralis from "moralis";
 import { useConfig } from "../../context/ConfigProvider";
 import defaultNft from "../../assets/NftDiscoveryPage/nft_default.jpg";
 import { log } from "../../utils/helper";
-import { NftSourceType } from "../../constants/Types";
+import { NFT } from "../../constants/Types";
 
 type ImportNftsModalParams = {
   isOpen: boolean;
@@ -50,12 +50,12 @@ const ImportNfts = ({
       });
 
       if (smartAccountAddress === response.raw.owner_of) {
-        const fetchedData: NftSourceType = {
+        const fetchedData: NFT = {
           collectionName: response.raw.name,
-          tokenAddress: response.raw.token_address,
-          tokenId: response.raw.token_id,
-          nftLink: response.raw.media.original_media_url || defaultNft,
-          tokenName: response.raw.normalized_metadata.name || "",
+          address: response.raw.token_address,
+          id: response.raw.token_id,
+          imageUrl: response.raw.media.original_media_url || defaultNft,
+          name: response.raw.normalized_metadata.name || "",
           description: response.raw.normalized_metadata.description || "",
         };
 

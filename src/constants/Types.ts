@@ -51,56 +51,14 @@ export type GasStateType = {
   tokenGasValue: number;
 };
 
-// -----
-
-// ----- NFT DATA ----- //
-export type NftDataType = {
-  tokenId: string;
-  nftLink: string;
-  tokenName: string;
-  tokenDescription: string;
-};
-
-export type NftSourceType = {
-  collectionName: string;
-  tokenAddress: string;
-  tokenId: number;
-  nftLink: any;
-  tokenName: string;
-  description: string;
-};
-
-// ----- END
-
 // ----- Collection.tsx ---- //
 // ./src/components/Collection.tsx
 export type CollectionType = {
-  collectionName: string;
-  nftData: NftDataType[];
+  name: string;
   tokenAddress: string;
-  canOpenNFTDetailsPage: boolean;
+  nftsData: NFT[];
+  canOpenNFTDetailsPage?: boolean;
   onNFTClick?: any;
-};
-
-export type CollectionDataType = {
-  collectionName: string;
-  imgSrc: string;
-  tokenId: string;
-  tokenAddress: string;
-  tokenName: string;
-  tokenDescription: string;
-};
-
-// ----- END
-
-// ----- DashboardTabNft ----- //
-// ./src/components/DashboardComponents/Tabs/DashboardTabs/TabContent/Nfts.tsx
-export type DashboardTabNftSourceType = {
-  collectionName: string;
-  tokenAddress: string;
-  tokenId: number;
-  nftLink: any;
-  nfts: NftDataType[];
 };
 
 // ----- END
@@ -160,6 +118,8 @@ export type SelectedTokenForGasType = {
 
 // ----- SelectedTokenForGas ----- //
 // ./src/components/AssetSelectionComponents/Tabs/TabContent/TokenForAssetSelection.tsx
+
+// Remove it form the approve screen page.
 export type TokenDataType = {
   tokenAddress: string;
   tokenSymbol: string;

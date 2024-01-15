@@ -3,12 +3,15 @@ import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import { useConfig } from "../../../../context/ConfigProvider";
-
 import { transferState } from "../../../../state/TransferState";
 import Collection from "../../../Collection";
 import { log } from "../../../../utils/helper";
 import { ASSET_TYPE } from "../../../../constants/Enums";
-import { AssetSelectionType } from "../../../../constants/Types";
+import {
+  AssetSelectionType,
+  CollectionType,
+  NFT,
+} from "../../../../constants/Types";
 
 const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   const [nftData, setNftData] = useState<any>();
@@ -32,26 +35,26 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
     }
   };
 
-  const addNFT = (_collection: any, _tokenID: string) => {
+  const addNFT = (_collection: CollectionType, _tokenID: string) => {
     const getNameAndImageUrl = () => {
-      const selectedNFT = _collection.nfts.find(
-        (nft: any) => nft.tokenId === _tokenID,
+      const selectedNFT = _collection.nftsData.find(
+        (nft: NFT) => nft.id === _tokenID,
       );
 
       if (selectedNFT) {
-        const nftUrl = selectedNFT.nftLink;
-        const { nftName } = selectedNFT;
+        const nftUrl = selectedNFT.imageUrl;
+        const { name } = selectedNFT;
 
-        return { nftUrl, nftName };
+        return { nftUrl, name };
       }
 
       log("Token ID not found in the collection", _collection, "error");
       return null;
     };
 
-    const { collectionName } = _collection;
+    const collectionName = _collection.name;
     const address = _collection.tokenAddress;
-    const name = getNameAndImageUrl()?.nftName;
+    const name = getNameAndImageUrl()?.name;
     const imageUrl = getNameAndImageUrl()?.nftUrl;
     const id = _tokenID;
 
@@ -67,7 +70,7 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       const newTransferData = transferData.map((transferDetail) => {
         let data = { ...transferDetail };
 
-        if (transferDetail.uid === uid) {
+        if (transferDetail.uid === uid && imageUrl && name) {
           delete data.token;
           data = {
             ...data,
@@ -106,13 +109,13 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
     <div className="p-4 pt-0 h-[275px] overflow-y-scroll">
       {nftData && nftData.length ? (
         <>
-          {nftData.map((collection: any, index: number) => (
+          {nftData.map((collection: CollectionType, index: number) => (
             <>
               <div key={index}>
                 <Collection
-                  collectionName={collection.collectionName}
+                  name={collection.name}
                   tokenAddress={collection.tokenAddress}
-                  nftData={collection.nfts}
+                  nftsData={collection.nftsData}
                   canOpenNFTDetailsPage={false}
                   onNFTClick={(_tokenID: string) =>
                     addNFT(collection, _tokenID)
