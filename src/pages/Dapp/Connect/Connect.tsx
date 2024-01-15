@@ -3,7 +3,6 @@ import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
 import {
-  generateAddressIcon,
   getItemFromStorage,
   getShortDisplayString,
   getChainDetails,
@@ -12,6 +11,8 @@ import {
   validateBiometric,
   useCoinBalance,
 } from "../../../hooks/functional-hooks";
+import angle from "../../../assets/angleRight.svg";
+import eye from "../../../assets/eye.svg";
 
 type ConnectRequestDataType = {
   connect_title: string | null;
@@ -91,74 +92,50 @@ export default function DappConnect() {
   };
 
   return (
-    <div className="container mt-3">
-      <a
-        href={`${dappData.connect_origin}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-center mb-6"
-      >
-        <span className=" mt-2 rounded-t-3xl bg-gray-700 underline mb-4  py-3 px-6 font-medium">
-          {dappData.connect_origin}
-        </span>{" "}
-      </a>
-      <h2 className="text-2xl font-bold text-center mb-8">
-        Connect with {dappData.connect_title}
-      </h2>
-      <div className="max-w-[86%] mx-auto m-3 mb-">
-        <div
-          className={`flex flex-row gap-3 items-center bg-gray-800 text-white rounded-xl shadow-md px-4 py-2 border border-gray-700  border-solid
-          `}
-        >
-          <div className="flex items-center">
-            <input
-              checked
-              id="checked-checkbox"
-              type="checkbox"
-              value=""
-              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500 dark:focus:ring-blue-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-            />
-            <label
-              htmlFor="checked-checkbox"
-              className="text-sm font-medium text-gray-900 dark:text-gray-300"
-            ></label>
-          </div>
-          <img
-            src={generateAddressIcon("bhumik")}
-            alt="Address Logo"
-            className="w-12 rounded-xl object-cover mr-3 border"
-          />
-
-          <div className="min-w-[80%] text-lg">
-            <p className=" font-semibold">
-              Account 1
-              <span className="font-semibold overflow-hidden ">
-                {getShortDisplayString(SCW || smartWalletAddress)}
-              </span>{" "}
-            </p>
-            <p>0 MATIC</p>
-          </div>
-        </div>
+    <div className="p-2 mx-auto w-[357px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
+      <div className="flex items-center">
+        <img src={angle} alt="back" className="rotate-180 h-4" />
+        <p className="text-[14px] font-semibold">Back</p>
       </div>
-      <h2 className="text-lg text-center mb-2 mt-[110px] ">
-        Only connect with the sites you trust.
-        <span className="text-blue-500 ml-1 cursor-pointer">Learn more</span>
-      </h2>
-      <hr className="my-3 mx-7 text-gray-700" />
-      <div className="flex justify-center mt-8">
-        <button
-          className="w-36 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md ml-4"
-          onClick={() => rejectConnectionRequest()}
-        >
-          Cancel
-        </button>
-        <button
-          className="w-36 text-white bg-gray-700 hover:bg-gray-600 rounded-lg flex justify-center m-auto
-          transition duration-500 hover:scale-110 p-2"
-          onClick={connectWallet}
-        >
-          Connect
-        </button>
+      <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
+        {dappData.connect_origin}
+      </p>
+      <p className="text-center text-xl font-bold mt-4">Connect to</p>
+      <p className="text-center text-xl font-bold">
+        {getShortDisplayString(SCW || smartWalletAddress)}
+      </p>
+      <p className="text-center text-[17px] font-semibold mt-6">
+        Allow this site to:
+      </p>
+      <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
+        <img
+          src={eye}
+          alt="eye"
+          className="h-8 p-2 bg-blue-400 bg-opacity-10 rounded-full"
+        />
+        <p className="text-slate-300">
+          See address, account balance, activity and suggest transactions to
+          approve
+        </p>
+      </div>
+      <div className=" absolute left-0 bottom-0 w-full  ">
+        <p className=" mb-2 text-center text-[14px] text-slate-300">
+          Only connect with sites you trust.
+        </p>
+        <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
+          <button
+            className="rounded-full w-[46%] p-2 px-4 border border-blue-500 text-blue-500"
+            onClick={() => rejectConnectionRequest()}
+          >
+            Cancel
+          </button>
+          <button
+            className="p-2 px-4 bg-blue-600 w-[46%] rounded-full"
+            onClick={connectWallet}
+          >
+            Connect
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -393,13 +393,13 @@ function handleResponse(ev, sender) {
     State.addresses = [];
     chrome.tabs.sendMessage(contentTabId, {
       type: "FROM_BG",
-      payload: { param: { error: "Used disconnected" }, authoritative: true },
+      payload: { param: { error: "User disconnected" }, authoritative: true },
       event: "disconnect",
     });
   }
 
   if (ev.payload.method === "wallet_switchEthereumChain") {
-    console.log(Number(new Date()), "received swich acceptance", ev);
+    console.log(Number(new Date()), "received switch acceptance", ev);
     rebuildNode(ev.payload);
     chrome.tabs.sendMessage(contentTabId, {
       type: "FROM_BG",
