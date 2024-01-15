@@ -5,6 +5,7 @@ import { toSvg } from "jdenticon";
 import { ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
+import toast from "react-hot-toast";
 
 import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
@@ -216,4 +217,34 @@ export const log = (message: string, data: any = {}, type = "info") => {
   } else if (type === "warning") {
     console.log(chalk.yellow(message), data);
   }
+};
+
+export const copyToClipboard = async (data: any) => {
+  try {
+    await navigator.clipboard.writeText(data);
+    toast.success("Text Copied To clipboard");
+  } catch (error) {
+    log("Copy failed due to: ", error, "error");
+  }
+};
+
+export const formatDateToWords = (inputDate: string): string => {
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const [year, month, day] = inputDate.split("-");
+  const monthIndex = parseInt(month, 10) - 1;
+
+  return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };

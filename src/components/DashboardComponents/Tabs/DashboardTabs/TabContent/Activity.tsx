@@ -1,29 +1,134 @@
-const Activity = () => (
-  <div className="py-4">
-    <div className="relative mt-12">
-      <h2 className="text-white text-3xl md:text-4xl font-bold flex flex-row justify-center items-center">
-        Coming
-        <div className="relative text-sm mx-2">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            fill="currentColor"
-            className="bi bi-caret-up-fill text-blue-500"
-            viewBox="0 0 16 16"
-          >
-            <path d="m7.247 4.86-4.796 5.481c-.566.647-.106 1.659.753 1.659h9.592a1 1 0 0 0 .753-1.659l-4.796-5.48a1 1 0 0 0-1.506 0z" />
-          </svg>
-          <div className="absolute -top-12 transform -rotate-45 text-blue-500">
-            <p className="font-light text-base text-white bg-blue-500 rounded-md px-2 py-0">
-              super
+import { useState, useEffect } from "react";
+import Moralis from "moralis";
+import localforage from "localforage";
+import { useConfig } from "../../../../../context/ConfigProvider";
+import TransactionHistory from "../../../TransactionHistory";
+import { log, formatDateToWords } from "../../../../../utils/helper";
+import Loader from "../../../../common/Loader";
+import supportedChains from "../../../../../constants/chains";
+import {
+  AllPreviousTransactions,
+  TransactionData,
+} from "../../../../../constants/Types";
+
+const Activity = () => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [allPreviousTransactions, setAllPreviousTransactions] =
+    useState<AllPreviousTransactions>({});
+  const { smartAccountAddress, chainId } = useConfig();
+
+  const previousTransactionsHistory = async () => {
+    try {
+      const previousTransactions: AllPreviousTransactions =
+        (await localforage.getItem("previousTransactions")) || {};
+
+      previousTransactions[smartAccountAddress] =
+        previousTransactions[smartAccountAddress] || {};
+      previousTransactions[smartAccountAddress][chainId] =
+        previousTransactions[smartAccountAddress][chainId] || {};
+
+      const lastDate =
+        Object.keys(previousTransactions[smartAccountAddress][chainId])[0] ||
+        "";
+
+      const explorerUrl: string =
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl ?? "";
+
+      const response =
+        await Moralis.EvmApi.transaction.getWalletTransactionsVerbose({
+          chain: chainId,
+          fromDate: lastDate && lastDate,
+          address: smartAccountAddress,
+        });
+
+      const resultArray = response.raw.result;
+
+      resultArray.reverse().forEach((transaction) => {
+        const dateOnly = transaction.block_timestamp.substring(0, 10);
+        const transactionData: TransactionData = {
+          date: dateOnly,
+          transaction_id: transaction.hash,
+          from_address: transaction.from_address,
+          to_address: transaction.to_address,
+          nonce: transaction.nonce,
+          amount: transaction.value,
+          gas_limit: transaction.gas || "",
+          gas_price: transaction.gas_price,
+          label: transaction.decoded_call?.label || "Receive",
+          status: transaction.receipt_status,
+          explorer: explorerUrl,
+        };
+
+        previousTransactions[smartAccountAddress][chainId][dateOnly] =
+          previousTransactions[smartAccountAddress][chainId][dateOnly] || [];
+
+        const existingTransaction = previousTransactions[smartAccountAddress][
+          chainId
+        ][dateOnly].find(
+          (existingTransactionInLocal: TransactionData) =>
+            existingTransactionInLocal.transaction_id ===
+            transactionData.transaction_id,
+        );
+
+        if (!existingTransaction) {
+          const newVar = [
+            transactionData,
+            ...previousTransactions[smartAccountAddress][chainId][dateOnly],
+          ];
+
+          previousTransactions[smartAccountAddress][chainId][dateOnly] = newVar;
+        }
+      });
+
+      await localforage.setItem("previousTransactions", previousTransactions);
+      setAllPreviousTransactions(previousTransactions);
+    } catch (e) {
+      log("Couldn't get previous transactions", e, "error");
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    previousTransactionsHistory();
+  }, []);
+
+  return (
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div className="p-4 pt-0 max-h-[250px] overflow-y-scroll">
+          {allPreviousTransactions[smartAccountAddress] &&
+          allPreviousTransactions[smartAccountAddress][chainId] &&
+          Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+            .length > 0 ? (
+            Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+              .reverse()
+              .map((transactionDate, index) => (
+                <div key={index}>
+                  <p className="my-4 border-b border-slate-500">
+                    {formatDateToWords(transactionDate)}
+                  </p>
+                  {allPreviousTransactions[smartAccountAddress][chainId][
+                    transactionDate
+                  ].map((transaction, transactionIndex) => (
+                    <TransactionHistory
+                      key={transactionIndex}
+                      transaction={transaction}
+                    />
+                  ))}
+                </div>
+              ))
+          ) : (
+            <p className="text-center text-slate-500 text-[17px] mt-6">
+              You have no transactions
             </p>
-          </div>
+          )}
         </div>
-        Soon
-      </h2>
-    </div>
-  </div>
-);
+      )}
+    </>
+  );
+};
 
 export default Activity;

@@ -223,7 +223,7 @@ const Nfts = () => {
           ) : (
             <>
               {nftSource.length <= 0 && (
-                <p className="mb-4 mt-8 text-center px-2">
+                <p className="mb-4 mt-8 text-center px-2 text-slate-500 text-[17px]">
                   Oops,It seem you don't have nft. You can also import it{" "}
                 </p>
               )}

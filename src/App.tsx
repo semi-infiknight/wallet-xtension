@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { BrowserRouter } from "react-router-dom";
 import "./App.css";
 import { RecoilRoot } from "recoil";
@@ -9,9 +10,16 @@ import ConfigProvider from "./context/ConfigProvider";
 import { SERVICES_ENV } from "./config/env";
 
 function App() {
-  Moralis.start({
-    apiKey: SERVICES_ENV.MORALIS_NFT_API,
-  });
+  const isMoralisInitialized = useRef(false);
+
+  useEffect(() => {
+    if (!isMoralisInitialized.current) {
+      Moralis.start({
+        apiKey: SERVICES_ENV.MORALIS_NFT_API,
+      });
+      isMoralisInitialized.current = true;
+    }
+  }, []);
 
   return (
     <ConfigProvider>

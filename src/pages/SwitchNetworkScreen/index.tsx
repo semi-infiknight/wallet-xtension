@@ -33,7 +33,10 @@ const index = () => {
         <img src={logo} alt="logo" className="h-20 rounded-full" />
       </div>
 
-      <div className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2">
+      <div
+        className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2"
+        onClick={() => navigate("/connect-screen")}
+      >
         <button className="rounded-full w-[46%] p-2 px-4 border border-blue-500 text-blue-500">
           Cancel
         </button>
