@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
-import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 import {
   getItemFromStorage,
   getShortDisplayString,
   getChainDetails,
-  log,
+  copyToClipboard,
 } from "../../utils/helper";
 import { useCoinBalance } from "../../hooks/functional-hooks";
 import { useConfig } from "../../context/ConfigProvider";
@@ -37,15 +36,6 @@ const AccountCard = () => {
     true,
     chainDetails.wssRpc,
   );
-
-  const copyToClipboard = async () => {
-    try {
-      await navigator.clipboard.writeText(SCW || smartAccountAddress);
-      toast.success("Text Copied To clipboard");
-    } catch (error) {
-      log("Copy failed due to: ", error, "error");
-    }
-  };
 
   useEffect(() => {
     async function initializeSmartWallet() {
@@ -100,7 +90,7 @@ const AccountCard = () => {
                 {getShortDisplayString(SCW || smartWalletAddress)}
                 <span className=" m-auto">
                   <img
-                    onClick={() => copyToClipboard()}
+                    onClick={() => copyToClipboard(SCW || smartAccountAddress)}
                     className="h-4 ml-1 m-auto"
                     src={copy}
                     alt="copy and paste"

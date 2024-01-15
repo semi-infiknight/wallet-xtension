@@ -117,6 +117,33 @@ export type SingleNftModalType = {
   onClose: () => void;
 };
 
+// ----- Activity ----- //
+// ./src/component/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity.tsx
+export type TransactionData = {
+  date: string;
+  transaction_id: string;
+  from_address: string;
+  to_address: string;
+  nonce: string;
+  amount: string;
+  gas_limit: string;
+  gas_price: string;
+  label: string;
+  status: string;
+  explorer: string;
+};
+
+export type TransactionsByDate = {
+  [date: string]: TransactionData[];
+};
+
+export type TransactionsByChainId = {
+  [chainId: string]: TransactionsByDate;
+};
+
+export type AllPreviousTransactions = {
+  [address: string]: TransactionsByChainId;
+};
 // ----- END
 
 // ----- SelectedTokenForGas ----- //
