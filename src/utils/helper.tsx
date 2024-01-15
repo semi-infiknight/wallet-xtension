@@ -227,3 +227,24 @@ export const copyToClipboard = async (data: any) => {
     log("Copy failed due to: ", error, "error");
   }
 };
+
+export const formatDateToWords = (inputDate: string): string => {
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const [year, month, day] = inputDate.split("-");
+  const monthIndex = parseInt(month, 10) - 1;
+
+  return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
+};

@@ -3,7 +3,7 @@ import Moralis from "moralis";
 import localforage from "localforage";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import TransactionHistory from "../../../TransactionHistory";
-import { log } from "../../../../../utils/helper";
+import { log, formatDateToWords } from "../../../../../utils/helper";
 import Loader from "../../../../common/Loader";
 import supportedChains from "../../../../../constants/chains";
 import {
@@ -16,27 +16,6 @@ const Activity = () => {
   const [allPreviousTransactions, setAllPreviousTransactions] =
     useState<AllPreviousTransactions>({});
   const { smartAccountAddress, chainId } = useConfig();
-
-  const formatDateToWords = (inputDate: string): string => {
-    const months = [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ];
-    const [year, month, day] = inputDate.split("-");
-    const monthIndex = parseInt(month, 10) - 1;
-
-    return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
-  };
 
   const previousTransactionsHistory = async () => {
     try {
