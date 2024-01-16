@@ -1,25 +1,18 @@
 import { useState } from "react";
 import downArrow from "../assets/angleDown.svg";
 import SingleNftModal from "./SingleNftModal";
-import { CollectionType, CollectionDataType } from "../constants/Types";
+import { CollectionType, NFT } from "../constants/Types";
+import { NftDefault } from "../constants/TypesDefaults";
 
 const Collection = ({
-  collectionName,
-  tokenAddress,
-  nftData,
+  name,
+  nftsData,
   canOpenNFTDetailsPage,
   onNFTClick,
 }: CollectionType) => {
   const [showDropbox, setShowDropbox] = useState(false);
   const [showSingleNftModal, setShowSingleNftModal] = useState(false);
-  const [singleNftModalData, setSingleNftModal] = useState<CollectionDataType>({
-    collectionName: "",
-    tokenName: "",
-    tokenDescription: "",
-    tokenAddress: "",
-    imgSrc: "",
-    tokenId: "",
-  });
+  const [singleNftModalData, setSingleNftModal] = useState<NFT>(NftDefault);
   const [hoveredTokenId, setHoveredTokenId] = useState<string | null>(null);
 
   const toggleDropbox = () => {
@@ -30,15 +23,17 @@ const Collection = ({
     setShowSingleNftModal(!showSingleNftModal);
   };
 
-  const showNftData = (data: CollectionDataType) => {
+  const showNftData = (nftData: NFT) => {
     toggleShowSingleNftModal();
-    setSingleNftModal(data);
+    setSingleNftModal(nftData);
   };
 
   return (
     <div>
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
-        <p>{collectionName}</p>
+        <p>
+          {name} ({nftsData.length})
+        </p>
         <img
           src={downArrow}
           className={showDropbox ? "h-6 origin-center rotate-180" : "h-6"}
@@ -47,46 +42,47 @@ const Collection = ({
 
       {showDropbox && (
         <div className="flex gap-2 flex-wrap justify-center">
-          {nftData.map((item: any, index: any) => (
-            <div key={index} className="relative">
-              <img
-                src={item.nftLink}
-                onMouseEnter={() => setHoveredTokenId(item.tokenId)}
-                onMouseLeave={() => setHoveredTokenId(null)}
-                onClick={() => {
-                  if (canOpenNFTDetailsPage === true) {
-                    showNftData({
-                      collectionName,
-                      imgSrc: item.nftLink,
-                      tokenId: item.tokenId,
-                      tokenAddress,
-                      tokenName: item.nftName,
-                      tokenDescription: item.description,
-                    });
-                  } else {
-                    onNFTClick(item.tokenId);
-                  }
-                }}
-                className="h-20 aspect-square object-scale-down border rounded hover:opacity-30"
-              />
-              {hoveredTokenId === item.tokenId && (
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white p-1 z-[-1]">
-                  #{item.tokenId}
-                </div>
-              )}
-            </div>
-          ))}
+          {nftsData &&
+            nftsData.map((nft: NFT, index: number) => (
+              <div key={index} className="relative">
+                <img
+                  src={nft.imageUrl}
+                  onMouseEnter={() => setHoveredTokenId(nft.id)}
+                  onMouseLeave={() => setHoveredTokenId(null)}
+                  onClick={() => {
+                    if (canOpenNFTDetailsPage === true) {
+                      showNftData({
+                        collectionName: nft.collectionName,
+                        imageUrl: nft.imageUrl,
+                        id: nft.id,
+                        address: nft.address,
+                        name: nft.name,
+                        description: nft.description,
+                      });
+                    } else {
+                      onNFTClick(nft.id);
+                    }
+                  }}
+                  className="h-20 aspect-square object-scale-down border rounded hover:opacity-30"
+                />
+                {hoveredTokenId === nft.id && (
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white p-1 z-[-1]">
+                    #{nft.id}
+                  </div>
+                )}
+              </div>
+            ))}
         </div>
       )}
       {showSingleNftModal && (
         <div className="absolute top-0 left-0 h-full w-full p-2 bg-[#1f1f20]">
           <SingleNftModal
             collectionName={singleNftModalData.collectionName}
-            tokenName={singleNftModalData.tokenName}
-            tokenDescription={singleNftModalData.tokenDescription}
-            imgSrc={singleNftModalData.imgSrc}
-            tokenId={singleNftModalData.tokenId}
-            tokenAddress={singleNftModalData.tokenAddress}
+            tokenName={singleNftModalData.name}
+            tokenDescription={singleNftModalData.description}
+            imgSrc={singleNftModalData.imageUrl}
+            tokenId={singleNftModalData.id}
+            tokenAddress={singleNftModalData.address}
             onClose={toggleShowSingleNftModal}
           />
         </div>
