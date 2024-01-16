@@ -21,13 +21,11 @@ const Nfts = () => {
 
   const [isLoading, setIsLoading] = useState(true);
 
-  // Store and update data in localforage
   const storeNftDataInIndexedDB = async (collectionSrcArray: any) => {
     try {
       const userAccount = smartAccountAddress;
       const chainID: any = chainId;
 
-      // change it from any to a type and then use the type here
       const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
       if (!storedNftData[userAccount]) {
@@ -61,8 +59,6 @@ const Nfts = () => {
       log("Error updating NFT data in IndexedDB", error, "error");
     }
   };
-
-  // Import single nft data
 
   const updateSingleImportedNftData = (data: NFT) => {
     const existingNftIndex = nftSource.findIndex(
@@ -103,7 +99,6 @@ const Nfts = () => {
     }
   };
 
-  // store it in the indexed db
   const sortNftUsingTokenAddress = (
     collectionSrcArray: CollectionType[],
     index: number,

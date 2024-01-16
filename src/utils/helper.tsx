@@ -89,7 +89,6 @@ export const constructTransactionData: any = (transactions: any) => {
         ? new ethers.utils.Interface(erc20ABI)
         : null;
 
-      // args me jisko bhejna hai wo wala
       const data = contract
         ? contract.encodeFunctionData("transfer", args)
         : "0x";
