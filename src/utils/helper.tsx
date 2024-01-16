@@ -88,7 +88,7 @@ export const constructTransactionData: any = (transactions: any) => {
       from,
       to,
       data,
-      value: value ? ethers.utils.parseEther(value).toString() : "0",
+      value: value || "0",
     };
 
     txns.push(txn);
