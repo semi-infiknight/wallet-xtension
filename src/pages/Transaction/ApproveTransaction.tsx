@@ -122,8 +122,10 @@ const ApproveTransaction = () => {
         obj.assetType = ASSET_TYPE.TOKEN;
 
         const isCoin =
-          data.token.address.toString() ===
-          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+          data.token?.address.toString() ===
+            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
+          data.token?.address.toString() ===
+            "0x0000000000000000000000000000000000001010";
 
         obj.to = isCoin ? data.address : data.token.address;
         obj.args = isCoin
@@ -135,7 +137,7 @@ const ApproveTransaction = () => {
                 .toString(),
             ];
         obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString())
+          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
           : "0";
         obj.from = smartAccountAddress;
       } else if (data.nft && data.address && smartAccountAddress) {
@@ -221,7 +223,9 @@ const ApproveTransaction = () => {
 
         const isCoin =
           data.token.address.toString() ===
-          "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
+            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
+          data.token?.address.toString() ===
+            "0x0000000000000000000000000000000000001010";
 
         obj.to = isCoin ? data.address : data.token.address;
         obj.args = isCoin
@@ -233,7 +237,7 @@ const ApproveTransaction = () => {
                 .toString(),
             ];
         obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString())
+          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
           : "0";
         obj.from = smartAccountAddress;
       } else if (data.nft && data.address && smartAccountAddress) {
@@ -262,8 +266,9 @@ const ApproveTransaction = () => {
         finalUserOp,
         selectedTokenForGas.tokenAddress,
       );
-      log("FINAL USER_OP : ", finalUserOp, "info");
     }
+
+    log("FINAL USER_OP : ", finalUserOp, "info");
 
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
