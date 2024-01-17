@@ -19,7 +19,7 @@ import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
 import selectArrow from "../../assets/angleDown.svg";
 import { useConfig } from "../../context/ConfigProvider";
-import TransactionModal from "../../components/TransactionModal";
+import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
@@ -288,7 +288,11 @@ const ApproveTransaction = () => {
 
   return (
     <>
-      <div className=" max-w-[350px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden">
+      <div
+        className={` ${
+          isTransactionModalOpen ? "opacity-60" : ""
+        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden  `}
+      >
         <header className="mb-4 flex justify-between  ">
           <div className="flex flex-row items-center">
             <button
@@ -304,7 +308,9 @@ const ApproveTransaction = () => {
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
               title="Cancel all transaction"
-              className="border px-2 py-1 rounded-lg bg-gray-800 text-white hover:bg-red-500"
+              className={`border px-2 py-1 rounded-lg bg-gray-800 text-white ${
+                !isTransactionModalOpen ? "hover:bg-red-500" : ""
+              }  `}
             >
               Cancel
             </button>
@@ -383,7 +389,7 @@ const ApproveTransaction = () => {
         </div>
         {/* Gas and  Approve   */}
 
-        <div className="fixed left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto">
+        <div className="absolute left-1/2 translate-x-[-50%] bottom-2 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto">
           {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
 
           <div
@@ -427,7 +433,7 @@ const ApproveTransaction = () => {
           </div>
 
           {/* Approve button  */}
-          <div className=" z-10 flex  w-[90%] border-2 border-gray-500 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px] ">
+          <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             <button
               disabled={transactionInProcess}
               onClick={() => {
@@ -452,27 +458,26 @@ const ApproveTransaction = () => {
               )}
             </button>
           </div>
+
+          <RemoveModal
+            isOpen={isCancelAllTransactionModalOpen}
+            onCancel={closeCancelAllTransactionsModal}
+            onRemove={clearAllTransactions}
+            message="Do you want to delete all the transactions?"
+            actionBtnName="Delete"
+          />
         </div>
-
-        <GasTokenSelectionDrawer
-          isOpen={isGasDrawerVisible}
-          updateGasToken={updateSelectedTokenForGas}
-          selectedTokenForGas={selectedTokenForGas}
-          onClose={closeGasSelectionDrawer}
-        />
-
-        <TransactionModal
-          isOpen={isTransactionModalOpen}
-          transactionHash={transactionHash}
-        />
-        <RemoveModal
-          isOpen={isCancelAllTransactionModalOpen}
-          onCancel={closeCancelAllTransactionsModal}
-          onRemove={clearAllTransactions}
-          message="Do you want to delete all the transactions?"
-          actionBtnName="Delete"
-        />
       </div>
+      <TransactionDrawer
+        isOpen={isTransactionModalOpen}
+        transactionHash={transactionHash}
+      />
+      <GasTokenSelectionDrawer
+        isOpen={isGasDrawerVisible}
+        updateGasToken={updateSelectedTokenForGas}
+        selectedTokenForGas={selectedTokenForGas}
+        onClose={closeGasSelectionDrawer}
+      />
     </>
   );
 };

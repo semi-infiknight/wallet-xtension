@@ -44,10 +44,10 @@ const index = () => (
       </p>
     </div>
     <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
-      <button className="p-2 px-4 rounded-full w-[46%]  border border-blue-500 text-blue-500">
+      <button className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg">
         Reject
       </button>
-      <button className="p-2 px-4 w-[46%] bg-blue-600 rounded-full">
+      <button className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg">
         Sign
       </button>
     </div>

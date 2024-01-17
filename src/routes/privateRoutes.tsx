@@ -23,7 +23,7 @@ import DappInteraction from "../pages/DappInteraction";
 import SwitchNetworkScreen from "../pages/SwitchNetworkScreen";
 import WebInteractionScreen from "../pages/WebInteractionScreen";
 import ConnectScreen from "../pages/ConnectScreen";
-import TransactionModal from "../components/TransactionModal";
+import TransactionModal from "../components/TransactionDrawer";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
