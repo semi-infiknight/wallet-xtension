@@ -24,10 +24,7 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
 import { ASSET_TYPE } from "../../constants/Enums";
-import {
-  ObjectDefault,
-  SelectedTokenForGasDefault,
-} from "../../constants/TypesDefaults";
+import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
 import {
   TransferStateType,
   SelectedTokenForGasType,
@@ -106,7 +103,13 @@ const ApproveTransaction = () => {
     const rawTransaction: any[] = [];
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = ObjectDefault;
+      const obj: ObjectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
 
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
@@ -200,7 +203,13 @@ const ApproveTransaction = () => {
     setTransactionInProcess(true);
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = ObjectDefault;
+      const obj: ObjectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
 
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;

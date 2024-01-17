@@ -8,16 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 import maticLogo from "../assets/matic-logo.png";
-import { useConfig } from "../context/ConfigProvider";
-import { ASSET_TYPE } from "./Enums";
-import {
-  TransferStateType,
-  SelectedTokenForGasType,
-  NFT,
-  ObjectType,
-} from "./Types";
-
-const { smartAccountAddress } = useConfig();
+import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
 
 // ----- Transfer State ----- //
 
@@ -45,18 +36,6 @@ export const SelectedTokenForGasDefault: SelectedTokenForGasType = {
   tokenSymbol: "MATIC",
   tokenAddress: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
   tokenGasValue: 0,
-};
-
-// ----- END
-
-// ----- ObjectType ----- //
-// ./src/pages/Transaction/ApproveTransaction.tsx
-export const ObjectDefault: ObjectType = {
-  to: "",
-  args: [],
-  value: "0",
-  from: smartAccountAddress,
-  assetType: ASSET_TYPE.TOKEN,
 };
 
 // ----- END
