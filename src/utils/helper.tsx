@@ -89,7 +89,6 @@ export const constructTransactionData: any = (transactions: any) => {
         ? new ethers.utils.Interface(erc20ABI)
         : null;
 
-      // args me jisko bhejna hai wo wala
       const data = contract
         ? contract.encodeFunctionData("transfer", args)
         : "0x";
@@ -98,7 +97,7 @@ export const constructTransactionData: any = (transactions: any) => {
         from,
         to, // contract address
         data,
-        value: value ? ethers.utils.parseEther(value).toString() : "0",
+        value: value || "0",
       };
     } else if (assetType === ASSET_TYPE.NFT) {
       const nftContract = args.length

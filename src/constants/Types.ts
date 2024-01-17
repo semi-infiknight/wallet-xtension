@@ -119,7 +119,6 @@ export type SelectedTokenForGasType = {
 // ----- SelectedTokenForGas ----- //
 // ./src/components/AssetSelectionComponents/Tabs/TabContent/TokenForAssetSelection.tsx
 
-// Remove it form the approve screen page.
 export type TokenDataType = {
   tokenAddress: string;
   tokenSymbol: string;
