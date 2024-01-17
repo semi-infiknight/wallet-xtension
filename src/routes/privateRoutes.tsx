@@ -23,6 +23,7 @@ import DappInteraction from "../pages/DappInteraction";
 import SwitchNetworkScreen from "../pages/SwitchNetworkScreen";
 import WebInteractionScreen from "../pages/WebInteractionScreen";
 import ConnectScreen from "../pages/ConnectScreen";
+import TransactionModal from "../components/TransactionDrawer";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -77,6 +78,10 @@ export default function PrivateRoutes() {
       <Route path="switch-network" element={<SwitchNetworkScreen />} />
       <Route path="web-injection" element={<WebInteractionScreen />} />
       <Route path="connect-screen" element={<ConnectScreen />} />
+      <Route
+        path="transaction"
+        element={<TransactionModal isOpen={true} transactionHash="" />}
+      />
     </Routes>
   );
 }

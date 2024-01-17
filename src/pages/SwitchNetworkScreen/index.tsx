@@ -37,11 +37,11 @@ const index = () => {
         className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2"
         onClick={() => navigate("/connect-screen")}
       >
-        <button className="rounded-full w-[46%] p-2 px-4 border border-blue-500 text-blue-500">
+        <button className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg">
           Cancel
         </button>
         <button
-          className="p-2 px-4 bg-blue-600 w-[46%] rounded-full"
+          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
           onClick={() => navigate("/web-injection")}
         >
           Switch Network

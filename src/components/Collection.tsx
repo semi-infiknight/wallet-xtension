@@ -32,7 +32,7 @@ const Collection = ({
     <div>
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
         <p>
-          {name} ({nftsData.length})
+          {name} ({nftsData && nftsData.length})
         </p>
         <img
           src={downArrow}

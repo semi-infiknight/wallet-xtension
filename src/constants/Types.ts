@@ -8,6 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 
+import { BigNumber } from "ethers";
 import { ASSET_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
@@ -135,6 +136,19 @@ export type TokenDataType = {
 export type AssetSelectionType = {
   uid: string;
   onClose: () => any;
+};
+
+// ----- END
+
+// ----- ApproveTransaction ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/ApproveTransaction.tsx
+
+export type ObjectType = {
+  to: string;
+  args: string[];
+  value?: string | BigNumber;
+  from: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
 };
 
 // ----- END

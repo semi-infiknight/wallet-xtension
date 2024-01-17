@@ -128,13 +128,13 @@ const DappInteraction = () => {
       <div className="flex pb-2 justify-around gap-4">
         <button
           onClick={handleReject}
-          className="w-[46%] border border-blue-600 text-blue-600 p-2 rounded-full"
+          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
         >
           Reject
         </button>
         <button
           onClick={handleConfirm}
-          className="w-[46%] p-2 rounded-full bg-blue-600"
+          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
         >
           Confirm
         </button>

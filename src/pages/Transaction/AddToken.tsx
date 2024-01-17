@@ -120,13 +120,15 @@ const AddTokens = () => {
 
   const handelRemoveToken = () => {
     const updatedTransferData = transferData.map((transferDetail) => {
+      const data = { ...transferDetail };
+
       if (transferDetail.uid === uidToRemoveToken) {
-        delete transferDetail.assetType;
-        delete transferDetail.nft;
-        delete transferDetail.token;
+        delete data.assetType;
+        delete data.nft;
+        delete data.token;
       }
 
-      return transferDetail;
+      return data;
     });
 
     setTransferData(updatedTransferData);
@@ -245,7 +247,7 @@ const AddTokens = () => {
 
   return (
     <>
-      <div className=" max-w-[350px] mx-auto  bg-[#1f1f20]  ">
+      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
         <header className="mb-4">
           <div className="flex flex-row items-center text-white">
             <button
@@ -258,7 +260,7 @@ const AddTokens = () => {
         </header>
 
         {/* Pass the address of our wallet  */}
-        <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px] mx-auto py-2 px-3 rounded-xl text-gray-200">
+        <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div>
             <h1 className="text-xl text-gray-300 font-semibold">From</h1>
             <div className="flex gap-2 justify-center items-center">
@@ -464,6 +466,20 @@ const AddTokens = () => {
           </div>
         </div>
 
+        {/* ######################## PROCEED SECTION ######################## */}
+        <button
+          disabled={!validateTransferDetails(transferData)}
+          onClick={handelProceedButton}
+          className={`absolute ${
+            validateTransferDetails(transferData)
+              ? "border-gray-200"
+              : "text-opacity-50 border-gray-500"
+          } bg-gray-950  hover:bg-black  left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
+        `}
+        >
+          <h1 className="text-xl font-semibold tracking-wider">Review</h1>
+        </button>
+
         {/* Modal to remove Address  */}
         <RemoveModal
           onCancel={closeRemoveAddressModal}
@@ -481,19 +497,6 @@ const AddTokens = () => {
           actionBtnName="Remove"
         />
       </div>
-      {/* ######################## PROCEED SECTION ######################## */}
-      <button
-        disabled={!validateTransferDetails(transferData)}
-        onClick={handelProceedButton}
-        className={`${
-          validateTransferDetails(transferData)
-            ? "border-white"
-            : "text-opacity-50 "
-        } bg-gray-950 border-gray-500 hover:bg-black fixed left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
-        `}
-      >
-        <h1 className="text-xl font-semibold tracking-wider">Review</h1>
-      </button>
     </>
   );
 };
