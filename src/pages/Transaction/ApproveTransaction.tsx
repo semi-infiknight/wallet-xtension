@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-import { BigNumber, ethers } from "ethers";
+import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
 
@@ -24,19 +24,15 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
 import Switch from "../../components/Switch";
 import { ASSET_TYPE } from "../../constants/Enums";
-import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
+import {
+  ObjectDefault,
+  SelectedTokenForGasDefault,
+} from "../../constants/TypesDefaults";
 import {
   TransferStateType,
   SelectedTokenForGasType,
+  ObjectType,
 } from "../../constants/Types";
-
-type objectType = {
-  to: string; // token address / nft contract address
-  args: string[]; // the parameter (the receivers address and the id of the token)
-  value?: "0" | BigNumber; // in the case of token this is the value of the token
-  from: string; // smart contract address
-  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
-};
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -110,13 +106,7 @@ const ApproveTransaction = () => {
     const rawTransaction: any[] = [];
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: objectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
+      const obj: ObjectType = ObjectDefault;
 
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
@@ -210,13 +200,7 @@ const ApproveTransaction = () => {
     setTransactionInProcess(true);
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: objectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
+      const obj: ObjectType = ObjectDefault;
 
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
