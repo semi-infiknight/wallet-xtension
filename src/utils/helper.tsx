@@ -170,6 +170,42 @@ export const constructFinalUserOp: any = async (
   }
 };
 
+export const constructFinalUserOpForGasless: any = async (
+  smartAccountInstance: any,
+  partialUserOp: any,
+) => {
+  const { paymaster } = smartAccountInstance;
+
+  const paymasterServiceData = { mode: "SPONSORED" };
+  const finalUserOp = partialUserOp;
+
+  try {
+    const paymasterAndDataWithLimits = await paymaster.getPaymasterAndData(
+      partialUserOp,
+      paymasterServiceData,
+    );
+
+    finalUserOp.paymasterAndData = paymasterAndDataWithLimits.paymasterAndData;
+
+    if (
+      paymasterAndDataWithLimits.callGasLimit &&
+      paymasterAndDataWithLimits.verificationGasLimit &&
+      paymasterAndDataWithLimits.preVerificationGas
+    ) {
+      finalUserOp.callGasLimit = paymasterAndDataWithLimits.callGasLimit;
+      finalUserOp.verificationGasLimit =
+        paymasterAndDataWithLimits.verificationGasLimit - 350000;
+      finalUserOp.preVerificationGas =
+        paymasterAndDataWithLimits.preVerificationGas;
+    }
+
+    return finalUserOp;
+  } catch (e) {
+    console.log("Error in constructing final user op : ", e);
+    return null;
+  }
+};
+
 const isValidContract = async (address: string, provider: any) => {
   const code = await provider.getCode(address);
 
