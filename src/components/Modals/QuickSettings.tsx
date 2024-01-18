@@ -1,14 +1,17 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/system-hooks/useAuth";
 
-import accountDetails from "../../assets/scan-barcode.svg";
 import visitExplorer from "../../assets/export.svg";
-import connectedSites from "../../assets/connect.svg";
-import extensions from "../../assets/snaps.svg";
-import support from "../../assets/message-question.svg";
-import settings from "../../assets/setting.svg";
 import lockWallet from "../../assets/lock.svg";
-import { log } from "../../utils/helper";
+import { useConfig } from "../../context/ConfigProvider";
+import supportedChains from "../../constants/chains";
+import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
+// import accountDetails from "../../assets/scan-barcode.svg";
+// import connectedSites from "../../assets/connect.svg";
+// import extensions from "../../assets/snaps.svg";
+// import support from "../../assets/message-question.svg";
+// import settings from "../../assets/setting.svg";
 
 type quickSettingsModalParams = {
   isOpen: boolean;
@@ -16,8 +19,22 @@ type quickSettingsModalParams = {
 };
 
 const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
+  const { chainId, smartAccountAddress } = useConfig();
   const modal = useRef(null);
   const navigate = useNavigate();
+
+  const explorerUrl = `${
+    supportedChains.find((chain) => chain.chainId === chainId)?.explorerUrl ||
+    ""
+  }/address/${smartAccountAddress || ""}`;
+
+  const { logout } = useAuth();
+  const logOut = async () => {
+    logout();
+    setItemInStorage("isLoggedIn", false);
+    await removeItemFromStorage("smartAccount");
+    navigate("/login");
+  };
 
   useEffect(() => {
     const closeModalOnOutsideClick = (e: any) => {
@@ -34,39 +51,39 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
   }, []);
 
   const quickSettings = [
-    {
-      title: "Connected sites",
-      icon: `${connectedSites}`,
-      action: () => {
-        log("Action in Connected sites");
-      },
-    },
-    {
-      title: "Extensions",
-      icon: `${extensions}`,
-      action: () => {
-        log("Action in Extensions");
-      },
-    },
-    {
-      title: "Support",
-      icon: `${support}`,
-      action: () => {
-        log("Action in Support");
-      },
-    },
-    {
-      title: "Settings",
-      icon: `${settings}`,
-      action: () => {
-        navigate("/dashboard/settings");
-      },
-    },
+    // {
+    //   title: "Connected sites",
+    //   icon: `${connectedSites}`,
+    //   action: () => {
+    //     log("Action in Connected sites");
+    //   },
+    // },
+    // {
+    //   title: "Extensions",
+    //   icon: `${extensions}`,
+    //   action: () => {
+    //     log("Action in Extensions");
+    //   },
+    // },
+    // {
+    //   title: "Support",
+    //   icon: `${support}`,
+    //   action: () => {
+    //     log("Action in Support");
+    //   },
+    // },
+    // {
+    //   title: "Settings",
+    //   icon: `${settings}`,
+    //   action: () => {
+    //     navigate("/dashboard/settings");
+    //   },
+    // },
     {
       title: "Lock WalletX",
       icon: `${lockWallet}`,
       action: () => {
-        log("Action Lock WalletX");
+        logOut();
       },
     },
   ];
@@ -80,11 +97,11 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
       <div className="fixed inset-0 bg-black opacity-30"></div>
       <div
         ref={modal}
-        className="bg-[#1f1f20] h-fit  w-[200px]  rounded-lg shadow-sm relative shadow-black  divide-y divide-opacity-50"
+        className="bg-[#1f1f20] h-fit  w-[200px]  rounded-lg shadow-sm relative shadow-black  "
       >
         {/* Account Options  */}
         <div>
-          <div
+          {/* <div
             className={
               "flex  flex-col items-start hover:bg-gray-700  hover:bg-opacity-50  px-4 py-3 "
             }
@@ -93,7 +110,7 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
               <img src={accountDetails} alt="token Logo" className="h-4 " />
               <p className="text-[15px] "> Account Details</p>
             </div>
-          </div>
+          </div> */}
           <div
             className={
               "flex  flex-col items-start hover:bg-gray-700  hover:bg-opacity-50  px-4 py-3 "
@@ -101,11 +118,9 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
           >
             <div className="flex gap-2 justify-center items-center ">
               <img src={visitExplorer} alt="token Logo" className="h-4 " />
-              <div className="flex flex-col ">
+              <a href={explorerUrl} target="_blank" className="flex flex-col ">
                 <p className="text-[15px] "> View on explorer</p>
-                {/* Below should be the dynamic link of the perticular blockchain explorer */}
-                <p className="text-sm">mumbai.polygonscan.com</p>
-              </div>
+              </a>
             </div>
           </div>
         </div>

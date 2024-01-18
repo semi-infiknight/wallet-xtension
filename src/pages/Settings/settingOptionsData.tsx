@@ -1,6 +1,6 @@
 // import toast from "react-hot-toast";
-import multiSig from "../../assets/SettingPageIcons/puzzle.svg";
-import recovery from "../../assets/SettingPageIcons/recovered.svg";
+// import multiSig from "../../assets/SettingPageIcons/puzzle.svg";
+// import recovery from "../../assets/SettingPageIcons/recovered.svg";
 import logOut from "../../assets/SettingPageIcons/logout.svg";
 // import connections from "../../assets/SettingPageIcons/connections.svg";
 // import addressBook from "../../assets/SettingPageIcons/address-book.svg";
@@ -21,18 +21,18 @@ type settingOptionsType = {
 
 // eslint-disable-next-line import/prefer-default-export
 export const settingOptions: settingOptionsType[] = [
-  {
-    logo: `${multiSig}`,
-    title: "Setup Multisig",
-    description: "Setup multiple owners for your wallet to enhance security.",
-    navigateTo: "",
-  },
-  {
-    logo: `${recovery}`,
-    title: "Setup Social Recovery",
-    description: "Setup recovery options for added account safety.",
-    navigateTo: "",
-  },
+  // {
+  //   logo: `${multiSig}`,
+  //   title: "Setup Multisig",
+  //   description: "Setup multiple owners for your wallet to enhance security.",
+  //   navigateTo: "",
+  // },
+  // {
+  //   logo: `${recovery}`,
+  //   title: "Setup Social Recovery",
+  //   description: "Setup recovery options for added account safety.",
+  //   navigateTo: "",
+  // },
   // {
   //   logo: `${connections}`,
   //   title: "Connections",

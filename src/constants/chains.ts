@@ -15,7 +15,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: true,
-    explorerUrl: "https://etherscan.io/tx/",
+    explorerUrl: "https://etherscan.io",
   },
   {
     name: "Ethereum Goerli",
@@ -33,7 +33,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: true,
-    explorerUrl: "https://goerli.etherscan.io/tx/",
+    explorerUrl: "https://goerli.etherscan.io",
   },
   {
     name: "Polygon Mainnet",
@@ -52,7 +52,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: true,
-    explorerUrl: "https://polygonscan.com/tx/",
+    explorerUrl: "https://polygonscan.com",
   },
   {
     name: "Polygon Mumbai",
@@ -71,7 +71,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: true,
-    explorerUrl: "https://mumbai.polygonscan.com/tx/",
+    explorerUrl: "https://mumbai.polygonscan.com",
   },
   {
     name: "Arbitrum One Mainnet",
@@ -87,7 +87,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://arbiscan.io/tx/",
+    explorerUrl: "https://arbiscan.io",
   },
   {
     name: "Arbitrum Nova Mainnet",
@@ -103,7 +103,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://nova.arbiscan.io/tx/",
+    explorerUrl: "https://nova.arbiscan.io",
   },
   {
     name: "Polygon ZKEVM Mainnet",
@@ -119,7 +119,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://zkevm.polygonscan.com/tx/",
+    explorerUrl: "https://zkevm.polygonscan.com",
   },
   {
     name: "BSC Mainnet",
@@ -135,7 +135,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://bscscan.com/tx/",
+    explorerUrl: "https://bscscan.com",
   },
   {
     name: "Optimism Mainnet",
@@ -151,7 +151,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://optimistic.etherscan.io/tx/",
+    explorerUrl: "https://optimistic.etherscan.io",
   },
   {
     name: "Avalanche Mainnet",
@@ -167,7 +167,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://snowtrace.io/tx/",
+    explorerUrl: "https://snowtrace.io",
   },
   {
     name: "Base Mainnet",
@@ -184,7 +184,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://basescan.org/tx/",
+    explorerUrl: "https://basescan.org",
   },
   {
     name: "Moon Beam Mainnet",
@@ -200,7 +200,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://moonscan.io/tx/",
+    explorerUrl: "https://moonscan.io",
   },
   {
     name: "Linea Mainnet",
@@ -216,7 +216,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://lineascan.build/tx/",
+    explorerUrl: "https://lineascan.build",
   },
   {
     name: "Mantle Mainnet",
@@ -232,7 +232,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://mantlescan.info/tx/",
+    explorerUrl: "https://mantlescan.info",
   },
   {
     name: "opBNB Mainnet",
@@ -248,7 +248,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://opbnb.bscscan.com/tx/",
+    explorerUrl: "https://opbnb.bscscan.com",
   },
   {
     name: "BSC Testnet",
@@ -264,7 +264,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://testnet.bscscan.com/tx/",
+    explorerUrl: "https://testnet.bscscan.com",
   },
   {
     name: "Polygon ZKEVM Testnet",
@@ -280,7 +280,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://testnet-zkevm.polygonscan.com/tx/",
+    explorerUrl: "https://testnet-zkevm.polygonscan.com",
   },
   {
     name: "Arbitrum Goerli Testnet",
@@ -312,7 +312,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://goerli-optimism.etherscan.io/tx/",
+    explorerUrl: "https://goerli-optimism.etherscan.io",
   },
   {
     name: "Avalanche Testnet",
@@ -328,7 +328,7 @@ const supportedChains = [
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://testnet.avascan.info/blockchain/c/tx/",
+    explorerUrl: "https://testnet.avascan.info/blockchain/c",
   },
   {
     name: "Base Goerli Testnet",
@@ -345,7 +345,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://goerli.basescan.org/tx/",
+    explorerUrl: "https://goerli.basescan.org",
   },
   {
     name: "Linea Testnet",
@@ -361,7 +361,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://explorer.linea.build/",
+    explorerUrl: "https://explorer.linea.build",
   },
   {
     name: "Moonbase Alpha Testnet",
@@ -377,7 +377,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://moonbase.moonscan.io/tx/",
+    explorerUrl: "https://moonbase.moonscan.io",
   },
   {
     name: "Mantle Testnet",
@@ -393,7 +393,7 @@ const supportedChains = [
     isL2: true,
     isERC20GasPaymentSupported: true,
     isEnabled: false,
-    explorerUrl: "https://testnet.mantlescan.org/tx/",
+    explorerUrl: "https://testnet.mantlescan.org",
   },
   {
     name: "Optimism Binance Testnet",

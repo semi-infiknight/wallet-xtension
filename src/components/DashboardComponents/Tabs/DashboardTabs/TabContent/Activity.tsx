@@ -31,9 +31,10 @@ const Activity = () => {
         Object.keys(previousTransactions[smartAccountAddress][chainId])[0] ||
         "";
 
-      const explorerUrl: string =
+      const explorerUrl = `${
         supportedChains.find((chain) => chain.chainId === chainId)
-          ?.explorerUrl ?? "";
+          ?.explorerUrl || ""
+      }/tx/`;
 
       const response =
         await Moralis.EvmApi.transaction.getWalletTransactionsVerbose({

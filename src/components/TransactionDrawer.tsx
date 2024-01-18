@@ -63,7 +63,7 @@ const TransactionDrawer = ({
           <p>Copy Transaction Hash</p>
         </div>
         <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black ">
-          <a href={explorer + transactionHash} target="_blank">
+          <a href={`${explorer}/tx/${transactionHash}`} target="_blank">
             View on block explorer
           </a>
         </div>
