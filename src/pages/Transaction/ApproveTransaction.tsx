@@ -30,7 +30,6 @@ import {
   SelectedTokenForGasType,
   ObjectType,
 } from "../../constants/Types";
-import getAdHash from "../../utils/getAdHash";
 import Modal from "../../components/common/Modal";
 
 const ApproveTransaction = () => {
@@ -44,7 +43,7 @@ const ApproveTransaction = () => {
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
-  const [switchValue, setSwitchValue] = useState<boolean>(false);
+  const [isGasless, setIsGasless] = useState<boolean>(false);
   const [showIframe, setShowIframe] = useState<string>("");
 
   const biometricAuth = validateBiometric();
@@ -57,7 +56,7 @@ const ApproveTransaction = () => {
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
 
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress, provider } = useConfig();
+  const { smartAccountProvider, smartAccountAddress } = useConfig();
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -152,7 +151,7 @@ const ApproveTransaction = () => {
     const { paymaster } = smartAccountProvider;
     const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
       userOp,
-      { mode: switchValue ? "SPONSORED" : "ERC20", tokenList: [] },
+      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
     );
 
     const supportedTokens: any = [];
@@ -175,10 +174,7 @@ const ApproveTransaction = () => {
     supportedTokensForGas(transferDataList);
   }, [transferDataList]);
 
-  async function sendBatchTransaction(
-    transferData: TransferStateType[],
-    gas?: string,
-  ) {
+  async function sendBatchTransaction(transferData: TransferStateType[]) {
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -240,7 +236,7 @@ const ApproveTransaction = () => {
       selectedTokenForGas.tokenAddress.toString() !==
       "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     ) {
-      if (gas === "gas") {
+      if (isGasless) {
         finalUserOp = await constructFinalUserOpForGasless(
           smartAccountProvider,
           finalUserOp,
@@ -253,7 +249,7 @@ const ApproveTransaction = () => {
           selectedTokenForGas.tokenAddress,
         );
       }
-    } else if (gas === "gas") {
+    } else if (isGasless) {
       finalUserOp = await constructFinalUserOpForGasless(
         smartAccountProvider,
         finalUserOp,
@@ -273,19 +269,13 @@ const ApproveTransaction = () => {
   }
 
   const toggleSwitch = () => {
-    setSwitchValue(!switchValue);
+    setIsGasless(!isGasless);
   };
 
   const sendTransactionWithGasless = async () => {
-    const res = await getAdHash(
-      provider,
-      "0x4E4968c25572d58b7fE9E440fd392e399F36CE2c",
-    );
-
     // show iframe dynamically
     setShowIframe(
-      res ||
-        "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+      "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
     );
   };
 
@@ -399,18 +389,18 @@ const ApproveTransaction = () => {
 
           <div
             className={` ${
-              !switchValue ? "translate-y-[5%]" : " translate-y-[50%]"
+              !isGasless ? "translate-y-[5%]" : " translate-y-[50%]"
             }  w-full flex flex-col justify-center items-center transition duration-700  transform`}
           >
             <div className="flex items-center justify-between w-[85%] pr-1 text-white text-base  ">
               <p className="text-[16px] font-sans font-semibold tracking-wide ">
                 Watch Ads and go gasless
               </p>
-              <Switch value={switchValue} onChange={toggleSwitch} />
+              <Switch value={isGasless} onChange={toggleSwitch} />
             </div>
             <div
               className={` ${
-                switchValue === true
+                isGasless === true
                   ? "transition-opacity ease-out duration-[1000ms] opacity-0"
                   : "transition-opacity ease-in duration-[1000ms] opacity-100"
               }  flex w-[85%] items-center  justify-between text-white  text-base py-2 `}
@@ -442,7 +432,7 @@ const ApproveTransaction = () => {
             <button
               disabled={transactionInProcess}
               onClick={() =>
-                switchValue
+                isGasless
                   ? sendTransactionWithGasless()
                   : sendBatchTransaction(transferDataList)
               }
@@ -488,13 +478,14 @@ const ApproveTransaction = () => {
       <Modal
         isOpen={showIframe !== ""}
         onClose={() => {
-          sendBatchTransaction(transferDataList, "gas");
+          sendBatchTransaction(transferDataList);
           setShowIframe("");
         }}
         modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"
         // headerText="Advertised by X company"
         headerClass="text-white"
       >
+        {/* WE will be showing iframe using SDK here */}
         <iframe
           // width="357"
           // height="400"
