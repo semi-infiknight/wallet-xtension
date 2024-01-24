@@ -58,7 +58,7 @@ const TransactionDrawer = ({
       <div className="flex flex-col gap-3 px-2 justify-center items-start ">
         <div
           onClick={() => copyToClipboard(transactionHash)}
-          className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black"
+          className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer"
         >
           <p>Copy Transaction Hash</p>
         </div>

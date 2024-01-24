@@ -91,7 +91,7 @@ const AccountCard = () => {
                 <span className=" m-auto">
                   <img
                     onClick={() => copyToClipboard(SCW || smartAccountAddress)}
-                    className="h-4 ml-1 m-auto"
+                    className="h-4 ml-1 m-auto cursor-pointer"
                     src={copy}
                     alt="copy and paste"
                   />
@@ -112,14 +112,14 @@ const AccountCard = () => {
           </div>
 
           {/* This should be created as a component  */}
-          <div className=" flex justify-center gap-5 items-center mx-auto w-fit mb-5">
+          <div className=" flex justify-center gap-5 items-center mx-auto w-fit mb-5 cursor-pointer">
             <div
               onClick={() => navigate("/dashboard/transaction/add-address")}
               className=" flex flex-col gap-2 justify-center items-center "
             >
               <img
                 src={send}
-                alt="send button "
+                alt="Send"
                 className="h-9 bg-blue-500 rounded-full p-2 "
               />
               <span className="text-[13px]  ">Send</span>
@@ -128,11 +128,11 @@ const AccountCard = () => {
             {/* This should  be removed after dapp integration is done */}
             <div
               onClick={() => navigate("/dappinteraction")}
-              className=" flex flex-col gap-2 justify-center items-center "
+              className=" flex flex-col gap-2 justify-center items-center cursor-pointer"
             >
               <img
                 src={swap}
-                alt="swap button "
+                alt="Swap"
                 className="h-9 bg-blue-500 rounded-full p-2 "
               />
               <span className="text-[13px] ">Swap</span>
@@ -141,11 +141,11 @@ const AccountCard = () => {
             {/* This should  be removed after dapp integration is done */}
             <div
               onClick={() => navigate("/switch-network")}
-              className=" flex flex-col gap-2 justify-center items-center "
+              className=" flex flex-col gap-2 justify-center items-center cursor-pointer"
             >
               <img
                 src={bridge}
-                alt="swap button "
+                alt="Bridge"
                 className="h-9 bg-blue-500 rounded-full p-2   "
               />
               <span className="text-[13px] ">Bridge</span>

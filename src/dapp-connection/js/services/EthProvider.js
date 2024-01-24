@@ -28,7 +28,7 @@ class EthProvider {
     const ref = this;
 
     // window.addEventListener('message', ( ev ) => setTimeout( function( ev ){
-    if (!chrome.runtime) {
+    if (!chrome.runtime || !chrome.runtime.onMessage) {
       return;
     }
 
