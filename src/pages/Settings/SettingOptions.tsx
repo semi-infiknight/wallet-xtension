@@ -7,8 +7,8 @@ import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 
 import Modal from "../../../src/components/Modal";
-import angle from "../../assets/angleRight.svg";
-import twitterLogo from "../../assets/twitterLogo.svg";
+import angle from "../../assets/angle-right.svg";
+import twitterLogo from "../../assets/twitter-logo.svg";
 import websiteLogo from "../../assets/website.svg";
 
 const SettingOptions = () => {

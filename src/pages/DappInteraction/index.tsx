@@ -1,5 +1,5 @@
 import { useState } from "react";
-import angleRight from "../../assets/angleRight.svg";
+import angleRight from "../../assets/angle-right.svg";
 import arrowRight from "../../assets/arrow-right-white.svg";
 import logo from "../../assets/matic-logo.png";
 import warningRed from "../../assets/warning-red.svg";

@@ -11,7 +11,7 @@ import {
   validateBiometric,
   useCoinBalance,
 } from "../../../hooks/functional-hooks";
-import angle from "../../../assets/angleRight.svg";
+import angle from "../../../assets/angle-right.svg";
 import eye from "../../../assets/eye.svg";
 
 type ConnectRequestDataType = {

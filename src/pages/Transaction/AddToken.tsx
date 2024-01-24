@@ -12,7 +12,7 @@ import {
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
-import addMoreAddress from "../../assets/addUser.svg";
+import addMoreAddress from "../../assets/add-user2.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import { TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";

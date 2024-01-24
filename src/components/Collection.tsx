@@ -1,5 +1,5 @@
 import { useState } from "react";
-import downArrow from "../assets/angleDown.svg";
+import downArrow from "../assets/angle-down.svg";
 import SingleNftModal from "./SingleNftModal";
 import { CollectionType, NFT } from "../constants/Types";
 import { NftDefault } from "../constants/TypesDefaults";

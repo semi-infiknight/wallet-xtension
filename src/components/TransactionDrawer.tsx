@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-import approved from "../assets/approveTsx.svg";
+import approved from "../assets/approve-tsx.svg";
 import supportedChains from "../constants/chains";
 
 type transactionModalParams = {
