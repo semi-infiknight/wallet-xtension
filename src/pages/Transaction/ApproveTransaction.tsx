@@ -13,8 +13,8 @@ import {
   constructFinalUserOp,
   getItemFromStorage,
   log,
+  constructFinalUserOpForGasless,
 } from "../../utils/helper";
-import gasState from "../../state/GasState";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
 import selectArrow from "../../assets/angle-down.svg";
@@ -30,6 +30,7 @@ import {
   SelectedTokenForGasType,
   ObjectType,
 } from "../../constants/Types";
+import Modal from "../../components/common/Modal";
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -42,8 +43,9 @@ const ApproveTransaction = () => {
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isGasless, setIsGasless] = useState<boolean>(false);
+  const [showIframe, setShowIframe] = useState<string>("");
 
-  const [gasData, setGasData] = useRecoilState(gasState);
   const biometricAuth = validateBiometric();
 
   const devices = getItemFromStorage("devices");
@@ -149,7 +151,7 @@ const ApproveTransaction = () => {
     const { paymaster } = smartAccountProvider;
     const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
       userOp,
-      { mode: "ERC20", tokenList: [] },
+      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
     );
 
     const supportedTokens: any = [];
@@ -166,24 +168,6 @@ const ApproveTransaction = () => {
 
       return supportedTokens.push(tokenObj);
     });
-
-    log("Fee Quotes : ", supportedTokens, "info");
-
-    const uuid = crypto.randomUUID();
-    const gasDataWithValues = supportedTokens.map((token: any) => ({
-      tokenUID: uuid,
-      tokenLogo: token.logoUri,
-      tokenName: token.name,
-      tokenSymbol: token.symbol,
-      tokenAddress: token.address,
-      tokenBalance: 0,
-      tokenGas: token.maxGasFee.toFixed(5),
-      tokenGasValue: token.maxGasFeeUSD.toFixed(5),
-    }));
-
-    setGasData(gasDataWithValues);
-
-    log("Gas Data : ", gasData, "info");
   };
 
   useEffect(() => {
@@ -248,38 +232,51 @@ const ApproveTransaction = () => {
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
-    log("Selected token For gas : ", selectedTokenForGas, "info");
-
     if (
       selectedTokenForGas.tokenAddress.toString() !==
       "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     ) {
-      finalUserOp = await constructFinalUserOp(
+      if (isGasless) {
+        finalUserOp = await constructFinalUserOpForGasless(
+          smartAccountProvider,
+          finalUserOp,
+          selectedTokenForGas.tokenAddress,
+        );
+      } else {
+        finalUserOp = await constructFinalUserOp(
+          smartAccountProvider,
+          finalUserOp,
+          selectedTokenForGas.tokenAddress,
+        );
+      }
+    } else if (isGasless) {
+      finalUserOp = await constructFinalUserOpForGasless(
         smartAccountProvider,
         finalUserOp,
         selectedTokenForGas.tokenAddress,
       );
     }
 
-    log("FINAL USER_OP : ", finalUserOp, "info");
-
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
       const transactionDetails = await userOpResponse.wait();
 
       setTransactionHash(transactionDetails.receipt.transactionHash);
-
-      log("Transaction Details : ", transactionDetails, "success");
       setIsTransactionModalOpen(true);
     } catch (e) {
       log("Error while sending batch txn : ", e, "error");
     }
   }
 
-  const [switchValue, setSwitchValue] = useState<boolean>(false);
-
   const toggleSwitch = () => {
-    setSwitchValue(!switchValue);
+    setIsGasless(!isGasless);
+  };
+
+  const sendTransactionWithGasless = async () => {
+    // show iframe dynamically
+    setShowIframe(
+      "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+    );
   };
 
   if (transferDataList.length === 0) navigate("/dashboard");
@@ -392,18 +389,18 @@ const ApproveTransaction = () => {
 
           <div
             className={` ${
-              !switchValue ? "translate-y-[5%]" : " translate-y-[50%]"
+              !isGasless ? "translate-y-[5%]" : " translate-y-[50%]"
             }  w-full flex flex-col justify-center items-center transition duration-700  transform`}
           >
             <div className="flex items-center justify-between w-[85%] pr-1 text-white text-base  ">
               <p className="text-[16px] font-sans font-semibold tracking-wide ">
                 Watch Ads and go gasless
               </p>
-              <Switch value={switchValue} onChange={toggleSwitch} />
+              <Switch value={isGasless} onChange={toggleSwitch} />
             </div>
             <div
               className={` ${
-                switchValue === true
+                isGasless === true
                   ? "transition-opacity ease-out duration-[1000ms] opacity-0"
                   : "transition-opacity ease-in duration-[1000ms] opacity-100"
               }  flex w-[85%] items-center  justify-between text-white  text-base py-2 `}
@@ -434,9 +431,11 @@ const ApproveTransaction = () => {
           <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             <button
               disabled={transactionInProcess}
-              onClick={() => {
-                sendBatchTransaction(transferDataList);
-              }}
+              onClick={() =>
+                isGasless
+                  ? sendTransactionWithGasless()
+                  : sendBatchTransaction(transferDataList)
+              }
             >
               {transactionInProcess === true ? (
                 <div className="pt-2">
@@ -476,6 +475,28 @@ const ApproveTransaction = () => {
         selectedTokenForGas={selectedTokenForGas}
         onClose={closeGasSelectionDrawer}
       />
+      <Modal
+        isOpen={showIframe !== ""}
+        onClose={() => {
+          sendBatchTransaction(transferDataList);
+          setShowIframe("");
+        }}
+        modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"
+        // headerText="Advertised by X company"
+        headerClass="text-white"
+      >
+        {/* WE will be showing iframe using SDK here */}
+        <iframe
+          // width="357"
+          // height="400"
+          src={showIframe}
+          title={"YouTube video player"}
+          referrerPolicy="no-referrer-when-downgrade"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="max-w-[270px]"
+        ></iframe>
+      </Modal>
     </>
   );
 };
