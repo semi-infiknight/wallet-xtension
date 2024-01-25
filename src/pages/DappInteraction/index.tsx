@@ -1,7 +1,7 @@
 import { useState } from "react";
 import angleRight from "../../assets/angle-right.svg";
 import arrowRight from "../../assets/arrow-right-white.svg";
-import logo from "../../assets/matic-logo.png";
+import logo from "../../assets/tokens/matic.png";
 import warningRed from "../../assets/warning-red.svg";
 import warningYellow from "../../assets/warning-yellow.svg";
 import { log } from "../../utils/helper";

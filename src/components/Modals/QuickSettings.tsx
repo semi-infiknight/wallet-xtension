@@ -8,13 +8,6 @@ import { useConfig } from "../../context/ConfigProvider";
 import supportedChains from "../../constants/chains";
 import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 
-// TODO - Imports for the buttons to be added later
-// import accountDetails from "../../assets/scan-barcode.svg";
-// import connectedSites from "../../assets/connect.svg";
-// import extensions from "../../assets/snaps.svg";
-// import support from "../../assets/message-question.svg";
-// import settings from "../../assets/setting.svg";
-
 type quickSettingsModalParams = {
   isOpen: boolean;
   onClose: () => any;

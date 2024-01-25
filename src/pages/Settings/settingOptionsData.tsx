@@ -1,14 +1,4 @@
-// import toast from "react-hot-toast";
-// import multiSig from "../../assets/SettingPageIcons/puzzle.svg";
-// import recovery from "../../assets/SettingPageIcons/recovered.svg";
 import logOut from "../../assets/SettingPageIcons/logout.svg";
-// import connections from "../../assets/SettingPageIcons/connections.svg";
-// import addressBook from "../../assets/SettingPageIcons/address-book.svg";
-// import networks from "../../assets/SettingPageIcons/network.svg";
-// import faq from "../../assets/SettingPageIcons/question.svg";
-// import termsOfServices from "../../assets/SettingPageIcons/termsOfServices.svg";
-// import privacyPolicy from "../../assets/SettingPageIcons/privacyPolicy.svg";
-// import currency from "../../assets/SettingPageIcons/currency.svg";
 
 type settingOptionsType = {
   logo: string;
@@ -21,6 +11,7 @@ type settingOptionsType = {
 
 // eslint-disable-next-line import/prefer-default-export
 export const settingOptions: settingOptionsType[] = [
+  // TODO: Add below settings options
   // {
   //   logo: `${multiSig}`,
   //   title: "Setup Multisig",
