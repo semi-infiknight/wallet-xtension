@@ -139,7 +139,7 @@ export default function SignatureRequest() {
           <p className="text-center">requests waiting to be acknowledged</p>
         </div>
         <div>
-          <img className="h-6 w-6" src={angleRight} alt="angleRight" />
+          <img className="h-6 w-6" src={angle-right} alt="angleRight" />
         </div>
       </div> */}
       <hr className="border-slate-600" />

@@ -7,7 +7,7 @@ import { v4 } from "uuid";
 import Button from "../../components/common/Button";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { getItemFromStorage, log, setItemInStorage } from "../../utils/helper";
-import icon128 from "../../assets/icons/mainLogo.png";
+import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 
 function Login() {

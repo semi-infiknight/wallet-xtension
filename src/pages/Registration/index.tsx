@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRightCircle } from "react-feather";
 import Button from "../../components/common/Button";
-import icon128 from "../../assets/icons/mainLogo.png";
+import icon128 from "../../assets/icons/main-logo.png";
 import Register from "./Register";
 import { removeItemFromStorage } from "../../utils/helper";
 

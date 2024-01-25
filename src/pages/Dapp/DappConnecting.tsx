@@ -1,5 +1,5 @@
 import { ChevronRight } from "react-feather";
-import icon128 from "../../assets/icons/mainLogo.png";
+import icon128 from "../../assets/icons/main-logo.png";
 import StepHeader from "./StepHeader";
 
 export default function DappConnecting() {

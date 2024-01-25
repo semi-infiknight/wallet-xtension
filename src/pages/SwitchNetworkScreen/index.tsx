@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import logo from "../../assets/icons/eth_logo.png";
-import angleRight from "../../assets/angleRight.svg";
+import angleRight from "../../assets/angle-right.svg";
 
 const index = () => {
   const navigate = useNavigate();

@@ -17,7 +17,7 @@ import {
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
-import selectArrow from "../../assets/angleDown.svg";
+import selectArrow from "../../assets/angle-down.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";

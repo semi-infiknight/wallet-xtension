@@ -1,4 +1,4 @@
-import angle from "../../assets/angleRight.svg";
+import angle from "../../assets/angle-right.svg";
 import eye from "../../assets/eye.svg";
 
 const index = () => (
