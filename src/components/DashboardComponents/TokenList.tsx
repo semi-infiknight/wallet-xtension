@@ -114,9 +114,7 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
                 className="flex gap-1 justify-center items-center"
               >
                 <Plus />
-                <p className="hover:border-b border-gray-300 text-[17px] font-semibold">
-                  Import Tokens
-                </p>
+                <p className=" text-[17px] font-semibold">Import Tokens</p>
               </button>
             </div>
           </>

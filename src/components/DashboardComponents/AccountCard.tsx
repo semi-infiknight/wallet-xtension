@@ -6,6 +6,7 @@ import {
   getShortDisplayString,
   getChainDetails,
   copyToClipboard,
+  fixPrecisionToDigits,
 } from "../../utils/helper";
 import { useCoinBalance } from "../../hooks/functional-hooks";
 import { useConfig } from "../../context/ConfigProvider";
@@ -102,9 +103,9 @@ const AccountCard = () => {
             <div className="text-center   text-4xl ">
               <>
                 {balance && Number(balance) > 0 ? (
-                  <>{Number(balance).toFixed(5)} </>
+                  <>{fixPrecisionToDigits(Number(balance), 5)} </>
                 ) : (
-                  <>{Number(balance)} </>
+                  <>{fixPrecisionToDigits(Number(balance), 5)} </>
                 )}
                 {currentCoinName}
               </>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getTokenBalance } from "../utils/helper";
+import { fixPrecisionToDigits, getTokenBalance } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 
 type tokenCardParams = {
@@ -77,7 +77,9 @@ const TokenCardTransaction = ({
             </p>
           </div>
           <div className="items-end text-base">
-            <p title="current Balance">{Number(balance).toFixed(5)}</p>
+            <p title="current Balance">
+              {fixPrecisionToDigits(Number(balance), 5)}
+            </p>
             <p title="balance in dollars"></p>
           </div>
         </div>
