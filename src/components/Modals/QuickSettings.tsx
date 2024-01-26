@@ -7,13 +7,9 @@ import lockWallet from "../../assets/lock.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import supportedChains from "../../constants/chains";
 import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
+import { QuickSettingsType } from "../../constants/Types";
 
-type quickSettingsModalParams = {
-  isOpen: boolean;
-  onClose: () => any;
-};
-
-const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
+const QuickSettings = ({ isOpen, onClose }: QuickSettingsType) => {
   const { chainId, smartAccountAddress } = useConfig();
   const modal = useRef(null);
   const navigate = useNavigate();

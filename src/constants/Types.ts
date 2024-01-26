@@ -152,3 +152,35 @@ export type ObjectType = {
 };
 
 // ----- END
+
+// ----- QuickSettings ----- //
+// ./src/components/Modals/QuickSettings.tsx
+
+export type QuickSettingsType = {
+  isOpen: boolean;
+  onClose: () => any;
+};
+
+// ----- END
+
+// ----- GasManagement ----- //
+// ./src/components/GasManagement/*
+
+export type GaslessType = {
+  isGasless: boolean;
+  toggleSwitch: () => any;
+};
+
+export type GasTokenType = {
+  transactionInProcess: boolean;
+  openGasSelectionDrawer: () => any;
+  isGasless: boolean;
+  selectedTokenForGas: SelectedTokenForGasType;
+};
+
+export type GasManagementType = {
+  transactionInProcess: boolean;
+  selectedTokenForGas: SelectedTokenForGasType;
+  setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
+  sendGaslessTransaction: (isGasless: boolean) => any;
+};
