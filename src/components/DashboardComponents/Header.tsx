@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "react-feather";
-// import toast from "react-hot-toast";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../context/ConfigProvider";
-// import notificationIcon from "../../assets/notifications.svg";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import threeDots from "../../assets/dots-three-vertical.svg";
@@ -191,16 +189,7 @@ export default function Header() {
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />
-            {/* <img
-              onClick={() => {
-                toast("Coming Soon", {
-                  icon: "🔥",
-                });
-              }}
-              className="h-5"
-              src={notificationIcon}
-              alt="notification icon"
-            /> */}
+
             <img
               onClick={() => openQuickSettingsModal()}
               className="h-5 cursor-pointer"
