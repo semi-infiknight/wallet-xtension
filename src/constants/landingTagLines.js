@@ -16,7 +16,7 @@ export const LandingTagLines = [
       "Engage onchain in a smarter way by performing multiple transactions simultaneously and paying for gas in the token of your choice.",
     isFinal: false,
     iframeSource:
-      "https://lottie.host/embed/280efdc0-8529-48e1-b49c-cebb38992145/XVQi3PkLOq.json",
+      "https://lottie.host/embed/069a308d-b3a6-4b4a-94cb-9c6e1f127307/C5go8rtTET.json",
     height: "190px",
   },
   {
@@ -25,7 +25,7 @@ export const LandingTagLines = [
       "Use your smart wallet across multiple EVM chains, perform cross chain swaps and access liquidity across chains",
     isFinal: true,
     iframeSource:
-      "https://lottie.host/embed/280efdc0-8529-48e1-b49c-cebb38992145/XVQi3PkLOq.json",
+      "https://lottie.host/embed/f352f33d-f26d-4dcb-85f7-6771e98b2f6c/lHXftq5ICx.json",
     height: "190px",
   },
 ];
