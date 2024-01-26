@@ -77,7 +77,7 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
     //   },
     // },
     {
-      title: "Lock WalletX",
+      title: "Lock",
       icon: `${lockWallet}`,
       action: () => {
         logOut();
@@ -128,7 +128,7 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
             <>
               <div
                 className={
-                  "flex  flex-col items-start hover:bg-gray-700  hover:bg-opacity-50  px-4 py-3 "
+                  "flex  flex-col items-start hover:bg-gray-700  hover:bg-opacity-50  px-4 py-3 cursor-pointer "
                 }
                 onClick={() => {
                   qs.action();

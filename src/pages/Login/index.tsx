@@ -86,7 +86,7 @@ function Login() {
   return (
     <>
       <img src={icon128} alt="logo" className="w-40  h-36 m-auto mt-12" />
-      <h1 className="font-bold  text-center text-2xl m-auto">Wallet X</h1>
+      <h1 className="font-bold  text-center text-2xl m-auto">WalletX</h1>
       <div className="min-h-screen flex flex-col items-center justify-top gap-10">
         <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center text-lg mt-[60px]">
           {/* <Input

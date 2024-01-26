@@ -308,3 +308,24 @@ export const formatDateToWords = (inputDate: string): string => {
 
   return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };
+
+export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
+  // Convert the number to a string
+  const numString = num.toString();
+
+  // Check if the number has more than precision digit digits after the decimal point
+  const decimalIndex = numString.indexOf(".");
+
+  if (
+    decimalIndex !== -1 &&
+    numString.length - decimalIndex - 1 > precisionDigit
+  ) {
+    // If yes, round the number to precision digit digits
+    const roundedNum = Number(num.toFixed(precisionDigit));
+
+    // Convert the rounded number back to a string
+    return roundedNum.toString();
+  }
+
+  return numString;
+};

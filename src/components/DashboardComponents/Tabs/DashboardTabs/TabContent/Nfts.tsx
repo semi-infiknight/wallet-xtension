@@ -234,7 +234,7 @@ const Nfts = () => {
           )}
           <button
             onClick={() => openImportNftsModal()}
-            className="flex gap-2 p-2 mt-4 bg-[#3B82F6] rounded items-center"
+            className="flex gap-1 justify-center items-center"
           >
             <img src={plus} className="h-5" alt="add" />
             <p>Import NFT</p>
