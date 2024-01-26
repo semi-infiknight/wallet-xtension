@@ -3,29 +3,18 @@ import { BeatLoader } from "react-spinners";
 import { useRecoilState } from "recoil";
 import gasState from "../state/GasState";
 import gas from "../assets/gas.svg";
-
-type selectedTokenForGasType = {
-  icon: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenGasValue: number;
-};
-
-type gasTokenSelectionParams = {
-  isOpen: boolean;
-  onClose: () => void;
-  updateGasToken: (tokenData: selectedTokenForGasType) => any;
-  selectedTokenForGas: selectedTokenForGasType;
-};
+import {
+  GasTokenSelectionDrawerType,
+  SelectedTokenForGasType,
+} from "../constants/Types";
 
 const GasTokenSelectionDrawer = ({
   isOpen,
   updateGasToken,
   selectedTokenForGas,
   onClose,
-}: gasTokenSelectionParams) => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  gasSupportedTokens,
+}: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
 
@@ -43,6 +32,10 @@ const GasTokenSelectionDrawer = ({
     };
   });
 
+  useEffect(() => {
+    setGasData(gasSupportedTokens);
+  });
+
   return (
     <>
       <div
@@ -57,7 +50,7 @@ const GasTokenSelectionDrawer = ({
 
         <div className="mt-5 overflow-y-scroll h-[250px]">
           {gasData.map((token) => {
-            const tokenData: selectedTokenForGasType = {
+            const tokenData: SelectedTokenForGasType = {
               icon: token.tokenLogo,
               tokenName: token.tokenName,
               tokenSymbol: token.tokenSymbol,

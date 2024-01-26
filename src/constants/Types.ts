@@ -140,19 +140,6 @@ export type AssetSelectionType = {
 
 // ----- END
 
-// ----- ApproveTransaction ----- //
-// ./src/components/AssetSelectionComponents/Tabs/TabContent/ApproveTransaction.tsx
-
-export type ObjectType = {
-  to: string;
-  args: string[];
-  value?: string | BigNumber;
-  from: string;
-  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
-};
-
-// ----- END
-
 // ----- QuickSettings ----- //
 // ./src/components/Modals/QuickSettings.tsx
 
@@ -183,4 +170,29 @@ export type GasManagementType = {
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   sendGaslessTransaction: (isGasless: boolean) => any;
+  transferDataList: TransferStateType[] | any[];
+  isDappTransaction: boolean;
 };
+
+export type RawTransactionObjectType = {
+  to: string;
+  args: string[];
+  value?: string | BigNumber;
+  from: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+};
+
+// ----- END
+
+// ----- GasTokenSelectionDrawer ----- //
+// ./src/components/GasTokenSelectionDrawer.tsx
+
+export type GasTokenSelectionDrawerType = {
+  isOpen: boolean;
+  onClose: () => void;
+  updateGasToken: (tokenData: SelectedTokenForGasType) => any;
+  selectedTokenForGas: SelectedTokenForGasType;
+  gasSupportedTokens: GasStateType[];
+};
+
+// ----- END

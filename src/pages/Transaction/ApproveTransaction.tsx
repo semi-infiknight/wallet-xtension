@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
@@ -26,7 +26,7 @@ import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
 import {
   TransferStateType,
   SelectedTokenForGasType,
-  ObjectType,
+  RawTransactionObjectType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 
@@ -68,80 +68,6 @@ const ApproveTransaction = () => {
     setIsCancelAllTransactionModalOpen(false);
   };
 
-  // FUNCTIONS RELATED TO GAS
-
-  const supportedTokensForGas = async (
-    transferData: TransferStateType[],
-    isGasless = false,
-  ) => {
-    const rawTransaction: any[] = [];
-
-    transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
-
-      if (data.token && data.token.amount) {
-        obj.assetType = ASSET_TYPE.TOKEN;
-
-        const isCoin = checkIsNativeToken(data.token?.address);
-
-        obj.to = isCoin ? data.address : data.token.address;
-        obj.args = isCoin
-          ? []
-          : [
-              data.address,
-              ethers.utils
-                .parseUnits(data.token.amount.toString(), data.token.decimal)
-                .toString(),
-            ];
-        obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-          : "0";
-        obj.from = smartAccountAddress;
-      } else if (data.nft && data.address && smartAccountAddress) {
-        obj.assetType = ASSET_TYPE.NFT;
-        obj.to = data.nft.address;
-        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-        obj.from = smartAccountAddress;
-      }
-
-      rawTransaction.push(obj);
-    });
-
-    const txns = constructTransactionData(rawTransaction);
-    const userOp = await smartAccountProvider.buildUserOp(txns);
-
-    const { paymaster } = smartAccountProvider;
-    const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
-      userOp,
-      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
-    );
-
-    const supportedTokens: any = [];
-
-    feeQuotesResponse.feeQuotes.map((token: any) => {
-      const tokenObj = {
-        name: token.symbol,
-        symbol: token.symbol,
-        address: token.tokenAddress,
-        logoUri: token.logoUrl,
-        maxGasFee: token.maxGasFee,
-        maxGasFeeUSD: token.maxGasFeeUSD,
-      };
-
-      return supportedTokens.push(tokenObj);
-    });
-  };
-
-  useEffect(() => {
-    supportedTokensForGas(transferDataList);
-  }, [transferDataList]);
-
   async function sendBatchTransaction(
     transferData: TransferStateType[],
     isGasless = false,
@@ -158,7 +84,7 @@ const ApproveTransaction = () => {
     setTransactionInProcess(true);
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = {
+      const obj: RawTransactionObjectType = {
         to: "",
         args: [],
         value: "0",
@@ -339,6 +265,8 @@ const ApproveTransaction = () => {
             sendGaslessTransaction={(isGasless) =>
               sendBatchTransaction(transferDataList, isGasless)
             }
+            transferDataList={transferDataList}
+            isDappTransaction={false}
           />
 
           {/* Approve button  */}

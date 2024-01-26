@@ -277,6 +277,8 @@ export default function SignatureRequest() {
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
         sendGaslessTransaction={(isGasless) => handleConfirm(isGasless)}
+        transferDataList={[transactionData]}
+        isDappTransaction={true}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button
