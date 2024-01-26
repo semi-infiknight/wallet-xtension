@@ -17,8 +17,11 @@ html {
 }
 
 * {
-  font-family: "Euclid Circular B", Roboto, Helvetica, Arial, sans-serif;
+  font-family: "Lato", sans-serif;
+  font-family: "Montserrat", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-style: normal;
+
   font-weight: normal;
   color: var(--color-text-default);
 

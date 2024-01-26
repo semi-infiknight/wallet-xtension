@@ -14,10 +14,10 @@ function LandingPage() {
     autoplay: true,
     arrows: false,
     speed: 400,
-    className: "center my_50_mx_0",
+    className: "center my-10 ",
     adaptiveHeight: true,
     pauseOnHover: false,
-    autoplaySpeed: 3000,
+    autoplaySpeed: 5000,
     centerPadding: "60px",
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -29,19 +29,33 @@ function LandingPage() {
       <Slider {...settings}>
         {LandingTagLines.map((details) => (
           <div key={details.title} className="mb-10 w-full h-full">
-            <h2 className="title mb-5 font-bold text-[24px]">
+            <h2 className="title mb-3 font-bold text-3xl text-white">
               {details.title}
             </h2>
-            <p className="p-8 ">{details.description}</p>
+            {details.iframeSource && (
+              <iframe
+                width="250px"
+                height={details.height}
+                className={`m-auto ${details.isFinal ? "mb-0" : " mb-3"}`}
+                src={details.iframeSource}
+              ></iframe>
+            )}
+            <p
+              className={`p-8 pb-3 text-center mx-2 text-purple-200 ${
+                details.isFinal ? "mb-5" : ""
+              } `}
+            >
+              {details.description}
+            </p>
             {details.isFinal && (
               <Button
-                className="min-w-[300px] mt-[70px] text-white bg-gray-900 border hover:bg-gray-950 rounded-lg flex justify-center m-auto
-                transition duration-500 hover:scale-110 p-3"
+                className="min-w-[250px] mt-1 border-0 text-white bg-gray-900 hover:bg-gray-950 rounded-lg flex justify-center m-auto
+                transition duration-500 hover:scale-105 p-3"
                 onClick={() => {
                   navigate("/register", { replace: true });
                 }}
               >
-                Proceed
+                Get started
               </Button>
             )}
           </div>

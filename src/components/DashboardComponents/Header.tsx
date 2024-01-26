@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "react-feather";
-import toast from "react-hot-toast";
+// import toast from "react-hot-toast";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../context/ConfigProvider";
-import notificationIcon from "../../assets/notifications.svg";
+// import notificationIcon from "../../assets/notifications.svg";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import threeDots from "../../assets/dots-three-vertical.svg";
@@ -147,7 +147,7 @@ export default function Header() {
   return (
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
-        <div className="flex justify-between items-center w-full py-2 px-1">
+        <div className="flex justify-between items-center w-full px-1 py-2">
           {/* Network selection  */}
           <div
             className="flex align-center justify-center  cursor-pointer bg-black hover:bg-gray-950 rounded-full py-1 pl-2 pr-1 "
@@ -166,32 +166,32 @@ export default function Header() {
 
           {/* Account Type Selection  */}
           <div
-            className=" justify-center text-base font-bold flex gap-1 items-center cursor-pointer  rounded-lg   px-2 py-3 h-8 text-gray-200  text-ellipsis overflow-hidden truncate"
+            className="  font-bold flex gap-1 items-center cursor-pointer  "
             onClick={() => {
               // setOpenAccountModal(true);
               openAccountSelectionModal();
             }}
           >
             <img
-              className=" w-7 rounded-full object-cover  border-2"
+              className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
             Smart Wallet
-            <ChevronDown size={25} />
+            <ChevronDown size={23} />
           </div>
 
           {/* Notifications  & Quick Settings
            */}
 
-          <div className="justify-end flex gap-2 items-center">
+          <div className="justify-end flex gap-2 items-center ">
             <img
               onClick={disconnectDapp}
               className="h-5"
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />
-            <img
+            {/* <img
               onClick={() => {
                 toast("Coming Soon", {
                   icon: "🔥",
@@ -200,10 +200,10 @@ export default function Header() {
               className="h-5"
               src={notificationIcon}
               alt="notification icon"
-            />
+            /> */}
             <img
               onClick={() => openQuickSettingsModal()}
-              className="h-5"
+              className="h-5 cursor-pointer"
               src={threeDots}
               alt="Additional settings"
             />

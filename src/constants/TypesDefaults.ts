@@ -7,7 +7,7 @@
  * 4. Since types are constants, the variable name should always start with capital letters.
  * 5. Start and end type of a file with // -----
  */
-import maticLogo from "../assets/tokens/matic.png";
+import maticLogo from "../assets/tokens/matic-logo.png";
 import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
 
 // ----- Transfer State ----- //
