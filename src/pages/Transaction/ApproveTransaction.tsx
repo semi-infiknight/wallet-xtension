@@ -14,6 +14,7 @@ import {
   getItemFromStorage,
   log,
   constructFinalUserOpForGasless,
+  checkIsNativeToken,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
@@ -87,11 +88,7 @@ const ApproveTransaction = () => {
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
 
-        const isCoin =
-          data.token?.address.toString() ===
-            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
-          data.token?.address.toString() ===
-            "0x0000000000000000000000000000000000001010";
+        const isCoin = checkIsNativeToken(data.token?.address);
 
         obj.to = isCoin ? data.address : data.token.address;
         obj.args = isCoin
@@ -172,11 +169,7 @@ const ApproveTransaction = () => {
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
 
-        const isCoin =
-          data.token.address.toString() ===
-            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
-          data.token?.address.toString() ===
-            "0x0000000000000000000000000000000000001010";
+        const isCoin = checkIsNativeToken(data.token?.address);
 
         obj.to = isCoin ? data.address : data.token.address;
         obj.args = isCoin
@@ -206,25 +199,14 @@ const ApproveTransaction = () => {
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
-    if (
-      selectedTokenForGas.tokenAddress.toString() !==
-      "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-    ) {
-      if (isGasless) {
-        finalUserOp = await constructFinalUserOpForGasless(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
-      } else {
-        finalUserOp = await constructFinalUserOp(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
-      }
-    } else if (isGasless) {
+    if (isGasless) {
       finalUserOp = await constructFinalUserOpForGasless(
+        smartAccountProvider,
+        finalUserOp,
+        selectedTokenForGas.tokenAddress,
+      );
+    } else if (checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+      finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
         finalUserOp,
         selectedTokenForGas.tokenAddress,

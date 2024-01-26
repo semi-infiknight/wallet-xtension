@@ -8,6 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 import maticLogo from "../assets/tokens/matic.png";
+import { NATIVE_ADDRESS } from "./Enums";
 import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
 
 // ----- Transfer State ----- //
@@ -34,7 +35,7 @@ export const SelectedTokenForGasDefault: SelectedTokenForGasType = {
   icon: `${maticLogo}`,
   tokenName: "PolygonMatic",
   tokenSymbol: "MATIC",
-  tokenAddress: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  tokenAddress: NATIVE_ADDRESS,
   tokenGasValue: 0,
 };
 
