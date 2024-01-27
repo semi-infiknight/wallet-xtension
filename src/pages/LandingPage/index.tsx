@@ -34,12 +34,6 @@ function LandingPage() {
               {details.title}
             </h2>
             {details.jsonLogo && (
-              // <iframe
-              //   width="250px"
-              //   height={details.height}
-              //   className={`m-auto ${details.isFinal ? "mb-0" : " mb-3"}`}
-              //   src={details.iframeSource}
-              // ></iframe>
               <Player
                 src={details.jsonLogo}
                 autoplay
