@@ -115,7 +115,8 @@ export default function SignatureRequest() {
         finalUserOp,
         transactionGas.tokenAddress,
       );
-    } else if (checkIsNativeToken(transactionGas.tokenAddress)) {
+
+    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
       finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
         finalUserOp,
@@ -193,15 +194,6 @@ export default function SignatureRequest() {
       <hr className="border-slate-600" />
 
       <div className="p-3">
-        {/* {isNetworkBusy && (
-          <div className=" flex gap-1 border-yellow-400 rounded border-l-2  p-2 bg-[#454130] mb-2">
-            <img src={warningYellow} className="h-4 w-4" alt="warning" />
-            <p className="">
-              Network is busy. Gas prices are high and estimates are less
-              accurate.
-            </p>
-          </div>
-        )} */}
         <p className="mb-2 text-right">{"Market >"}</p>
 
         <div className="flex justify-between">
@@ -259,17 +251,6 @@ export default function SignatureRequest() {
             </p>
           )}
         </div>
-
-        {/* {gasNotEnoughTxn && (
-          <div className=" flex  gap-1 rounded border-l-2 p-2 border-red-600 bg-[#402a2f]">
-            <img src={warningRed} className="h-4 w-4" alt="warning" />
-            <p>
-              You do not have enough {chainDetails.nativeAsset} in your account to pay for
-              transaction fees on Sepolia network. Deposit {chainDetails.nativeAsset} from
-              another account.
-            </p>
-          </div>
-        )} */}
       </div>
 
       <GasManagement
