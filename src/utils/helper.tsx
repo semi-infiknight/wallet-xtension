@@ -283,10 +283,16 @@ export const log = (message: string, data: any = {}, type = "info") => {
   }
 };
 
-export const copyToClipboard = async (data: any) => {
+export const copyToClipboard = async (data: any, msg?: string) => {
   try {
     await navigator.clipboard.writeText(data);
-    toast.success("Text Copied To clipboard");
+    let textMsg = "Text Copied To clipboard";
+
+    if (msg) {
+      textMsg = msg;
+    }
+
+    toast.success(textMsg);
   } catch (error) {
     log("Copy failed due to: ", error, "error");
   }

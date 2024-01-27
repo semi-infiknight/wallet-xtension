@@ -6,11 +6,11 @@ import visitExplorer from "../../assets/export.svg";
 import lockWallet from "../../assets/lock.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import supportedChains from "../../constants/chains";
-import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
+import { setItemInStorage } from "../../utils/helper";
 import { QuickSettingsType } from "../../constants/Types";
 
 const QuickSettings = ({ isOpen, onClose }: QuickSettingsType) => {
-  const { chainId, smartAccountAddress } = useConfig();
+  const { chainId, smartAccountAddress, setSigner } = useConfig();
   const modal = useRef(null);
   const navigate = useNavigate();
 
@@ -21,9 +21,9 @@ const QuickSettings = ({ isOpen, onClose }: QuickSettingsType) => {
 
   const { logout } = useAuth();
   const logOut = async () => {
+    setSigner(null);
     logout();
     setItemInStorage("isLoggedIn", false);
-    await removeItemFromStorage("smartAccount");
     navigate("/login");
   };
 

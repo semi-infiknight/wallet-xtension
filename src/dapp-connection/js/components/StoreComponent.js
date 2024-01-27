@@ -102,7 +102,6 @@ const Store = {
 
     const sol = DAPP_CONNECTION_ENV.WALLET_WORD_SPLIT;
 
-    log("eituweioutwtoei, ", { place, k, sol });
     const buff = localStorage.getItem(k) || null;
 
     if (!buff) {
