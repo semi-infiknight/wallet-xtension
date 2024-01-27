@@ -115,7 +115,7 @@ export default function SignatureRequest() {
         finalUserOp,
         transactionGas.tokenAddress,
       );
-    } else if (checkIsNativeToken(transactionGas.tokenAddress)) {
+    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
       finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
         finalUserOp,
