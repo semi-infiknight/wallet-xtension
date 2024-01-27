@@ -1,13 +1,16 @@
 import { useEffect, useRef } from "react";
-import { BeatLoader } from "react-spinners";
+import { v4 } from "uuid";
 import { useRecoilState } from "recoil";
 import gasState from "../state/GasState";
-import gas from "../assets/gas.svg";
 import {
   GasTokenSelectionDrawerType,
   SelectedTokenForGasType,
 } from "../constants/Types";
 import Loader from "./common/Loader";
+import { getChainDetails } from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
+import GasTokenCard from "./GasTokenCard";
+import { NATIVE_ADDRESS } from "../constants/Enums";
 
 const GasTokenSelectionDrawer = ({
   isOpen,
@@ -18,6 +21,9 @@ const GasTokenSelectionDrawer = ({
 }: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
+  const { chainId, balance } = useConfig();
+
+  const chainDetails = getChainDetails(chainId);
 
   useEffect(() => {
     const closeDrawerOnOutsideClick = (e: any) => {
@@ -56,65 +62,38 @@ const GasTokenSelectionDrawer = ({
             </div>
           ) : (
             <>
-              {gasData.map((token) => {
-                const tokenData: SelectedTokenForGasType = {
-                  icon: token.tokenLogo,
-                  tokenName: token.tokenName,
-                  tokenSymbol: token.tokenSymbol,
-                  tokenAddress: token.tokenAddress,
-                  tokenGasValue: token.tokenGasValue,
-                };
-
-                return (
-                  <div
-                    onClick={() => updateGasToken(tokenData)}
-                    className={` ${
-                      token.tokenAddress === selectedTokenForGas.tokenAddress
-                        ? "bg-blue-600 bg-opacity-20 border-l-4 border-blue-600"
-                        : ""
-                    } flex   mt-2 py-2 px-2 pr-4 hover:bg-gray-700 hover:bg-opacity-50 `}
-                  >
-                    <div className="w-[20%] flex justify-center items-center">
-                      <img
-                        className="h-8"
-                        src={token.tokenLogo}
-                        alt="tokenImage"
-                      />
-                    </div>
-                    <div className="w-[80%] flex  justify-between items-center ">
-                      <div>
-                        <p className="text-base font-semibold">
-                          {token.tokenSymbol}
-                        </p>
-                        <p className="text-base">{token.tokenBalance}</p>
-                      </div>
-                      <div className="flex flex-col items-end">
-                        <p className="text-[14px]">{` $${token.tokenGasValue.toFixed(
-                          5,
-                        )}`}</p>
-                        <p className="flex item-center text-xs gap-1 ">
-                          <img
-                            className="h-4 opacity-70"
-                            src={gas}
-                            alt="gasCanImage"
-                          />
-                          {token.tokenGas > 0 ? (
-                            <>{token.tokenGas.toFixed(10)}</>
-                          ) : (
-                            <>
-                              <BeatLoader
-                                size={5}
-                                loading={true}
-                                color="#ffffff"
-                              />
-                            </>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              <GasTokenCard
+                tokenAddress={NATIVE_ADDRESS}
+                tokenBalance={balance.SCW}
+                tokenSymbol={chainDetails.nativeAsset}
+                tokenGasValue={1}
+                tokenGas={1}
+                tokenLogo={chainDetails.coinUri}
+                tokenName={chainDetails.name}
+                tokenUID={v4()}
+                updateGasToken={(_tokenData: SelectedTokenForGasType) =>
+                  updateGasToken(_tokenData)
+                }
+                selectedTokenForGas={selectedTokenForGas}
+              />
+              {gasData.map((token) => (
+                <>
+                  <GasTokenCard
+                    tokenAddress={token.tokenAddress}
+                    tokenGas={token.tokenGas}
+                    tokenGasValue={token.tokenGasValue}
+                    tokenLogo={token.tokenLogo}
+                    tokenName={token.tokenName}
+                    tokenSymbol={token.tokenSymbol}
+                    tokenUID={token.tokenUID}
+                    tokenBalance={0}
+                    updateGasToken={(_tokenData: SelectedTokenForGasType) =>
+                      updateGasToken(_tokenData)
+                    }
+                    selectedTokenForGas={selectedTokenForGas}
+                  />
+                </>
+              ))}
             </>
           )}
         </div>

@@ -151,13 +151,6 @@ const GasManagement = ({
         tokenBalance: 0, // calculate token balance
         tokenGas: token.maxGasFee,
         tokenGasValue: token.maxGasFeeUSD || 0,
-
-        // name: token.symbol,
-        // symbol: token.symbol,
-        // address: token.tokenAddress,
-        // logoUri: token.logoUrl,
-        // maxGasFee: token.maxGasFee,
-        // maxGasFeeUSD: token.maxGasFeeUSD,
       };
 
       return supportedTokens.push(tokenObj);
@@ -200,8 +193,8 @@ const GasManagement = ({
       >
         {/* WE will be showing iframe using SDK here */}
         <iframe
-          // width="357"
-          // height="400"
+          width="357"
+          height="400"
           src={showIframe}
           title={"YouTube video player"}
           referrerPolicy="no-referrer-when-downgrade"
