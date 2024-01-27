@@ -171,7 +171,7 @@ const GasManagement = ({
   }, [transferDataList]);
 
   return (
-    <div>
+    <div className="w-full flex flex-col justify-center items-center ">
       <Gasless isGasless={isGasless} toggleSwitch={toggleSwitch} />
       <GasToken
         transactionInProcess={transactionInProcess}
