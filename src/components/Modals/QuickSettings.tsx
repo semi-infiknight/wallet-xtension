@@ -6,7 +6,7 @@ import visitExplorer from "../../assets/export.svg";
 import lockWallet from "../../assets/lock.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import supportedChains from "../../constants/chains";
-import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
+import { setItemInStorage } from "../../utils/helper";
 
 type quickSettingsModalParams = {
   isOpen: boolean;
@@ -25,8 +25,6 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
 
   const { logout } = useAuth();
   const logOut = async () => {
-    await removeItemFromStorage("smartAccount");
-    await removeItemFromStorage("signer");
     setSigner(null);
     logout();
     setItemInStorage("isLoggedIn", false);
