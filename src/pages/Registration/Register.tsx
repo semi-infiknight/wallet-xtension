@@ -94,14 +94,16 @@ const Register = () => {
   };
 
   async function registerDevice() {
-    // const device = deviceName
-    //   ? getItemFromStorage(generateSHA256Hash("device"))
-    //   : null;
+    if (deviceName && allDevicesData) {
+      const deviceExist = allDevicesData.find(
+        (dev: any) => dev.name === deviceName,
+      );
 
-    // if (device?.name === deviceName) {
-    //   alert(`${deviceName} is already registered. Please choose another name`);
-    //   return;
-    // }
+      if (deviceExist) {
+        toast.error(`An Username with ${deviceName} already exists.`);
+        return;
+      }
+    }
 
     const challenge = v4();
 
