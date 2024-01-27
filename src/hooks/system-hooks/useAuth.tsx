@@ -1,5 +1,5 @@
 import React, { useContext, useState } from "react";
-import { getItemFromStorage } from "../../utils/helper";
+import { getItemFromStorage, removeItemFromStorage } from "../../utils/helper";
 
 const AuthContext = React.createContext({
   isLoggedIn: false,
@@ -12,7 +12,11 @@ export const AuthProvider = (props: any) => {
   const [isLoggedIn, setIsLoggedIn] = useState(!!user);
 
   const login = () => setIsLoggedIn(true);
-  const logout = () => setIsLoggedIn(false);
+  const logout = async () => {
+    await removeItemFromStorage("smartAccount");
+    await removeItemFromStorage("signer");
+    setIsLoggedIn(false);
+  };
 
   return (
     <AuthContext.Provider value={{ isLoggedIn, login, logout }} {...props} />

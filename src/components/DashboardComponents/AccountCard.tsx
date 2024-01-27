@@ -91,7 +91,12 @@ const AccountCard = () => {
                 {getShortDisplayString(SCW || smartWalletAddress)}
                 <span className=" m-auto">
                   <img
-                    onClick={() => copyToClipboard(SCW || smartAccountAddress)}
+                    onClick={() =>
+                      copyToClipboard(
+                        SCW || smartAccountAddress,
+                        "Address copied successfully",
+                      )
+                    }
                     className="h-4 ml-1 m-auto cursor-pointer"
                     src={copy}
                     alt="copy and paste"

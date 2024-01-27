@@ -227,7 +227,8 @@ const Nfts = () => {
             <>
               {nftSource.length <= 0 && (
                 <p className="mb-4 mt-8 text-center px-2 text-slate-500 text-[17px]">
-                  Oops,It seem you don't have nft. You can also import it{" "}
+                  Oops, It seems you don't have NFT. <br /> You can also import
+                  it{" "}
                 </p>
               )}
             </>
@@ -237,7 +238,7 @@ const Nfts = () => {
             className="flex gap-1 justify-center items-center"
           >
             <img src={plus} className="h-5" alt="add" />
-            <p>Import NFT</p>
+            <p className="text-[17px]">Import NFT</p>
           </button>
 
           <ImportNfts

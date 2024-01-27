@@ -94,14 +94,16 @@ const Register = () => {
   };
 
   async function registerDevice() {
-    // const device = deviceName
-    //   ? getItemFromStorage(generateSHA256Hash("device"))
-    //   : null;
+    if (deviceName && allDevicesData) {
+      const deviceExist = allDevicesData.find(
+        (dev: any) => dev.name === deviceName,
+      );
 
-    // if (device?.name === deviceName) {
-    //   alert(`${deviceName} is already registered. Please choose another name`);
-    //   return;
-    // }
+      if (deviceExist) {
+        toast.error(`An Username with ${deviceName} already exists.`);
+        return;
+      }
+    }
 
     const challenge = v4();
 
@@ -148,19 +150,19 @@ const Register = () => {
             onChange={(e) => handleInputChange(e)}
           />
           <Button
-            className="min-w-[300px] mt-[70px] text-white bg-gray-900 hover:bg-gray-600 rounded-lg flex justify-center m-auto
+            className="min-w-[300px] mt-[70px] text-white text-base bg-gray-900 hover:bg-gray-600 rounded-lg flex justify-center m-auto
         transition duration-500 hover:scale-110 p-2 "
             onClick={registerDevice}
           >
             {buttonTitle}
           </Button>
-          <Link className={`mt-3 text-sm `} to={"/login"}>
+          <Link className={`mt-3 text-[12px] `} to={"/login"}>
             Already Have an account ? Login
           </Link>
         </div>
 
         <div className="absolute bottom-2 underline underline-offset-4 decoration-sky-600/30">
-          <p>Non-custodial biometric wallet</p>
+          <p className="text-xl mb-2">Non-custodial biometric wallet</p>
         </div>
       </div>
     </>

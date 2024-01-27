@@ -26,7 +26,7 @@ function Registration() {
               removeItemFromStorage("smartAccount");
             }}
           >
-            <div className="p-2 flex justify-between items-center gap-5 font-bold">
+            <div className="p-2 text-base flex justify-between items-center gap-5 font-bold">
               Create new Wallet <ArrowRightCircle />{" "}
             </div>
           </Button>
