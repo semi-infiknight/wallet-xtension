@@ -16,6 +16,14 @@ html {
   overflow-y: hidden;
 }
 
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('./assets/fonts/Poppins-Regular.ttf');
+  font-display: 'swap';
+  font-weight: 500;
+}
+
 body,
 body * {
   font-family: "Lato", sans-serif;

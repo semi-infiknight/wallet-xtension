@@ -30,7 +30,7 @@ function LandingPage() {
       <Slider {...settings}>
         {LandingTagLines.map((details) => (
           <div key={details.title} className="mb-10 w-full h-full">
-            <h2 className="title mb-3 font-bold text-3xl text-white">
+            <h2 className="title mb-3 font-bold text-3xl text-white h-[90px]">
               {details.title}
             </h2>
             {details.jsonLogo && (

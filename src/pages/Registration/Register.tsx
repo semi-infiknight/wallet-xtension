@@ -148,7 +148,7 @@ const Register = () => {
             onChange={(e) => handleInputChange(e)}
           />
           <Button
-            className="min-w-[300px] mt-[70px] text-white bg-gray-900 hover:bg-gray-600 rounded-lg flex justify-center m-auto
+            className="min-w-[300px] mt-[70px] text-white text-base bg-gray-900 hover:bg-gray-600 rounded-lg flex justify-center m-auto
         transition duration-500 hover:scale-110 p-2 "
             onClick={registerDevice}
           >
