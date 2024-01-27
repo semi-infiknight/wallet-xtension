@@ -15,12 +15,9 @@ import AccountSelection from "../Modals/AccountSelection";
 import QuickSettings from "../Modals/QuickSettings";
 
 export default function Header() {
-  // const [toggle, setToggle] = useState(false);
   const [defaultChainId] = useState<number>(80001);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
-  // const [isChainSelectionDrawerOpen, setIsChainSelectionDrawerOpen] =
-  //   useState<boolean>(false);
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
@@ -36,11 +33,7 @@ export default function Header() {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [chainId, setChainId] = useState(storageChainId);
 
-  const {
-    // smartAccountAddress,
-    init,
-    // balance: { SCW: SCWBalance, EOA: EOABalance },
-  } = useConfig();
+  const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
 
   const openChainSelectionModal = () => {
@@ -67,7 +60,6 @@ export default function Header() {
     setIsQuickSettingsModalOpen(false);
   };
 
-  // const storeData: any = Store.getState();
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const deviceName = getItemFromStorage("devices").filter(
     (dev: any) => dev.address === item,
