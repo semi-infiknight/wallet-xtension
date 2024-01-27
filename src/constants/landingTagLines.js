@@ -1,6 +1,6 @@
 /* eslint-disable import/prefer-default-export */
-import walletJson from "../assets/LandingIcons/walletJson.json";
-import blockchainInteractionJson from "../assets/LandingIcons/blockchainInteractionJson.json";
+import walletJson from "../assets/LandingIcons/wallet-json.json";
+import blockchainInteractionJson from "../assets/LandingIcons/blockchain-interaction.json";
 
 export const LandingTagLines = [
   {

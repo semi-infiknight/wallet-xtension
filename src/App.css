@@ -16,7 +16,8 @@ html {
   overflow-y: hidden;
 }
 
-* {
+body,
+body * {
   font-family: "Lato", sans-serif;
   font-family: "Montserrat", sans-serif;
   font-family: "Poppins", sans-serif;
@@ -50,6 +51,9 @@ html {
 
 /*Common css*/
 
+.slick-dots {
+  visibility: hidden;
+}
 /* height */
 .h_100 {
   height: 100%;

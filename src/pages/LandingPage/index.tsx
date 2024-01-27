@@ -42,15 +42,15 @@ function LandingPage() {
               ></Player>
             )}
             <p
-              className={`p-8 pb-3 text-center mx-2 text-purple-200 ${
-                details.isFinal ? "mb-5" : ""
+              className={`p-8 pb-3 text-base text-center mx-2 text-purple-200 ${
+                details.isFinal ? "mb-3" : ""
               } `}
             >
               {details.description}
             </p>
             {details.isFinal && (
               <Button
-                className="min-w-[250px] mt-1 border-0 text-white bg-gray-900 hover:bg-gray-950 rounded-lg flex justify-center m-auto
+                className="min-w-[250px] border-0 text-white text-base bg-gray-900 hover:bg-gray-950 rounded-lg flex justify-center m-auto
                 transition duration-500 hover:scale-105 p-3"
                 onClick={() => {
                   navigate("/register", { replace: true });
