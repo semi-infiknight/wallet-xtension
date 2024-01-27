@@ -33,6 +33,7 @@ function App() {
                   border: "1px solid white",
                   color: "white",
                   background: "#030712",
+                  padding: "5px 8px",
                 },
               }}
             />
