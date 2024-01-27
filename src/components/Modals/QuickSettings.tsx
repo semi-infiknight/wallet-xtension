@@ -14,7 +14,7 @@ type quickSettingsModalParams = {
 };
 
 const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
-  const { chainId, smartAccountAddress } = useConfig();
+  const { chainId, smartAccountAddress, setSigner } = useConfig();
   const modal = useRef(null);
   const navigate = useNavigate();
 
@@ -25,9 +25,11 @@ const QuickSettings = ({ isOpen, onClose }: quickSettingsModalParams) => {
 
   const { logout } = useAuth();
   const logOut = async () => {
+    await removeItemFromStorage("smartAccount");
+    await removeItemFromStorage("signer");
+    setSigner(null);
     logout();
     setItemInStorage("isLoggedIn", false);
-    await removeItemFromStorage("smartAccount");
     navigate("/login");
   };
 

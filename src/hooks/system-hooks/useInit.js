@@ -99,5 +99,6 @@ export default function useInit() {
     isConnected,
     isInitialized,
     chainData,
+    setSigner,
   };
 }

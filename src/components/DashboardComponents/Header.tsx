@@ -37,10 +37,11 @@ export default function Header() {
   const [chainId, setChainId] = useState(storageChainId);
 
   const {
-    smartAccountAddress,
+    // smartAccountAddress,
     init,
     // balance: { SCW: SCWBalance, EOA: EOABalance },
   } = useConfig();
+  const smartAccountAddress = getItemFromStorage("smartAccount");
 
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
@@ -68,6 +69,9 @@ export default function Header() {
 
   // const storeData: any = Store.getState();
   const [storeData, setStoreData] = useState<any>(Store.getState());
+  const deviceName = getItemFromStorage("devices").filter(
+    (dev: any) => dev.address === item,
+  );
 
   useEffect(() => {
     if (storageChainId) {
@@ -175,7 +179,7 @@ export default function Header() {
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
-            Smart Wallet
+            {deviceName?.[0]?.name}
             <ChevronDown size={23} />
           </div>
 

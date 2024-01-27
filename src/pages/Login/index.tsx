@@ -57,6 +57,7 @@ function Login() {
 
         if (filterDevice?.address) {
           setItemInStorage("smartAccount", filterDevice.address);
+          setItemInStorage("signer", filterDevice.signer);
         } else {
           toast.error("Some error Occurred !");
         }
