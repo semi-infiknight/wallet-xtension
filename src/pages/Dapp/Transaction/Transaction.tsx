@@ -3,6 +3,9 @@ import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
 import {
+  checkIsNativeToken,
+  constructFinalUserOp,
+  constructFinalUserOpForGasless,
   generateAddressIcon,
   getChainDetails,
   getItemFromStorage,
@@ -13,6 +16,7 @@ import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import { SelectedTokenForGasType } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import arrowRight from "../../../assets/arrow-right.svg";
+import GasManagement from "../../../components/GasManagement";
 
 export default function SignatureRequest() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -21,6 +25,7 @@ export default function SignatureRequest() {
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
     SelectedTokenForGasDefault,
   );
+
   const biometricAuth = validateBiometric();
   const devices = getItemFromStorage("devices");
   const dName = devices[0];
@@ -73,7 +78,7 @@ export default function SignatureRequest() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const handleConfirm = async () => {
+  const handleConfirm = async (isGasless = false) => {
     if (
       transactionData?.from.toLowerCase() !==
       (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
@@ -102,21 +107,22 @@ export default function SignatureRequest() {
     transactions.push(obj);
 
     const partialUserOp = await smartAccountProvider.buildUserOp(transactions);
-    const finalUserOp = partialUserOp;
+    let finalUserOp = partialUserOp;
 
-    // log("Selected token For gas : ", selectedTokenForGas, "info");
+    if (isGasless) {
+      finalUserOp = await constructFinalUserOpForGasless(
+        smartAccountProvider,
+        finalUserOp,
+        transactionGas.tokenAddress,
+      );
 
-    // if (
-    //   selectedTokenForGas.tokenAddress.toString() !==
-    //   "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-    // ) {
-    //   finalUserOp = await constructFinalUserOp(
-    //     smartAccountProvider,
-    //     finalUserOp,
-    //     selectedTokenForGas.tokenAddress,
-    //   );
-    //   log("FINAL USEROP : ", finalUserOp, "info");
-    // }
+    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
+      finalUserOp = await constructFinalUserOp(
+        smartAccountProvider,
+        finalUserOp,
+        transactionGas.tokenAddress,
+      );
+    }
 
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
@@ -188,15 +194,6 @@ export default function SignatureRequest() {
       <hr className="border-slate-600" />
 
       <div className="p-3">
-        {/* {isNetworkBusy && (
-          <div className=" flex gap-1 border-yellow-400 rounded border-l-2  p-2 bg-[#454130] mb-2">
-            <img src={warningYellow} className="h-4 w-4" alt="warning" />
-            <p className="">
-              Network is busy. Gas prices are high and estimates are less
-              accurate.
-            </p>
-          </div>
-        )} */}
         <p className="mb-2 text-right">{"Market >"}</p>
 
         <div className="flex justify-between">
@@ -254,18 +251,16 @@ export default function SignatureRequest() {
             </p>
           )}
         </div>
-
-        {/* {gasNotEnoughTxn && (
-          <div className=" flex  gap-1 rounded border-l-2 p-2 border-red-600 bg-[#402a2f]">
-            <img src={warningRed} className="h-4 w-4" alt="warning" />
-            <p>
-              You do not have enough {chainDetails.nativeAsset} in your account to pay for
-              transaction fees on Sepolia network. Deposit {chainDetails.nativeAsset} from
-              another account.
-            </p>
-          </div>
-        )} */}
       </div>
+
+      <GasManagement
+        transactionInProcess={false}
+        selectedTokenForGas={transactionGas}
+        setSelectedTokenForGas={setTransactionGas}
+        sendGaslessTransaction={(isGasless) => handleConfirm(isGasless)}
+        transferDataList={[transactionData]}
+        isDappTransaction={true}
+      />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button
           onClick={() => handleReject(null)}
@@ -274,7 +269,7 @@ export default function SignatureRequest() {
           Reject
         </button>
         <button
-          onClick={handleConfirm}
+          onClick={() => handleConfirm(false)}
           className="flex-grow border p-2 rounded"
         >
           Confirm

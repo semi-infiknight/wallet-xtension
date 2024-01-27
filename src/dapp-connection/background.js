@@ -6,6 +6,22 @@
 
 import Web3 from "web3";
 
+function updateBlockDetails(data) {
+  const blockDetails = data;
+
+  blockDetails.baseFeePerGas = parseInt(data.baseFeePerGas, 10);
+  blockDetails.difficulty = parseInt(data.difficulty, 10);
+  blockDetails.gasLimit = parseInt(data.gasLimit, 10);
+  blockDetails.gasUsed = parseInt(data.gasUsed, 10);
+  blockDetails.nonce = parseInt(data.nonce, 10);
+  blockDetails.number = parseInt(data.number, 10);
+  blockDetails.size = parseInt(data.size, 10);
+  blockDetails.timestamp = parseInt(data.timestamp, 10);
+  blockDetails.totalDifficulty = parseInt(data.totalDifficulty, 10);
+
+  return blockDetails;
+}
+
 // fake localStorage, using chrome storage
 const localStorage = {
   getItem(key) {
@@ -110,12 +126,14 @@ function sendMessage(p, id, extra = {}) {
   chrome.tabs.sendMessage(contentTabId, {
     type: "FROM_BG",
     payload: p,
+    event: extra,
     id,
   });
 }
 
 async function getWeb3() {
   const nodeUriObj = await localStorage.getItem("nodeUri");
+  const APBS = await localStorage.getItem("network");
   let nodeUri;
 
   if (typeof nodeUriObj === "object") {
@@ -143,24 +161,21 @@ async function respond(ev) {
 
   switch (ev.payload.method) {
     case "eth_accounts":
-      sendMessage(
-        State.addresses,
-        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
-      );
+      sendMessage(State.addresses, ev.id, {
+        event: { event: "accountsChanged", data: State.addreses },
+      });
       break;
 
     case "eth_chainId":
-      sendMessage(
-        State.chainId,
-        ev.id /* { event: { event: 'chainChanged', data: State.chainId } } */,
-      );
+      sendMessage(State.chainId, ev.id, {
+        event: { event: "chainChanged", data: State.chainId },
+      });
       break;
 
     case "net_version":
-      sendMessage(
-        State.chainId,
-        ev.id /* { event: { event: 'chainChanged', data: State.chainId } } */,
-      );
+      sendMessage(State.chainId, ev.id, {
+        event: { event: "chainChanged", data: State.chainId },
+      });
       break;
 
     case "eth_requestAccounts":
@@ -250,6 +265,7 @@ async function respond(ev) {
       console.log(Number(new Date()), "in eth_getBlockByNumber", { ev });
       resp = await w3.eth.getBlock(ev.payload.params[0], ev.payload.params[1]);
       console.log(Number(new Date()), "in eth_getBlockByNumber", { resp });
+      resp = updateBlockDetails(resp);
       sendMessage(resp, ev.id);
       break;
 
@@ -299,21 +315,24 @@ function handleMessage(ev, sender) {
     console.log(Number(new Date()), "is this automated?", ev.payload.method);
 
     respond(ev);
-    return;
   }
 
-  if (
-    [
-      "eth_chainId",
-      "eth_call",
-      "eth_blockNumber",
-      "eth_estimateGas",
-      "eth_getTransactionByHash",
-      "eth_getTransactionReceipt",
-    ].indexOf(ev.payload.method) !== -1
-  ) {
-    respond(ev);
-  } else {
+  // if (
+  //   [
+  //     "eth_chainId", // done from METAMASK TEST DAPP
+  //     "net_version", // done from METAMASK TEST DAPP
+  //     "eth_getBlockByNumber", // done from METAMASK TEST DAPP
+  //     "eth_call",
+  //     "eth_blockNumber",
+  //     "eth_estimateGas",
+  //     "eth_getTransactionByHash",
+  //     "eth_getTransactionReceipt",
+  //   ].indexOf(ev.payload.method) !== -1
+  // ) {
+  //   console.log("INSIDE CHIANID");
+  //   respond(ev);
+  // }
+  else {
     console.log(
       Number(new Date()),
       "prepare to open popup for ",
@@ -382,6 +401,30 @@ function handleResponse(ev, sender) {
 
   if (ev.payload.message === "closing") {
     hidePopup();
+  }
+
+  if (ev.isInternal) {
+    State.chainId = ev.payload.chainId;
+    State.addresses = ev.payload.addresses;
+    State.nodeUri = ev.payload.nodeUri;
+
+    localStorage.setItem("nodeUri", ev.payload.nodeUri);
+    hidePopup();
+    if (
+      [
+        "eth_chainId", // done from METAMASK TEST DAPP
+        "net_version", // done from METAMASK TEST DAPP
+        "eth_getBlockByNumber", // done from METAMASK TEST DAPP
+        "eth_call",
+        "eth_blockNumber",
+        "eth_estimateGas",
+        "eth_getTransactionByHash",
+        "eth_getTransactionReceipt",
+      ].indexOf(ev.payload.method) !== -1
+    ) {
+      console.log("INSIDE CHIANID");
+      respond(ev);
+    }
   }
 
   if (ev.method === "lock_ext") {

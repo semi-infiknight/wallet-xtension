@@ -1,0 +1,210 @@
+import { useEffect, useState } from "react";
+import { PaymasterFeeQuote } from "@biconomy/paymaster";
+import { ethers } from "ethers";
+import { v4 } from "uuid";
+import GasToken from "./GasToken";
+import Gasless from "./Gasless";
+import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
+import {
+  SelectedTokenForGasType,
+  GasManagementType,
+  TransferStateType,
+  RawTransactionObjectType,
+  GasStateType,
+} from "../../constants/Types";
+import Modal from "../../components/common/Modal";
+import {
+  checkIsNativeToken,
+  constructTransactionData,
+} from "../../utils/helper";
+import { useConfig } from "../../context/ConfigProvider";
+import { ASSET_TYPE } from "../../constants/Enums";
+
+const GasManagement = ({
+  transactionInProcess,
+  selectedTokenForGas,
+  setSelectedTokenForGas,
+  sendGaslessTransaction,
+  transferDataList,
+  isDappTransaction,
+}: GasManagementType) => {
+  const [isGasless, setIsGasless] = useState<boolean>(false);
+  const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
+  const [showIframe, setShowIframe] = useState<string>("");
+  const [gasSupportedTokens, setGasSupportedTokens] = useState<GasStateType[]>(
+    [],
+  );
+  const { smartAccountProvider, smartAccountAddress } = useConfig();
+
+  const toggleSwitch = () => {
+    setIsGasless(!isGasless);
+    setShowIframe(
+      "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+    );
+  };
+
+  const openGasSelectionDrawer = () => {
+    setIsGasDrawerVisible(true);
+  };
+  const closeGasSelectionDrawer = () => {
+    setIsGasDrawerVisible(false);
+  };
+
+  const updateSelectedTokenForGas = ({
+    icon,
+    tokenName,
+    tokenSymbol,
+    tokenAddress,
+    tokenGasValue,
+  }: SelectedTokenForGasType) => {
+    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
+    setSelectedTokenForGas({
+      icon,
+      tokenName,
+      tokenSymbol,
+      tokenAddress,
+      tokenGasValue,
+    });
+    closeGasSelectionDrawer();
+  };
+
+  // FUNCTIONS RELATED TO GAS
+  const supportedTokensForGas = async (
+    transferData: TransferStateType[] | any[],
+  ) => {
+    const rawTransaction: RawTransactionObjectType[] = [];
+    const dappRawTransactions: any[] = [];
+
+    if (isDappTransaction) {
+      transferData.forEach((data: any) => {
+        const obj: any = {};
+
+        obj.to = data.to;
+        obj.value = data.value;
+        obj.from = data.from;
+        obj.data = data.data;
+
+        dappRawTransactions.push(obj);
+      });
+    } else {
+      transferData.forEach((data: TransferStateType) => {
+        const obj: RawTransactionObjectType = {
+          to: "",
+          args: [],
+          value: "0",
+          from: smartAccountAddress,
+          assetType: ASSET_TYPE.TOKEN,
+        };
+
+        if (data.token && data.token.amount) {
+          obj.assetType = ASSET_TYPE.TOKEN;
+
+          const isCoin = checkIsNativeToken(data.token?.address);
+
+          obj.to = isCoin ? data.address : data.token.address;
+          obj.args = isCoin
+            ? []
+            : [
+                data.address,
+                ethers.utils
+                  .parseUnits(data.token.amount.toString(), data.token.decimal)
+                  .toString(),
+              ];
+          obj.value = isCoin
+            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+            : "0";
+          obj.from = smartAccountAddress;
+        } else if (data.nft && data.address && smartAccountAddress) {
+          obj.assetType = ASSET_TYPE.NFT;
+          obj.to = data.nft.address;
+          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+          obj.from = smartAccountAddress;
+        }
+
+        rawTransaction.push(obj);
+      });
+    }
+
+    let txns = dappRawTransactions;
+
+    if (!isDappTransaction) {
+      txns = constructTransactionData(rawTransaction);
+    }
+
+    const userOp = await smartAccountProvider.buildUserOp(txns);
+
+    const { paymaster } = smartAccountProvider;
+    const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
+      userOp,
+      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
+    );
+
+    const supportedTokens: GasStateType[] = [];
+
+    feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+      const tokenObj: GasStateType = {
+        tokenUID: v4(), // it is for looping and other tasks
+        tokenLogo: token.logoUrl || "",
+        tokenName: token.symbol,
+        tokenSymbol: token.symbol,
+        tokenAddress: token.tokenAddress,
+        tokenBalance: 0, // calculate token balance
+        tokenGas: token.maxGasFee,
+        tokenGasValue: token.maxGasFeeUSD || 0,
+      };
+
+      return supportedTokens.push(tokenObj);
+    });
+
+    setGasSupportedTokens(supportedTokens);
+  };
+
+  useEffect(() => {
+    supportedTokensForGas(transferDataList);
+  }, [transferDataList]);
+
+  return (
+    <div className="w-full flex flex-col justify-center items-center ">
+      <Gasless isGasless={isGasless} toggleSwitch={toggleSwitch} />
+      <GasToken
+        transactionInProcess={transactionInProcess}
+        openGasSelectionDrawer={openGasSelectionDrawer}
+        isGasless={isGasless}
+        selectedTokenForGas={selectedTokenForGas}
+      />
+
+      <GasTokenSelectionDrawer
+        isOpen={isGasDrawerVisible}
+        updateGasToken={updateSelectedTokenForGas}
+        selectedTokenForGas={selectedTokenForGas}
+        onClose={closeGasSelectionDrawer}
+        gasSupportedTokens={gasSupportedTokens}
+      />
+
+      <Modal
+        isOpen={showIframe !== ""}
+        onClose={() => {
+          sendGaslessTransaction(true);
+          setShowIframe("");
+        }}
+        modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"
+        // headerText="Advertised by X company"
+        headerClass="text-white"
+      >
+        {/* WE will be showing iframe using SDK here */}
+        <iframe
+          width="357"
+          height="400"
+          src={showIframe}
+          title={"YouTube video player"}
+          referrerPolicy="no-referrer-when-downgrade"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="max-w-[270px]"
+        ></iframe>
+      </Modal>
+    </div>
+  );
+};
+
+export default GasManagement;

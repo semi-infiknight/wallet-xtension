@@ -65,6 +65,7 @@ class EthProvider {
               //     }, locked: true } );
               // });
             } else {
+              Store.clearTempState();
               log(
                 Number(new Date()),
                 "INSIDE ETHPROVIDER first ELSE IF",
@@ -72,6 +73,15 @@ class EthProvider {
               );
               // if (['eth_sendTransaction', 'wallet_switchEthereumChain'].indexOf(ev.data.payload.method) === -1 && (state.connect_title && state.connect_title === ev.data?.from?.title && state.connect_origin === ev.data?.from?.origin)) {
               if (
+                ["eth_chainId", "net_version", "eth_getBlockByNumber"].indexOf(
+                  ev.data.payload.method,
+                ) !== -1
+              ) {
+                Store.saveTempState({
+                  shouldNotRedirect: true,
+                  method: ev.data.payload.method,
+                });
+              } else if (
                 [
                   "eth_sign",
                   "personal_sign",
@@ -607,6 +617,24 @@ class EthProvider {
         payload: data,
         ...events,
         ...authoritative,
+      });
+    }
+  }
+
+  extensionResponse(data) {
+    customConsoleLog(622, data);
+
+    Store.clearTempState();
+    if (
+      chrome &&
+      chrome.hasOwnProperty("runtime") &&
+      chrome.runtime.hasOwnProperty("sendMessage")
+    ) {
+      chrome.runtime.sendMessage({
+        type: "FROM_POPUP",
+        // id: evId,
+        payload: data,
+        isInternal: true,
       });
     }
   }

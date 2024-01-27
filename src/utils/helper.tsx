@@ -9,7 +9,11 @@ import toast from "react-hot-toast";
 
 import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
-import { ASSET_TYPE } from "../constants/Enums";
+import {
+  ASSET_TYPE,
+  NATIVE_ADDRESS,
+  NATIVE_MATIC_ADDRESS,
+} from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 
 export const getItemFromStorage: any = (
@@ -314,6 +318,10 @@ export const formatDateToWords = (inputDate: string): string => {
 
   return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };
+
+export const checkIsNativeToken = (tokenAddress: string): boolean =>
+  tokenAddress.toString().toLowerCase() === NATIVE_ADDRESS.toLowerCase() ||
+  tokenAddress.toString().toLowerCase() === NATIVE_MATIC_ADDRESS.toLowerCase();
 
 export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
   // Convert the number to a string

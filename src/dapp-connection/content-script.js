@@ -48,14 +48,21 @@ try {
     // );
 
     if (request.type === "FROM_BG") {
-      const auth = request.payload.hasOwnProperty("authoritative")
+      const payload =
+        typeof request.payload === "string"
+          ? JSON.parse(request.payload)
+          : request.payload;
+
+      console.log("in BG", { payload });
+      const auth = payload.hasOwnProperty("authoritative")
         ? { authoritative: true }
         : {};
 
+      console.log("POSTING FROM EXTENSION");
       window.postMessage({
         ...auth,
         type: "FROM_CS",
-        payload: request.payload,
+        payload,
         event: request?.event,
         id: request.id,
       });

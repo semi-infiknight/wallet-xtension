@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
@@ -14,23 +14,21 @@ import {
   getItemFromStorage,
   log,
   constructFinalUserOpForGasless,
+  checkIsNativeToken,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
-import selectArrow from "../../assets/angle-down.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
-import GasTokenSelectionDrawer from "../../components/GasTokenSelectionDrawer";
-import Switch from "../../components/Switch";
 import { ASSET_TYPE } from "../../constants/Enums";
 import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
 import {
   TransferStateType,
   SelectedTokenForGasType,
-  ObjectType,
+  RawTransactionObjectType,
 } from "../../constants/Types";
-import Modal from "../../components/common/Modal";
+import GasManagement from "../../components/GasManagement";
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -40,11 +38,8 @@ const ApproveTransaction = () => {
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [isCancelAllTransactionModalOpen, setIsCancelAllTransactionModalOpen] =
     useState<boolean>(false);
-  const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
-  const [isGasless, setIsGasless] = useState<boolean>(false);
-  const [showIframe, setShowIframe] = useState<string>("");
 
   const biometricAuth = validateBiometric();
 
@@ -73,108 +68,10 @@ const ApproveTransaction = () => {
     setIsCancelAllTransactionModalOpen(false);
   };
 
-  // FUNCTIONS RELATED TO GAS
-
-  const openGasSelectionDrawer = () => {
-    setIsGasDrawerVisible(true);
-  };
-
-  const closeGasSelectionDrawer = () => {
-    setIsGasDrawerVisible(false);
-  };
-
-  const updateSelectedTokenForGas = ({
-    icon,
-    tokenName,
-    tokenSymbol,
-    tokenAddress,
-    tokenGasValue,
-  }: SelectedTokenForGasType) => {
-    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
-    setSelectedTokenForGas({
-      icon,
-      tokenName,
-      tokenSymbol,
-      tokenAddress,
-      tokenGasValue,
-    });
-    closeGasSelectionDrawer();
-  };
-
-  const supportedTokensForGas = async (transferData: TransferStateType[]) => {
-    const rawTransaction: any[] = [];
-
-    transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
-
-      if (data.token && data.token.amount) {
-        obj.assetType = ASSET_TYPE.TOKEN;
-
-        const isCoin =
-          data.token?.address.toString() ===
-            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
-          data.token?.address.toString() ===
-            "0x0000000000000000000000000000000000001010";
-
-        obj.to = isCoin ? data.address : data.token.address;
-        obj.args = isCoin
-          ? []
-          : [
-              data.address,
-              ethers.utils
-                .parseUnits(data.token.amount.toString(), data.token.decimal)
-                .toString(),
-            ];
-        obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-          : "0";
-        obj.from = smartAccountAddress;
-      } else if (data.nft && data.address && smartAccountAddress) {
-        obj.assetType = ASSET_TYPE.NFT;
-        obj.to = data.nft.address;
-        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-        obj.from = smartAccountAddress;
-      }
-
-      rawTransaction.push(obj);
-    });
-
-    const txns = constructTransactionData(rawTransaction);
-    const userOp = await smartAccountProvider.buildUserOp(txns);
-
-    const { paymaster } = smartAccountProvider;
-    const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
-      userOp,
-      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
-    );
-
-    const supportedTokens: any = [];
-
-    feeQuotesResponse.feeQuotes.map((token: any) => {
-      const tokenObj = {
-        name: token.symbol,
-        symbol: token.symbol,
-        address: token.tokenAddress,
-        logoUri: token.logoUrl,
-        maxGasFee: token.maxGasFee,
-        maxGasFeeUSD: token.maxGasFeeUSD,
-      };
-
-      return supportedTokens.push(tokenObj);
-    });
-  };
-
-  useEffect(() => {
-    supportedTokensForGas(transferDataList);
-  }, [transferDataList]);
-
-  async function sendBatchTransaction(transferData: TransferStateType[]) {
+  async function sendBatchTransaction(
+    transferData: TransferStateType[],
+    isGasless = false,
+  ) {
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -187,7 +84,7 @@ const ApproveTransaction = () => {
     setTransactionInProcess(true);
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: ObjectType = {
+      const obj: RawTransactionObjectType = {
         to: "",
         args: [],
         value: "0",
@@ -198,11 +95,7 @@ const ApproveTransaction = () => {
       if (data.token && data.token.amount) {
         obj.assetType = ASSET_TYPE.TOKEN;
 
-        const isCoin =
-          data.token.address.toString() ===
-            "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ||
-          data.token?.address.toString() ===
-            "0x0000000000000000000000000000000000001010";
+        const isCoin = checkIsNativeToken(data.token?.address);
 
         obj.to = isCoin ? data.address : data.token.address;
         obj.args = isCoin
@@ -232,25 +125,14 @@ const ApproveTransaction = () => {
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
-    if (
-      selectedTokenForGas.tokenAddress.toString() !==
-      "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
-    ) {
-      if (isGasless) {
-        finalUserOp = await constructFinalUserOpForGasless(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
-      } else {
-        finalUserOp = await constructFinalUserOp(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
-      }
-    } else if (isGasless) {
+    if (isGasless) {
       finalUserOp = await constructFinalUserOpForGasless(
+        smartAccountProvider,
+        finalUserOp,
+        selectedTokenForGas.tokenAddress,
+      );
+    } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+      finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
         finalUserOp,
         selectedTokenForGas.tokenAddress,
@@ -267,17 +149,6 @@ const ApproveTransaction = () => {
       log("Error while sending batch txn : ", e, "error");
     }
   }
-
-  const toggleSwitch = () => {
-    setIsGasless(!isGasless);
-  };
-
-  const sendTransactionWithGasless = async () => {
-    // show iframe dynamically
-    setShowIframe(
-      "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
-    );
-  };
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
@@ -387,55 +258,22 @@ const ApproveTransaction = () => {
         <div className="absolute left-1/2 translate-x-[-50%] bottom-2 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto">
           {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
 
-          <div
-            className={` ${
-              !isGasless ? "translate-y-[5%]" : " translate-y-[50%]"
-            }  w-full flex flex-col justify-center items-center transition duration-700  transform`}
-          >
-            <div className="flex items-center justify-between w-[85%] pr-1 text-white text-base  ">
-              <p className="text-[16px] font-sans font-semibold tracking-wide ">
-                Watch Ads and go gasless
-              </p>
-              <Switch value={isGasless} onChange={toggleSwitch} />
-            </div>
-            <div
-              className={` ${
-                isGasless === true
-                  ? "transition-opacity ease-out duration-[1000ms] opacity-0"
-                  : "transition-opacity ease-in duration-[1000ms] opacity-100"
-              }  flex w-[85%] items-center  justify-between text-white  text-base py-2 `}
-            >
-              <h1 className="font-sans font-semibold text-lg">Gas</h1>
-              <button
-                className="flex  item-center gap-1"
-                disabled={transactionInProcess}
-                onClick={() => openGasSelectionDrawer()}
-              >
-                <p className="font-sans text-sm  font-semibold">
-                  {`~$${selectedTokenForGas.tokenGasValue}`}{" "}
-                </p>
-                <img
-                  className="h-6"
-                  src={selectedTokenForGas.icon}
-                  alt="selected gas token icon"
-                />
-                <p className="font-sans text-sm font-bold ">
-                  {selectedTokenForGas.tokenSymbol}
-                </p>
-                <img className="h-8" src={selectArrow} alt="selectArrow" />
-              </button>
-            </div>
-          </div>
+          <GasManagement
+            transactionInProcess={transactionInProcess}
+            selectedTokenForGas={selectedTokenForGas}
+            setSelectedTokenForGas={setSelectedTokenForGas}
+            sendGaslessTransaction={(isGasless) =>
+              sendBatchTransaction(transferDataList, isGasless)
+            }
+            transferDataList={transferDataList}
+            isDappTransaction={false}
+          />
 
           {/* Approve button  */}
           <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             <button
               disabled={transactionInProcess}
-              onClick={() =>
-                isGasless
-                  ? sendTransactionWithGasless()
-                  : sendBatchTransaction(transferDataList)
-              }
+              onClick={() => sendBatchTransaction(transferDataList)}
             >
               {transactionInProcess === true ? (
                 <div className="pt-2">
@@ -469,34 +307,6 @@ const ApproveTransaction = () => {
         isOpen={isTransactionModalOpen}
         transactionHash={transactionHash}
       />
-      <GasTokenSelectionDrawer
-        isOpen={isGasDrawerVisible}
-        updateGasToken={updateSelectedTokenForGas}
-        selectedTokenForGas={selectedTokenForGas}
-        onClose={closeGasSelectionDrawer}
-      />
-      <Modal
-        isOpen={showIframe !== ""}
-        onClose={() => {
-          sendBatchTransaction(transferDataList);
-          setShowIframe("");
-        }}
-        modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"
-        // headerText="Advertised by X company"
-        headerClass="text-white"
-      >
-        {/* WE will be showing iframe using SDK here */}
-        <iframe
-          // width="357"
-          // height="400"
-          src={showIframe}
-          title={"YouTube video player"}
-          referrerPolicy="no-referrer-when-downgrade"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          className="max-w-[270px]"
-        ></iframe>
-      </Modal>
     </>
   );
 };
