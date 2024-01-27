@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Slider from "react-slick";
+import { Player } from "@lottiefiles/react-lottie-player";
 import Button from "../../components/common/Button";
 import { LandingTagLines } from "../../constants/landingTagLines";
 
@@ -32,13 +33,19 @@ function LandingPage() {
             <h2 className="title mb-3 font-bold text-3xl text-white">
               {details.title}
             </h2>
-            {details.iframeSource && (
-              <iframe
-                width="250px"
-                height={details.height}
-                className={`m-auto ${details.isFinal ? "mb-0" : " mb-3"}`}
-                src={details.iframeSource}
-              ></iframe>
+            {details.jsonLogo && (
+              // <iframe
+              //   width="250px"
+              //   height={details.height}
+              //   className={`m-auto ${details.isFinal ? "mb-0" : " mb-3"}`}
+              //   src={details.iframeSource}
+              // ></iframe>
+              <Player
+                src={details.jsonLogo}
+                autoplay
+                loop
+                style={{ width: "250px", height: "220px" }}
+              ></Player>
             )}
             <p
               className={`p-8 pb-3 text-center mx-2 text-purple-200 ${

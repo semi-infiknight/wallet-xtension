@@ -109,13 +109,13 @@ function Login() {
           >
             Login
           </Button>
-          <Link className="mt-3 text-sm cursor-pointer" to="/register">
+          <Link className="mt-3 text-[12px] cursor-pointer" to="/register">
             Don't have an account ? Register
           </Link>
         </div>
 
         <div className="absolute bottom-2 underline underline-offset-4 decoration-sky-600/30">
-          <p>Non-custodial biometric wallet</p>
+          <p className="text-xl mb-2">Non-custodial biometric wallet</p>
         </div>
       </div>
     </>

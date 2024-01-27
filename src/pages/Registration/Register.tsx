@@ -154,13 +154,13 @@ const Register = () => {
           >
             {buttonTitle}
           </Button>
-          <Link className={`mt-3 text-sm `} to={"/login"}>
+          <Link className={`mt-3 text-[12px] `} to={"/login"}>
             Already Have an account ? Login
           </Link>
         </div>
 
         <div className="absolute bottom-2 underline underline-offset-4 decoration-sky-600/30">
-          <p>Non-custodial biometric wallet</p>
+          <p className="text-xl mb-2">Non-custodial biometric wallet</p>
         </div>
       </div>
     </>
