@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { ethers } from "ethers";
 import { v4 } from "uuid";
+import { X } from "react-feather";
+import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
@@ -12,7 +14,6 @@ import {
   RawTransactionObjectType,
   GasStateType,
 } from "../../constants/Types";
-import Modal from "../../components/common/Modal";
 import {
   checkIsNativeToken,
   constructTransactionData,
@@ -33,6 +34,7 @@ const GasManagement = ({
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [showIframe, setShowIframe] = useState<string>("");
+  const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [gasSupportedTokens, setGasSupportedTokens] = useState<GasStateType[]>(
     [],
   );
@@ -171,14 +173,42 @@ const GasManagement = ({
     }
   }, [isAdModalOpen]);
 
+  const renderTime = ({ remainingTime }: any) => {
+    if (remainingTime === 0) {
+      return (
+        <div className="timer w-full h-full flex justify-center text-center  ">
+          <button
+            onClick={() => {
+              statusOfAd();
+              setIsAdCompleted(true);
+              setShowIframe("");
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="timer">
+        <div className="value text-[17px]">{remainingTime}</div>
+      </div>
+    );
+  };
+
   return (
-    <div className="w-full flex flex-col justify-center items-center ">
+    <div className=" w-full h-full flex flex-col justify-center items-center  ">
       <div
         className={` ${
           isGasless === true ? " translate-y-10 " : ""
-        }  flex flex-col w-full justify-center items-center  transition duration-500`}
+        }  flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
       >
-        <Gasless isGasless={isGasless} toggleSwitch={toggleSwitch} />
+        <Gasless
+          isAdCompleted={isAdCompleted}
+          isGasless={isGasless}
+          toggleSwitch={toggleSwitch}
+        />
         <GasToken
           transactionInProcess={transactionInProcess}
           openGasSelectionDrawer={openGasSelectionDrawer}
@@ -195,20 +225,25 @@ const GasManagement = ({
         gasSupportedTokens={gasSupportedTokens}
       />
 
-      <Modal
-        isOpen={showIframe !== ""}
-        onClose={() => {
-          statusOfAd();
-          setShowIframe("");
-        }}
-        modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"
-        // headerText="Advertised by X company"
-        headerClass="text-white"
+      {/* It can be componentized */}
+      <div
+        className={` ${
+          showIframe !== "" ? "" : "hidden"
+        } fixed top-0 left-0 w-full h-full flex items-center justify-center bg-black z-50 bg-opacity-85 text-white`}
       >
-        {/* WE will be showing iframe using SDK here */}
+        <div className="absolute top-1 right-1  flex justify-center items-center">
+          <CountdownCircleTimer
+            isPlaying={showIframe !== ""}
+            duration={10}
+            colors={"#2563eb"}
+            onComplete={() => ({ shouldRepeat: false, delay: 1 })}
+            size={37}
+            strokeWidth={2}
+          >
+            {renderTime}
+          </CountdownCircleTimer>
+        </div>
         <iframe
-          width="357"
-          height="400"
           src={showIframe}
           title={"YouTube video player"}
           referrerPolicy="no-referrer-when-downgrade"
@@ -216,7 +251,7 @@ const GasManagement = ({
           allowFullScreen
           className="max-w-[270px]"
         ></iframe>
-      </Modal>
+      </div>
     </div>
   );
 };

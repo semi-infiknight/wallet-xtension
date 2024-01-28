@@ -155,6 +155,7 @@ export type QuickSettingsType = {
 
 export type GaslessType = {
   isGasless: boolean;
+  isAdCompleted: boolean;
   toggleSwitch: () => any;
 };
 

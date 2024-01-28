@@ -264,9 +264,8 @@ const ApproveTransaction = () => {
         </div>
         {/* Gas and  Approve   */}
 
-        <div className="absolute left-1/2 translate-x-[-50%] bottom-2 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto">
+        <div className="absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto h-full">
           {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
-
           <GasManagement
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
@@ -282,7 +281,6 @@ const ApproveTransaction = () => {
             }}
             isAdModalOpen={openAdModal}
           />
-
           {/* Approve button  */}
           <div className=" z-10 flex  w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             {isGasless === true && isAdCompleted === false ? (
