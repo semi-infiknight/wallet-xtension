@@ -79,60 +79,67 @@ export default function SignatureRequest() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const handleConfirm = async (isGasless = false) => {
-    if (
-      transactionData?.from.toLowerCase() !==
-      (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
-    ) {
-      setTimeout(() => {
-        handleReject("Not the correct signer address");
-      }, 6000);
-      return;
-    }
-
-    const isValid = await biometricAuth(dName.id);
-
-    if (!isValid) {
-      handleReject("Authentication Failed");
-      return;
-    }
-
-    const transactions: any[] = [];
-    const obj: any = {};
-
-    obj.to = transactionData.to;
-    obj.value = transactionData.value;
-    obj.from = transactionData.from;
-    obj.data = transactionData.data;
-
-    transactions.push(obj);
-
-    const partialUserOp = await smartAccountProvider.buildUserOp(transactions);
-    let finalUserOp = partialUserOp;
-
-    if (isGasless) {
-      finalUserOp = await constructFinalUserOpForGasless(
-        smartAccountProvider,
-        finalUserOp,
-        transactionGas.tokenAddress,
-      );
-
-    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
-      finalUserOp = await constructFinalUserOp(
-        smartAccountProvider,
-        finalUserOp,
-        transactionGas.tokenAddress,
-      );
-    }
-
     try {
-      const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
+      if (
+        transactionData?.from.toLowerCase() !==
+        (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
+      ) {
+        setTimeout(() => {
+          handleReject("Not the correct signer address");
+        }, 6000);
+        return;
+      }
 
-      const transactionDetails = await userOpResponse.wait();
+      const isValid = await biometricAuth(dName.id);
 
-      log("Transaction Details : ", transactionDetails, "success");
-      EthProvider.onAccept(transactionDetails);
+      if (!isValid) {
+        handleReject("Authentication Failed");
+        return;
+      }
+
+      const transactions: any[] = [];
+      const obj: any = {};
+
+      obj.to = transactionData.to;
+      obj.value = transactionData.value || "0";
+      obj.from = transactionData.from;
+      obj.data = transactionData.data || "0x";
+
+      transactions.push(obj);
+
+      const partialUserOp = await smartAccountProvider.buildUserOp(
+        transactions,
+      );
+      let finalUserOp = partialUserOp;
+
+      if (isGasless) {
+        finalUserOp = await constructFinalUserOpForGasless(
+          smartAccountProvider,
+          finalUserOp,
+        );
+      } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
+        finalUserOp = await constructFinalUserOp(
+          smartAccountProvider,
+          finalUserOp,
+          transactionGas.tokenAddress,
+        );
+      }
+
+      try {
+        const userOpResponse = await smartAccountProvider.sendUserOp(
+          finalUserOp,
+        );
+
+        const transactionDetails = await userOpResponse.wait();
+
+        log("Transaction Details : ", transactionDetails, "success");
+        EthProvider.onAccept(transactionDetails);
+      } catch (e: any) {
+        log("Error while sending batch txn : ", { e, msg: e.message }, "error");
+        EthProvider.onCancel(e.message);
+      }
     } catch (e: any) {
-      log("Error while sending batch txn : ", { e, msg: e.message }, "error");
+      log("Error while sending dapp txn : ", { e, msg: e.message }, "error");
       EthProvider.onCancel(e.message);
     }
   };
