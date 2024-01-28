@@ -291,7 +291,7 @@ const ApproveTransaction = () => {
                   <div className="flex gap-3 w-full h-full justify-center items-center  ">
                     <p>
                       <div className="flex gap-1 w-full justify-center  items-center">
-                        WatchAds
+                        Watch Ads
                         <img
                           className="h-11"
                           src={WatchAds2}
