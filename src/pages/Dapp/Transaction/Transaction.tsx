@@ -25,6 +25,7 @@ export default function SignatureRequest() {
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
     SelectedTokenForGasDefault,
   );
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
@@ -80,23 +81,16 @@ export default function SignatureRequest() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const handleConfirm = async (_isGasless = false) => {
-    log("This is gasless", _isGasless);
-    if (
-      transactionData?.from.toLowerCase() !==
-      (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
-    ) {
-      setTimeout(() => {
-        handleReject("Not the correct signer address");
-      }, 6000);
-      return;
-    }
-
-    const isValid = await biometricAuth(dName.id);
-
-    if (!isValid) {
-      handleReject("Authentication Failed");
-      return;
-    }
+    try {
+      if (
+        transactionData?.from.toLowerCase() !==
+        (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
+      ) {
+        setTimeout(() => {
+          handleReject("Not the correct signer address");
+        }, 6000);
+        return;
+      }
 
       const isValid = await biometricAuth(dName.id);
 
@@ -113,21 +107,14 @@ export default function SignatureRequest() {
       obj.from = transactionData.from;
       obj.data = transactionData.data || "0x";
 
-    if (isGasless) {
-      finalUserOp = await constructFinalUserOpForGasless(
-        smartAccountProvider,
-        finalUserOp,
-        transactionGas.tokenAddress,
-      );
-    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
-      finalUserOp = await constructFinalUserOp(
-        smartAccountProvider,
-        finalUserOp,
-        transactionGas.tokenAddress,
+      transactions.push(obj);
+
+      const partialUserOp = await smartAccountProvider.buildUserOp(
+        transactions,
       );
       let finalUserOp = partialUserOp;
 
-      if (isGasless) {
+      if (_isGasless) {
         finalUserOp = await constructFinalUserOpForGasless(
           smartAccountProvider,
           finalUserOp,
@@ -161,15 +148,6 @@ export default function SignatureRequest() {
 
   return (
     <div className="text-white">
-      {/* <div className="flex items-center">
-        <div className="flex-grow text-sm p-1">
-          <p className="text-center">1 of 2</p>
-          <p className="text-center">requests waiting to be acknowledged</p>
-        </div>
-        <div>
-          <img className="h-6 w-6" src={angle-right} alt="angleRight" />
-        </div>
-      </div> */}
       <hr className="border-slate-600" />
 
       <div className="flex justify-end p-2">
@@ -300,9 +278,6 @@ export default function SignatureRequest() {
           Confirm
         </button>
       </div>
-      {/* <p onClick={handleRejectAll} className="text-center text-sm">
-        REJECT 2 TRANSACTIONS
-      </p> */}
     </div>
   );
 }
