@@ -25,6 +25,7 @@ export default function SignatureRequest() {
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
     SelectedTokenForGasDefault,
   );
+  const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
   const devices = getItemFromStorage("devices");
@@ -78,7 +79,8 @@ export default function SignatureRequest() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const handleConfirm = async (isGasless = false) => {
+  const handleConfirm = async (_isGasless = false) => {
+    log("This is gasless", _isGasless);
     if (
       transactionData?.from.toLowerCase() !==
       (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
@@ -115,7 +117,6 @@ export default function SignatureRequest() {
         finalUserOp,
         transactionGas.tokenAddress,
       );
-
     } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
       finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
@@ -257,9 +258,12 @@ export default function SignatureRequest() {
         transactionInProcess={false}
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
-        sendGaslessTransaction={(isGasless) => handleConfirm(isGasless)}
+        isTransactionGasless={() => setIsGasless(false)}
+        sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
+        statusOfAd={() => setIsGasless(false)}
+        isAdModalOpen={false}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button

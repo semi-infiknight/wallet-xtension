@@ -18,6 +18,9 @@ import {
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
+
+import WatchAds2 from "../../assets/play-svgrepo-com.svg";
+
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
@@ -40,6 +43,9 @@ const ApproveTransaction = () => {
     useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isGasless, setIsGasless] = useState<boolean>(false);
+  const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
+  const [openAdModal, setOpenAdModal] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
 
@@ -70,8 +76,11 @@ const ApproveTransaction = () => {
 
   async function sendBatchTransaction(
     transferData: TransferStateType[],
-    isGasless = false,
+    _isGasless: boolean,
   ) {
+    log("Is transaction gasless", _isGasless);
+    log("Is ad completed", isAdCompleted);
+
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -125,7 +134,7 @@ const ApproveTransaction = () => {
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
-    if (isGasless) {
+    if (_isGasless === true) {
       finalUserOp = await constructFinalUserOpForGasless(
         smartAccountProvider,
         finalUserOp,
@@ -255,43 +264,91 @@ const ApproveTransaction = () => {
         </div>
         {/* Gas and  Approve   */}
 
-        <div className="absolute left-1/2 translate-x-[-50%] bottom-2 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto">
+        <div className="absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto h-full">
           {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
-
           <GasManagement
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}
-            sendGaslessTransaction={(isGasless) =>
-              sendBatchTransaction(transferDataList, isGasless)
-            }
+            isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
+            sendGaslessTransaction={(_isGasless) => {
+              sendBatchTransaction(transferDataList, _isGasless);
+            }}
             transferDataList={transferDataList}
             isDappTransaction={false}
+            statusOfAd={() => {
+              setIsAdCompleted(true);
+            }}
+            isAdModalOpen={openAdModal}
           />
-
           {/* Approve button  */}
-          <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
-            <button
-              disabled={transactionInProcess}
-              onClick={() => sendBatchTransaction(transferDataList)}
-            >
-              {transactionInProcess === true ? (
-                <div className="pt-2">
-                  <SyncLoader
-                    size={9}
-                    margin={7}
-                    loading={transactionInProcess}
-                    speedMultiplier={0.6}
-                    color="#4b5563"
-                  />
-                </div>
-              ) : (
-                <div className="flex gap-3 w-full">
-                  <p>{authError || "Approve Transaction"}</p>
-                  <img className="h-8" src={fingerPrint} alt="fingerPrint" />
-                </div>
-              )}
-            </button>
+          <div className=" z-10 flex  w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
+            {isGasless === true && isAdCompleted === false ? (
+              <>
+                <button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    log("Open Ads modal");
+                    setOpenAdModal(true);
+                  }}
+                  className="w-full h-full"
+                >
+                  <div className="flex gap-3 w-full h-full justify-center items-center  ">
+                    <p>
+                      <div className="flex gap-1 w-full justify-center  items-center">
+                        WatchAds
+                        <img
+                          className="h-11"
+                          src={WatchAds2}
+                          alt="fingerPrint"
+                        />
+                      </div>
+                    </p>
+                  </div>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    // put a checker for the value of is gasless and the proceed on it
+                    if (isAdCompleted === true) {
+                      sendBatchTransaction(transferDataList, true);
+                    } else {
+                      sendBatchTransaction(transferDataList, false);
+                    }
+                  }}
+                  className="w-full h-full"
+                >
+                  {transactionInProcess === true ? (
+                    <div className="pt-2">
+                      <SyncLoader
+                        size={9}
+                        margin={7}
+                        loading={transactionInProcess}
+                        speedMultiplier={0.6}
+                        color="#4b5563"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex gap-3 w-full h-full justify-center items-center">
+                      <p>
+                        <div className="flex gap-3 w-full justify-center  items-center">
+                          {authError || "Approve Transaction "}
+
+                          <img
+                            className="h-8"
+                            src={fingerPrint}
+                            alt="fingerPrint"
+                          />
+                        </div>
+                      </p>
+                    </div>
+                  )}
+                </button>
+              </>
+            )}
           </div>
 
           <RemoveModal
