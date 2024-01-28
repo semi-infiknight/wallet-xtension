@@ -49,7 +49,7 @@ try {
 
     if (request.type === "FROM_BG") {
       const payload =
-        typeof request.payload === "string"
+        typeof request.payload === "string" && request.payload.indexOf(":") > -1
           ? JSON.parse(request.payload)
           : request.payload;
 

@@ -138,7 +138,6 @@ const ApproveTransaction = () => {
       finalUserOp = await constructFinalUserOpForGasless(
         smartAccountProvider,
         finalUserOp,
-        selectedTokenForGas.tokenAddress,
       );
     } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
       finalUserOp = await constructFinalUserOp(

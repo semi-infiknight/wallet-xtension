@@ -158,7 +158,8 @@ class EthProvider {
                   (resp) => {
                     Store.clearTempState();
                     log(" send transaction hash info ", resp);
-                    ref.respond(ev.data.id, resp.receipt.transactionHash);
+                    ref.respond(ev.data.id, resp.receipt);
+                    // ref.respond(ev.data.id, resp.receipt.transactionHash);
                     // ref.respond(ev.data.id, resp.transactionHash);
                   },
                   (reason) => {

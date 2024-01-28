@@ -215,7 +215,7 @@ async function respond(ev) {
         );
         const respEstimate = await w3.eth.estimateGas(ev.payload?.params[0]);
 
-        sendMessage(respEstimate, ev.id);
+        sendMessage(parseInt(respEstimate, 10), ev.id);
       } catch (e) {
         sendMessage({ error: { code: 4001, message: e.message } }, ev.id);
       }
