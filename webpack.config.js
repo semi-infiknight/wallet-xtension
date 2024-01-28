@@ -3,7 +3,6 @@ const webpack = require("webpack");
 const path = require("path");
 const HTMLPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
-const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 
 function getHtmlPlugins(chunks) {
   return chunks.map(
@@ -74,24 +73,6 @@ module.exports = [
       new CopyPlugin({
         patterns: [
           {
-            from: "./src/dapp-connection/content-script.js",
-            to: "content-script.js",
-          },
-        ],
-      }),
-
-      new CopyPlugin({
-        patterns: [
-          {
-            from: "./src/dapp-connection/inject-web3.js",
-            to: "inject-web3.js",
-          },
-        ],
-      }),
-
-      new CopyPlugin({
-        patterns: [
-          {
             from: "public/icons",
             to: "../icons",
           },
@@ -118,74 +99,6 @@ module.exports = [
     output: {
       path: path.join(__dirname, "dist/js"),
       filename: "[name].js",
-    },
-  },
-  {
-    name: "background",
-    entry: path.resolve(__dirname, "./src/dapp-connection/background.js"),
-    module: {
-      rules: [
-        {
-          test: /\.(js)$/,
-          exclude: /node_modules/,
-          use: ["babel-loader"],
-        },
-      ],
-    },
-    resolve: {
-      extensions: [".js"],
-      modules: ["node_modules"],
-    },
-    output: {
-      path: path.resolve(__dirname, "dist/js"),
-      filename: "background.js",
-    },
-    devServer: {
-      contentBase: path.resolve(__dirname, "dist/js"),
-    },
-    plugins: [
-      new NodePolyfillPlugin(),
-      // new webpack.IgnorePlugin(/^\.\/wordlists\/(?!english)/, /bip39\/src$/),
-      new webpack.optimize.LimitChunkCountPlugin({
-        maxChunks: 1,
-      }),
-    ],
-    optimization: {
-      minimize: false,
-    },
-  },
-  {
-    name: "eth-provider",
-    entry: path.resolve(__dirname, "./src/dapp-connection/eth-provider.js"),
-    module: {
-      rules: [
-        {
-          test: /\.(js)$/,
-          exclude: /node_modules/,
-          use: ["babel-loader"],
-          include: path.join(__dirname, "./src/dapp-connection/js"),
-        },
-      ],
-    },
-    resolve: {
-      extensions: [".js"],
-    },
-    output: {
-      path: path.resolve(__dirname, "dist/js"),
-      filename: "eth-provider.js",
-    },
-    devServer: {
-      contentBase: path.resolve(__dirname, "dist/js"),
-    },
-    plugins: [
-      new NodePolyfillPlugin(),
-      // new webpack.IgnorePlugin(/^\.\/wordlists\/(?!english)/, /bip39\/src$/),
-      new webpack.optimize.LimitChunkCountPlugin({
-        maxChunks: 1,
-      }),
-    ],
-    optimization: {
-      minimize: false,
     },
   },
 ];

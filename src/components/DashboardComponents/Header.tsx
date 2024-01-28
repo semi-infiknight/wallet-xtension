@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import { ChevronDown } from "react-feather";
 
-import Store from "../../dapp-connection/js/components/StoreComponent";
-import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
-import worldConnectIcon from "../../assets/world-connect.svg";
 import threeDots from "../../assets/dots-three-vertical.svg";
 
 import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
@@ -59,8 +56,6 @@ export default function Header() {
   const closeQuickSettingsModal = () => {
     setIsQuickSettingsModalOpen(false);
   };
-
-  const [storeData, setStoreData] = useState<any>(Store.getState());
   const deviceName = getItemFromStorage("devices").filter(
     (dev: any) => dev.address === item,
   );
@@ -118,26 +113,6 @@ export default function Header() {
 
   // start mobile first plus facile
 
-  useEffect(() => {
-    const data = Store.getState();
-
-    setStoreData(data);
-  }, [storeData.connect_origin, storeData.connect_title, Store.getState()]);
-
-  const disconnectDapp = () => {
-    if (storeData?.connect_origin) {
-      Store.saveState({ connect_title: false, connect_origin: false });
-
-      EthProvider.respond(
-        1,
-        {
-          method: "disconnect",
-        },
-        "disconnect",
-      );
-    }
-  };
-
   return (
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
@@ -179,12 +154,7 @@ export default function Header() {
            */}
 
           <div className="justify-end flex gap-2 items-center ">
-            <img
-              onClick={disconnectDapp}
-              className="h-5"
-              src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
-              alt="connect dapp icon"
-            />
+            <img className="h-5" src={worldIcon} alt="connect dapp icon" />
 
             <img
               onClick={() => openQuickSettingsModal()}

@@ -13,16 +13,6 @@ import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
 import { getItemFromStorage } from "../utils/helper";
-import SignatureRequest from "../pages/Dapp/Signature/SignatureRequest";
-import DappTransaction from "../pages/Dapp/Transaction/Transaction";
-import DappConnect from "../pages/Dapp/Connect/Connect";
-import DappConnectOld from "../pages/Dapp/DappConnect";
-import DappConnectAccount from "../pages/Dapp/DappConnectAccount";
-import DappConnecting from "../pages/Dapp/DappConnecting";
-import DappInteraction from "../pages/DappInteraction";
-import SwitchNetworkScreen from "../pages/SwitchNetworkScreen";
-import WebInteractionScreen from "../pages/WebInteractionScreen";
-import ConnectScreen from "../pages/ConnectScreen";
 import TransactionModal from "../components/TransactionDrawer";
 
 export default function PrivateRoutes() {
@@ -62,21 +52,9 @@ export default function PrivateRoutes() {
         path="/dashboard/transaction/approve-transactions"
         element={<ApproveTransaction />}
       />
-      {/* DAPP connection routes  */}
-      <Route path="/dashboard/dapp/signature" element={<SignatureRequest />} />
-      <Route path="/dashboard/dapp/transaction" element={<DappTransaction />} />
-      <Route path="/dashboard/dapp/connect" element={<DappConnect />} />
-
-      <Route path="/dashboard/dapp/connect-old" element={<DappConnectOld />} />
-      <Route path="/dashboard/dapp/sign" element={<DappConnectAccount />} />
-      <Route path="/dashboard/dapp/connecting" element={<DappConnecting />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      {/* This is an temporary route and should be removed */}
-      <Route path="dappinteraction" element={<DappInteraction />} />
-      <Route path="switch-network" element={<SwitchNetworkScreen />} />
-      <Route path="web-injection" element={<WebInteractionScreen />} />
-      <Route path="connect-screen" element={<ConnectScreen />} />
+
       <Route
         path="transaction"
         element={<TransactionModal isOpen={true} transactionHash="" />}
