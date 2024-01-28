@@ -84,7 +84,7 @@ const AddAddresses = () => {
       setEnteredAddresses(address);
       setIsValid(isEthereumAddress(address));
     } catch (error) {
-      log("Copy failed due to: ", error, "error");
+      log("Copy failed: ", error, "error");
     }
   };
 
@@ -120,7 +120,6 @@ const AddAddresses = () => {
       ]);
     }
 
-    log("Transfer Data : ", transferData, "info");
     navigate("/dashboard/transaction/add-tokens");
   };
 

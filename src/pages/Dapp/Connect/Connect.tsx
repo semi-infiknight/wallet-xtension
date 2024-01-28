@@ -47,7 +47,6 @@ export default function DappConnect() {
   useEffect(() => {
     const data: any = Store.getTempState();
 
-    // log("Connect dapp request useEffect", { data, dappData });
     if (data)
       setDappData({
         connect_title: data.connect_title,

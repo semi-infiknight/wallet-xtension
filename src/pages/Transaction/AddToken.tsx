@@ -7,7 +7,6 @@ import {
   generateAddressIcon,
   getShortDisplayString,
   getChainDetails,
-  log,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
@@ -229,11 +228,6 @@ const AddTokens = () => {
   };
 
   const handelProceedButton = () => {
-    log(
-      "Transfer data before going to approve screen",
-      transferData,
-      "success",
-    );
     if (validateTransferDetails(transferData) && transferData.length > 0) {
       navigate("/dashboard/transaction/approve-transactions");
     }

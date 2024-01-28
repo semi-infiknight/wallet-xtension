@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Search } from "react-feather";
 import Chains from "../../src/constants/chains";
-import { getItemFromStorage, setItemInStorage, log } from "../utils/helper";
+import { getItemFromStorage, setItemInStorage } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import filterIcon from "../assets/filter.svg";
 
@@ -60,10 +60,7 @@ const ChainSelectionDrawer = ({
             //   onChange={handleInputChange}
             //   onFocus={handleFocus}
           />
-          <button
-            onClick={() => log("filter these accordingly", {})}
-            className="min-w-fit"
-          >
+          <button className="min-w-fit">
             <img className="h-5 opacity-80 " src={filterIcon} alt="pasteIcon" />
           </button>
         </div>

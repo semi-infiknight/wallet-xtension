@@ -29,7 +29,6 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();
 
   const addToken = (token: Token, _balance: any) => {
-    log("This is add token function ", token, "error");
     const newTransferData = transferData.map(
       (transferDetail: TransferStateType) => {
         let data: any = { ...transferDetail };
@@ -56,7 +55,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
     );
 
     setTransferData(newTransferData);
-    log("transfer data added successfully", newTransferData, "success");
+    log("Transfer data added successfully ", newTransferData, "success");
     onClose();
   };
 

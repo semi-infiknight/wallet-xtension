@@ -72,7 +72,7 @@ function Login() {
           navigate(`/dashboard`);
         }
       } catch (err) {
-        log("Error at login - authenticateDevice()", err, "error");
+        log("Login error", err, "error");
         toast.error("Something went wrong!", {
           duration: 3000, // Duration in milliseconds
         });

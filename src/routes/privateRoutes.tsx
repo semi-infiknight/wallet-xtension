@@ -12,7 +12,7 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
-import { getItemFromStorage, log } from "../utils/helper";
+import { getItemFromStorage } from "../utils/helper";
 import SignatureRequest from "../pages/Dapp/Signature/SignatureRequest";
 import DappTransaction from "../pages/Dapp/Transaction/Transaction";
 import DappConnect from "../pages/Dapp/Connect/Connect";
@@ -33,7 +33,6 @@ export default function PrivateRoutes() {
   // Clear the local storage if you get the error
   useEffect(() => {
     if (devices.length <= 0) {
-      log("Clear all data from local storage");
       localforage.clear();
       localStorage.clear();
       navigate("/login");

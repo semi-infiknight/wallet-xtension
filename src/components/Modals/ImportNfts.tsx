@@ -68,7 +68,7 @@ const ImportNfts = ({
       }
     } catch (error: any) {
       // Do error handling
-      log("error in ImportNfts.tsx:importSingleNft()", error, "error");
+      log("Error in ImportNfts", error, "error");
     }
   };
 

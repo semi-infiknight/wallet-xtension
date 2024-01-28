@@ -78,9 +78,6 @@ const ApproveTransaction = () => {
     transferData: TransferStateType[],
     _isGasless: boolean,
   ) {
-    log("Is transaction gasless", _isGasless);
-    log("Is ad completed", isAdCompleted);
-
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -287,7 +284,6 @@ const ApproveTransaction = () => {
                 <button
                   disabled={transactionInProcess}
                   onClick={() => {
-                    log("Open Ads modal");
                     setOpenAdModal(true);
                   }}
                   className="w-full h-full"

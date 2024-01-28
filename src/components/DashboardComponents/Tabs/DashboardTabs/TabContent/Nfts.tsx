@@ -90,7 +90,6 @@ const Nfts = () => {
         nftsData: [nftData],
       };
 
-      log("this is new nfts data", newNftData);
       const updatedNftSource: any = [...nftSource, newNftData];
 
       setNftSource(updatedNftSource);
@@ -106,8 +105,6 @@ const Nfts = () => {
     collectionName: string,
     nftData: any,
   ) => {
-    log("this is the collectionSrcArray", collectionSrcArray);
-
     if (index !== -1) {
       collectionSrcArray[index].nftsData.push(nftData);
     } else {
@@ -117,7 +114,6 @@ const Nfts = () => {
         nftsData: [nftData],
       };
 
-      log("this is new nfts data", newNftData);
       collectionSrcArray.push(newNftData);
     }
   };
@@ -195,7 +191,6 @@ const Nfts = () => {
       setIsLoading(false);
       await storeNftDataInIndexedDB(collectionSrcArray);
     } catch (e) {
-      log("error in importAllNfts()", e, "error");
       setIsLoading(false);
     }
   };

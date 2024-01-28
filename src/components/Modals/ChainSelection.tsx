@@ -49,19 +49,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
               value=""
-              //   onChange={handleInputChange}
-              //   onFocus={handleFocus}
             />
-            {/* <button
-              onClick={() => console.log("filter these accordingly")}
-              className="min-w-fit"
-            >
-              <img
-                className="h-5 opacity-80 "
-                src={filterIcon}
-                alt="pasteIcon"
-              />
-            </button> */}
           </div>
 
           {/* Chain Details  */}
