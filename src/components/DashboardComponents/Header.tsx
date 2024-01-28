@@ -41,6 +41,7 @@ export default function Header() {
     setIsChainSelectionModalOpen(false);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openAccountSelectionModal = () => {
     setIsAccountSelectionModalOpen(true);
   };
@@ -138,7 +139,7 @@ export default function Header() {
             className="  font-bold flex gap-1 items-center cursor-pointer  "
             onClick={() => {
               // setOpenAccountModal(true);
-              openAccountSelectionModal();
+              // openAccountSelectionModal();
             }}
           >
             <img
@@ -147,7 +148,7 @@ export default function Header() {
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
-            <ChevronDown size={23} />
+            {/* <ChevronDown size={23} /> */}
           </div>
 
           {/* Notifications  & Quick Settings
