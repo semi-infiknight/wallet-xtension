@@ -27,6 +27,7 @@ const GasManagement = ({
   sendGaslessTransaction,
   transferDataList,
   isDappTransaction,
+  isTransactionGasless,
 }: GasManagementType) => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
@@ -38,9 +39,10 @@ const GasManagement = ({
 
   const toggleSwitch = () => {
     setIsGasless(!isGasless);
-    setShowIframe(
-      "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
-    );
+    isTransactionGasless(!isGasless);
+    // setShowIframe(
+    //   "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+    // );
   };
 
   const openGasSelectionDrawer = () => {
@@ -165,13 +167,19 @@ const GasManagement = ({
 
   return (
     <div className="w-full flex flex-col justify-center items-center ">
-      <Gasless isGasless={isGasless} toggleSwitch={toggleSwitch} />
-      <GasToken
-        transactionInProcess={transactionInProcess}
-        openGasSelectionDrawer={openGasSelectionDrawer}
-        isGasless={isGasless}
-        selectedTokenForGas={selectedTokenForGas}
-      />
+      <div
+        className={` ${
+          isGasless === true ? " translate-y-10 " : ""
+        }  flex flex-col w-full justify-center items-center  transition duration-500`}
+      >
+        <Gasless isGasless={isGasless} toggleSwitch={toggleSwitch} />
+        <GasToken
+          transactionInProcess={transactionInProcess}
+          openGasSelectionDrawer={openGasSelectionDrawer}
+          isGasless={isGasless}
+          selectedTokenForGas={selectedTokenForGas}
+        />
+      </div>
 
       <GasTokenSelectionDrawer
         isOpen={isGasDrawerVisible}

@@ -40,6 +40,7 @@ const ApproveTransaction = () => {
     useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
 
@@ -70,8 +71,9 @@ const ApproveTransaction = () => {
 
   async function sendBatchTransaction(
     transferData: TransferStateType[],
-    isGasless = false,
+    _isGasless: boolean,
   ) {
+    log("this is galess", _isGasless);
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -262,9 +264,10 @@ const ApproveTransaction = () => {
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}
-            sendGaslessTransaction={(isGasless) =>
-              sendBatchTransaction(transferDataList, isGasless)
-            }
+            isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
+            sendGaslessTransaction={(_isGasless) => {
+              sendBatchTransaction(transferDataList, _isGasless);
+            }}
             transferDataList={transferDataList}
             isDappTransaction={false}
           />
@@ -273,7 +276,11 @@ const ApproveTransaction = () => {
           <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             <button
               disabled={transactionInProcess}
-              onClick={() => sendBatchTransaction(transferDataList)}
+              onClick={() => {
+                // put a checker for the value of is gasless and the proceed on it
+
+                sendBatchTransaction(transferDataList, false);
+              }}
             >
               {transactionInProcess === true ? (
                 <div className="pt-2">
@@ -287,8 +294,21 @@ const ApproveTransaction = () => {
                 </div>
               ) : (
                 <div className="flex gap-3 w-full">
-                  <p>{authError || "Approve Transaction"}</p>
-                  <img className="h-8" src={fingerPrint} alt="fingerPrint" />
+                  <p>
+                    {isGasless === true ? (
+                      <>Watch Ads</>
+                    ) : (
+                      <div className="flex gap-3 w-full">
+                        {authError || "Approve Transaction"}
+
+                        <img
+                          className="h-8"
+                          src={fingerPrint}
+                          alt="fingerPrint"
+                        />
+                      </div>
+                    )}
+                  </p>
                 </div>
               )}
             </button>
