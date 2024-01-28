@@ -12,7 +12,6 @@ function customConsoleLog(lineNumber, data) {
 }
 
 class Web3Provider extends EventEmitter {
-  // constructor(config) {
   constructor() {
     super();
     this.uniqid = 0;
@@ -35,6 +34,8 @@ class Web3Provider extends EventEmitter {
     if (that.events.hasOwnProperty(ev)) {
       that.events[ev].forEach((cb) => cb(data));
     }
+
+    super.emit(that, ev, data);
   }
 
   _send_message(conf) {
@@ -171,6 +172,15 @@ class Web3Provider extends EventEmitter {
     // }
     return this.send_request(e.method, e.params);
   }
+
+  async on(eventName, callback) {
+    customConsoleLog(177, { eventName, callback, t: this });
+    // // cis
+    // eventEmitter.on(eventName, callback());
+    super.on(this, eventName, callback);
+  }
+
+  // async emit
 }
 
 export default Web3Provider;
