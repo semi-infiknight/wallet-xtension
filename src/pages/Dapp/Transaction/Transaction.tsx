@@ -25,6 +25,7 @@ export default function SignatureRequest() {
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
     SelectedTokenForGasDefault,
   );
+  const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
   const devices = getItemFromStorage("devices");
@@ -78,17 +79,24 @@ export default function SignatureRequest() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const handleConfirm = async (isGasless = false) => {
-    try {
-      if (
-        transactionData?.from.toLowerCase() !==
-        (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
-      ) {
-        setTimeout(() => {
-          handleReject("Not the correct signer address");
-        }, 6000);
-        return;
-      }
+  const handleConfirm = async (_isGasless = false) => {
+    log("This is gasless", _isGasless);
+    if (
+      transactionData?.from.toLowerCase() !==
+      (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
+    ) {
+      setTimeout(() => {
+        handleReject("Not the correct signer address");
+      }, 6000);
+      return;
+    }
+
+    const isValid = await biometricAuth(dName.id);
+
+    if (!isValid) {
+      handleReject("Authentication Failed");
+      return;
+    }
 
       const isValid = await biometricAuth(dName.id);
 
@@ -105,10 +113,17 @@ export default function SignatureRequest() {
       obj.from = transactionData.from;
       obj.data = transactionData.data || "0x";
 
-      transactions.push(obj);
-
-      const partialUserOp = await smartAccountProvider.buildUserOp(
-        transactions,
+    if (isGasless) {
+      finalUserOp = await constructFinalUserOpForGasless(
+        smartAccountProvider,
+        finalUserOp,
+        transactionGas.tokenAddress,
+      );
+    } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
+      finalUserOp = await constructFinalUserOp(
+        smartAccountProvider,
+        finalUserOp,
+        transactionGas.tokenAddress,
       );
       let finalUserOp = partialUserOp;
 
@@ -264,9 +279,12 @@ export default function SignatureRequest() {
         transactionInProcess={false}
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
-        sendGaslessTransaction={(isGasless) => handleConfirm(isGasless)}
+        isTransactionGasless={() => setIsGasless(false)}
+        sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
+        statusOfAd={() => setIsGasless(false)}
+        isAdModalOpen={false}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button

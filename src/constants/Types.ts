@@ -155,6 +155,7 @@ export type QuickSettingsType = {
 
 export type GaslessType = {
   isGasless: boolean;
+  isAdCompleted: boolean;
   toggleSwitch: () => any;
 };
 
@@ -170,8 +171,11 @@ export type GasManagementType = {
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   sendGaslessTransaction: (isGasless: boolean) => any;
+  isTransactionGasless: (_isGasles: boolean) => any;
   transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
+  statusOfAd: () => any;
+  isAdModalOpen: boolean;
 };
 
 export type RawTransactionObjectType = {

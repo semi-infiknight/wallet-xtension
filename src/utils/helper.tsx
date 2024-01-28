@@ -163,7 +163,6 @@ export const constructFinalUserOp: any = async (
       finalUserOp.callGasLimit = paymasterAndDataWithLimits.callGasLimit;
       finalUserOp.verificationGasLimit =
         paymasterAndDataWithLimits.verificationGasLimit;
-      // paymasterAndDataWithLimits.verificationGasLimit + 15000;
       finalUserOp.preVerificationGas =
         paymasterAndDataWithLimits.preVerificationGas;
     }
@@ -200,7 +199,6 @@ export const constructFinalUserOpForGasless: any = async (
       finalUserOp.callGasLimit = paymasterAndDataWithLimits.callGasLimit;
       finalUserOp.verificationGasLimit =
         paymasterAndDataWithLimits.verificationGasLimit;
-      // paymasterAndDataWithLimits.verificationGasLimit - 350000;
       finalUserOp.preVerificationGas =
         paymasterAndDataWithLimits.preVerificationGas;
     }
