@@ -140,7 +140,7 @@ const ApproveTransaction = () => {
         finalUserOp,
         selectedTokenForGas.tokenAddress,
       );
-    } else if (checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+    } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
       finalUserOp = await constructFinalUserOp(
         smartAccountProvider,
         finalUserOp,
