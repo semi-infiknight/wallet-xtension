@@ -18,6 +18,9 @@ import {
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
+
+import WatchAds2 from "../../assets/play-svgrepo-com.svg";
+
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
@@ -41,6 +44,8 @@ const ApproveTransaction = () => {
   const [transactionHash, setTransactionHash] = useState<string>("");
   const [authError, setAuthError] = useState<string | null>(null);
   const [isGasless, setIsGasless] = useState<boolean>(false);
+  const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
+  const [openAdModal, setOpenAdModal] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
 
@@ -73,7 +78,9 @@ const ApproveTransaction = () => {
     transferData: TransferStateType[],
     _isGasless: boolean,
   ) {
-    log("this is galess", _isGasless);
+    log("Is transaction gasless", _isGasless);
+    log("Is ad completed", isAdCompleted);
+
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -127,7 +134,7 @@ const ApproveTransaction = () => {
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
-    if (isGasless) {
+    if (_isGasless === true) {
       finalUserOp = await constructFinalUserOpForGasless(
         smartAccountProvider,
         finalUserOp,
@@ -270,48 +277,80 @@ const ApproveTransaction = () => {
             }}
             transferDataList={transferDataList}
             isDappTransaction={false}
+            statusOfAd={() => {
+              setIsAdCompleted(true);
+            }}
+            isAdModalOpen={openAdModal}
           />
 
           {/* Approve button  */}
-          <div className=" z-10 flex  w-[90%] border-2 border-gray-200 px-2 py-2 rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
-            <button
-              disabled={transactionInProcess}
-              onClick={() => {
-                // put a checker for the value of is gasless and the proceed on it
-
-                sendBatchTransaction(transferDataList, false);
-              }}
-            >
-              {transactionInProcess === true ? (
-                <div className="pt-2">
-                  <SyncLoader
-                    size={9}
-                    margin={7}
-                    loading={transactionInProcess}
-                    speedMultiplier={0.6}
-                    color="#4b5563"
-                  />
-                </div>
-              ) : (
-                <div className="flex gap-3 w-full">
-                  <p>
-                    {isGasless === true ? (
-                      <>Watch Ads</>
-                    ) : (
-                      <div className="flex gap-3 w-full">
-                        {authError || "Approve Transaction"}
-
+          <div className=" z-10 flex  w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
+            {isGasless === true && isAdCompleted === false ? (
+              <>
+                <button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    log("Open Ads modal");
+                    setOpenAdModal(true);
+                  }}
+                  className="w-full h-full"
+                >
+                  <div className="flex gap-3 w-full h-full justify-center items-center  ">
+                    <p>
+                      <div className="flex gap-1 w-full justify-center  items-center">
+                        WatchAds
                         <img
-                          className="h-8"
-                          src={fingerPrint}
+                          className="h-11"
+                          src={WatchAds2}
                           alt="fingerPrint"
                         />
                       </div>
-                    )}
-                  </p>
-                </div>
-              )}
-            </button>
+                    </p>
+                  </div>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    // put a checker for the value of is gasless and the proceed on it
+                    if (isAdCompleted === true) {
+                      sendBatchTransaction(transferDataList, true);
+                    } else {
+                      sendBatchTransaction(transferDataList, false);
+                    }
+                  }}
+                  className="w-full h-full"
+                >
+                  {transactionInProcess === true ? (
+                    <div className="pt-2">
+                      <SyncLoader
+                        size={9}
+                        margin={7}
+                        loading={transactionInProcess}
+                        speedMultiplier={0.6}
+                        color="#4b5563"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex gap-3 w-full h-full justify-center items-center">
+                      <p>
+                        <div className="flex gap-3 w-full justify-center  items-center">
+                          {authError || "Approve Transaction "}
+
+                          <img
+                            className="h-8"
+                            src={fingerPrint}
+                            alt="fingerPrint"
+                          />
+                        </div>
+                      </p>
+                    </div>
+                  )}
+                </button>
+              </>
+            )}
           </div>
 
           <RemoveModal

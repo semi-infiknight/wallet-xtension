@@ -282,6 +282,8 @@ export default function SignatureRequest() {
         sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
+        statusOfAd={() => setIsGasless(false)}
+        isAdModalOpen={false}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button

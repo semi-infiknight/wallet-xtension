@@ -24,10 +24,11 @@ const GasManagement = ({
   transactionInProcess,
   selectedTokenForGas,
   setSelectedTokenForGas,
-  sendGaslessTransaction,
   transferDataList,
   isDappTransaction,
   isTransactionGasless,
+  statusOfAd,
+  isAdModalOpen,
 }: GasManagementType) => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
@@ -40,9 +41,6 @@ const GasManagement = ({
   const toggleSwitch = () => {
     setIsGasless(!isGasless);
     isTransactionGasless(!isGasless);
-    // setShowIframe(
-    //   "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
-    // );
   };
 
   const openGasSelectionDrawer = () => {
@@ -165,6 +163,14 @@ const GasManagement = ({
     supportedTokensForGas(transferDataList);
   }, [transferDataList]);
 
+  useEffect(() => {
+    if (isAdModalOpen === true) {
+      setShowIframe(
+        "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+      );
+    }
+  }, [isAdModalOpen]);
+
   return (
     <div className="w-full flex flex-col justify-center items-center ">
       <div
@@ -192,7 +198,7 @@ const GasManagement = ({
       <Modal
         isOpen={showIframe !== ""}
         onClose={() => {
-          sendGaslessTransaction(true);
+          statusOfAd();
           setShowIframe("");
         }}
         modalClass="fixed inset-0 flex items-center justify-center z-50 p-2"

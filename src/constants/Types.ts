@@ -173,6 +173,8 @@ export type GasManagementType = {
   isTransactionGasless: (_isGasles: boolean) => any;
   transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
+  statusOfAd: () => any;
+  isAdModalOpen: boolean;
 };
 
 export type RawTransactionObjectType = {
