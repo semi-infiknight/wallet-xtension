@@ -109,11 +109,13 @@ const GasTokenCard = ({
             </p>
           </div>
           <div className="flex flex-col items-end">
-            <p className="text-[14px]">{` $${tokenGasValue.toFixed(5)}`}</p>
+            <p className="text-[14px]">{` $${Number(tokenGasValue).toFixed(
+              5,
+            )}`}</p>
             <p className="flex item-center text-xs gap-1 ">
               <img className="h-4 opacity-70" src={gas} alt="gasCanImage" />
               {tokenGas > 0 ? (
-                <>{tokenGas.toFixed(10)}</>
+                <>{Number(tokenGas).toFixed(10)}</>
               ) : (
                 <>
                   <BeatLoader size={5} loading={true} color="#ffffff" />
