@@ -20,6 +20,7 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import { ASSET_TYPE } from "../../constants/Enums";
+import MixPanel from "../../utils/MixPanel";
 
 const GasManagement = ({
   transactionInProcess,
@@ -167,6 +168,7 @@ const GasManagement = ({
 
   useEffect(() => {
     if (isAdModalOpen === true) {
+      MixPanel.track("Gasless:Video start");
       setShowIframe(
         "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
       );
@@ -181,6 +183,7 @@ const GasManagement = ({
             onClick={() => {
               statusOfAd();
               setIsAdCompleted(true);
+              MixPanel.track("Gasless:Video Finished");
               setShowIframe("");
             }}
           >
