@@ -15,6 +15,7 @@ import {
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
+import MixPanel from "../../utils/MixPanel";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -42,6 +43,16 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
+      MixPanel.track("Registered Successfully", {
+        name: deviceName,
+      });
+      if (deviceName) {
+        MixPanel.register({
+          name: deviceName,
+          accountAddress: smartAccountAddress,
+        });
+      }
+
       toast.success("Account Created Successfully !", {
         icon: "🚀", // Custom icon
         duration: 3000, // Duration in milliseconds

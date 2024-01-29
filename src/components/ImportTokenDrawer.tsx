@@ -13,6 +13,7 @@ import {
   generateSHA256Hash,
   log,
 } from "../utils/helper";
+import MixPanel from "../utils/MixPanel";
 
 type importTokenParam = {
   onClose: () => void;
@@ -118,7 +119,16 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
         generateSHA256Hash(key.toString()),
         newTokenData,
       );
+      MixPanel.track("Import Token", {
+        chainId: key,
+        tokenData: data,
+      });
     } catch (error) {
+      MixPanel.track("Error:: Import Token", {
+        chainId: key,
+        tokenData: data,
+        error,
+      });
       log("Error setting token data:", error, "error");
     }
   };

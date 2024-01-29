@@ -6,9 +6,10 @@ import { v4 } from "uuid";
 
 import Button from "../../components/common/Button";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import { getItemFromStorage, log, setItemInStorage } from "../../utils/helper";
+import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
+import MixPanel from "../../utils/MixPanel";
 
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -65,6 +66,16 @@ function Login() {
         if (authentication.credentialId) {
           login();
           setItemInStorage("isLoggedIn", true);
+          MixPanel.track("Login Successfully", {
+            name: deviceName,
+          });
+          if (deviceName) {
+            MixPanel.register({
+              name: deviceName,
+              accountAddress: filterDevice?.address,
+            });
+          }
+
           toast.success("Login Successful !", {
             icon: "🚀",
             duration: 3000,
@@ -72,7 +83,10 @@ function Login() {
           navigate(`/dashboard`);
         }
       } catch (err) {
-        log("Login error", err, "error");
+        MixPanel.track("Error:: Login", {
+          name: deviceName,
+          error: err,
+        });
         toast.error("Something went wrong!", {
           duration: 3000, // Duration in milliseconds
         });

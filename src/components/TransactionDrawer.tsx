@@ -5,6 +5,7 @@ import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import approved from "../assets/approve-tsx.svg";
 import supportedChains from "../constants/chains";
+import MixPanel from "../utils/MixPanel";
 
 type transactionModalParams = {
   isOpen: boolean;
@@ -31,7 +32,15 @@ const TransactionDrawer = ({
     };
 
     fetchExplorer();
-  });
+  }, [explorer]);
+
+  useEffect(() => {
+    MixPanel.track("Transaction status:: Confirmed", {
+      chainId,
+      transactionHash,
+      explorer,
+    });
+  }, []);
 
   return (
     <div

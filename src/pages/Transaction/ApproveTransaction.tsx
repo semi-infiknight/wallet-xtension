@@ -32,6 +32,7 @@ import {
   RawTransactionObjectType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
+import MixPanel from "../../utils/MixPanel";
 
 const ApproveTransaction = () => {
   const [transactionInProcess, setTransactionInProcess] =
@@ -78,6 +79,14 @@ const ApproveTransaction = () => {
     transferData: TransferStateType[],
     _isGasless: boolean,
   ) {
+    MixPanel.track(
+      `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+        transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+      }:Transaction started`,
+      {
+        transactionDetails: transferDataList,
+      },
+    );
     const isValid = await biometricAuth(dName.id);
 
     if (!isValid) {
@@ -151,6 +160,15 @@ const ApproveTransaction = () => {
       setTransactionHash(transactionDetails.receipt.transactionHash);
       setIsTransactionModalOpen(true);
     } catch (e) {
+      MixPanel.track(
+        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+          transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+        }`,
+        {
+          transactionDetails: transferDataList,
+          error: e,
+        },
+      );
       log("Error while sending batch txn : ", e, "error");
     }
   }
@@ -197,7 +215,10 @@ const ApproveTransaction = () => {
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
             {transferDataList.map((transaction) => (
-              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
+              <div
+                className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base"
+                key={transaction.address}
+              >
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
@@ -284,6 +305,7 @@ const ApproveTransaction = () => {
                 <button
                   disabled={transactionInProcess}
                   onClick={() => {
+                    MixPanel.track("Gasless:Watch Ads");
                     setOpenAdModal(true);
                   }}
                   className="w-full h-full"
