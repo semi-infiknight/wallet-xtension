@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "react-feather";
+// import { ChevronDown } from "react-feather";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
@@ -33,6 +33,7 @@ export default function Header() {
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
   };
@@ -60,6 +61,15 @@ export default function Header() {
   const deviceName = getItemFromStorage("devices").filter(
     (dev: any) => dev.address === item,
   );
+
+  let currentChainName = "";
+  const getCurrentChainName = () => {
+    const currentChain = Chains.find((chain) => chain.chainId === chainId);
+
+    currentChainName = currentChain ? currentChain.name : "";
+  };
+
+  getCurrentChainName();
 
   useEffect(() => {
     if (storageChainId) {
@@ -120,18 +130,21 @@ export default function Header() {
         <div className="flex justify-between items-center w-full px-1 py-2">
           {/* Network selection  */}
           <div
-            className="flex align-center justify-center  cursor-pointer bg-black hover:bg-gray-950 rounded-full py-1 pl-2 pr-1 "
-            onClick={() => {
-              // openChainSelectionDrawer();
-              openChainSelectionModal();
-            }}
+            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2"
+            // onClick={() => {
+            // openChainSelectionDrawer();
+            // openChainSelectionModal();
+            // }}
           >
             <img
               className="h-4 m-auto rounded-full"
               src={currentChainLogo}
               alt={`${currentCoinName} logo`}
             />
-            <ChevronDown size={23} className="ml-2" />
+            {/* <ChevronDown size={23} className="ml-2" /> */}
+            <span className="absolute -bottom-9 left-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-[13px] text-white group-hover:scale-100 whitespace-nowrap">
+              {currentChainName}
+            </span>
           </div>
 
           {/* Account Type Selection  */}
