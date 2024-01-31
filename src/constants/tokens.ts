@@ -133,6 +133,32 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
+  11155111: [
+    {
+      name: "Ethereum",
+      symbol: "sETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+    {
+      name: "Uniswap",
+      symbol: "UNI",
+      address: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7083.png",
+      balance: 0,
+    },
+    {
+      name: "WETH",
+      symbol: "WETH",
+      address: "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
+      balance: 0,
+    },
+  ],
 };
 
 export default tokens;

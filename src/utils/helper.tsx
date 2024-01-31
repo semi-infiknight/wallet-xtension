@@ -248,6 +248,7 @@ export const getTokenBalance = async (
   tokenAddress: string,
   provider: any,
   userAddress: string,
+  setBalance?: any,
 ) => {
   const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
   const decimals = await contract.decimals();
@@ -255,6 +256,9 @@ export const getTokenBalance = async (
   let balance = await contract.balanceOf(userAddress);
 
   balance = ethers.utils.formatUnits(balance, decimals);
+  if (setBalance) {
+    setBalance(balance.toString());
+  }
 
   return balance.toString();
 };
@@ -262,11 +266,15 @@ export const getTokenBalance = async (
 export const getCoinBalance = async (
   userAddress: string,
   provider: any,
-  setBalance: any,
+  setBalance?: any,
 ) => {
   const balance = await provider.getBalance(userAddress);
 
-  setBalance(ethers.utils.formatEther(balance));
+  if (setBalance) {
+    setBalance(ethers.utils.formatEther(balance));
+  }
+
+  return ethers.utils.formatEther(balance);
 };
 
 export const generateSHA256Hash = (data: string) => sha256(data);
