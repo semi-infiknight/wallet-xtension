@@ -6,6 +6,7 @@ const GasToken = ({
   openGasSelectionDrawer,
   isGasless,
   selectedTokenForGas,
+  isERC20TokenGasSupported,
 }: GasTokenType) => (
   <div
     className={` ${
@@ -31,7 +32,9 @@ const GasToken = ({
       <p className="font-sans text-sm font-bold ">
         {selectedTokenForGas.tokenSymbol}
       </p>
-      <img className="h-8" src={selectArrow} alt="selectArrow" />
+      {isERC20TokenGasSupported && (
+        <img className="h-8" src={selectArrow} alt="selectArrow" />
+      )}
     </button>
   </div>
 );

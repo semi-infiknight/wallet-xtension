@@ -164,6 +164,7 @@ export type GasTokenType = {
   openGasSelectionDrawer: () => any;
   isGasless: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
+  isERC20TokenGasSupported: boolean;
 };
 
 export type GasManagementType = {
@@ -196,7 +197,7 @@ export type GasTokenSelectionDrawerType = {
   onClose: () => void;
   updateGasToken: (tokenData: SelectedTokenForGasType) => any;
   selectedTokenForGas: SelectedTokenForGasType;
-  gasSupportedTokens: GasStateType[];
+  gasSupportedTokens: GasStateType[] | null;
 };
 
 // ----- END

@@ -46,10 +46,10 @@ const supportedChains = [
     bundlerUrl:
       "https://bundler.biconomy.io/api/v2/11155111/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
     paymasterUrl:
-      "https://paymaster.biconomy.io/api/v1/11155111/rjhoCQp58.3c5dc789-ff1e-445c-a60d-fb7b2ecc6bd9",
+      "https://paymaster.biconomy.io/api/v1/11155111/sQUWHyuKI.a97c623a-722c-4be2-9ff0-765925570fe8",
     isMainnet: false,
     isL2: false,
-    isERC20GasPaymentSupported: true,
+    isERC20GasPaymentSupported: false,
     isEnabled: true,
     explorerUrl: "https://sepolia.etherscan.io",
   },
