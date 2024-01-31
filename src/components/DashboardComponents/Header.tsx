@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-// import { ChevronDown } from "react-feather";
+import { ChevronDown } from "react-feather";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
@@ -141,7 +141,7 @@ export default function Header() {
               src={currentChainLogo}
               alt={`${currentCoinName} logo`}
             />
-            {/* <ChevronDown size={23} className="ml-2" /> */}
+            <ChevronDown size={23} className="ml-2" />
             <span className="absolute -bottom-9 left-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-[13px] text-white group-hover:scale-100 whitespace-nowrap">
               {currentChainName}
             </span>
