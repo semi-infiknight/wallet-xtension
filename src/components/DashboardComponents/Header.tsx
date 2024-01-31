@@ -131,10 +131,10 @@ export default function Header() {
           {/* Network selection  */}
           <div
             className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2"
-            // onClick={() => {
-            // openChainSelectionDrawer();
-            // openChainSelectionModal();
-            // }}
+            onClick={() => {
+              // openChainSelectionDrawer();
+              openChainSelectionModal();
+            }}
           >
             <img
               className="h-4 m-auto rounded-full"
