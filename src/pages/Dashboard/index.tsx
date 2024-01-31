@@ -1,11 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSetRecoilState } from "recoil";
-import { useNavigate } from "react-router-dom";
-import {
-  getItemFromStorage,
-  removeItemFromStorage,
-  setItemInStorage,
-} from "../../utils/helper";
+import { getItemFromStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 
 import Loader from "../../components/common/Loader";
@@ -13,12 +8,10 @@ import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import Tabs from "../../components/DashboardComponents/Tabs/DashboardTabs/Tabs";
 import { transferState } from "../../state/TransferState";
-import { useAuth } from "../../hooks/system-hooks/useAuth";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const setTransferData = useSetRecoilState(transferState);
-  const { logout } = useAuth();
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -27,19 +20,15 @@ function Dashboard() {
   const [SCW] = useState(item || null);
   const [chainId] = useState(chain || null);
 
-  const navigate = useNavigate();
-
   const {
     getSmartWalletHandler,
     smartAccountAddress,
     provider,
     init,
     isConnected,
-    setSigner,
   } = useConfig();
   const allDevices = getItemFromStorage("devices");
   const smartAddress = getItemFromStorage("smartAccount");
-  const storedTime = getItemFromStorage("lastActive");
 
   useEffect(() => {
     async function initializeSmartWallet() {
@@ -59,20 +48,8 @@ function Dashboard() {
     if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const difference = Date.now() - storedTime;
-
   useEffect(() => {
     setTransferData([]);
-    // Logout user after 4 hours of un-interactivity
-    if (storedTime && difference > 4 * 60 * 60 * 1000) {
-      setSigner(null);
-      logout();
-      setItemInStorage("isLoggedIn", false);
-      navigate("/login");
-      removeItemFromStorage("lastActive");
-    } else {
-      setItemInStorage("lastActive", Date.now());
-    }
   }, []);
 
   return (

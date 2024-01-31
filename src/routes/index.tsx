@@ -1,9 +1,37 @@
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import PublicRoutes from "./publicRoutes";
 import PrivateRoutes from "./privateRoutes";
 import { useAuth } from "../hooks/system-hooks/useAuth";
+import {
+  getItemFromStorage,
+  removeItemFromStorage,
+  setItemInStorage,
+} from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
 
 function AppRoutes() {
-  const { isLoggedIn } = useAuth();
+  const navigate = useNavigate();
+  const { isLoggedIn, logout } = useAuth();
+
+  const { setSigner } = useConfig();
+
+  const storedTime = getItemFromStorage("lastActive");
+
+  const difference = Date.now() - storedTime;
+
+  useEffect(() => {
+    // Logout user after 4 hours of un-interactivity
+    if (storedTime && difference > 4 * 60 * 60 * 1000) {
+      setSigner(null);
+      logout();
+      setItemInStorage("isLoggedIn", false);
+      navigate("/login");
+      removeItemFromStorage("lastActive");
+    } else {
+      setItemInStorage("lastActive", Date.now());
+    }
+  }, []);
 
   return isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
 }
