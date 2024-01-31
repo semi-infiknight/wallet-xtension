@@ -130,7 +130,7 @@ export default function Header() {
         <div className="flex justify-between items-center w-full px-1 py-2">
           {/* Network selection  */}
           <div
-            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2"
+            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
             onClick={() => {
               // openChainSelectionDrawer();
               openChainSelectionModal();
