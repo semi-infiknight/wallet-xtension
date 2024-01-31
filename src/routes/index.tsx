@@ -3,20 +3,35 @@ import { useNavigate } from "react-router-dom";
 import PublicRoutes from "./publicRoutes";
 import PrivateRoutes from "./privateRoutes";
 import { useAuth } from "../hooks/system-hooks/useAuth";
-import EthProvider from "../dapp-connection/js/services/EthProvider";
+import {
+  getItemFromStorage,
+  removeItemFromStorage,
+  setItemInStorage,
+} from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
 
 function AppRoutes() {
   const navigate = useNavigate();
+  const { isLoggedIn, logout } = useAuth();
 
-  const redirectApp = (path: string) => {
-    navigate(path);
-  };
+  const { setSigner } = useConfig();
+
+  const storedTime = getItemFromStorage("lastActive");
+
+  const difference = Date.now() - storedTime;
 
   useEffect(() => {
-    EthProvider.init(redirectApp);
-  });
-
-  const { isLoggedIn } = useAuth();
+    // Logout user after 24 hours of un-interactivity
+    if (storedTime && difference > 24 * 60 * 60 * 1000) {
+      setSigner(null);
+      logout();
+      setItemInStorage("isLoggedIn", false);
+      navigate("/login");
+      removeItemFromStorage("lastActive");
+    } else {
+      setItemInStorage("lastActive", Date.now());
+    }
+  }, []);
 
   return isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
 }
