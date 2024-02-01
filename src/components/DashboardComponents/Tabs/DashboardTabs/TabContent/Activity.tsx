@@ -99,7 +99,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="p-4 pt-0 max-h-[250px] overflow-y-scroll">
+        <div className="p-4 pt-0 h-[530px] overflow-y-scroll">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])

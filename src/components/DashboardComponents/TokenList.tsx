@@ -73,7 +73,7 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
 
   return (
     <>
-      <div className="max-h-[275px] overflow-y-scroll">
+      <div className="max-h-[250px] overflow-y-scroll">
         {tokens &&
           tokens.map((token: Token) => (
             <>

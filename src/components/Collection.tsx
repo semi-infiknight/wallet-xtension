@@ -10,7 +10,7 @@ const Collection = ({
   canOpenNFTDetailsPage,
   onNFTClick,
 }: CollectionType) => {
-  const [showDropbox, setShowDropbox] = useState(false);
+  const [showDropbox, setShowDropbox] = useState(true);
   const [showSingleNftModal, setShowSingleNftModal] = useState(false);
   const [singleNftModalData, setSingleNftModal] = useState<NFT>(NftDefault);
   const [hoveredTokenId, setHoveredTokenId] = useState<string | null>(null);
