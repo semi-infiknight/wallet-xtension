@@ -132,7 +132,6 @@ export default function Header() {
           <div
             className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
             onClick={() => {
-              // openChainSelectionDrawer();
               openChainSelectionModal();
             }}
           >
