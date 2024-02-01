@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
-import threeDots from "../../assets/dots-three-vertical.svg";
+// import threeDots from "../../assets/dots-three-vertical.svg";
+import visitExplorer from "../../assets/export.svg";
 
 import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
 import Chains from "../../constants/chains";
@@ -51,13 +52,18 @@ export default function Header() {
     setIsAccountSelectionModalOpen(false);
   };
 
-  const openQuickSettingsModal = () => {
-    setIsQuickSettingsModalOpen(true);
-  };
+  // const openQuickSettingsModal = () => {
+  //   setIsQuickSettingsModalOpen(true);
+  // };
 
   const closeQuickSettingsModal = () => {
     setIsQuickSettingsModalOpen(false);
   };
+
+  const explorerUrl = `${
+    Chains.find((chain) => chain.chainId === chainId)?.explorerUrl || ""
+  }/address/${smartAccountAddress || ""}`;
+
   const deviceName = getItemFromStorage("devices").filter(
     (dev: any) => dev.address === item,
   );
@@ -149,7 +155,7 @@ export default function Header() {
 
           {/* Account Type Selection  */}
           <div
-            className="  font-bold flex gap-1 items-center cursor-pointer  "
+            className="  font-bold flex gap-2 items-center cursor-pointer  "
             onClick={() => {
               // setOpenAccountModal(true);
               // openAccountSelectionModal();
@@ -162,20 +168,20 @@ export default function Header() {
             />
             {deviceName?.[0]?.name}
             {/* <ChevronDown size={23} /> */}
+            <a href={explorerUrl} target="_blank">
+              <img
+                className="h-5 cursor-pointer"
+                src={visitExplorer}
+                alt="View on explorer"
+              />
+            </a>
           </div>
 
           {/* Notifications  & Quick Settings
            */}
 
           <div className="justify-end flex gap-2 items-center ">
-            <img className="h-5" src={worldIcon} alt="connect dapp icon" />
-
-            <img
-              onClick={() => openQuickSettingsModal()}
-              className="h-5 cursor-pointer"
-              src={threeDots}
-              alt="Additional settings"
-            />
+            <img className="h-[18px]" src={worldIcon} alt="connect dapp icon" />
           </div>
 
           <>

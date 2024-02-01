@@ -201,7 +201,7 @@ const Nfts = () => {
 
   return (
     <>
-      <div className="p-4 pt-0  h-[275px] overflow-y-scroll">
+      <div className="p-4 relative h-[520px] overflow-y-scroll">
         {nftSource &&
           nftSource.map((collection: CollectionType, index) => (
             <div key={index}>
@@ -230,7 +230,7 @@ const Nfts = () => {
           )}
           <button
             onClick={() => openImportNftsModal()}
-            className="flex gap-1 justify-center items-center"
+            className="mt-4 flex gap-1 justify-center items-center"
           >
             <img src={plus} className="h-5" alt="add" />
             <p className="text-[17px]">Import NFT</p>

@@ -204,7 +204,7 @@ const CustomToken = () => {
       <button
         onClick={addToken}
         disabled={!(isValidAddress === true && isValidTokenContract === true)}
-        className={` fixed left-1/2 translate-x-[-50%] bottom-8  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[300px] max-w-[315px] bg-gray-950 hover:bg-black ${
+        className={` fixed left-1/2 translate-x-[-50%] bottom-20  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[300px] max-w-[315px] bg-gray-950 hover:bg-black ${
           isValidAddress === true && isValidTokenContract === true
             ? "border-white text-white "
             : " text-opacity-50 bg-gray-950 border-gray-500"
