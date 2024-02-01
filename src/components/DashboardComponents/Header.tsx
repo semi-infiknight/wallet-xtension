@@ -147,13 +147,7 @@ export default function Header() {
           </div>
 
           {/* Account Type Selection  */}
-          <div
-            className="  font-bold flex gap-1 items-center cursor-pointer  "
-            onClick={() => {
-              // setOpenAccountModal(true);
-              // openAccountSelectionModal();
-            }}
-          >
+          <div className="  font-bold flex gap-1 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
