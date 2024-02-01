@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-// import { ChevronDown } from "react-feather";
+import { ChevronDown } from "react-feather";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
@@ -130,38 +130,30 @@ export default function Header() {
         <div className="flex justify-between items-center w-full px-1 py-2">
           {/* Network selection  */}
           <div
-            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2"
-            // onClick={() => {
-            // openChainSelectionDrawer();
-            // openChainSelectionModal();
-            // }}
+            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
+            onClick={() => {
+              openChainSelectionModal();
+            }}
           >
             <img
               className="h-4 m-auto rounded-full"
               src={currentChainLogo}
               alt={`${currentCoinName} logo`}
             />
-            {/* <ChevronDown size={23} className="ml-2" /> */}
+            <ChevronDown size={23} className="ml-2" />
             <span className="absolute -bottom-9 left-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-[13px] text-white group-hover:scale-100 whitespace-nowrap">
               {currentChainName}
             </span>
           </div>
 
           {/* Account Type Selection  */}
-          <div
-            className="  font-bold flex gap-1 items-center cursor-pointer  "
-            onClick={() => {
-              // setOpenAccountModal(true);
-              // openAccountSelectionModal();
-            }}
-          >
+          <div className="  font-bold flex gap-1 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
-            {/* <ChevronDown size={23} /> */}
           </div>
 
           {/* Notifications  & Quick Settings
