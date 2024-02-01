@@ -6,7 +6,6 @@ import { useConfig } from "../../context/ConfigProvider";
 import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
-// import Tabs from "../../components/DashboardComponents/Tabs/DashboardTabs/Tabs";
 import { transferState } from "../../state/TransferState";
 import TokenList from "../../components/DashboardComponents/TokenList";
 
@@ -61,7 +60,6 @@ function Dashboard() {
         <p className="font-semibold text-xl pl-4 py-2">Assets</p>
         <TokenList isImportTokenDrawerAvaliable={true} />
       </div>
-      {/* <Tabs /> */}
 
       {isLoading || !isConnected ? <Loader /> : <></>}
     </>

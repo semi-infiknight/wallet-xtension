@@ -6,8 +6,6 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
-// import Collectables from "../pages/Collectables";
-// import Activity from "../pages/Activity";
 import Activity from "../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";

@@ -26,10 +26,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
 
           {/* Swap & Bridge  */}
           <div className="flex w-full justify-between text-center gap-2">
-            <div
-              // onClick={() => navigate("/dashboard/bridge")}
-              className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-300 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold "
-            >
+            <div className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-300 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold ">
               <img
                 className="h-9 p-2 bg-purple-200  rounded-full"
                 src={bridgeIcon}
@@ -40,10 +37,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
               </span>
               Bridge
             </div>
-            <div
-              // onClick={() => navigate("/dashboard/swap")}
-              className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-300 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold "
-            >
+            <div className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-300 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold ">
               <img
                 className="h-9 p-2 bg-teal-200 rounded-full"
                 src={swapIcon}

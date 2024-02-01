@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-// import { ChevronDown } from "react-feather";
-
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
-// import threeDots from "../../assets/dots-three-vertical.svg";
 import visitExplorer from "../../assets/export.svg";
 
 import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
@@ -52,10 +49,6 @@ export default function Header() {
     setIsAccountSelectionModalOpen(false);
   };
 
-  // const openQuickSettingsModal = () => {
-  //   setIsQuickSettingsModalOpen(true);
-  // };
-
   const closeQuickSettingsModal = () => {
     setIsQuickSettingsModalOpen(false);
   };
@@ -101,47 +94,12 @@ export default function Header() {
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
 
-  // const handleNetworkSwitch = (
-  //   _chainId: number,
-  //   _chainUri: string,
-  //   nativeAsset: string,
-  // ) => {
-  //   setCurrentChainLogo(_chainUri);
-  //   setChainId(_chainId);
-  //   setCurrentCoinName(nativeAsset);
-  //   init(_chainId);
-  //   setItemInStorage("network", _chainId);
-  // };
-
-  // const navigate = useNavigate();
-  // const { logout } = useAuth();
-
-  // const showNav = (key?: string) => {
-  //   if (key === "/logout") {
-  //     logout();
-  //     setItemInStorage("isLoggedIn", false);
-  //     removeItemFromStorage("smartAccount");
-
-  //     navigate("/login");
-  //   }
-
-  //   setToggle(!toggle);
-  // };
-
-  // start mobile first plus facile
-
   return (
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
         <div className="flex justify-between items-center w-full px-1 py-2">
           {/* Network selection  */}
-          <div
-            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2"
-            // onClick={() => {
-            // openChainSelectionDrawer();
-            // openChainSelectionModal();
-            // }}
-          >
+          <div className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full p-2">
             <img
               className="h-4 m-auto rounded-full"
               src={currentChainLogo}
@@ -154,13 +112,7 @@ export default function Header() {
           </div>
 
           {/* Account Type Selection  */}
-          <div
-            className="  font-bold flex gap-2 items-center cursor-pointer  "
-            onClick={() => {
-              // setOpenAccountModal(true);
-              // openAccountSelectionModal();
-            }}
-          >
+          <div className="  font-bold flex gap-2 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
@@ -183,51 +135,6 @@ export default function Header() {
           <div className="justify-end flex gap-2 items-center ">
             <img className="h-[18px]" src={worldIcon} alt="connect dapp icon" />
           </div>
-
-          <>
-            {/* CURRENTLY NOT IN USE FUNCTIONS AND FEATURES  */}
-
-            {/* User & quick settings  */}
-            {/* <div className=" border rounded-lg ">
-                <img
-                  className="h-8"
-                  src={generateAddressIcon(smartAccountAddress)}
-                  alt="profile icon"
-                />
-              </div> */}
-
-            {/* <button
-                className="flex justify-end  hover:opacity-70"
-                onClick={() => showNav()}
-              >
-                <img className="w-6" src={menuIcon} alt="X" />
-              </button>
-              <ul
-                className={`${
-                  toggle
-                    ? "fixed flex flex-col top-[61px] right-0 text-white bg-gray-700 rounded-md"
-                    : " hidden"
-                }  `}
-              >
-                {toggle &&
-                  navbarData.map((link, index) => {
-                    return (
-                      <li
-                        key={index}
-                        className={`relative flex flex-row items-center h-9 focus:outline-none  border-l-4 border-transparent pr-6 ${link.cname}`}
-                      >
-                        <Link
-                          className="inline-flex justify-center items-center ml-4"
-                          to={link.href}
-                          onClick={() => showNav(link.href)}
-                        >
-                          {link.title}
-                        </Link>
-                      </li>
-                    );
-                  })}
-              </ul> */}
-          </>
         </div>
       </nav>
 
