@@ -56,44 +56,50 @@ const GasTokenSelectionDrawer = ({
         </h1>
 
         <div className="mt-3 overflow-y-scroll h-[280px] w-full">
-          {gasData.length === 0 ? (
-            <div className="w-full h-full flex  justify-center items-center">
-              <Loader />
-            </div>
+          {!gasData ? (
+            <> </>
           ) : (
             <>
-              <GasTokenCard
-                tokenAddress={NATIVE_ADDRESS}
-                tokenBalance={balance.SCW}
-                tokenSymbol={chainDetails.nativeAsset}
-                tokenGasValue={1}
-                tokenGas={1}
-                tokenLogo={chainDetails.coinUri}
-                tokenName={chainDetails.name}
-                tokenUID={v4()}
-                updateGasToken={(_tokenData: SelectedTokenForGasType) =>
-                  updateGasToken(_tokenData)
-                }
-                selectedTokenForGas={selectedTokenForGas}
-              />
-              {gasData.map((token) => (
+              {gasData.length === 0 ? (
+                <div className="w-full h-full flex  justify-center items-center">
+                  <Loader />
+                </div>
+              ) : (
                 <>
                   <GasTokenCard
-                    tokenAddress={token.tokenAddress}
-                    tokenGas={token.tokenGas}
-                    tokenGasValue={token.tokenGasValue}
-                    tokenLogo={token.tokenLogo}
-                    tokenName={token.tokenName}
-                    tokenSymbol={token.tokenSymbol}
-                    tokenUID={token.tokenUID}
-                    tokenBalance={0}
+                    tokenAddress={NATIVE_ADDRESS}
+                    tokenBalance={balance.SCW}
+                    tokenSymbol={chainDetails.nativeAsset}
+                    tokenGasValue={1}
+                    tokenGas={1}
+                    tokenLogo={chainDetails.coinUri}
+                    tokenName={chainDetails.name}
+                    tokenUID={v4()}
                     updateGasToken={(_tokenData: SelectedTokenForGasType) =>
                       updateGasToken(_tokenData)
                     }
                     selectedTokenForGas={selectedTokenForGas}
                   />
+                  {gasData.map((token) => (
+                    <>
+                      <GasTokenCard
+                        tokenAddress={token.tokenAddress}
+                        tokenGas={token.tokenGas}
+                        tokenGasValue={token.tokenGasValue}
+                        tokenLogo={token.tokenLogo}
+                        tokenName={token.tokenName}
+                        tokenSymbol={token.tokenSymbol}
+                        tokenUID={token.tokenUID}
+                        tokenBalance={0}
+                        updateGasToken={(_tokenData: SelectedTokenForGasType) =>
+                          updateGasToken(_tokenData)
+                        }
+                        selectedTokenForGas={selectedTokenForGas}
+                      />
+                    </>
+                  ))}
                 </>
-              ))}
+              )}
             </>
           )}
         </div>
