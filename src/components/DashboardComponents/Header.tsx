@@ -154,7 +154,6 @@ export default function Header() {
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
-            {/* <ChevronDown size={23} /> */}
           </div>
 
           {/* Notifications  & Quick Settings
