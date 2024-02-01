@@ -34,7 +34,7 @@ export type NFT = {
 
 export type TransferStateType = {
   uid: string;
-  name?: string;
+  name: string;
   address: string;
   assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
   token?: Token;

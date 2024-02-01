@@ -182,7 +182,7 @@ const ApproveTransaction = () => {
           isTransactionModalOpen ? "opacity-60" : ""
         } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden  `}
       >
-        <header className="mb-4 flex justify-between  ">
+        <header className="mb-4 flex justify-between ">
           <div className="flex flex-row items-center">
             <button
               disabled={transactionInProcess}
@@ -214,10 +214,10 @@ const ApproveTransaction = () => {
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transaction) => (
+            {transferDataList.map((transaction, index) => (
               <div
                 className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base"
-                key={transaction.address}
+                key={index}
               >
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
@@ -226,9 +226,16 @@ const ApproveTransaction = () => {
                       src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
-                    <p className="font-medium">
-                      {getShortDisplayString(transaction.address)}
-                    </p>
+                    {transaction.name === "" ? (
+                      <p className="font-medium">
+                        {getShortDisplayString(transaction.address)}
+                      </p>
+                    ) : (
+                      <div className="flex  gap-3 font-medium">
+                        <p>{transaction.name} </p>
+                        <p>({getShortDisplayString(transaction.address)})</p>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
@@ -281,7 +288,11 @@ const ApproveTransaction = () => {
         </div>
         {/* Gas and  Approve   */}
 
-        <div className="absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto h-full">
+        <div
+          className={`absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto  z-[0] ${
+            (openAdModal || isCancelAllTransactionModalOpen) && "h-full"
+          }`}
+        >
           {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
           <GasManagement
             transactionInProcess={transactionInProcess}

@@ -23,6 +23,7 @@ export const NftDefault: NFT = {
 };
 
 export const TransferStateDefault: TransferStateType = {
+  name: "",
   uid: "",
   address: "",
 };
