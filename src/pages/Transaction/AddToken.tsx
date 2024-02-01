@@ -292,9 +292,16 @@ const AddTokens = () => {
                       src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
-                    <p className="font-medium">
-                      {getShortDisplayString(transaction.address)}
-                    </p>
+                    {transaction.name === "" ? (
+                      <p className="font-medium">
+                        {getShortDisplayString(transaction.address)}
+                      </p>
+                    ) : (
+                      <div className="flex  gap-3 font-medium">
+                        <p>{transaction.name} </p>
+                        <p>({getShortDisplayString(transaction.address)})</p>
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={() => {
