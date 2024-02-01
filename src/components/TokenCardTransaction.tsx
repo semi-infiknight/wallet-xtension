@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { fixPrecisionToDigits, getTokenBalance } from "../utils/helper";
+import {
+  checkIsNativeToken,
+  fixPrecisionToDigits,
+  getCoinBalance,
+  getTokenBalance,
+} from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 
 type tokenCardParams = {
@@ -35,15 +40,13 @@ const TokenCardTransaction = ({
   const { provider } = useConfig();
 
   useEffect(() => {
-    async function getBalance() {
+    function getBalance() {
       if (provider && tokenAddress) {
-        const tokenBalance = await getTokenBalance(
-          tokenAddress,
-          provider,
-          userAddress,
-        );
-
-        setBalance(tokenBalance);
+        if (checkIsNativeToken(tokenAddress)) {
+          getCoinBalance(userAddress, provider, setBalance);
+        } else {
+          getTokenBalance(tokenAddress, provider, userAddress, setBalance);
+        }
       }
     }
 
