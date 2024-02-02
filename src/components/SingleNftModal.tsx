@@ -31,7 +31,7 @@ const SingleNftModal = ({
   };
 
   return (
-    <div>
+    <div className="pb-20 bg-[#1f1f20]">
       <div className="flex justify-between mb-4">
         <p className="font-bold">{collectionName}</p>
         <img src={close} className="h-6 float-right" onClick={onClose} />
