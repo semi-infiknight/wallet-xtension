@@ -35,7 +35,7 @@ const AddAddresses = () => {
   const [loader, setLoader] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
-  const { execute, loading } = useResolveAddress();
+  const { execute } = useResolveAddress();
   const { chainId, provider } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
@@ -98,7 +98,6 @@ const AddAddresses = () => {
     const result = await execute({ handle: `lens/${lensId[0]}` });
 
     if (result.isFailure()) {
-      log(result.error.message);
       setErrorMessage("Please enter a valid ens or lens id");
       return;
     }
@@ -109,11 +108,6 @@ const AddAddresses = () => {
       setUserHandleAddressLoading(false);
       setEnteredAddresses("");
 
-      log("Resolved Len Id Address ", result.value);
-      log("Resolved Len Id Address  loader", {
-        loading,
-        userHandleAddressLoading,
-      });
       setErrorMessage("");
     }
 
@@ -130,10 +124,6 @@ const AddAddresses = () => {
         setUserHandleAddressLoading(false);
         setEnteredAddresses("");
 
-        log("this is the address of the given ENS id ", {
-          address,
-          userHandleAddressLoading,
-        });
         setErrorMessage("");
       } else {
         setErrorMessage("Please enter a valid ens or lens id");
@@ -149,29 +139,17 @@ const AddAddresses = () => {
     const ensHandle = _userID.substring(_userID.length - 4);
     const lensHandle = _userID.substring(_userID.length - 5);
 
-    log("this is the handle", ensHandle, lensHandle);
-
     setUserHandleAddressLoading(true);
     if (
       ensHandle === ".eth" &&
       (chainId === 1 || chainId === 11155111 || chainId === 5)
     ) {
       resolveENSId(_userID);
-      log(
-        "this is ens handle",
-        { _userID, userHandleAddressLoading },
-        "warning",
-      );
     } else if (
       lensHandle === ".lens" &&
       (chainId === 137 || chainId === 80001)
     ) {
       resolveLensId(_userID);
-      log(
-        "this is lens handle",
-        { _userID, userHandleAddressLoading },
-        "warning",
-      );
     }
   };
 
@@ -245,7 +223,12 @@ const AddAddresses = () => {
     setErrorMessage("");
 
     setUserHandle("");
-    validateHandle(inputValue);
+    if (chainId === 137 || chainId === 1 || chainId === 80001) {
+      validateHandle(inputValue);
+    } else if (enteredAddresses.charAt(0) !== "0") {
+      setErrorMessage("ENS/Lens handle not supported");
+    }
+
     setEnteredAddresses(inputValue);
     setCardAddress(inputValue);
   };
