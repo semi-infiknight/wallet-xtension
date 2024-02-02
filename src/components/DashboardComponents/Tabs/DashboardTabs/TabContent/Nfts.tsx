@@ -3,8 +3,7 @@ import Moralis from "moralis";
 import localforage from "localforage";
 import Collection from "../../../../Collection";
 import { useConfig } from "../../../../../context/ConfigProvider";
-import ImportNfts from "../../../../Modals/ImportNfts";
-import plus from "../../../../../assets/NftDiscoveryPage/add-file.svg";
+import galleryImage from "../../../../../assets/gallery.svg";
 import defaultImg from "../../../../../assets/NftDiscoveryPage/nft_default.jpg";
 import Loader from "../../../../common/Loader";
 import { log } from "../../../../../utils/helper";
@@ -12,12 +11,12 @@ import { CollectionType, NFT } from "../../../../../constants/Types";
 
 const Nfts = () => {
   const [nftSource, setNftSource] = useState<CollectionType[]>([]);
-  const [isImportNftsModalOpen, setImportNftsModalOpen] =
-    useState<boolean>(false);
+  // const [isImportNftsModalOpen, setImportNftsModalOpen] =
+  //   useState<boolean>(false);
   const { smartAccountAddress, chainId } = useConfig();
 
-  const openImportNftsModal = () => setImportNftsModalOpen(true);
-  const closeImportNftsDrawer = () => setImportNftsModalOpen(false);
+  // const openImportNftsModal = () => setImportNftsModalOpen(true);
+  // const closeImportNftsDrawer = () => setImportNftsModalOpen(false);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -40,63 +39,63 @@ const Nfts = () => {
     }
   };
 
-  const updateNftDataInIndexedDB = async (
-    userAccount: string,
-    _chainId: string,
-    updatedNftData: any,
-  ) => {
-    try {
-      const storedNftData: any = (await localforage.getItem("NftData")) || {};
+  // const updateNftDataInIndexedDB = async (
+  //   userAccount: string,
+  //   _chainId: string,
+  //   updatedNftData: any,
+  // ) => {
+  //   try {
+  //     const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
-      if (!storedNftData[userAccount]) {
-        storedNftData[userAccount] = {};
-      }
+  //     if (!storedNftData[userAccount]) {
+  //       storedNftData[userAccount] = {};
+  //     }
 
-      storedNftData[userAccount][_chainId] = updatedNftData;
+  //     storedNftData[userAccount][_chainId] = updatedNftData;
 
-      await localforage.setItem("NftData", storedNftData);
-    } catch (error) {
-      log("Error updating NFT data in IndexedDB", error, "error");
-    }
-  };
+  //     await localforage.setItem("NftData", storedNftData);
+  //   } catch (error) {
+  //     log("Error updating NFT data in IndexedDB", error, "error");
+  //   }
+  // };
 
-  const updateSingleImportedNftData = (data: NFT) => {
-    const existingNftIndex = nftSource.findIndex(
-      (item: any) => item.tokenAddress === data.address,
-    );
+  // const updateSingleImportedNftData = (data: NFT) => {
+  //   const existingNftIndex = nftSource.findIndex(
+  //     (item: any) => item.tokenAddress === data.address,
+  //   );
 
-    const nftData: NFT = {
-      id: data.id.toString(),
-      imageUrl: data.imageUrl.replace("ipfs://", "https://ipfs.io/ipfs/"),
-      name: data.name,
-      description: data.description,
-      collectionName: data.collectionName,
-      address: data.address,
-    };
+  //   const nftData: NFT = {
+  //     id: data.id.toString(),
+  //     imageUrl: data.imageUrl.replace("ipfs://", "https://ipfs.io/ipfs/"),
+  //     name: data.name,
+  //     description: data.description,
+  //     collectionName: data.collectionName,
+  //     address: data.address,
+  //   };
 
-    if (existingNftIndex !== -1) {
-      const updatedNftSource = [...nftSource];
+  //   if (existingNftIndex !== -1) {
+  //     const updatedNftSource = [...nftSource];
 
-      updatedNftSource[existingNftIndex] = {
-        ...updatedNftSource[existingNftIndex],
-        nftsData: [...updatedNftSource[existingNftIndex].nftsData, nftData],
-      };
+  //     updatedNftSource[existingNftIndex] = {
+  //       ...updatedNftSource[existingNftIndex],
+  //       nftsData: [...updatedNftSource[existingNftIndex].nftsData, nftData],
+  //     };
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
-    } else {
-      const newNftData = {
-        tokenAddress: data.address,
-        collectionName: data.collectionName,
-        nftsData: [nftData],
-      };
+  //     updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
+  //   } else {
+  //     const newNftData = {
+  //       tokenAddress: data.address,
+  //       collectionName: data.collectionName,
+  //       nftsData: [nftData],
+  //     };
 
-      const updatedNftSource: any = [...nftSource, newNftData];
+  //     const updatedNftSource: any = [...nftSource, newNftData];
 
-      setNftSource(updatedNftSource);
+  //     setNftSource(updatedNftSource);
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
-    }
-  };
+  //     updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
+  //   }
+  // };
 
   const sortNftUsingTokenAddress = (
     collectionSrcArray: CollectionType[],
@@ -213,7 +212,7 @@ const Nfts = () => {
               />
             </div>
           ))}
-        <div className="flex flex-col justify-center items-center">
+        <div className="flex flex-col justify-center items-center  h-full w-full ">
           {isLoading === true ? (
             <>
               <Loader />
@@ -221,14 +220,22 @@ const Nfts = () => {
           ) : (
             <>
               {nftSource.length <= 0 && (
-                <p className="mb-4 mt-8 text-center px-2 text-slate-500 text-[17px]">
-                  Oops, It seems you don't have NFT. <br /> You can also import
-                  it{" "}
-                </p>
+                <div className="flex flex-col gap-2 justify-center items-center w-full h-fit px-5 py-4 bg-black bg-opacity-50   rounded-2xl">
+                  <img
+                    className="h-14 rounded-xl"
+                    src={galleryImage}
+                    alt="no nfts found"
+                  />
+                  <p className="text-2xl text-gray-200 "> No NFTs</p>
+                  <p className="text-base text-gray-400 font-medium text-center ">
+                    Get started with your first nft by visiting you favorite
+                    marketplace
+                  </p>
+                </div>
               )}
             </>
           )}
-          <button
+          {/* <button
             onClick={() => openImportNftsModal()}
             className="mt-4 flex gap-1 justify-center items-center"
           >
@@ -240,7 +247,7 @@ const Nfts = () => {
             isOpen={isImportNftsModalOpen}
             onClose={closeImportNftsDrawer}
             updateSingleImportedNftData={updateSingleImportedNftData}
-          />
+          /> */}
         </div>
       </div>
     </>

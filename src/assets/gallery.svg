@@ -1,0 +1,13 @@
+<svg width="189px" height="189px" viewBox="-2.4 -2.4 28.80 28.80" fill="none" xmlns="http://www.w3.org/2000/svg"
+    transform="matrix(-1, 0, 0, 1, 0, 0)">
+    <g id="SVGRepo_bgCarrier" stroke-width="0">
+        <rect x="-2.4" y="-2.4" width="28.80" height="28.80" rx="0" fill="#f9fafb" strokewidth="0"></rect>
+    </g>
+    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+    <g id="SVGRepo_iconCarrier">
+        <circle cx="18" cy="7" r="1" stroke="#030712" stroke-width="2.4" stroke-linecap="round"></circle>
+        <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M12.2422 18H5.18601C4.2391 18 3.66524 16.9546 4.17362 16.1557L8.98761 8.59091C9.45915 7.84991 10.5408 7.84991 11.0124 8.5909L13.5814 12.6279L15.0015 10.4977C15.4765 9.78521 16.5235 9.78521 16.9985 10.4977L20.7562 16.1344C21.2879 16.9318 20.7162 18 19.7578 18H14.814H12.2422Z"
+            fill="#030712"></path>
+    </g>
+</svg>
