@@ -351,3 +351,6 @@ export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
 
   return numString;
 };
+
+export const getActiveDevice = (devices: any, smartAccount: string) =>
+  devices.filter((device: any) => device.address === smartAccount)[0];
