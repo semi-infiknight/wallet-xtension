@@ -276,8 +276,10 @@ const supportedChains = [
     nativeAsset: "BNB",
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
     coinUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
-    bundlerUrl: "",
-    paymasterUrl: "",
+    bundlerUrl:
+      "https://bundler.biconomy.io/api/v2/97/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
+    paymasterUrl:
+      "https://paymaster.biconomy.io/api/v1/97/uhD5Wiamt.0a109228-355d-4c1c-af3f-da129ef341df",
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: true,

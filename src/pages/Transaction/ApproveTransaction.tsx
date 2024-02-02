@@ -61,11 +61,11 @@ const ApproveTransaction = () => {
 
   const devices = getItemFromStorage("devices");
 
-  const [selectedTokenForGas, setSelectedTokenForGas] =
-    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
-
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress } = useConfig();
+  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+
+  const [selectedTokenForGas, setSelectedTokenForGas] =
+    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);

@@ -168,6 +168,22 @@ const tokens: Tokens = {
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
       balance: 0,
     },
+    {
+      name: "DAI",
+      symbol: "DAI",
+      address: "0xEC5dCb5Dbf4B114C9d0F65BcCAb49EC54F6A0867",
+      decimal: 18,
+      logo: "https://tokens.pancakeswap.finance/images/symbol/dai.png",
+      balance: 0,
+    },
+    {
+      name: "Binance USD",
+      symbol: "BUSD",
+      address: "0xeD24FC36d5Ee211Ea25A80239Fb8C4Cfd80f12Ee",
+      decimal: 18,
+      logo: "https://tokens.pancakeswap.finance/images/symbol/busd.png",
+      balance: 0,
+    },
   ],
 };
 
