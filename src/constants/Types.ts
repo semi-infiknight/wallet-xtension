@@ -52,6 +52,20 @@ export type GasStateType = {
   tokenGasValue: number;
 };
 
+// ----- END
+
+// ----- DEVICE ----- //
+
+export type DeviceType = {
+  address: string;
+  hashCode: string;
+  id: string;
+  name: string;
+  signer: string;
+};
+
+// ----- END
+
 // ----- Collection.tsx ---- //
 // ./src/components/Collection.tsx
 export type CollectionType = {
