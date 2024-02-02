@@ -6,14 +6,14 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
-import Activity from "../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
 import { getItemFromStorage } from "../utils/helper";
 import TransactionModal from "../components/TransactionDrawer";
-import Nfts from "../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Nfts";
+import Collectables from "../pages/Collectables";
+import Activity from "../pages/Activity";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -33,7 +33,7 @@ export default function PrivateRoutes() {
     <Routes>
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
-        <Route path="/dashboard/collectables" element={<Nfts />} />
+        <Route path="/dashboard/collectables" element={<Collectables />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
       </Route>
