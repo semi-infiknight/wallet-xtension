@@ -50,7 +50,7 @@ const supportedChains = [
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: false,
-    isEnabled: true,
+    isEnabled: false,
     explorerUrl: "https://sepolia.etherscan.io",
   },
   {

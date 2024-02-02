@@ -323,7 +323,7 @@ const ApproveTransaction = () => {
             isAdModalOpen={openAdModal}
           />
           {/* Approve button  */}
-          <div className=" z-10 flex  w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
+          <div className=" z-10 flex mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             {isGasless === true && isAdCompleted === false ? (
               <>
                 <button
