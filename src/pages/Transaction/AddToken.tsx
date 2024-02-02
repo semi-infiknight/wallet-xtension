@@ -243,8 +243,9 @@ const AddTokens = () => {
     <>
       <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
         <header className="mb-4">
-          <div className="flex flex-row items-center text-white">
+          <div className="relative py-2 flex flex-row items-center text-white">
             <button
+              className="absolute left-0"
               onClick={() => navigate("/dashboard/transaction/add-address")}
             >
               <ArrowLeft className="h-11 w-6 mx-3" />

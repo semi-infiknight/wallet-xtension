@@ -11,12 +11,15 @@ const Receive = () => {
 
   return (
     <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
-      <header className="mb-4">
-        <div className="flex flex-row items-center">
-          <button onClick={() => navigate("/dashboard")}>
-            <ArrowLeft color="white" className="h-11 w-6 mx-3" />
+      <header className=" mb-4">
+        <div className="relative py-2 flex flex-row items-center">
+          <button
+            className="absolute left-0 "
+            onClick={() => navigate("/dashboard")}
+          >
+            <ArrowLeft color="white" className=" h-11 w-6 mx-3" />
           </button>
-          <h1 className="text-xl font-semibold mx-auto">Receive Token</h1>
+          <h1 className="text-2xl font-semibold mx-auto">Receive Token</h1>
         </div>
       </header>
 
