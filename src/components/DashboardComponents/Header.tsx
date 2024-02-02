@@ -28,7 +28,7 @@ export default function Header() {
   const storageChainId = getItemFromStorage("network");
   const [SCW] = useState(item || null);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [chainId, setChainId] = useState(storageChainId);
+  const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
@@ -56,21 +56,28 @@ export default function Header() {
   };
 
   const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === chainId)?.explorerUrl || ""
+    Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
   }/address/${smartAccountAddress || ""}`;
 
   const deviceName = getItemFromStorage("devices").filter(
     (dev: any) => dev.address === item,
   );
 
-  let currentChainName = "";
   const getCurrentChainName = () => {
-    const currentChain = Chains.find((chain) => chain.chainId === chainId);
+    const currentChain = Chains.find(
+      (chain) => chain.chainId === storageChainId,
+    );
 
-    currentChainName = currentChain ? currentChain.name : "";
+    if (currentChain && currentChain.name) {
+      setCurrentChainName(currentChain.name);
+    } else {
+      setCurrentChainName("");
+    }
   };
 
-  getCurrentChainName();
+  useEffect(() => {
+    getCurrentChainName();
+  }, [storageChainId]);
 
   useEffect(() => {
     if (storageChainId) {
@@ -87,7 +94,7 @@ export default function Header() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId || defaultChainId);
+        init(storageChainId || defaultChainId);
       }
     }
 
