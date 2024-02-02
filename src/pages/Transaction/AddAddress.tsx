@@ -301,13 +301,16 @@ const AddAddresses = () => {
   return (
     <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
       <header className="mb-4">
-        <div className="flex flex-row items-center">
-          <button onClick={() => openBackModal()}>
+        <div className="relative flex items-center py-2">
+          <button className="left-0 absolute " onClick={() => openBackModal()}>
             <ArrowLeft color="white" className="h-11 w-6 mx-3" />
           </button>
           <h1 className="text-xl font-semibold mx-auto">Select Address</h1>
           {transferData.length > 0 && (
-            <button onClick={() => goToAddTokens()}>
+            <button
+              className="absolute right-0"
+              onClick={() => goToAddTokens()}
+            >
               <ArrowRight color="white" className="h-11 w-6 mx-3" />
             </button>
           )}

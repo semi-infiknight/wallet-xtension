@@ -99,10 +99,10 @@ export default function Header() {
   return (
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
-        <div className="flex justify-between items-center w-full px-1 py-2">
+        <div className="flex items-center w-full px-1 py-2">
           {/* Network selection  */}
           <div
-            className="group relative flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
+            className="group fixed flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
             onClick={() => {
               openChainSelectionModal();
             }}
@@ -119,7 +119,7 @@ export default function Header() {
           </div>
 
           {/* Account Type Selection  */}
-          <div className="  font-bold flex gap-1 items-center cursor-pointer  ">
+          <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
@@ -139,7 +139,7 @@ export default function Header() {
           {/* Notifications  & Quick Settings
            */}
 
-          <div className="justify-end flex gap-2 items-center ">
+          <div className="justify-end fixed right-3 flex gap-2 items-center ">
             <img className="h-[18px]" src={worldIcon} alt="connect dapp icon" />
           </div>
         </div>
