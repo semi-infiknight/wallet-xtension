@@ -210,7 +210,7 @@ const ApproveTransaction = () => {
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
               title="Cancel all transaction"
-              className={`border px-2 py-1 rounded-lg bg-gray-800 text-white ${
+              className={`border px-3 py-2 rounded-lg bg-gray-800 text-[14px] text-white ${
                 !isTransactionModalOpen ? "hover:bg-red-500" : ""
               }  `}
             >
@@ -375,11 +375,11 @@ const ApproveTransaction = () => {
                   ) : (
                     <div className="flex gap-3 w-full h-full justify-center items-center">
                       <p>
-                        <div className="flex gap-3 w-full justify-center  items-center">
+                        <div className="flex text-[18px] text gap-3 w-full justify-center  items-center">
                           {authError || "Approve Transaction "}
 
                           <img
-                            className="h-8"
+                            className="h-7"
                             src={fingerPrint}
                             alt="fingerPrint"
                           />

@@ -14,7 +14,7 @@ const RemoveModal = ({
   actionBtnName,
 }: removeModal) => (
   <div
-    className={`fixed inset-0 flex items-center justify-center z-50  ${
+    className={`text-base fixed inset-0 flex items-center justify-center z-50  ${
       isOpen ? "" : "hidden"
     }`}
   >
