@@ -140,6 +140,7 @@ const AddAddresses = () => {
     const lensHandle = _userID.substring(_userID.length - 5);
 
     setUserHandleAddressLoading(true);
+
     if (
       ensHandle === ".eth" &&
       (chainId === 1 || chainId === 11155111 || chainId === 5)
@@ -150,6 +151,16 @@ const AddAddresses = () => {
       (chainId === 137 || chainId === 80001)
     ) {
       resolveLensId(_userID);
+    } else if (
+      ensHandle === ".eth" &&
+      (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
+    ) {
+      setErrorMessage("ENS is not supported for this network");
+    } else if (
+      lensHandle === ".lens" &&
+      (chainId !== 137 || chainId !== 80001)
+    ) {
+      setErrorMessage("Lens is not supported for this network");
     }
   };
 
