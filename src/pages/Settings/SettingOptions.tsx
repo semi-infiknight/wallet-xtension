@@ -31,11 +31,11 @@ const SettingOptions = () => {
   };
 
   return (
-    <div className="">
+    <div className="px-5">
       <div
         className={` ${
           settingOptions.length === 4 ? "mb-9" : "mb-32"
-        } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24`}
+        } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24 px-4  rounded-2xl bg-gray-800`}
       >
         {settingOptions.map((options) => (
           <>
@@ -51,7 +51,7 @@ const SettingOptions = () => {
                   });
                 } else navigate(options.navigateTo);
               }}
-              className={`flex text-gray-100 py-5 hover:opacity-75`}
+              className={`flex text-gray-100 py-4 hover:opacity-75`}
             >
               <div className="w-[10%] flex justify-center items-center">
                 <img

@@ -281,7 +281,7 @@ const supportedChains = [
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: true,
-    isEnabled: false,
+    isEnabled: true,
     explorerUrl: "https://testnet.bscscan.com",
   },
   {

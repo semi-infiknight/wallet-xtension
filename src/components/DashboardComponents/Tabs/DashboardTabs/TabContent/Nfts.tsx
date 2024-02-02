@@ -3,6 +3,7 @@ import Moralis from "moralis";
 import localforage from "localforage";
 import Collection from "../../../../Collection";
 import { useConfig } from "../../../../../context/ConfigProvider";
+import galleryImage from "../../../../../assets/gallery.svg";
 import ImportNfts from "../../../../Modals/ImportNfts";
 import plus from "../../../../../assets/NftDiscoveryPage/add-file.svg";
 import defaultImg from "../../../../../assets/NftDiscoveryPage/nft_default.jpg";
@@ -202,46 +203,70 @@ const Nfts = () => {
   return (
     <>
       <div className="p-4 relative h-[520px] overflow-y-scroll">
-        {nftSource &&
-          nftSource.map((collection: CollectionType, index) => (
-            <div key={index}>
-              <Collection
-                name={collection.name}
-                tokenAddress={collection.tokenAddress}
-                nftsData={nftSource[index].nftsData}
-                canOpenNFTDetailsPage={true}
-              />
-            </div>
-          ))}
-        <div className="flex flex-col justify-center items-center">
-          {isLoading === true ? (
-            <>
-              <Loader />
-            </>
-          ) : (
-            <>
-              {nftSource.length <= 0 && (
-                <p className="mb-4 mt-8 text-center px-2 text-slate-500 text-[17px]">
-                  Oops, It seems you don't have NFT. <br /> You can also import
-                  it{" "}
-                </p>
-              )}
-            </>
-          )}
-          <button
-            onClick={() => openImportNftsModal()}
-            className="mt-4 flex gap-1 justify-center items-center"
-          >
-            <img src={plus} className="h-5" alt="add" />
-            <p className="text-[17px]">Import NFT</p>
-          </button>
+        {isLoading ? (
+          <Loader />
+        ) : (
+          <>
+            {nftSource.length > 0 ? (
+              <>
+                {nftSource.map((collection: CollectionType, index) => (
+                  <div key={index}>
+                    <Collection
+                      name={collection.name}
+                      tokenAddress={collection.tokenAddress}
+                      nftsData={collection.nftsData}
+                      canOpenNFTDetailsPage={true}
+                    />
+                  </div>
+                ))}
+                <button
+                  onClick={openImportNftsModal}
+                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-[#3a3a3b] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                >
+                  <img src={plus} className="h-5" alt="add" />
+                  <p className="text-[17px]">Import NFT</p>
+                </button>
+              </>
+            ) : (
+              <div className="flex justify-center items-center h-full w-full">
+                <div className="h-fit w-full">
+                  <div className="px-5 py-6 bg-black bg-opacity-50 rounded-2xl">
+                    <div className="flex flex-col gap-2 justify-center items-center">
+                      <div className="flex items-center gap-4 mb-4">
+                        <img
+                          className="h-14 rounded-xl"
+                          src={galleryImage}
+                          alt="no nfts found"
+                        />
+                        <p className="text-2xl text-gray-200">No NFTs</p>
+                      </div>
+                      <p className="text-[14px] text-center text-gray-400 font-medium">
+                        Get started with your first NFT by visiting your
+                        favorite marketplace
+                      </p>
+                    </div>
+                    <p className="text-[14px] text-center my-4">OR</p>
+                    <div>
+                      <button
+                        onClick={openImportNftsModal}
+                        className="mx-auto border border-[#1f1f20] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                      >
+                        <img src={plus} className="h-5" alt="add" />
+                        <p className="text-[17px]">Import NFT</p>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
-          <ImportNfts
-            isOpen={isImportNftsModalOpen}
-            onClose={closeImportNftsDrawer}
-            updateSingleImportedNftData={updateSingleImportedNftData}
-          />
-        </div>
+        <ImportNfts
+          isOpen={isImportNftsModalOpen}
+          onClose={closeImportNftsDrawer}
+          updateSingleImportedNftData={updateSingleImportedNftData}
+        />
       </div>
     </>
   );
