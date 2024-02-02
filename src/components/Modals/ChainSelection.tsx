@@ -15,7 +15,6 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const handleNetworkSwitch = async (chainId: number) => {
     init(chainId);
     await setItemInStorage("network", chainId);
-    window.location.reload();
   };
 
   return (

@@ -7,6 +7,7 @@ import {
   getChainDetails,
   copyToClipboard,
   fixPrecisionToDigits,
+  getCoinBalance,
 } from "../../utils/helper";
 import { useCoinBalance } from "../../hooks/functional-hooks";
 import { useConfig } from "../../context/ConfigProvider";
@@ -16,6 +17,7 @@ import send from "../../assets/diagonal-right-up-arrow.svg";
 import Loader from "../common/Loader";
 
 const AccountCard = () => {
+  const [balance, setBalance] = useState<string>("");
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const navigate = useNavigate();
@@ -30,11 +32,15 @@ const AccountCard = () => {
   const [chainId] = useState(chainIDFromStorage || null);
   const chainDetails = getChainDetails(chainIDFromStorage);
 
-  const { balance } = useCoinBalance(
+  const { balance: balanceFromHook } = useCoinBalance(
     SCW || smartAccountAddress,
     true,
     chainDetails.wssRpc,
   );
+
+  useEffect(() => {
+    setBalance(balanceFromHook);
+  }, [balanceFromHook]);
 
   useEffect(() => {
     async function initializeSmartWallet() {
@@ -75,7 +81,14 @@ const AccountCard = () => {
       setCurrentChainLogo(Chains[0]?.chainUri);
       setCurrentCoinName(Chains?.[0]?.nativeAsset);
     }
-  }, [currentChainLogo, chainIDFromStorage]);
+
+    if (provider)
+      getCoinBalance(
+        smartWalletAddress || SCW || smartAccountAddress,
+        provider,
+        setBalance,
+      );
+  }, [currentChainLogo, chainIDFromStorage, provider]);
 
   return (
     <>

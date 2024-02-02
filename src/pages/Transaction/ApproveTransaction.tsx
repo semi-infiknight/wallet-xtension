@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
@@ -15,6 +15,7 @@ import {
   log,
   constructFinalUserOpForGasless,
   checkIsNativeToken,
+  getActiveDevice,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
@@ -25,16 +26,21 @@ import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import { ASSET_TYPE } from "../../constants/Enums";
-import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
+import {
+  DeviceDefault,
+  SelectedTokenForGasDefault,
+} from "../../constants/TypesDefaults";
 import {
   TransferStateType,
   SelectedTokenForGasType,
   RawTransactionObjectType,
+  DeviceType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 
 const ApproveTransaction = () => {
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
@@ -48,17 +54,24 @@ const ApproveTransaction = () => {
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
 
+  const item = getItemFromStorage("smartAccount");
+  const [SCW] = useState(item || null);
+
   const biometricAuth = validateBiometric();
 
   const devices = getItemFromStorage("devices");
-  const dName = devices[0];
-  // const dName = getItemFromStorage(generateSHA256Hash("device"));
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress } = useConfig();
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -87,7 +100,7 @@ const ApproveTransaction = () => {
         transactionDetails: transferDataList,
       },
     );
-    const isValid = await biometricAuth(dName.id);
+    const isValid = await biometricAuth(activeDevice.id);
 
     if (!isValid) {
       setAuthError("Authentication Failed");

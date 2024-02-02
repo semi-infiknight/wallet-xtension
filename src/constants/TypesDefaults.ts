@@ -9,7 +9,12 @@
  */
 import maticLogo from "../assets/tokens/matic.png";
 import { NATIVE_ADDRESS } from "./Enums";
-import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
+import {
+  TransferStateType,
+  SelectedTokenForGasType,
+  NFT,
+  DeviceType,
+} from "./Types";
 
 // ----- Transfer State ----- //
 
@@ -38,6 +43,18 @@ export const SelectedTokenForGasDefault: SelectedTokenForGasType = {
   tokenSymbol: "MATIC",
   tokenAddress: NATIVE_ADDRESS,
   tokenGasValue: 0,
+};
+
+// ----- END
+
+// ----- DEVICE ----- //
+
+export const DeviceDefault: DeviceType = {
+  address: "",
+  hashCode: "",
+  id: "",
+  name: "",
+  signer: "",
 };
 
 // ----- END
