@@ -130,7 +130,7 @@ const Activity = () => {
                 alt="no nfts found"
               />
               <p className="text-2xl text-gray-200 "> No Recent Activity</p>
-              <p className="text-base text-gray-400 font-medium text-center ">
+              <p className="text-[14px] text-gray-400 font-medium text-center ">
                 Your transactions and app activity will show up here when you
                 start using WalletX
               </p>
