@@ -40,7 +40,13 @@ const AccountCard = () => {
 
   useEffect(() => {
     setBalance(balanceFromHook);
-  }, [balanceFromHook]);
+  }, [
+    balanceFromHook,
+    smartAccountAddress,
+    smartWalletAddress,
+    currentChainLogo,
+    chainIDFromStorage,
+  ]);
 
   useEffect(() => {
     async function initializeSmartWallet() {
