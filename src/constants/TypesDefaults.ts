@@ -9,9 +9,19 @@
  */
 import { NATIVE_ADDRESS } from "./Enums";
 import { getChainDetails } from "../utils/helper";
-import { TransferStateType, NFT, DeviceType } from "./Types";
+import { TransferStateType, NFT, DeviceType, Token } from "./Types";
 
 // ----- Transfer State ----- //
+
+export const TokenDefault: Token = {
+  address: "",
+  decimal: 0,
+  logo: "",
+  name: "",
+  symbol: "",
+  balance: 0,
+  amount: 0,
+};
 
 export const NftDefault: NFT = {
   collectionName: "",

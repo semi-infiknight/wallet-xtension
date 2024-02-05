@@ -154,16 +154,6 @@ export type AssetSelectionType = {
 
 // ----- END
 
-// ----- QuickSettings ----- //
-// ./src/components/Modals/QuickSettings.tsx
-
-export type QuickSettingsType = {
-  isOpen: boolean;
-  onClose: () => any;
-};
-
-// ----- END
-
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 
@@ -212,6 +202,20 @@ export type GasTokenSelectionDrawerType = {
   updateGasToken: (tokenData: SelectedTokenForGasType) => any;
   selectedTokenForGas: SelectedTokenForGasType;
   gasSupportedTokens: GasStateType[] | null;
+};
+
+export type TokenCardTransactionType = {
+  tokenIcon?: string;
+  tokenName?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
+  tokenDecimal?: number;
+  userAddress: string;
+  clickedTokenData: (data?: any) => any;
+};
+
+export type TokenListType = {
+  isImportTokenDrawerAvaliable: boolean;
 };
 
 // ----- END

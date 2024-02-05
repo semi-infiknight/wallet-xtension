@@ -26,8 +26,6 @@ const AddAddresses = () => {
   );
   const [userHandle, setUserHandle] = useState<string>("");
   const [cardAddress, setCardAddress] = useState<string>("");
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isCardSelected, setIsCardSelected] = useState<boolean>(false);
   const [isBackModalOpen, setIsBackModalOpen] = useState<boolean>(false);
   const [userHandleAddressLoading, setUserHandleAddressLoading] =
     useState(false);
@@ -77,8 +75,6 @@ const AddAddresses = () => {
     setEnteredAddresses("");
   };
 
-  // Create a hook for it
-
   const isEthereumAddress = (address: any) => {
     if (ethers.utils.isAddress(address)) {
       setLoader(false);
@@ -90,8 +86,6 @@ const AddAddresses = () => {
 
     return false;
   };
-
-  // ENS AND LENS SUPPORT Create it as a hook
 
   const resolveLensId = async (_lensId: string) => {
     const lensId = _lensId.split(".");
@@ -215,7 +209,6 @@ const AddAddresses = () => {
       getClickedAddress={receivedAddress}
       onClick={() => {
         handleCardClick(1);
-        setIsCardSelected(true);
 
         if (isEthereumAddress(_enteredAddresses)) {
           setSendToAddresses(_enteredAddresses);
@@ -269,7 +262,6 @@ const AddAddresses = () => {
         getClickedAddress={receivedAddress}
         onClick={() => {
           handleCardClick(index);
-          setIsCardSelected(true);
           if (isEthereumAddress(addressAndHandles.address)) {
             setSendToAddresses(addressAndHandles.address);
           }

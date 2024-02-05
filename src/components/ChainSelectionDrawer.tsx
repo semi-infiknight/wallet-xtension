@@ -47,7 +47,6 @@ const ChainSelectionDrawer = ({
       >
         <h1 className=" font-semibold text-xl">Select Network </h1>
 
-        {/* Serch Box  */}
         <div className="flex items-center w-[95%] mx-auto border border-gray-300 rounded-lg mt-2 mb-4 p-2">
           <button className="min-w-fit  pr-1 opacity-60">
             <Search className="h-5 mx-auto my-auto" />
@@ -57,15 +56,12 @@ const ChainSelectionDrawer = ({
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
             value=""
-            //   onChange={handleInputChange}
-            //   onFocus={handleFocus}
           />
           <button className="min-w-fit">
             <img className="h-5 opacity-80 " src={filterIcon} alt="pasteIcon" />
           </button>
         </div>
 
-        {/* Chain Details  */}
         <div className=" flex flex-col w-[95%] gap-3 h-[300px] overflow-y-scroll">
           {Chains.map((chain) =>
             !chain.isEnabled ? null : (

@@ -130,8 +130,7 @@ const Nfts = () => {
 
       const collectionSrcArray: CollectionType[] = [];
 
-      // eslint-disable-next-line no-plusplus
-      for (let i = 0; i < response?.raw?.result?.length; i++) {
+      for (let i = 0; i < response?.raw?.result?.length; i += 1) {
         try {
           // eslint-disable-next-line no-await-in-loop
           const tokenUri = await fetch(response.raw.result[i].token_uri);

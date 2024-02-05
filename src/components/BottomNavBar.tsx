@@ -53,12 +53,11 @@ const BottomNavBar = () => {
             className={`bg-blue-500  duration-500 ${Menus[active].dis} border-4 border-[#1f1f20] h-14 w-14 absolute
          -top-5 rounded-3xl -z-10 ml-1 `}
           >
-            {/* left shadow box  */}
             <span
               className="w-3.5 h-3.5 bg-transparent absolute top-4 -left-[18px] 
           rounded-tr-[9px] "
             ></span>
-            {/* right shadow box  */}
+
             <span
               className="w-3.5 h-3.5 bg-transparent absolute top-4 -right-[18px] 
           rounded-tl-[11px] "
@@ -86,7 +85,6 @@ const BottomNavBar = () => {
                     i === active && "-mt-3  text-white"
                   }`}
                 >
-                  {/* <ion-icon name={menu.icon}></ion-icon> */}
                   <img className="h-7" src={menu.icon} />
                 </span>
                 <span

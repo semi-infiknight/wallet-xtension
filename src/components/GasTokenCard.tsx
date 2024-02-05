@@ -7,7 +7,7 @@ import { useConfig } from "../context/ConfigProvider";
 import { NATIVE_ADDRESS } from "../constants/Enums";
 
 type gasTokenParams = {
-  tokenUID: string; // it is for looping and other tasks
+  tokenUID: string;
   tokenLogo: string;
   tokenName: string;
   tokenSymbol: string;

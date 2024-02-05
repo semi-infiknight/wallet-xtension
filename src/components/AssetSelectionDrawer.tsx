@@ -34,7 +34,6 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
     >
       <h1 className="text-center font-semibold text-xl">Select Asset</h1>
 
-      {/* SEARCH BOX  */}
       <div className="px-4">
         <div className="flex items-center max-w-[95%] mx-auto border border-gray-300 rounded-lg my-4 p-2">
           <button className="min-w-fit  pr-1 opacity-60">
@@ -49,7 +48,6 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
         </div>
       </div>
 
-      {/* Tabs for token and nft selection  */}
       <SelectAsset onClose={() => onClose(uid)} uid={uid} />
     </div>
   );

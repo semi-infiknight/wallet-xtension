@@ -14,7 +14,6 @@ const ImportToken = ({ isOpen, onClose }: importTokenModalParams) => (
     >
       <div className="fixed inset-0 bg-black opacity-50"></div>
       <div className="bg-gray-800 h-full w-96  rounded-lg shadow-lg relative">
-        {/* Header  */}
         <div className="relative flex justify-center mb-5 px-4 pt-3">
           <div className="text-base font-bold m-auto">Import tokens</div>
           <button

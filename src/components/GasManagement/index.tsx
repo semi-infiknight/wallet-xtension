@@ -65,7 +65,6 @@ const GasManagement = ({
     tokenAddress,
     tokenGasValue,
   }: SelectedTokenForGasType) => {
-    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
     setSelectedTokenForGas({
       icon,
       tokenName,
@@ -76,7 +75,6 @@ const GasManagement = ({
     closeGasSelectionDrawer();
   };
 
-  // FUNCTIONS RELATED TO GAS
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
@@ -155,12 +153,12 @@ const GasManagement = ({
 
       feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
         const tokenObj: GasStateType = {
-          tokenUID: v4(), // it is for looping and other tasks
+          tokenUID: v4(),
           tokenLogo: token.logoUrl || "",
           tokenName: token.symbol,
           tokenSymbol: token.symbol,
           tokenAddress: token.tokenAddress,
-          tokenBalance: 0, // calculate token balance
+          tokenBalance: 0,
           tokenGas: token.maxGasFee,
           tokenGasValue: token.maxGasFeeUSD || 0,
         };

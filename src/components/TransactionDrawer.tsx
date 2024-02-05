@@ -48,8 +48,6 @@ const TransactionDrawer = ({
         isOpen ? "bottom-0" : " translate-y-full"
       }  fixed flex flex-col gap-3 justify-start items-center bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[300px] bg-slate-800 border border-gray-300 text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform z-50 `}
     >
-      {/* Transaction state  */}
-
       <div className="flex flex-col gap-3 justify-center items-center transition ease-in duration-[3000s] delay-700">
         <img
           className="h-20 transition ease-in duration-[3000s]  "
@@ -63,7 +61,6 @@ const TransactionDrawer = ({
         </h1>
       </div>
 
-      {/* Transaction details button  */}
       <div className="flex flex-col gap-3 px-2 justify-center items-start ">
         <div
           onClick={() => copyToClipboard(transactionHash)}
