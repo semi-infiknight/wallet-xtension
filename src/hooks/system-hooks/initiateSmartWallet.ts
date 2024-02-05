@@ -47,7 +47,6 @@ export default function initiateSmartWallet(
     const storageChainId: any = getItemFromStorage("network");
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
-    // Need to work on
     if (
       isInitialized === false &&
       SCWProvider &&

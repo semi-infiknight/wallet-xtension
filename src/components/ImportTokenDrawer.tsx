@@ -107,8 +107,6 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
     }
   };
 
-  /// ADDING TOKEN IN THE CURRENT CHAIN ID
-
   const setTokenDataForKey = async (key: any, data: Array<any>) => {
     try {
       const currentData: Array<any> =

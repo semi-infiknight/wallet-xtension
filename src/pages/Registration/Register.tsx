@@ -54,8 +54,8 @@ const Register = () => {
       }
 
       toast.success("Account Created Successfully !", {
-        icon: "🚀", // Custom icon
-        duration: 3000, // Duration in milliseconds
+        icon: "🚀",
+        duration: 3000,
       });
       navigate(`/dashboard`);
     }
@@ -79,11 +79,9 @@ const Register = () => {
     } else {
       setItemInStorage("devices", [newData]);
     }
-    // setItemInStorage("signer", eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
     const localSigner = eoa.connect(provider);
-    // if device entered in storage
 
     setSigner(localSigner);
   }

@@ -100,8 +100,6 @@ const CustomToken = () => {
     }
   };
 
-  /// ADDING TOKEN IN THE CURRENT CHAIN ID
-
   const setTokenDataForKey = async (key: any, data: Array<any>) => {
     try {
       const currentData: Array<any> =
@@ -177,8 +175,6 @@ const CustomToken = () => {
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
             value={tokenAddress}
-            //   onChange={handleInputChange}
-            //   onFocus={handleFocus}
           />
         </div>
       </div>

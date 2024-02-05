@@ -77,8 +77,6 @@ const AddAddresses = () => {
     setEnteredAddresses("");
   };
 
-  // Create a hook for it
-
   const isEthereumAddress = (address: any) => {
     if (ethers.utils.isAddress(address)) {
       setLoader(false);
@@ -90,8 +88,6 @@ const AddAddresses = () => {
 
     return false;
   };
-
-  // ENS AND LENS SUPPORT Create it as a hook
 
   const resolveLensId = async (_lensId: string) => {
     const lensId = _lensId.split(".");

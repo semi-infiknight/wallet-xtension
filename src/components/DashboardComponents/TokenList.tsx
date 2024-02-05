@@ -42,7 +42,6 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
     setIsImportTokenDrawerOpen(false);
   };
 
-  // function to fetch the data form Indexed DB using localFORage
   const getTokenDataForKey = async (key: string) => {
     try {
       const data = await localforage.getItem(

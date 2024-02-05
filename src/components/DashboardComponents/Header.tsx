@@ -107,7 +107,6 @@ export default function Header() {
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
         <div className="flex items-center w-full px-1 py-2">
-          {/* Network selection  */}
           <div
             className="group fixed flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
             onClick={() => {
@@ -125,7 +124,6 @@ export default function Header() {
             </span>
           </div>
 
-          {/* Account Type Selection  */}
           <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
@@ -133,7 +131,6 @@ export default function Header() {
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
-            {/* <ChevronDown size={23} /> */}
             <a href={explorerUrl} target="_blank">
               <img
                 className="h-5 cursor-pointer"
@@ -142,9 +139,6 @@ export default function Header() {
               />
             </a>
           </div>
-
-          {/* Notifications  & Quick Settings
-           */}
 
           <div className="justify-end fixed right-3 flex gap-2 items-center ">
             <img className="h-[18px]" src={worldIcon} alt="connect dapp icon" />

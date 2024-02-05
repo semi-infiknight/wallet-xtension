@@ -87,7 +87,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       <div className="overflow-y-scroll max-h-[315px]">
         {Tokens[chainId].map((token: Token, index) => (
           <TokenCardTransaction
-            key={token.address} // Always use unique keys for list items
+            key={token.address}
             tokenIcon={token.logo}
             tokenName={token.name}
             tokenSymbol={token.symbol}

@@ -6,8 +6,6 @@ type settingOptionsType = {
   description?: string;
   navigateTo: string;
 };
-// either pass navigate as optional parameter to the above or pass a funciton below
-// get the current current currency nad put it there in the currency tab
 
 // eslint-disable-next-line import/prefer-default-export
 export const settingOptions: settingOptionsType[] = [

@@ -22,14 +22,11 @@ const Select: FC<SelectProps> = ({ options, onChange, ...rest }) => {
   };
 
   useEffect(() => {
-    // Set the initial selected value to an empty string
     setSelectedValue("");
   }, []);
 
   return (
     <div className="relative inline-block min-w-[280px] ">
-      {/* Render additional props dynamically */}
-
       <select
         onChange={handleSelectChange}
         value={selectedValue}
@@ -51,7 +48,6 @@ const Select: FC<SelectProps> = ({ options, onChange, ...rest }) => {
       </select>
 
       <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
-        {/* Customize the dropdown icon */}
         <ChevronDown className="ml-2" />
       </div>
     </div>
