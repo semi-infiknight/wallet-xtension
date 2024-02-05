@@ -214,4 +214,18 @@ export type GasTokenSelectionDrawerType = {
   gasSupportedTokens: GasStateType[] | null;
 };
 
+export type TokenCardTransactionType = {
+  tokenIcon?: string;
+  tokenName?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
+  tokenDecimal?: number;
+  userAddress: string;
+  clickedTokenData: (data?: any) => any;
+};
+
+export type TokenListType = {
+  isImportTokenDrawerAvaliable: boolean;
+};
+
 // ----- END

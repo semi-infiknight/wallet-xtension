@@ -14,19 +14,11 @@ import {
   log,
 } from "../utils/helper";
 import MixPanel from "../utils/MixPanel";
+import { Token } from "../constants/Types";
 
 type importTokenParam = {
   onClose: () => void;
   isOpen: boolean;
-};
-
-type tokenDataT = {
-  tokenAddress: string;
-  tokenSymbol: string;
-  tokenName: string;
-  tokenLogoUrl: string;
-  tokenDecimal: number;
-  balance: string;
 };
 
 const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
@@ -38,7 +30,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   const SCW = getItemFromStorage("smartAccount");
   const drawer = useRef(null);
 
-  const [tokenData, setTokenData] = useState<tokenDataT>({
+  const [tokenData, setTokenData] = useState<Token>({
     tokenAddress: "",
     tokenSymbol: "",
     tokenName: "",

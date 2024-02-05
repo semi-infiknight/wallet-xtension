@@ -7,20 +7,7 @@ import {
   getTokenBalance,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-
-type tokenCardParams = {
-  tokenIcon?: string;
-  tokenName?: string;
-  tokenSymbol?: string;
-  tokenAddress?: string;
-  tokenDecimal?: number;
-
-  userAddress: string;
-
-  clickedTokenData: (data?: any) => any;
-  isSelected?: boolean;
-  index?: number;
-};
+import { TokenCardTransactionType } from "../constants/Types";
 
 const TokenCardTransaction = ({
   tokenIcon,
@@ -29,7 +16,7 @@ const TokenCardTransaction = ({
   tokenAddress,
   userAddress,
   clickedTokenData,
-}: tokenCardParams) => {
+}: TokenCardTransactionType) => {
   const [balance, setBalance] = useState<any>(0);
   const { provider } = useConfig();
 
