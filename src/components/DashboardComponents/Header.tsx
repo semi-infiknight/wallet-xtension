@@ -27,24 +27,17 @@ export default function Header() {
   const item = getItemFromStorage("smartAccount");
   const storageChainId = getItemFromStorage("network");
   const [SCW] = useState(item || null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
   };
 
   const closeChainSelectionModal = () => {
     setIsChainSelectionModalOpen(false);
-  };
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
   };
 
   const closeAccountSelectionModal = () => {

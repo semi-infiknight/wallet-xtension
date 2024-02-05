@@ -27,14 +27,8 @@ const TokenCardTransaction = ({
   tokenName,
   tokenSymbol,
   tokenAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  tokenDecimal,
   userAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  isSelected,
   clickedTokenData,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  index,
 }: tokenCardParams) => {
   const [balance, setBalance] = useState<any>(0);
   const { provider } = useConfig();

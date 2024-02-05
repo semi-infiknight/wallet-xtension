@@ -29,12 +29,6 @@ const AddTokens = () => {
   const [isRemoveAddressModalOpen, setIsRemoveAddressModalOpen] =
     useState(false);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isTokenAddedForAddresses, setIsTokenAddedForAddresses] =
-    useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isTokenAmountValidForAddresses, setIsTokenAmountValidForAddresses] =
-    useState<boolean>(false);
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
   const [uidForAddingAsset, setUidForAddingAsset] = useState<string>("");
 

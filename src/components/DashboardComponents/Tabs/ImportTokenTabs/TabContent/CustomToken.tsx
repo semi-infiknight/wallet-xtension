@@ -50,21 +50,6 @@ const CustomToken = () => {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const closeDrawer = () => {
-    setTokenData({
-      tokenAddress: "",
-      tokenSymbol: "",
-      tokenName: "",
-      tokenLogoUrl: "",
-      tokenDecimal: 0,
-      balance: "",
-    });
-    setTokenAddress("");
-    setIsValidTokenContract(null);
-    setIsValidAddress(null);
-  };
-
   const handelContractAddressInput = async (e: any) => {
     const inputAddress = e.target.value;
 

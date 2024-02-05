@@ -25,8 +25,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<
     TokenDataType[]
   >([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();
+  const [selectedTokenIndex] = useState<number>();
 
   const addToken = (token: Token, _balance: any) => {
     const newTransferData = transferData.map(

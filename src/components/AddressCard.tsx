@@ -9,7 +9,6 @@ type addressesProps = {
 };
 
 const AddressCard = ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   name,
   addresses,
   getClickedAddress,
