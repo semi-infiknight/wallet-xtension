@@ -154,16 +154,6 @@ export type AssetSelectionType = {
 
 // ----- END
 
-// ----- QuickSettings ----- //
-// ./src/components/Modals/QuickSettings.tsx
-
-export type QuickSettingsType = {
-  isOpen: boolean;
-  onClose: () => any;
-};
-
-// ----- END
-
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 

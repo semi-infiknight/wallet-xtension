@@ -9,7 +9,6 @@ import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
 import Chains from "../../constants/chains";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
-import QuickSettings from "../Modals/QuickSettings";
 
 export default function Header() {
   const [defaultChainId] = useState<number>(80001);
@@ -18,8 +17,6 @@ export default function Header() {
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
-    useState<boolean>(false);
-  const [isQuickSettingsModalOpen, setIsQuickSettingsModalOpen] =
     useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -42,10 +39,6 @@ export default function Header() {
 
   const closeAccountSelectionModal = () => {
     setIsAccountSelectionModalOpen(false);
-  };
-
-  const closeQuickSettingsModal = () => {
-    setIsQuickSettingsModalOpen(false);
   };
 
   const explorerUrl = `${
@@ -146,10 +139,6 @@ export default function Header() {
       <AccountSelection
         isOpen={isAccountSelectionModalOpen}
         onClose={closeAccountSelectionModal}
-      />
-      <QuickSettings
-        isOpen={isQuickSettingsModalOpen}
-        onClose={closeQuickSettingsModal}
       />
     </>
   );
