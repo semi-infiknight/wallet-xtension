@@ -15,6 +15,7 @@ import {
 } from "../utils/helper";
 import MixPanel from "../utils/MixPanel";
 import { Token } from "../constants/Types";
+import { TokenDefault } from "../constants/TypesDefaults";
 
 type importTokenParam = {
   onClose: () => void;
@@ -30,14 +31,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   const SCW = getItemFromStorage("smartAccount");
   const drawer = useRef(null);
 
-  const [tokenData, setTokenData] = useState<Token>({
-    tokenAddress: "",
-    tokenSymbol: "",
-    tokenName: "",
-    tokenLogoUrl: "",
-    tokenDecimal: 0,
-    balance: "",
-  });
+  const [tokenData, setTokenData] = useState<Token>(TokenDefault);
 
   const isEthereumAddress = (address: string) => {
     try {
@@ -51,14 +45,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
 
   const closeDrawer = () => {
     onClose();
-    setTokenData({
-      tokenAddress: "",
-      tokenSymbol: "",
-      tokenName: "",
-      tokenLogoUrl: "",
-      tokenDecimal: 0,
-      balance: "",
-    });
+    setTokenData(TokenDefault);
     setTokenAddress("");
     setIsValidTokenContract(null);
     setIsValidAddress(null);
@@ -89,11 +76,11 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
     } else {
       setIsValidTokenContract(true);
       setTokenData({
-        tokenAddress: inputAddress,
-        tokenSymbol: _tokenData.symbol,
-        tokenName: _tokenData.name,
-        tokenLogoUrl: `https://ui-avatars.com/api/?background=fff&color=000&rounded=true&bold=true&name=${_tokenData.symbol}`,
-        tokenDecimal: _tokenData.decimals,
+        address: inputAddress,
+        symbol: _tokenData.symbol,
+        name: _tokenData.name,
+        logo: `https://ui-avatars.com/api/?background=fff&color=000&rounded=true&bold=true&name=${_tokenData.symbol}`,
+        decimal: _tokenData.decimals,
         balance: _tokenData.balance,
       });
     }
@@ -126,14 +113,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   const addToken = () => {
     setTokenDataForKey(chainId, [tokenData]);
     toast.success("Token Added Successfully");
-    setTokenData({
-      tokenAddress: "",
-      tokenSymbol: "",
-      tokenName: "",
-      tokenLogoUrl: "",
-      tokenDecimal: 0,
-      balance: "",
-    });
+    setTokenData(TokenDefault);
     onClose();
     setTokenAddress("");
     setIsValidTokenContract(null);
@@ -141,14 +121,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   };
 
   useEffect(() => {
-    setTokenData({
-      tokenAddress: "",
-      tokenSymbol: "",
-      tokenName: "",
-      tokenLogoUrl: "",
-      tokenDecimal: 0,
-      balance: "",
-    });
+    setTokenData(TokenDefault);
   }, [isValidAddress]);
 
   useEffect(() => {
@@ -170,7 +143,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
 
     if (isValidTokenContract === "LOADING") {
       text = <BeatLoader size={5} loading={true} color="#ffffff" />;
-    } else if (isValidAddress === false && tokenData.tokenAddress) {
+    } else if (isValidAddress === false && tokenData.address) {
       text = "Invalid Address";
     } else if (isValidTokenContract === false || isValidAddress === false) {
       text = "Invalid Token";
@@ -209,12 +182,12 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
             value={tokenAddress}
           />
         </div>
-        {tokenData.tokenSymbol && isValidTokenContract === true ? (
+        {tokenData.symbol && isValidTokenContract === true ? (
           <TokenCard
-            tokenIcon={tokenData.tokenLogoUrl}
-            tokenName={tokenData.tokenName}
-            tokenSymbol={tokenData.tokenSymbol}
-            tokenAddress={tokenData.tokenAddress}
+            tokenIcon={tokenData.logo}
+            tokenName={tokenData.name}
+            tokenSymbol={tokenData.symbol}
+            tokenAddress={tokenData.address}
             userAddress={SCW || smartAccountAddress}
           />
         ) : (
