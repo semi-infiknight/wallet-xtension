@@ -14,7 +14,6 @@ import {
   Token,
   TransferStateType,
   AssetSelectionType,
-  TokenDataType,
 } from "../../../../constants/Types";
 import { ASSET_TYPE } from "../../../../constants/Enums";
 
@@ -22,14 +21,11 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
-  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<
-    TokenDataType[]
-  >([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [selectedTokenIndex, setSelectedTokenIndex] = useState<number>();
+  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
+    [],
+  );
 
   const addToken = (token: Token, _balance: any) => {
-    log("This is add token function ", token, "error");
     const newTransferData = transferData.map(
       (transferDetail: TransferStateType) => {
         let data: any = { ...transferDetail };
@@ -56,13 +52,13 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
     );
 
     setTransferData(newTransferData);
-    log("transfer data added successfully", newTransferData, "success");
+    log("Transfer data added successfully ", newTransferData, "success");
     onClose();
   };
 
   const getTokenDataForKey = async (key: string) => {
     try {
-      const data: any = await localforage.getItem(
+      const data: Token[] | null = await localforage.getItem(
         generateSHA256Hash(key.toString()),
       );
 
@@ -76,7 +72,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
 
   useEffect(() => {
     async function fetchData() {
-      const retrievedData = await getTokenDataForKey(chainId);
+      const retrievedData: Token[] = await getTokenDataForKey(chainId);
 
       setTokenListFromIndexedDB(retrievedData);
     }
@@ -86,29 +82,25 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   return (
     <>
       <div className="overflow-y-scroll max-h-[315px]">
-        {Tokens[chainId].map((token: Token, index) => (
+        {Tokens[chainId].map((token: Token) => (
           <TokenCardTransaction
-            key={token.address} // Always use unique keys for list items
             tokenIcon={token.logo}
             tokenName={token.name}
             tokenSymbol={token.symbol}
             tokenAddress={token.address}
             tokenDecimal={token.decimal}
             userAddress={SCW || smartAccountAddress}
-            isSelected={selectedTokenIndex === index}
             clickedTokenData={(_balance) => addToken(token, _balance)}
           />
         ))}
-        {tokenListFromIndexedDB.map((token: any, index) => (
+        {tokenListFromIndexedDB.map((token: Token) => (
           <TokenCardTransaction
-            key={token.tokenAddress}
-            tokenIcon={token.tokenLogoUrl}
-            tokenName={token.tokenName}
-            tokenSymbol={token.tokenSymbol}
-            tokenAddress={token.tokenAddress}
-            tokenDecimal={token.tokenDecimal}
+            tokenIcon={token.logo}
+            tokenName={token.name}
+            tokenSymbol={token.symbol}
+            tokenAddress={token.address}
+            tokenDecimal={token.decimal}
             userAddress={SCW || smartAccountAddress}
-            isSelected={selectedTokenIndex === index}
             clickedTokenData={(_balance) => addToken(token, _balance)}
           />
         ))}

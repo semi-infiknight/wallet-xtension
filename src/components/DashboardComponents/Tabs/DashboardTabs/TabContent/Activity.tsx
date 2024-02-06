@@ -10,6 +10,7 @@ import {
   AllPreviousTransactions,
   TransactionData,
 } from "../../../../../constants/Types";
+import activity from "../../../../../assets/activity.svg";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -99,7 +100,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="p-4 pt-0 max-h-[250px] overflow-y-scroll">
+        <div className="p-4 pt-0 h-[530px] flex flex-col overflow-y-scroll">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
@@ -122,9 +123,18 @@ const Activity = () => {
                 </div>
               ))
           ) : (
-            <p className="text-center text-slate-500 text-[17px] mt-6">
-              You have no transactions
-            </p>
+            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-black bg-opacity-50   rounded-2xl">
+              <img
+                className="h-14 rounded-xl"
+                src={activity}
+                alt="no nfts found"
+              />
+              <p className="text-2xl text-gray-200 "> No Recent Activity</p>
+              <p className="text-[14px] text-gray-400 font-medium text-center ">
+                Your transactions and app activity will show up here when you
+                start using WalletX
+              </p>
+            </div>
           )}
         </div>
       )}

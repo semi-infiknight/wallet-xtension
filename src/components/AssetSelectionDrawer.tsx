@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Search } from "react-feather";
 import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
-import { log } from "../utils/helper";
 
 type searchTokenPara = {
   isOpen: boolean;
@@ -16,7 +15,6 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
     const closeDrawerOnOutsideClick = (e: any) => {
       if (!(drawer.current as any).contains(e.target)) {
         onClose(uid);
-        log("this means it is outside drawer", drawer, "error");
       }
     };
 
@@ -36,7 +34,7 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
     >
       <h1 className="text-center font-semibold text-xl">Select Asset</h1>
 
-      {/* SEARCH BOX  */}
+      {/* Search Input Box  */}
       <div className="px-4">
         <div className="flex items-center max-w-[95%] mx-auto border border-gray-300 rounded-lg my-4 p-2">
           <button className="min-w-fit  pr-1 opacity-60">
@@ -47,10 +45,6 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
             value=""
-            onChange={() => {
-              log("Nothing happens on search asset", {});
-            }}
-            //   onFocus={handleFocus}
           />
         </div>
       </div>

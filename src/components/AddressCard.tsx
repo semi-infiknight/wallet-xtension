@@ -9,7 +9,6 @@ type addressesProps = {
 };
 
 const AddressCard = ({
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   name,
   addresses,
   getClickedAddress,
@@ -43,8 +42,12 @@ const AddressCard = ({
           />
 
           <div className="min-w-[80%]">
-            {/* <p className="text-xl font-semibold">{name} </p> */}
-            <p className="text-base text-gray-200 font-semibold overflow-hidden ">
+            <p className="text-xl font-semibold">{name} </p>
+            <p
+              className={` ${
+                name === "" ? "text-base" : "text-[14px]"
+              }  text-gray-200 font-semibold overflow-hidden `}
+            >
               {getShortDisplayString(addresses)}
             </p>
           </div>

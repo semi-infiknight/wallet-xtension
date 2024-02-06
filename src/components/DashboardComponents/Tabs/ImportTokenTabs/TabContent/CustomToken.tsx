@@ -50,21 +50,6 @@ const CustomToken = () => {
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const closeDrawer = () => {
-    setTokenData({
-      tokenAddress: "",
-      tokenSymbol: "",
-      tokenName: "",
-      tokenLogoUrl: "",
-      tokenDecimal: 0,
-      balance: "",
-    });
-    setTokenAddress("");
-    setIsValidTokenContract(null);
-    setIsValidAddress(null);
-  };
-
   const handelContractAddressInput = async (e: any) => {
     const inputAddress = e.target.value;
 
@@ -99,8 +84,6 @@ const CustomToken = () => {
       });
     }
   };
-
-  /// ADDING TOKEN IN THE CURRENT CHAIN ID
 
   const setTokenDataForKey = async (key: any, data: Array<any>) => {
     try {
@@ -177,8 +160,6 @@ const CustomToken = () => {
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
             value={tokenAddress}
-            //   onChange={handleInputChange}
-            //   onFocus={handleFocus}
           />
         </div>
       </div>
@@ -204,7 +185,7 @@ const CustomToken = () => {
       <button
         onClick={addToken}
         disabled={!(isValidAddress === true && isValidTokenContract === true)}
-        className={` fixed left-1/2 translate-x-[-50%] bottom-8  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[300px] max-w-[315px] bg-gray-950 hover:bg-black ${
+        className={` fixed left-1/2 translate-x-[-50%] bottom-20  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[300px] max-w-[315px] bg-gray-950 hover:bg-black ${
           isValidAddress === true && isValidTokenContract === true
             ? "border-white text-white "
             : " text-opacity-50 bg-gray-950 border-gray-500"

@@ -1,6 +1,6 @@
 import QRCode from "react-qr-code";
 import cancel from "../assets/x.png";
-import copy from "../assets/copy&paste.png";
+import copy from "../assets/copy-paste.png";
 import { copyToClipboard } from "../utils/helper";
 
 type qrmodalparams = {

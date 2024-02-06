@@ -12,10 +12,10 @@ import {
   getItemFromStorage,
   setItemInStorage,
   generateSHA256Hash,
-  log,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
+import MixPanel from "../../utils/MixPanel";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -31,14 +31,6 @@ const Register = () => {
 
   async function getSmartWalletAddress() {
     await init(defaultChainId, deviceName);
-    log("Register.jsx getSmartWalletAddress");
-    // setButtonTitle("Done");
-    // login();
-    // toast.success("Account Created Successfully !", {
-    //   icon: "🚀", // Custom icon
-    //   duration: 3000, // Duration in milliseconds
-    // });
-    // navigate(`/dashboard`);
   }
 
   useEffect(() => {
@@ -51,9 +43,19 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
+      MixPanel.track("Registered Successfully", {
+        name: deviceName,
+      });
+      if (deviceName) {
+        MixPanel.register({
+          name: deviceName,
+          accountAddress: smartAccountAddress,
+        });
+      }
+
       toast.success("Account Created Successfully !", {
-        icon: "🚀", // Custom icon
-        duration: 3000, // Duration in milliseconds
+        icon: "🚀",
+        duration: 3000,
       });
       navigate(`/dashboard`);
     }
@@ -72,21 +74,16 @@ const Register = () => {
       signer: eoa.address,
     };
 
-    log("allDevicesData generateEOA", allDevicesData);
     if (allDevicesData) {
       setItemInStorage("devices", [newData, ...allDevicesData]);
     } else {
-      log("in else generateEOA ");
       setItemInStorage("devices", [newData]);
     }
-    // setItemInStorage("signer", eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
     const localSigner = eoa.connect(provider);
-    // if device entered in storage
 
     setSigner(localSigner);
-    log("signer execute");
   }
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -117,7 +114,6 @@ const Register = () => {
         })
       : null;
 
-    log("deviceName ", { deviceName, registration });
     if (deviceName && registration) {
       const deviceData = {
         hashCode: generateSHA256Hash(deviceName?.toString()),
@@ -125,13 +121,6 @@ const Register = () => {
         id: registration?.credential.id,
       };
 
-      log("Register deviceData", { deviceData });
-      // let allDevices = [deviceData];
-      // if (allDevicesData) {
-      //   allDevices = [deviceData, ...allDevicesData];
-      // }
-      // log(allDevices, allDevicesData, deviceData);
-      // setItemInStorage("devices", allDevices);
       setItemInStorage("isLoggedIn", true);
       generateEOA(registration?.credential.id, deviceData);
     }

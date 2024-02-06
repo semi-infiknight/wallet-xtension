@@ -47,7 +47,6 @@ export default function initiateSmartWallet(
     const storageChainId: any = getItemFromStorage("network");
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
-    // Need to work on
     if (
       isInitialized === false &&
       SCWProvider &&
@@ -80,9 +79,6 @@ export default function initiateSmartWallet(
       bundler,
       paymaster,
     };
-    // const account = new BiconomySmartAccount(smartAccountConfig);
-    // const smartAccount = await account.init();
-    // const smartAccountAddress = await smartAccount.getSmartAccountAddress();
 
     const module = await ECDSAOwnershipValidationModule.create({
       signer,
@@ -93,7 +89,6 @@ export default function initiateSmartWallet(
       defaultValidationModule: module,
       activeValidationModule: module,
     });
-    // const smartAccount = await account.create();
 
     const smartAccountAddress = await smartAccount.getAccountAddress();
 

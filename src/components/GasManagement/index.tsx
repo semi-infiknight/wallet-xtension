@@ -20,6 +20,8 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import { ASSET_TYPE } from "../../constants/Enums";
+import MixPanel from "../../utils/MixPanel";
+import chains from "../../constants/chains";
 
 const GasManagement = ({
   transactionInProcess,
@@ -35,10 +37,14 @@ const GasManagement = ({
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [showIframe, setShowIframe] = useState<string>("");
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
-  const [gasSupportedTokens, setGasSupportedTokens] = useState<GasStateType[]>(
-    [],
-  );
-  const { smartAccountProvider, smartAccountAddress } = useConfig();
+  const [gasSupportedTokens, setGasSupportedTokens] = useState<
+    GasStateType[] | null
+  >([]);
+  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+
+  const { isERC20GasPaymentSupported } = chains.filter(
+    (d) => d.chainId === chainId,
+  )[0];
 
   const toggleSwitch = () => {
     setIsGasless(!isGasless);
@@ -59,7 +65,6 @@ const GasManagement = ({
     tokenAddress,
     tokenGasValue,
   }: SelectedTokenForGasType) => {
-    // takes the values in the parameter and then sets it up in the SelectedTokenForGasType
     setSelectedTokenForGas({
       icon,
       tokenName,
@@ -70,95 +75,101 @@ const GasManagement = ({
     closeGasSelectionDrawer();
   };
 
-  // FUNCTIONS RELATED TO GAS
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
-    const rawTransaction: RawTransactionObjectType[] = [];
-    const dappRawTransactions: any[] = [];
+    try {
+      const rawTransaction: RawTransactionObjectType[] = [];
+      const dappRawTransactions: any[] = [];
 
-    if (isDappTransaction) {
-      transferData.forEach((data: any) => {
-        const obj: any = {};
+      if (isDappTransaction) {
+        transferData.forEach((data: any) => {
+          const obj: any = {};
 
-        obj.to = data.to;
-        obj.value = data.value;
-        obj.from = data.from;
-        obj.data = data.data;
+          obj.to = data.to;
+          obj.value = data.value;
+          obj.from = data.from;
+          obj.data = data.data;
 
-        dappRawTransactions.push(obj);
-      });
-    } else {
-      transferData.forEach((data: TransferStateType) => {
-        const obj: RawTransactionObjectType = {
-          to: "",
-          args: [],
-          value: "0",
-          from: smartAccountAddress,
-          assetType: ASSET_TYPE.TOKEN,
+          dappRawTransactions.push(obj);
+        });
+      } else {
+        transferData.forEach((data: TransferStateType) => {
+          const obj: RawTransactionObjectType = {
+            to: "",
+            args: [],
+            value: "0",
+            from: smartAccountAddress,
+            assetType: ASSET_TYPE.TOKEN,
+          };
+
+          if (data.token && data.token.amount) {
+            obj.assetType = ASSET_TYPE.TOKEN;
+
+            const isCoin = checkIsNativeToken(data.token?.address);
+
+            obj.to = isCoin ? data.address : data.token.address;
+            obj.args = isCoin
+              ? []
+              : [
+                  data.address,
+                  ethers.utils
+                    .parseUnits(
+                      data.token.amount.toString(),
+                      data.token.decimal,
+                    )
+                    .toString(),
+                ];
+            obj.value = isCoin
+              ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+              : "0";
+            obj.from = smartAccountAddress;
+          } else if (data.nft && data.address && smartAccountAddress) {
+            obj.assetType = ASSET_TYPE.NFT;
+            obj.to = data.nft.address;
+            obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+            obj.from = smartAccountAddress;
+          }
+
+          rawTransaction.push(obj);
+        });
+      }
+
+      let txns = dappRawTransactions;
+
+      if (!isDappTransaction) {
+        txns = constructTransactionData(rawTransaction);
+      }
+
+      const userOp = await smartAccountProvider.buildUserOp(txns);
+
+      const { paymaster } = smartAccountProvider;
+      const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
+        userOp,
+        { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
+      );
+
+      const supportedTokens: GasStateType[] = [];
+
+      feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+        const tokenObj: GasStateType = {
+          tokenUID: v4(),
+          tokenLogo: token.logoUrl || "",
+          tokenName: token.symbol,
+          tokenSymbol: token.symbol,
+          tokenAddress: token.tokenAddress,
+          tokenBalance: 0,
+          tokenGas: token.maxGasFee,
+          tokenGasValue: token.maxGasFeeUSD || 0,
         };
 
-        if (data.token && data.token.amount) {
-          obj.assetType = ASSET_TYPE.TOKEN;
-
-          const isCoin = checkIsNativeToken(data.token?.address);
-
-          obj.to = isCoin ? data.address : data.token.address;
-          obj.args = isCoin
-            ? []
-            : [
-                data.address,
-                ethers.utils
-                  .parseUnits(data.token.amount.toString(), data.token.decimal)
-                  .toString(),
-              ];
-          obj.value = isCoin
-            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-            : "0";
-          obj.from = smartAccountAddress;
-        } else if (data.nft && data.address && smartAccountAddress) {
-          obj.assetType = ASSET_TYPE.NFT;
-          obj.to = data.nft.address;
-          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-          obj.from = smartAccountAddress;
-        }
-
-        rawTransaction.push(obj);
+        return supportedTokens.push(tokenObj);
       });
+
+      setGasSupportedTokens(supportedTokens);
+    } catch (e) {
+      setGasSupportedTokens(null);
     }
-
-    let txns = dappRawTransactions;
-
-    if (!isDappTransaction) {
-      txns = constructTransactionData(rawTransaction);
-    }
-
-    const userOp = await smartAccountProvider.buildUserOp(txns);
-
-    const { paymaster } = smartAccountProvider;
-    const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
-      userOp,
-      { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
-    );
-
-    const supportedTokens: GasStateType[] = [];
-
-    feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
-      const tokenObj: GasStateType = {
-        tokenUID: v4(), // it is for looping and other tasks
-        tokenLogo: token.logoUrl || "",
-        tokenName: token.symbol,
-        tokenSymbol: token.symbol,
-        tokenAddress: token.tokenAddress,
-        tokenBalance: 0, // calculate token balance
-        tokenGas: token.maxGasFee,
-        tokenGasValue: token.maxGasFeeUSD || 0,
-      };
-
-      return supportedTokens.push(tokenObj);
-    });
-
-    setGasSupportedTokens(supportedTokens);
   };
 
   useEffect(() => {
@@ -167,6 +178,7 @@ const GasManagement = ({
 
   useEffect(() => {
     if (isAdModalOpen === true) {
+      MixPanel.track("Gasless:Video start");
       setShowIframe(
         "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
       );
@@ -181,6 +193,7 @@ const GasManagement = ({
             onClick={() => {
               statusOfAd();
               setIsAdCompleted(true);
+              MixPanel.track("Gasless:Video Finished");
               setShowIframe("");
             }}
           >
@@ -214,18 +227,20 @@ const GasManagement = ({
           openGasSelectionDrawer={openGasSelectionDrawer}
           isGasless={isGasless}
           selectedTokenForGas={selectedTokenForGas}
+          isERC20TokenGasSupported={isERC20GasPaymentSupported}
         />
       </div>
-
-      <GasTokenSelectionDrawer
-        isOpen={isGasDrawerVisible}
-        updateGasToken={updateSelectedTokenForGas}
-        selectedTokenForGas={selectedTokenForGas}
-        onClose={closeGasSelectionDrawer}
-        gasSupportedTokens={gasSupportedTokens}
-      />
-
-      {/* It can be componentized */}
+      {isERC20GasPaymentSupported ? (
+        <GasTokenSelectionDrawer
+          isOpen={isGasDrawerVisible}
+          updateGasToken={updateSelectedTokenForGas}
+          selectedTokenForGas={selectedTokenForGas}
+          onClose={closeGasSelectionDrawer}
+          gasSupportedTokens={gasSupportedTokens || null}
+        />
+      ) : (
+        <></>
+      )}
       <div
         className={` ${
           showIframe !== "" ? "" : "hidden"

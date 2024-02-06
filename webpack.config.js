@@ -122,6 +122,7 @@ module.exports = [
   },
   {
     name: "background",
+    mode: "production",
     entry: path.resolve(__dirname, "./src/dapp-connection/background.js"),
     module: {
       rules: [
@@ -156,6 +157,7 @@ module.exports = [
   },
   {
     name: "eth-provider",
+    mode: "production",
     entry: path.resolve(__dirname, "./src/dapp-connection/eth-provider.js"),
     module: {
       rules: [

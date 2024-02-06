@@ -14,7 +14,7 @@ const supportedChains = [
     isMainnet: true,
     isL2: false,
     isERC20GasPaymentSupported: true,
-    isEnabled: true,
+    isEnabled: false,
     explorerUrl: "https://etherscan.io",
   },
   {
@@ -32,8 +32,26 @@ const supportedChains = [
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: true,
-    isEnabled: true,
+    isEnabled: false,
     explorerUrl: "https://goerli.etherscan.io",
+  },
+  {
+    name: "Ethereum Sepolia",
+    chainId: 11155111,
+    rpc: "https://sepolia.infura.io/v3/de9db908d55647368373fdb42546104e",
+    wssRpc: "wss://sepolia.infura.io/ws/v3/de9db908d55647368373fdb42546104e",
+    nativeAsset: "ETH",
+    chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+    coinUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+    bundlerUrl:
+      "https://bundler.biconomy.io/api/v2/11155111/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
+    paymasterUrl:
+      "https://paymaster.biconomy.io/api/v1/11155111/sQUWHyuKI.a97c623a-722c-4be2-9ff0-765925570fe8",
+    isMainnet: false,
+    isL2: false,
+    isERC20GasPaymentSupported: false,
+    isEnabled: false,
+    explorerUrl: "https://sepolia.etherscan.io",
   },
   {
     name: "Polygon Mainnet",
@@ -51,7 +69,7 @@ const supportedChains = [
     isMainnet: true,
     isL2: false,
     isERC20GasPaymentSupported: true,
-    isEnabled: true,
+    isEnabled: false,
     explorerUrl: "https://polygonscan.com",
   },
   {
@@ -258,12 +276,14 @@ const supportedChains = [
     nativeAsset: "BNB",
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
     coinUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
-    bundlerUrl: "",
-    paymasterUrl: "",
+    bundlerUrl:
+      "https://bundler.biconomy.io/api/v2/97/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
+    paymasterUrl:
+      "https://paymaster.biconomy.io/api/v1/97/uhD5Wiamt.0a109228-355d-4c1c-af3f-da129ef341df",
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: true,
-    isEnabled: false,
+    isEnabled: true,
     explorerUrl: "https://testnet.bscscan.com",
   },
   {

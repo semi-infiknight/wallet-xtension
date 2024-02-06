@@ -7,7 +7,6 @@ import {
   generateAddressIcon,
   getShortDisplayString,
   getChainDetails,
-  log,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
@@ -30,12 +29,6 @@ const AddTokens = () => {
   const [isRemoveAddressModalOpen, setIsRemoveAddressModalOpen] =
     useState(false);
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isTokenAddedForAddresses, setIsTokenAddedForAddresses] =
-    useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isTokenAmountValidForAddresses, setIsTokenAmountValidForAddresses] =
-    useState<boolean>(false);
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
   const [uidForAddingAsset, setUidForAddingAsset] = useState<string>("");
 
@@ -49,7 +42,6 @@ const AddTokens = () => {
     uid: "",
   });
 
-  // ADD TOKEN FUNCTIONS
   const openAddAssetModal = (uid: string) => {
     setUidForAddingAsset(uid);
     setTokenModalOpen(true);
@@ -58,8 +50,6 @@ const AddTokens = () => {
   const closeAddTokenModal = (uid: string) => {
     if (uid === uidForAddingAsset) setTokenModalOpen(false);
   };
-
-  // Adding Amount
 
   const handelAmountChange = (e: any, uid: string) => {
     setIsEnteredAmountValid({
@@ -108,7 +98,6 @@ const AddTokens = () => {
     setTransferData(updatedAmount);
   };
 
-  //  REMOVE TOKEN FUNCIOTNS
   const openRemoveTokenModal = (uid: string) => {
     setUidToRemoveToken(uid);
     setIsRemoveTokenModalOpen(true);
@@ -136,7 +125,6 @@ const AddTokens = () => {
     setIsRemoveTokenModalOpen(false);
   };
 
-  // Reomve Address Functions
   const openRemoveAddressModal = (uid: string) => {
     setUidToRemoveAddress(uid);
     setIsRemoveAddressModalOpen(true);
@@ -154,7 +142,6 @@ const AddTokens = () => {
     );
     setIsRemoveAddressModalOpen(false);
 
-    // Check this line and remove it
     if (transferData.length === 0) {
       navigate("/dashboard/transaction/add-address");
     }
@@ -229,11 +216,6 @@ const AddTokens = () => {
   };
 
   const handelProceedButton = () => {
-    log(
-      "Transfer data before going to approve screen",
-      transferData,
-      "success",
-    );
     if (validateTransferDetails(transferData) && transferData.length > 0) {
       navigate("/dashboard/transaction/approve-transactions");
     }
@@ -249,8 +231,9 @@ const AddTokens = () => {
     <>
       <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
         <header className="mb-4">
-          <div className="flex flex-row items-center text-white">
+          <div className="relative py-2 flex flex-row items-center text-white">
             <button
+              className="absolute left-0"
               onClick={() => navigate("/dashboard/transaction/add-address")}
             >
               <ArrowLeft className="h-11 w-6 mx-3" />
@@ -259,7 +242,6 @@ const AddTokens = () => {
           </div>
         </header>
 
-        {/* Pass the address of our wallet  */}
         <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div>
             <h1 className="text-xl text-gray-300 font-semibold">From</h1>
@@ -286,7 +268,6 @@ const AddTokens = () => {
           </div>
         </div>
 
-        {/* CardSection  */}
         <div className="overflow-y-scroll max-h-[450px]  mt-2">
           {transferData.map((transaction) => (
             <div key={transaction.uid}>
@@ -298,9 +279,16 @@ const AddTokens = () => {
                       src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
-                    <p className="font-medium">
-                      {getShortDisplayString(transaction.address)}
-                    </p>
+                    {transaction.name === "" ? (
+                      <p className="font-medium">
+                        {getShortDisplayString(transaction.address)}
+                      </p>
+                    ) : (
+                      <div className="flex  gap-3 font-medium">
+                        <p>{transaction.name} </p>
+                        <p>({getShortDisplayString(transaction.address)})</p>
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={() => {
@@ -310,11 +298,6 @@ const AddTokens = () => {
                     <Trash className="h-6 w-6" />
                   </button>
                 </div>
-                {/* Amount exceeds available balance. Please adjust
-                 Balance too low for the requested amount.
-                 Insufficient balance. Please enter a valid amount.
-                 Your entered amount exceeds your available balance.
-                 */}
 
                 {isEnteredAmountValid.valid === false &&
                 isEnteredAmountValid.uid === transaction.uid &&
@@ -328,7 +311,6 @@ const AddTokens = () => {
                   <></>
                 )}
 
-                {/* TOKEN CARD SECTION */}
                 {transaction.assetType ? (
                   <>
                     <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
@@ -403,7 +385,6 @@ const AddTokens = () => {
                       )}
                     </div>
 
-                    {/* balance and remove token  */}
                     <div className="flex justify-between px-2 text-sm ">
                       <p className="font-semibold">
                         {transaction.assetType === ASSET_TYPE.TOKEN ? (
@@ -414,7 +395,7 @@ const AddTokens = () => {
                           <>{transaction.nft?.collectionName}</>
                         )}
                       </p>
-                      {/* Make a function to create the data of tokens added from the transferData  */}
+
                       <button
                         onClick={() => {
                           openRemoveTokenModal(transaction.uid);
@@ -439,7 +420,7 @@ const AddTokens = () => {
                     </div>
                   </>
                 )}
-                {/* MODAL FOR SELECTING THE TOKENS  */}
+
                 <AssetSelectionDrawer
                   isOpen={
                     isTokenModalOpen && uidForAddingAsset === transaction.uid
@@ -450,7 +431,7 @@ const AddTokens = () => {
               </div>
             </div>
           ))}
-          {/* Add more addresses  */}
+
           <div className="flex justify-center item-center mt-10 pb-28  ">
             <button
               onClick={() => {
@@ -466,7 +447,6 @@ const AddTokens = () => {
           </div>
         </div>
 
-        {/* ######################## PROCEED SECTION ######################## */}
         <button
           disabled={!validateTransferDetails(transferData)}
           onClick={handelProceedButton}
@@ -480,7 +460,6 @@ const AddTokens = () => {
           <h1 className="text-xl font-semibold tracking-wider">Review</h1>
         </button>
 
-        {/* Modal to remove Address  */}
         <RemoveModal
           onCancel={closeRemoveAddressModal}
           onRemove={handleRemoveAddress}
@@ -488,7 +467,6 @@ const AddTokens = () => {
           message="Do you want to delete the address for the transaction"
           actionBtnName="Delete"
         />
-        {/* Modal to remove token  */}
         <RemoveModal
           onCancel={closeRemoveTokenModal}
           onRemove={handelRemoveToken}

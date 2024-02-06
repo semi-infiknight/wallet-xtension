@@ -67,8 +67,7 @@ const ImportNfts = ({
         setShowError(true);
       }
     } catch (error: any) {
-      // Do error handling
-      log("error in ImportNfts.tsx:importSingleNft()", error, "error");
+      log("Error in ImportNfts", error, "error");
     }
   };
 
@@ -81,7 +80,6 @@ const ImportNfts = ({
             className="bg-gray-800 w-96 p-2 rounded-lg shadow-lg relative"
             onSubmit={importSingleNft}
           >
-            {/* Header */}
             <div className="flex justify-between mb-5 px-4 pt-3">
               <div className="text-base font-bold m-auto">Import NFT</div>
               <button

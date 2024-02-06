@@ -1,49 +1,33 @@
 import { useEffect, useState } from "react";
 
-import { fixPrecisionToDigits, getTokenBalance } from "../utils/helper";
+import {
+  checkIsNativeToken,
+  fixPrecisionToDigits,
+  getCoinBalance,
+  getTokenBalance,
+} from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-
-type tokenCardParams = {
-  tokenIcon?: string;
-  tokenName?: string;
-  tokenSymbol?: string;
-  tokenAddress?: string;
-  tokenDecimal?: number;
-
-  userAddress: string;
-
-  clickedTokenData: (data?: any) => any;
-  isSelected?: boolean;
-  index?: number;
-};
+import { TokenCardTransactionType } from "../constants/Types";
 
 const TokenCardTransaction = ({
   tokenIcon,
   tokenName,
   tokenSymbol,
   tokenAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  tokenDecimal,
   userAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  isSelected,
   clickedTokenData,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  index,
-}: tokenCardParams) => {
+}: TokenCardTransactionType) => {
   const [balance, setBalance] = useState<any>(0);
   const { provider } = useConfig();
 
   useEffect(() => {
-    async function getBalance() {
+    function getBalance() {
       if (provider && tokenAddress) {
-        const tokenBalance = await getTokenBalance(
-          tokenAddress,
-          provider,
-          userAddress,
-        );
-
-        setBalance(tokenBalance);
+        if (checkIsNativeToken(tokenAddress)) {
+          getCoinBalance(userAddress, provider, setBalance);
+        } else {
+          getTokenBalance(tokenAddress, provider, userAddress, setBalance);
+        }
       }
     }
 

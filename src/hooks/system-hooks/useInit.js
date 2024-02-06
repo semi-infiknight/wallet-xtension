@@ -19,7 +19,7 @@ export default function useInit() {
   const [EOABalance, setEOABalance] = useState(null);
   const [SCWBalance, setSCWBalance] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [isInitialized, setisInitialized] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
 
   const auth = useAuth();
@@ -39,7 +39,6 @@ export default function useInit() {
     const devices = getItemFromStorage("devices");
     const filter = devices.filter((d) => d.name === _deviceName)?.[0];
 
-    // const device = getItemFromStorage(generateSHA256Hash('device'));
     if (filter?.id) {
       setDeviceId(filter.id);
     }
@@ -77,10 +76,8 @@ export default function useInit() {
 
   useEffect(() => {
     if (provider) {
-      setisInitialized(true);
+      setIsInitialized(true);
       getSmartWalletHandler();
-    } else {
-      // setIsL
     }
   }, [provider]);
 

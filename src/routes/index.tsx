@@ -21,7 +21,7 @@ function AppRoutes() {
   const difference = Date.now() - storedTime;
 
   useEffect(() => {
-    // Logout user after 24 hours of un-interactivity
+    // Logout user after 24 hours of inactivity
     if (storedTime && difference > 24 * 60 * 60 * 1000) {
       setSigner(null);
       logout();

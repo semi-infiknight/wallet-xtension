@@ -1,11 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
 
+import { useConfig } from "../../context/ConfigProvider";
+import { validateBiometric } from "../../hooks/functional-hooks";
+
 import { transferState } from "../../state/TransferState";
+
+import RemoveModal from "../../components/Modal";
+import TransactionDrawer from "../../components/TransactionDrawer";
+import GasManagement from "../../components/GasManagement";
+
+import { ASSET_TYPE } from "../../constants/Enums";
+import {
+  DeviceDefault,
+  SelectedTokenForGasDefault,
+} from "../../constants/TypesDefaults";
+import {
+  TransferStateType,
+  SelectedTokenForGasType,
+  RawTransactionObjectType,
+  DeviceType,
+} from "../../constants/Types";
+
+import MixPanel from "../../utils/MixPanel";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -15,25 +36,15 @@ import {
   log,
   constructFinalUserOpForGasless,
   checkIsNativeToken,
+  getActiveDevice,
+  initialSelectedTokenForGas,
 } from "../../utils/helper";
-import RemoveModal from "../../components/Modal";
+
 import fingerPrint from "../../assets/biometric-identification.svg";
-
-import WatchAds2 from "../../assets/play-svgrepo-com.svg";
-
-import { useConfig } from "../../context/ConfigProvider";
-import TransactionDrawer from "../../components/TransactionDrawer";
-import { validateBiometric } from "../../hooks/functional-hooks";
-import { ASSET_TYPE } from "../../constants/Enums";
-import { SelectedTokenForGasDefault } from "../../constants/TypesDefaults";
-import {
-  TransferStateType,
-  SelectedTokenForGasType,
-  RawTransactionObjectType,
-} from "../../constants/Types";
-import GasManagement from "../../components/GasManagement";
+import WatchAds2 from "../../assets/play-video.svg";
 
 const ApproveTransaction = () => {
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
@@ -47,19 +58,29 @@ const ApproveTransaction = () => {
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
 
+  const item = getItemFromStorage("smartAccount");
+  const [SCW] = useState(item || null);
+
   const biometricAuth = validateBiometric();
 
   const devices = getItemFromStorage("devices");
-  const dName = devices[0];
-  // const dName = getItemFromStorage(generateSHA256Hash("device"));
-
-  const [selectedTokenForGas, setSelectedTokenForGas] =
-    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault);
 
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress } = useConfig();
+  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
 
-  // Cancel the whole transaction
+  const [selectedTokenForGas, setSelectedTokenForGas] =
+    useState<SelectedTokenForGasType>(
+      chainId
+        ? initialSelectedTokenForGas(chainId)
+        : SelectedTokenForGasDefault,
+    );
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
+
   const clearAllTransactions = () => {
     setTransferDataList([]);
     setIsCancelAllTransactionModalOpen(false);
@@ -78,10 +99,15 @@ const ApproveTransaction = () => {
     transferData: TransferStateType[],
     _isGasless: boolean,
   ) {
-    log("Is transaction gasless", _isGasless);
-    log("Is ad completed", isAdCompleted);
-
-    const isValid = await biometricAuth(dName.id);
+    MixPanel.track(
+      `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+        transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+      }:Transaction started`,
+      {
+        transactionDetails: transferDataList,
+      },
+    );
+    const isValid = await biometricAuth(activeDevice.id);
 
     if (!isValid) {
       setAuthError("Authentication Failed");
@@ -154,6 +180,15 @@ const ApproveTransaction = () => {
       setTransactionHash(transactionDetails.receipt.transactionHash);
       setIsTransactionModalOpen(true);
     } catch (e) {
+      MixPanel.track(
+        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+          transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+        }`,
+        {
+          transactionDetails: transferDataList,
+          error: e,
+        },
+      );
       log("Error while sending batch txn : ", e, "error");
     }
   }
@@ -167,7 +202,7 @@ const ApproveTransaction = () => {
           isTransactionModalOpen ? "opacity-60" : ""
         } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden  `}
       >
-        <header className="mb-4 flex justify-between  ">
+        <header className="mb-4 flex justify-between ">
           <div className="flex flex-row items-center">
             <button
               disabled={transactionInProcess}
@@ -182,7 +217,7 @@ const ApproveTransaction = () => {
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
               title="Cancel all transaction"
-              className={`border px-2 py-1 rounded-lg bg-gray-800 text-white ${
+              className={`border px-3 py-2 rounded-lg bg-gray-800 text-[14px] text-white ${
                 !isTransactionModalOpen ? "hover:bg-red-500" : ""
               }  `}
             >
@@ -190,7 +225,6 @@ const ApproveTransaction = () => {
             </button>
           </div>
         </header>
-        {/* OverView */}
         <div className=" max-w-[325px] mx-auto">
           <div className="relative  mt-5">
             <hr className="border rounded-lg border-white opacity-70 " />
@@ -199,8 +233,11 @@ const ApproveTransaction = () => {
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transaction) => (
-              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
+            {transferDataList.map((transaction, index) => (
+              <div
+                className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base"
+                key={index}
+              >
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
@@ -208,9 +245,16 @@ const ApproveTransaction = () => {
                       src={generateAddressIcon(transaction.address)}
                       alt="generate it from the token"
                     />
-                    <p className="font-medium">
-                      {getShortDisplayString(transaction.address)}
-                    </p>
+                    {transaction.name === "" ? (
+                      <p className="font-medium">
+                        {getShortDisplayString(transaction.address)}
+                      </p>
+                    ) : (
+                      <div className="flex  gap-3 font-medium">
+                        <p>{transaction.name} </p>
+                        <p>({getShortDisplayString(transaction.address)})</p>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
@@ -261,10 +305,12 @@ const ApproveTransaction = () => {
             ))}
           </div>
         </div>
-        {/* Gas and  Approve   */}
 
-        <div className="absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto h-full">
-          {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
+        <div
+          className={`absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto  z-[0] ${
+            (openAdModal || isCancelAllTransactionModalOpen) && "h-full"
+          }`}
+        >
           <GasManagement
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
@@ -280,14 +326,13 @@ const ApproveTransaction = () => {
             }}
             isAdModalOpen={openAdModal}
           />
-          {/* Approve button  */}
-          <div className=" z-10 flex  w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
+          <div className=" z-10 flex mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             {isGasless === true && isAdCompleted === false ? (
               <>
                 <button
                   disabled={transactionInProcess}
                   onClick={() => {
-                    log("Open Ads modal");
+                    MixPanel.track("Gasless:Watch Ads");
                     setOpenAdModal(true);
                   }}
                   className="w-full h-full"
@@ -311,7 +356,6 @@ const ApproveTransaction = () => {
                 <button
                   disabled={transactionInProcess}
                   onClick={() => {
-                    // put a checker for the value of is gasless and the proceed on it
                     if (isAdCompleted === true) {
                       sendBatchTransaction(transferDataList, true);
                     } else {
@@ -333,11 +377,11 @@ const ApproveTransaction = () => {
                   ) : (
                     <div className="flex gap-3 w-full h-full justify-center items-center">
                       <p>
-                        <div className="flex gap-3 w-full justify-center  items-center">
+                        <div className="flex text-[18px] text gap-3 w-full justify-center  items-center">
                           {authError || "Approve Transaction "}
 
                           <img
-                            className="h-8"
+                            className="h-7"
                             src={fingerPrint}
                             alt="fingerPrint"
                           />

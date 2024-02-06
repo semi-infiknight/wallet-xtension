@@ -1,23 +1,10 @@
 import { useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";
 import { getTokenBalance } from "../utils/helper";
-import { SelectedTokenForGasType } from "../constants/Types";
+import { SelectedTokenForGasType, GasTokenCardType } from "../constants/Types";
 import gas from "../assets/gas.svg";
 import { useConfig } from "../context/ConfigProvider";
 import { NATIVE_ADDRESS } from "../constants/Enums";
-
-type gasTokenParams = {
-  tokenUID: string; // it is for looping and other tasks
-  tokenLogo: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenBalance: number;
-  tokenGas: number;
-  tokenGasValue: number;
-  updateGasToken: (_tokenData: SelectedTokenForGasType) => void;
-  selectedTokenForGas: SelectedTokenForGasType;
-};
 
 const GasTokenCard = ({
   tokenAddress,
@@ -29,7 +16,7 @@ const GasTokenCard = ({
   tokenBalance,
   updateGasToken,
   selectedTokenForGas,
-}: gasTokenParams) => {
+}: GasTokenCardType) => {
   const tokenData: SelectedTokenForGasType = {
     icon: tokenLogo,
     tokenName,
@@ -109,11 +96,13 @@ const GasTokenCard = ({
             </p>
           </div>
           <div className="flex flex-col items-end">
-            <p className="text-[14px]">{` $${tokenGasValue.toFixed(5)}`}</p>
+            <p className="text-[14px]">{` $${Number(tokenGasValue).toFixed(
+              5,
+            )}`}</p>
             <p className="flex item-center text-xs gap-1 ">
               <img className="h-4 opacity-70" src={gas} alt="gasCanImage" />
               {tokenGas > 0 ? (
-                <>{tokenGas.toFixed(10)}</>
+                <>{Number(tokenGas).toFixed(10)}</>
               ) : (
                 <>
                   <BeatLoader size={5} loading={true} color="#ffffff" />

@@ -15,6 +15,7 @@ import {
   NATIVE_MATIC_ADDRESS,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
+import { SelectedTokenForGasType } from "../constants/Types";
 
 export const getItemFromStorage: any = (
   key: string,
@@ -99,7 +100,7 @@ export const constructTransactionData: any = (transactions: any) => {
 
       txn = {
         from,
-        to, // contract address
+        to,
         data,
         value: value || "0",
       };
@@ -248,6 +249,7 @@ export const getTokenBalance = async (
   tokenAddress: string,
   provider: any,
   userAddress: string,
+  setBalance?: any,
 ) => {
   const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
   const decimals = await contract.decimals();
@@ -255,6 +257,9 @@ export const getTokenBalance = async (
   let balance = await contract.balanceOf(userAddress);
 
   balance = ethers.utils.formatUnits(balance, decimals);
+  if (setBalance) {
+    setBalance(balance.toString());
+  }
 
   return balance.toString();
 };
@@ -262,11 +267,15 @@ export const getTokenBalance = async (
 export const getCoinBalance = async (
   userAddress: string,
   provider: any,
-  setBalance: any,
+  setBalance?: any,
 ) => {
   const balance = await provider.getBalance(userAddress);
 
-  setBalance(ethers.utils.formatEther(balance));
+  if (setBalance) {
+    setBalance(ethers.utils.formatEther(balance));
+  }
+
+  return ethers.utils.formatEther(balance);
 };
 
 export const generateSHA256Hash = (data: string) => sha256(data);
@@ -324,22 +333,31 @@ export const checkIsNativeToken = (tokenAddress: string): boolean =>
   tokenAddress.toString().toLowerCase() === NATIVE_MATIC_ADDRESS.toLowerCase();
 
 export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
-  // Convert the number to a string
   const numString = num.toString();
 
-  // Check if the number has more than precision digit digits after the decimal point
   const decimalIndex = numString.indexOf(".");
 
   if (
     decimalIndex !== -1 &&
     numString.length - decimalIndex - 1 > precisionDigit
   ) {
-    // If yes, round the number to precision digit digits
     const roundedNum = Number(num.toFixed(precisionDigit));
 
-    // Convert the rounded number back to a string
     return roundedNum.toString();
   }
 
   return numString;
 };
+
+export const getActiveDevice = (devices: any, smartAccount: string) =>
+  devices.filter((device: any) => device.address === smartAccount)[0];
+
+export const initialSelectedTokenForGas = (
+  chainId: number,
+): SelectedTokenForGasType => ({
+  icon: getChainDetails(chainId).coinUri,
+  tokenName: getChainDetails(chainId).name,
+  tokenSymbol: getChainDetails(chainId).nativeAsset,
+  tokenAddress: NATIVE_ADDRESS,
+  tokenGasValue: 0,
+});

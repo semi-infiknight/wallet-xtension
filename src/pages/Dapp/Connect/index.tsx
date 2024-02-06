@@ -124,13 +124,13 @@ export default function DappConnect() {
         </p>
         <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
           <button
-            className="rounded-full w-[46%] p-2 px-4 border border-blue-500 text-blue-500"
+            className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
             onClick={() => rejectConnectionRequest()}
           >
             Cancel
           </button>
           <button
-            className="p-2 px-4 bg-blue-600 w-[46%] rounded-full"
+            className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
             onClick={connectWallet}
           >
             Connect

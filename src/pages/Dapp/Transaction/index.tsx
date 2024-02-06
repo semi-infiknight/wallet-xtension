@@ -15,7 +15,7 @@ import {
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import { SelectedTokenForGasType } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
-import arrowRight from "../../../assets/arrow-right.svg";
+import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 
 export default function SignatureRequest() {
