@@ -34,7 +34,6 @@ const AccountSelection = ({ isOpen, onClose }: accountSelectionModalParams) => (
             type="text"
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
-            value=""
           />
         </div>
         <Tabs />

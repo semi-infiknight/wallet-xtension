@@ -37,8 +37,8 @@ const SettingOptions = () => {
           settingOptions.length === 4 ? "mb-9" : "mb-32"
         } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24 px-4  rounded-2xl bg-gray-800`}
       >
-        {settingOptions.map((options) => (
-          <>
+        {settingOptions.map((options, index: number) => (
+          <div key={index}>
             <div
               onClick={() => {
                 if (options.title === "Log Out") {
@@ -70,7 +70,7 @@ const SettingOptions = () => {
                 <img className="h-6" src={angle} alt="forward angle button" />
               </div>
             </div>
-          </>
+          </div>
         ))}
       </div>
 

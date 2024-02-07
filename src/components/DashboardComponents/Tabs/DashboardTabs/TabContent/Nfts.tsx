@@ -209,14 +209,13 @@ const Nfts = () => {
             {nftSource.length > 0 ? (
               <>
                 {nftSource.map((collection: CollectionType, index) => (
-                  <div key={index}>
-                    <Collection
-                      name={collection.name}
-                      tokenAddress={collection.tokenAddress}
-                      nftsData={collection.nftsData}
-                      canOpenNFTDetailsPage={true}
-                    />
-                  </div>
+                  <Collection
+                    name={collection.name}
+                    tokenAddress={collection.tokenAddress}
+                    nftsData={collection.nftsData}
+                    canOpenNFTDetailsPage={true}
+                    key={index}
+                  />
                 ))}
                 <button
                   onClick={openImportNftsModal}

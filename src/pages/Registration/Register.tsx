@@ -91,38 +91,42 @@ const Register = () => {
   };
 
   async function registerDevice() {
-    if (deviceName && allDevicesData) {
-      const deviceExist = allDevicesData.find(
-        (dev: any) => dev.name === deviceName,
-      );
+    try {
+      if (deviceName && allDevicesData) {
+        const deviceExist = allDevicesData.find(
+          (dev: any) => dev.name === deviceName,
+        );
 
-      if (deviceExist) {
-        toast.error(`An Username with ${deviceName} already exists.`);
-        return;
+        if (deviceExist) {
+          toast.error(`An Username with ${deviceName} already exists.`);
+          return;
+        }
       }
-    }
 
-    const challenge = v4();
+      const challenge = v4();
 
-    const registration = deviceName
-      ? await client.register(deviceName, challenge, {
-          authenticatorType: "both",
-          userVerification: "required",
-          timeout: 60000,
-          attestation: false,
-          debug: false,
-        })
-      : null;
+      const registration = deviceName
+        ? await client.register(deviceName, challenge, {
+            authenticatorType: "both",
+            userVerification: "required",
+            timeout: 60000,
+            attestation: false,
+            debug: false,
+          })
+        : null;
 
-    if (deviceName && registration) {
-      const deviceData = {
-        hashCode: generateSHA256Hash(deviceName?.toString()),
-        name: deviceName?.toString(),
-        id: registration?.credential.id,
-      };
+      if (deviceName && registration) {
+        const deviceData = {
+          hashCode: generateSHA256Hash(deviceName?.toString()),
+          name: deviceName?.toString(),
+          id: registration?.credential.id,
+        };
 
-      setItemInStorage("isLoggedIn", true);
-      generateEOA(registration?.credential.id, deviceData);
+        setItemInStorage("isLoggedIn", true);
+        generateEOA(registration?.credential.id, deviceData);
+      }
+    } catch (error) {
+      toast.error("The operation either timed out or was not allowed.");
     }
   }
 

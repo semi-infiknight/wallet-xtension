@@ -63,9 +63,9 @@ const ChainSelectionDrawer = ({
         </div>
 
         <div className=" flex flex-col w-[95%] gap-3 h-[300px] overflow-y-scroll">
-          {Chains.map((chain) =>
+          {Chains.map((chain, index: number) =>
             !chain.isEnabled ? null : (
-              <>
+              <div key={index}>
                 <div
                   className={`flex gap-3 w-[96.5%] border 0 rounded-lg mx-auto px-2 py-2 ${
                     chain.chainId === storageChainId
@@ -88,7 +88,7 @@ const ChainSelectionDrawer = ({
                     {chain.name}
                   </h1>
                 </div>
-              </>
+              </div>
             ),
           )}
         </div>

@@ -46,14 +46,13 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               type="text"
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
-              value=""
             />
           </div>
 
           <div className=" flex flex-col w-full  h-[450px] overflow-y-scroll">
-            {Chains.map((chain) =>
+            {Chains.map((chain, index: number) =>
               !chain.isEnabled ? null : (
-                <>
+                <div key={index}>
                   <div
                     className={`flex w-full mx-auto  py-4 hover:bg-gray-900 hover:bg-opacity-50 ${
                       chain.chainId === storageChainId
@@ -76,7 +75,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
                       {chain.name}
                     </h1>
                   </div>
-                </>
+                </div>
               ),
             )}
           </div>
