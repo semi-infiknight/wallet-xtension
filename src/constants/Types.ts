@@ -176,7 +176,7 @@ export type GasManagementType = {
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   sendGaslessTransaction: (isGasless: boolean) => any;
-  isTransactionGasless: (_isGasles: boolean) => any;
+  isTransactionGasless: (_isGasless: boolean) => any;
   transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
   statusOfAd: () => any;
