@@ -50,7 +50,7 @@ const BottomNavBar = () => {
       <div className="bg-[#1f1f20] max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-50  ">
         <ul className="flex relative">
           <span
-            className={`bg-blue-500  duration-500 ${Menus[active].dis} border-4 border-[#1f1f20] h-14 w-14 absolute
+            className={`bg-icon-bg duration-500 ${Menus[active].dis} border-4 border-[#1f1f20] h-14 w-14 absolute
          -top-5 rounded-3xl -z-10 ml-1 `}
           >
             <span
@@ -81,14 +81,14 @@ const BottomNavBar = () => {
                 onClick={() => setActive(i)}
               >
                 <span
-                  className={`text-xl cursor-pointer duration-500 flex items-center justify-center ${
+                  className={` cursor-pointer duration-500 flex items-center justify-center ${
                     i === active && "-mt-3  text-white"
                   }`}
                 >
                   <img className="h-7" src={menu.icon} />
                 </span>
                 <span
-                  className={` ${
+                  className={` text-sm ${
                     active === i
                       ? "translate-y-[10px] duration-1000 opacity-100   "
                       : "opacity-0 translate-y-10"

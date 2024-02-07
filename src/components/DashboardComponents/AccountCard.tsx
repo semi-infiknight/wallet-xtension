@@ -103,8 +103,8 @@ const AccountCard = () => {
       ) : (
         <>
           <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 ">
-            <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-blue-500 tracking-wide bg-opacity-25  rounded-2xl ">
-              <p className="flex text-[13px] gap-1 font-medium   text-blue-600">
+            <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-gray-500 tracking-wide bg-opacity-25  rounded-2xl ">
+              <p className="flex text-sm gap-1   text-gray-200 ">
                 {getShortDisplayString(SCW || smartWalletAddress)}
                 <span className=" m-auto">
                   <img
@@ -122,7 +122,7 @@ const AccountCard = () => {
               </p>
             </div>
 
-            <div className="text-center   text-4xl ">
+            <div className="text-center   text-2xl">
               <>
                 {balance && Number(balance) > 0 ? (
                   <>{fixPrecisionToDigits(Number(balance), 5)} </>
@@ -142,9 +142,9 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Send"
-                className="h-9 bg-blue-500 rounded-full p-2 "
+                className="h-9 bg-icon-bg   rounded-full p-2 "
               />
-              <span className="text-[13px]  ">Send</span>
+              <span className="text-sm text-gray-200  ">Send</span>
             </div>
 
             <div
@@ -154,9 +154,9 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Receive"
-                className="h-9 bg-blue-500 rounded-full p-2 rotate-180 "
+                className="h-9 bg-icon-bg rounded-full p-2 rotate-180 "
               />
-              <span className="text-[13px] ">Receive</span>
+              <span className="text-sm text-gray-200">Receive</span>
             </div>
           </div>
         </>

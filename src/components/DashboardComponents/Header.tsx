@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "react-feather";
+// import { ChevronDown } from "react-feather";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
@@ -94,23 +94,24 @@ export default function Header() {
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
         <div className="flex items-center w-full px-1 py-2">
           <div
-            className="group fixed flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
+            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-gray-600 cursor-pointer"
             onClick={() => {
               openChainSelectionModal();
             }}
           >
             <img
-              className="h-4 m-auto rounded-full"
+              className="h-5 rounded-full "
               src={currentChainLogo}
               alt={`${currentCoinName} logo`}
             />
-            <ChevronDown size={23} className="ml-2" />
-            <span className="absolute -bottom-9 left-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-[13px] text-white group-hover:scale-100 whitespace-nowrap">
+            {/* <ChevronDown size={23} className="ml-2" /> */}
+            <span className="flex flex-col justify-center items-center absolute -bottom-9 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
               {currentChainName}
+              <span className="text-xs">(click to change)</span>
             </span>
           </div>
 
-          <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer  ">
+          <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer text-md ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
