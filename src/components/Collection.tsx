@@ -75,7 +75,7 @@ const Collection = ({
         </div>
       )}
       {showSingleNftModal && (
-        <div className="absolute z-10 top-0 left-0 min-h-full w-full p-2 bg-[#1f1f20]">
+        <div className="absolute z-10 top-0 left-0 min-h-full w-full p-2 bg-dark-blue">
           <SingleNftModal
             collectionName={singleNftModalData.collectionName}
             tokenName={singleNftModalData.name}

@@ -229,7 +229,7 @@ const AddTokens = () => {
 
   return (
     <>
-      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
+      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-dark-blue  ">
         <header className="mb-4">
           <div className="relative py-2 flex flex-row items-center text-white">
             <button

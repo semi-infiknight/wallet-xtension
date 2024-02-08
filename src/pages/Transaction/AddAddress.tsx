@@ -302,7 +302,7 @@ const AddAddresses = () => {
   }, [enteredAddresses]);
 
   return (
-    <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white text-md">
+    <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-dark-blue h-full text-white text-md">
       <header className="mb-4">
         <div className="relative flex items-center py-2">
           <button className="left-0 absolute " onClick={() => openBackModal()}>

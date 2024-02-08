@@ -17,7 +17,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
       <div
         className={`${
           isOpen ? "bottom-0" : " translate-y-full"
-        }  fixed flex justify-center items-end bottom-0 left-1/2 translate-x-[-50%]  w-full h-[110%] bg-[#1f1f20]  text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform bg-opacity-90 pb-24`}
+        }  fixed flex justify-center items-end bottom-0 left-1/2 translate-x-[-50%]  w-full h-[110%] bg-dark-blue  text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform bg-opacity-90 pb-24`}
       >
         <div className="flex flex-col gap-3 w-full justify-center text-lg ">
           <h1 className="text-xl font-semibold tracking-wide mb-2 mx-auto">

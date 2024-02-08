@@ -116,7 +116,7 @@ const TransactionHistoryModal = ({
         </div>
       </div>
       {addABlockExplorer && (
-        <div className="absolute rounded-lg top-0 left-0 h-full w-full bg-[#1f1f20] p-2 overflow-y-scroll">
+        <div className="absolute rounded-lg top-0 left-0 h-full w-full bg-dark-blue p-2 overflow-y-scroll">
           <div className="mb-2">
             <p className="semibold">Network name</p>
             <input type="text" className="p-1 rounded w-full" />

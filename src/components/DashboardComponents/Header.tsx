@@ -91,7 +91,7 @@ export default function Header() {
 
   return (
     <>
-      <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
+      <nav className="text-white fixed top-0 w-full p-2  bg-dark-blue shadow-md shadow-black">
         <div className="flex items-center w-full px-1 py-2">
           <div
             className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-gray-600 cursor-pointer"

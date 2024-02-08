@@ -20,7 +20,7 @@ const RemoveModal = ({
   >
     <div className=" absolute w-full h-full bg-gray-900 opacity-70   "></div>
 
-    <div className="bg-[#1f1f20] text-md max-w-[85%] mx-auto rounded-lg shadow-lg z-50 border-2 border-white border-opacity-80 text-white px-3 py-2">
+    <div className="bg-dark-blue text-md max-w-[85%] mx-auto rounded-lg shadow-lg z-50 border-2 border-white border-opacity-80 text-white px-3 py-2">
       <div className="text-center py-4 px-2 ">
         <p className="font-semibold">{message}</p>
         <div className=" flex gap-5 justify-center item-center mt-5 ">

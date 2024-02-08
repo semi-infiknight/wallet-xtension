@@ -120,13 +120,13 @@ const ImportNfts = ({
 
             <div className="flex gap-2 mt-6">
               <button
-                className="p-2 border border-[#3B82F6] text-[#3B82F6] font-semibold rounded flex-grow"
+                className="p-2 border border-bright-blue text-bright-blue font-semibold rounded flex-grow"
                 onClick={() => onClose()}
               >
                 Cancel
               </button>
               <button
-                className="p-2 bg-[#3B82F6] rounded font-semibold flex-grow"
+                className="p-2 bg-bright-blue rounded font-semibold flex-grow"
                 type="submit"
               >
                 Import

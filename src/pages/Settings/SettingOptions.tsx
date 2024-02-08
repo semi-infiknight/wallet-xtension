@@ -51,7 +51,7 @@ const SettingOptions = () => {
                   });
                 } else navigate(options.navigateTo);
               }}
-              className={`flex text-gray-100 py-4 hover:opacity-75`}
+              className={`flex text-gray-100 py-4 hover:opacity-75 cursor-pointer`}
             >
               <div className="w-[10%] flex justify-center items-center">
                 <img

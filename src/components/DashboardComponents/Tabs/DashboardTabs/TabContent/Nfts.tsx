@@ -219,7 +219,7 @@ const Nfts = () => {
                 ))}
                 <button
                   onClick={openImportNftsModal}
-                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-[#3a3a3b] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-grayish-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                 >
                   <img src={plus} className="h-5" alt="add" />
                   <p className="text-sm">Import NFT</p>
@@ -247,7 +247,7 @@ const Nfts = () => {
                     <div>
                       <button
                         onClick={openImportNftsModal}
-                        className="mx-auto border border-[#1f1f20] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                        className="mx-auto border border-dark-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                       >
                         <img src={plus} className="h-5" alt="add" />
                         <p className="text-sm">Import NFT</p>

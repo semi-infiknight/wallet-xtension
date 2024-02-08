@@ -199,7 +199,7 @@ const ApproveTransaction = () => {
       <div
         className={` ${
           isTransactionModalOpen ? "opacity-60" : ""
-        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden  `}
+        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-dark-blue overflow-y-hidden  `}
       >
         <header className="mb-4 flex justify-between ">
           <div className="flex flex-row items-center">
@@ -227,7 +227,7 @@ const ApproveTransaction = () => {
         <div className=" max-w-[325px] mx-auto">
           <div className="relative  mt-5">
             <hr className="border rounded-lg border-white opacity-70 " />
-            <h1 className="absolute top-[-17px] bg-[#1f1f20]  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
+            <h1 className="absolute top-[-17px] bg-dark-blue  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
               Review
             </h1>
           </div>
