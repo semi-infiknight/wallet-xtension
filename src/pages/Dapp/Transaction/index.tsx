@@ -257,11 +257,11 @@ export default function SignatureRequest() {
         transactionInProcess={false}
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
-        isTransactionGasless={() => setIsGasless(false)}
+        isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
         sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
-        statusOfAd={() => setIsGasless(false)}
+        statusOfAd={() => setIsGasless(true)}
         isAdModalOpen={false}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">

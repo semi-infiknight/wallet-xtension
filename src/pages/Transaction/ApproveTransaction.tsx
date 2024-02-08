@@ -321,9 +321,7 @@ const ApproveTransaction = () => {
             }}
             transferDataList={transferDataList}
             isDappTransaction={false}
-            statusOfAd={() => {
-              setIsAdCompleted(true);
-            }}
+            statusOfAd={() => setIsAdCompleted(true)}
             isAdModalOpen={openAdModal}
           />
           <div className=" z-10 flex mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
