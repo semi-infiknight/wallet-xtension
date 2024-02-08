@@ -32,7 +32,7 @@ const TransactionHistoryModal = ({
 
   return (
     <div
-      className="absolute top-1/2 p-3 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 z-10 rounded-xl"
+      className="text-sm absolute top-1/2 p-3 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 z-10 rounded-xl"
       ref={modalRef}
     >
       <img
@@ -41,7 +41,9 @@ const TransactionHistoryModal = ({
         className="h-6 w-6 float-right"
         alt="close"
       />
-      <p className="mb-6 font-semibold capitalize">{txnDetails.label}</p>
+      <p className="mb-6 font-semibold capitalize text-md">
+        {txnDetails.label}
+      </p>
 
       <div className="flex justify-between mb-2">
         <p className="font-semibold">Status</p>
@@ -64,9 +66,9 @@ const TransactionHistoryModal = ({
       </div>
       <div className="flex justify-between gap-2 mb-2">
         {txnDetails.status === "1" ? (
-          <p className="text-green-500 text-[15px]">Confirmed</p>
+          <p className="text-green-500 text-sm">Confirmed</p>
         ) : (
-          <p className="text-red-500 text-[15px]">Rejected</p>
+          <p className="text-red-500 text-sm">Rejected</p>
         )}
         <p
           className="text-blue-600 cursor-pointer"

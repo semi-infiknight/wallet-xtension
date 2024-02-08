@@ -84,7 +84,7 @@ const ChainSelectionDrawer = ({
                       alt={`${chain.name} logo`}
                     />
                   </div>
-                  <h1 className="my-auto font-semibold text-base  ">
+                  <h1 className="my-auto font-semibold text-md  ">
                     {chain.name}
                   </h1>
                 </div>

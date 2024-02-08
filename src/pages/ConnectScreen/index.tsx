@@ -5,14 +5,14 @@ const index = () => (
   <div className="p-2 mx-auto w-[357px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
     <div className="flex items-center">
       <img src={angle} alt="back" className="rotate-180 h-4" />
-      <p className="text-[14px] font-semibold">Back</p>
+      <p className="text-sm font-semibold">Back</p>
     </div>
-    <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
+    <p className="p-2 w-[90%] mx-auto mt-4 text-sm text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
       https://cryptocafe-sandeep.netlify.app
     </p>
     <p className="text-center text-xl font-bold mt-4">Connect to</p>
     <p className="text-center text-xl font-bold">(0xd9829...82a44)</p>
-    <p className="text-center text-[17px] font-semibold mt-6">
+    <p className="text-center text-md font-semibold mt-6">
       Allow this site to:
     </p>
     <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
@@ -27,7 +27,7 @@ const index = () => (
       </p>
     </div>
     <div className=" absolute left-0 bottom-0 w-full  ">
-      <p className=" mb-2 text-center text-[14px] text-slate-300">
+      <p className=" mb-2 text-center text-sm text-slate-300">
         Only connect with sites you trust. Learn more
       </p>
       <div className="py-4 border-t border-gray-500  flex justify-around gap-2">

@@ -105,22 +105,22 @@ export default function Header() {
               alt={`${currentCoinName} logo`}
             />
             {/* <ChevronDown size={23} className="ml-2" /> */}
-            <span className="flex flex-col justify-center items-center absolute -bottom-9 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
+            <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
               {currentChainName}
               <span className="text-xs">(click to change)</span>
             </span>
           </div>
 
-          <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer text-md ">
+          <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
             <img
-              className=" w-6 rounded-full object-cover  border-2"
+              className=" w-5 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
             <a href={explorerUrl} target="_blank">
               <img
-                className="h-5 cursor-pointer"
+                className="ml-1 h-5 cursor-pointer"
                 src={visitExplorer}
                 alt="View on explorer"
               />

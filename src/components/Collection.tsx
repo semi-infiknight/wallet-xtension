@@ -31,7 +31,7 @@ const Collection = ({
   return (
     <div className="py-1">
       <div className="flex justify-between mb-2" onClick={toggleDropbox}>
-        <p className="text-base">
+        <p className="text-md">
           {name} ({nftsData && nftsData.length})
         </p>
         <img

@@ -146,9 +146,7 @@ const CustomToken = () => {
   return (
     <>
       <div className=" my-10  ">
-        <p className="font-semibold text-[14px] text-center">
-          Enter Token Address
-        </p>
+        <p className="text-sm ml-5">Enter Token Address</p>
 
         <div className="flex items-center w-[90%] mx-auto border border-gray-300 rounded-lg mt-2 mb-3 p-2">
           <button className="min-w-fit  pr-1 opacity-60">
@@ -158,7 +156,7 @@ const CustomToken = () => {
             onChange={handelContractAddressInput}
             type="text"
             placeholder="Search..."
-            className="w-full focus:outline-none pl-1 bg-transparent"
+            className="w-full focus:outline-none pl-1 bg-transparent text-sm"
             value={tokenAddress}
           />
         </div>
@@ -174,7 +172,7 @@ const CustomToken = () => {
           />
         ) : (
           <>
-            <div className="font-medium text-center max-w-[80%] text-[14px]">
+            <div className="font-medium text-center max-w-[80%] text-sm">
               Search using token address and then click on add token to add it
               to the token list
             </div>
@@ -188,12 +186,10 @@ const CustomToken = () => {
         className={` fixed left-1/2 translate-x-[-50%] bottom-20  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[300px] max-w-[315px] bg-gray-950 hover:bg-black ${
           isValidAddress === true && isValidTokenContract === true
             ? "border-white text-white "
-            : " text-opacity-50 bg-gray-950 border-gray-500"
+            : " text-opacity-50 bg-neutral-950 border-gray-500"
         }`}
       >
-        <h1 className="text-xl font-semibold tracking-wider">
-          {getButtonText()}
-        </h1>
+        <h1 className="text-md tracking-wider">{getButtonText()}</h1>
       </button>
     </>
   );

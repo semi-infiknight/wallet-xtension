@@ -74,16 +74,16 @@ const ImportNfts = ({
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 flex items-start justify-center z-50 p-4">
-          <div className="fixed inset-0 bg-black opacity-50"></div>
+        <div className="fixed inset-0 flex items-start justify-center z-50 p-4 text-md">
+          <div className="fixed inset-0 bg-neutral-900 opacity-50"></div>
           <form
-            className="bg-gray-800 w-96 p-2 rounded-lg shadow-lg relative"
+            className="bg-neutral-800 w-96 p-2 rounded-lg shadow-lg relative"
             onSubmit={importSingleNft}
           >
             <div className="flex justify-between mb-5 px-4 pt-3">
-              <div className="text-base font-bold m-auto">Import NFT</div>
+              <div className="font-bold m-auto">Import NFT</div>
               <button
-                className="hover:opacity-70 text-xl"
+                className="hover:opacity-70 text-lg"
                 onClick={() => handleClose()}
               >
                 <X style={{ color: "#FFFFFF", fill: "#FFFFFF" }} />

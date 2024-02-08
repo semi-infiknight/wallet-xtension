@@ -43,7 +43,7 @@ const TokenCardTransaction = ({
     >
       <div
         className={
-          "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
+          "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4"
         }
       >
         <div>

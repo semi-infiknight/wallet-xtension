@@ -61,7 +61,7 @@ const SettingOptions = () => {
                 />
               </div>
               <div className="w-[80%] px-2 my-auto">
-                <h1 className="font-semibold text-base "> {options.title}</h1>
+                <h1 className="font-semibold text-md "> {options.title}</h1>
                 <p className="text-xs pr-1 text-gray-300 ">
                   {options.description}
                 </p>
@@ -88,7 +88,7 @@ const SettingOptions = () => {
           </a>
         </div>
 
-        <span className="text-gray-400 text-xs ">Version 1.1.0</span>
+        <span className="text-gray-400 text-xs text-center">Version 1.1.0</span>
       </div>
 
       <Modal

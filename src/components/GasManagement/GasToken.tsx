@@ -13,11 +13,11 @@ const GasToken = ({
       isGasless === true
         ? "transition-opacity ease-out duration-[1000ms] opacity-0"
         : "transition-opacity ease-in duration-[1000ms] opacity-100"
-    }  flex w-[85%] items-center  justify-between text-white  text-base py-2 `}
+    }  flex w-[85%] items-center  justify-between text-white  text-md py-2 `}
   >
-    <h1 className="font-sans font-semibold text-lg">Gas</h1>
+    <h1 className="font-sans font-semibold text-md">Gas</h1>
     <button
-      className="flex  item-center gap-1"
+      className="flex  items-center gap-1"
       disabled={transactionInProcess}
       onClick={() => openGasSelectionDrawer()}
     >
