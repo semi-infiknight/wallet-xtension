@@ -4,6 +4,8 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
+import localforage from "localforage";
+import supportedChains from "../../constants/chains";
 
 import { transferState } from "../../state/TransferState";
 import {
@@ -35,6 +37,8 @@ import {
   SelectedTokenForGasType,
   RawTransactionObjectType,
   DeviceType,
+  TransactionData,
+  AllPreviousTransactions,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
@@ -72,6 +76,35 @@ const ApproveTransaction = () => {
 
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
+
+  const formatDateFromTimestamp = (timestamp: number) => {
+    const date = new Date(timestamp * 1000); // Convert Unix timestamp to milliseconds
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are zero-indexed
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  const setDataInLocal = async (transactionData: TransactionData) => {
+    const previousTransactions: AllPreviousTransactions =
+      (await localforage.getItem("previousTransactions")) || {};
+
+    previousTransactions[smartAccountAddress] =
+      previousTransactions[smartAccountAddress] || {};
+    previousTransactions[smartAccountAddress][chainId] =
+      previousTransactions[smartAccountAddress][chainId] || {};
+
+    previousTransactions[smartAccountAddress][chainId][transactionData.date] =
+      previousTransactions[smartAccountAddress][chainId][
+        transactionData.date
+      ] || [];
+
+    previousTransactions[smartAccountAddress][chainId][
+      transactionData.date
+    ].unshift(transactionData);
+    await localforage.setItem("previousTransactions", previousTransactions);
+  };
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -149,7 +182,6 @@ const ApproveTransaction = () => {
     });
 
     const txns = constructTransactionData(rawTransaction);
-
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
@@ -169,6 +201,31 @@ const ApproveTransaction = () => {
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
       const transactionDetails = await userOpResponse.wait();
+      const currentTimestamp: number = Math.floor(Date.now() / 1000);
+
+      const explorerUrl: string = (
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl || ""
+      ).concat("/tx/");
+
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0; i < rawTransaction.length; i++) {
+        const transactionData: TransactionData = {
+          date: formatDateFromTimestamp(currentTimestamp),
+          transaction_id: transactionDetails.receipt.transactionHash,
+          from_address: transactionDetails.sender,
+          to_address: rawTransaction[i].to,
+          nonce: transactionDetails.nonce,
+          amount: rawTransaction[i].value,
+          gas_used: transactionDetails.actualGasUsed,
+          label: "Send",
+          status: transactionDetails.success ? "1" : "0",
+          explorer: explorerUrl,
+        };
+
+        // eslint-disable-next-line no-await-in-loop
+        await setDataInLocal(transactionData);
+      }
 
       setTransactionHash(transactionDetails.receipt.transactionHash);
       setIsTransactionModalOpen(true);

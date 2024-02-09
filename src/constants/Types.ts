@@ -99,8 +99,9 @@ export type TransactionData = {
   to_address: string;
   nonce: string;
   amount: string;
-  gas_limit: string;
-  gas_price: string;
+  gas_limit?: string;
+  gas_price?: string;
+  gas_used?: string;
   label: string;
   status: string;
   explorer: string;
