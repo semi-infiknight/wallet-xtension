@@ -78,13 +78,22 @@ const ApproveTransaction = () => {
   }, [SCW, smartAccountAddress]);
 
   const formatDateFromTimestamp = (timestamp: number) => {
-    const date = new Date(timestamp * 1000); // Convert Unix timestamp to milliseconds
+    const date = new Date(timestamp * 1000);
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are zero-indexed
+    const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${year}-${month}-${day}`;
   };
+
+  function formatUnixTimestamp(unixTimestamp: number): string {
+    const date = new Date(unixTimestamp * 1000);
+    const hours: string = String(date.getUTCHours()).padStart(2, "0");
+    const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
 
   const setDataInLocal = async (transactionData: TransactionData) => {
     const previousTransactions: AllPreviousTransactions =
@@ -212,6 +221,7 @@ const ApproveTransaction = () => {
       for (let i = 0; i < rawTransaction.length; i++) {
         const transactionData: TransactionData = {
           date: formatDateFromTimestamp(currentTimestamp),
+          time: formatUnixTimestamp(currentTimestamp),
           transaction_id: transactionDetails.receipt.transactionHash,
           from_address: transactionDetails.sender,
           to_address: rawTransaction[i].to,
