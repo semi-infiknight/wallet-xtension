@@ -126,7 +126,9 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
           ))}
         </>
       ) : (
-        <p className="text-center text-sm mb-4">No NFT data available.</p>
+        <div className="flex justify-center items-center h-full w-full ">
+          <p className=" text-sm mb-4  ">No NFT data available.</p>
+        </div>
       )}
     </div>
   );

@@ -46,7 +46,7 @@ const TransactionDrawer = ({
     <div
       className={`${
         isOpen ? "bottom-0" : " translate-y-full"
-      }  fixed flex flex-col gap-3 justify-start items-center bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[300px] bg-slate-800 border border-gray-300 text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform z-50 `}
+      }  fixed flex flex-col gap-3 justify-start items-center bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[300px] bg-secondary-bg border border-gray-300 text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform z-50 `}
     >
       <div className="flex flex-col gap-3 justify-center items-center transition ease-in duration-[3000s] delay-700">
         <img

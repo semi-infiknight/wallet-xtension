@@ -22,6 +22,7 @@ import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
 
 import WatchAds2 from "../../assets/play-svgrepo-com.svg";
+import { Button } from "../../../src/components/ui/button";
 
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
@@ -199,7 +200,7 @@ const ApproveTransaction = () => {
       <div
         className={` ${
           isTransactionModalOpen ? "opacity-60" : ""
-        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-dark-blue overflow-y-hidden  `}
+        } h-full w-full relative  mx-auto mt-2 bg-primary-bg overflow-y-hidden  `}
       >
         <header className="mb-4 flex justify-between ">
           <div className="flex flex-row items-center">
@@ -209,35 +210,35 @@ const ApproveTransaction = () => {
             >
               <ArrowLeft color="white" className="h-11 w-6 mx-3" />
             </button>
-            <h1 className="text-xl font-semibold text-white">Edit</h1>
+            <h1 className="text-lg font-semibold text-white">Edit</h1>
           </div>
           <div className="flex justify-center item-center text-md font-semibold mr-2">
-            <button
+            <Button
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
               title="Cancel all transaction"
-              className={`border px-3 py-2 rounded-lg bg-gray-800 text-md text-white ${
+              className={`border px-2  rounded-lg bg-card-bg text-sm text-white ${
                 !isTransactionModalOpen ? "hover:bg-red-500" : ""
               }  `}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </header>
         <div className=" max-w-[325px] mx-auto">
           <div className="relative  mt-5">
             <hr className="border rounded-lg border-white opacity-70 " />
-            <h1 className="absolute top-[-17px] bg-dark-blue  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
+            <h1 className="absolute top-[-17px] bg-primary-bg  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
               Review
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
             {transferDataList.map((transaction, index: number) => (
               <div
-                className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-md"
+                className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border-2 rounded-xl py-2 px-2 border-black mx-auto mt-5 text-white shadow-md text-md"
                 key={index}
               >
-                <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
+                <div className=" bg-card-bg2 border border-black py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
                       className="h-7 border rounded-lg my-auto"
@@ -251,12 +252,14 @@ const ApproveTransaction = () => {
                     ) : (
                       <div className="flex  gap-3 font-medium">
                         <p>{transaction.name} </p>
-                        <p>({getShortDisplayString(transaction.address)})</p>
+                        <p className="text-sm my-auto">
+                          ({getShortDisplayString(transaction.address)})
+                        </p>
                       </div>
                     )}
                   </div>
                 </div>
-                <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
+                <div className="flex bg-card-bg2 border-black py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
                   <div className="flex justify-center items-center gap-2">
                     <img
                       className="h-8 w-8 object-scale-down "
@@ -293,7 +296,7 @@ const ApproveTransaction = () => {
                         <p className=" bg-transparent  border-black outline-none max-w-[80px] text-right">
                           {transaction.token?.amount}
                         </p>
-                        <p className="text-sm ">$0.25</p>
+                        <p className="text-sm "></p>
                       </div>
                     </>
                   ) : (

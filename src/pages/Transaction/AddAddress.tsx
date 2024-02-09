@@ -149,7 +149,7 @@ const AddAddresses = () => {
       ensHandle === ".eth" &&
       (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
     ) {
-      setErrorMessage("ENS is not supported for this network");
+      setErrorMessage("ENS is not supported for this network.");
     } else if (
       lensHandle === ".lens" &&
       (chainId !== 137 || chainId !== 80001)
@@ -302,13 +302,13 @@ const AddAddresses = () => {
   }, [enteredAddresses]);
 
   return (
-    <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-dark-blue h-full text-white text-md">
+    <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
       <header className="mb-4">
         <div className="relative flex items-center py-2">
           <button className="left-0 absolute " onClick={() => openBackModal()}>
             <ArrowLeft color="white" className="h-11 w-6 mx-3" />
           </button>
-          <h1 className="text-xl font-semibold mx-auto">Select Address</h1>
+          <h1 className="text-lg font-semibold mx-auto">Select Address</h1>
           {transferData.length > 0 && (
             <button
               className="absolute right-0"
@@ -339,7 +339,9 @@ const AddAddresses = () => {
           <div className=" absolute w-full ">
             {errorMessage !== "" ? (
               <>
-                <p className="text-red-500 text-center">{errorMessage}</p>
+                <p className="text-red-500 text-center text-md w-[80%] mx-auto">
+                  {errorMessage}
+                </p>
               </>
             ) : (
               <>

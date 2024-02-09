@@ -10,7 +10,7 @@ const Receive = () => {
   const walletAddress = getItemFromStorage("smartAccount");
 
   return (
-    <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-dark-blue h-full text-white">
+    <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white">
       <header className=" mb-4">
         <div className="relative py-2 flex flex-row items-center">
           <button

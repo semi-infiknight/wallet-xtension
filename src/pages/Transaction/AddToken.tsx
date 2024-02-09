@@ -229,7 +229,7 @@ const AddTokens = () => {
 
   return (
     <>
-      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-dark-blue  ">
+      <div className="h-full w-full relative mx-auto  bg-primary-bg  ">
         <header className="mb-4">
           <div className="relative py-2 flex flex-row items-center text-white">
             <button
@@ -238,11 +238,11 @@ const AddTokens = () => {
             >
               <ArrowLeft className="h-11 w-6 mx-3" />
             </button>
-            <h1 className="text-xl font-semibold mx-auto">Add Assets</h1>
+            <h1 className="text-lg font-semibold mx-auto">Add Assets</h1>
           </div>
         </header>
 
-        <div className="text-md flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
+        <div className="text-md flex justify-between items-start bg-card-bg2 border border-black  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div>
             <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-2 justify-center items-center">
@@ -271,8 +271,8 @@ const AddTokens = () => {
         <div className="overflow-y-scroll max-h-[450px]  mt-2">
           {transferData.map((transaction) => (
             <div key={transaction.uid}>
-              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-md">
-                <div className=" flex  justify-between   bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
+              <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-5 text-white shadow-md text-md">
+                <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
                       className="h-7 border rounded-lg my-auto"
@@ -286,7 +286,9 @@ const AddTokens = () => {
                     ) : (
                       <div className="flex  gap-3 font-medium">
                         <p>{transaction.name} </p>
-                        <p>({getShortDisplayString(transaction.address)})</p>
+                        <p className="text-sm my-auto">
+                          ({getShortDisplayString(transaction.address)})
+                        </p>
                       </div>
                     )}
                   </div>
@@ -313,7 +315,7 @@ const AddTokens = () => {
 
                 {transaction.assetType ? (
                   <>
-                    <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
+                    <div className="flex bg-card-bg2 border  border-black py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
                       <div
                         onClick={() => {
                           openAddAssetModal(transaction.uid);
@@ -375,7 +377,7 @@ const AddTokens = () => {
                                 updateAmount(transaction.uid)
                               }
                             />
-                            <p className="text-sm ">$ 00.00</p>
+                            <p className="text-sm "></p>
                           </div>
                         </>
                       ) : (
@@ -409,7 +411,7 @@ const AddTokens = () => {
                   </>
                 ) : (
                   <>
-                    <div className="self-center  bg-gray-900 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
+                    <div className="self-center  bg-card-bg2 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
                       <button
                         onClick={() => {
                           openAddAssetModal(transaction.uid);
@@ -421,15 +423,14 @@ const AddTokens = () => {
                     </div>
                   </>
                 )}
-
-                <AssetSelectionDrawer
-                  isOpen={
-                    isTokenModalOpen && uidForAddingAsset === transaction.uid
-                  }
-                  onClose={closeAddTokenModal}
-                  uid={transaction.uid}
-                />
               </div>
+              <AssetSelectionDrawer
+                isOpen={
+                  isTokenModalOpen && uidForAddingAsset === transaction.uid
+                }
+                onClose={closeAddTokenModal}
+                uid={transaction.uid}
+              />
             </div>
           ))}
 

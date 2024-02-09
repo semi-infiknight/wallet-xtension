@@ -31,7 +31,7 @@ const SingleNftModal = ({
   };
 
   return (
-    <div className="pb-20 bg-dark-blue">
+    <div className="pb-20 bg-primary-bg">
       <div className="flex justify-between mb-4">
         <p className="font-bold">{collectionName}</p>
         <img src={close} className="h-6 float-right" onClick={onClose} />
@@ -68,7 +68,7 @@ const SingleNftModal = ({
       </div>
 
       <button
-        className=" p-2 px-4 mt-8 block mx-auto bg-bright-blue rounded"
+        className=" p-2 px-4 mt-8 block mx-auto bg-secondary-bg rounded"
         onClick={() => {
           transferNFTDataAndNavigate();
         }}

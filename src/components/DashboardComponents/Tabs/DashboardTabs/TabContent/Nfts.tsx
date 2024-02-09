@@ -247,7 +247,7 @@ const Nfts = () => {
                     <div>
                       <button
                         onClick={openImportNftsModal}
-                        className="mx-auto border border-dark-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                        className="mx-auto border border-primary-bg p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                       >
                         <img src={plus} className="h-5" alt="add" />
                         <p className="text-sm">Import NFT</p>

@@ -47,10 +47,10 @@ const BottomNavBar = () => {
 
   return (
     <>
-      <div className="bg-dark-blue max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-50  ">
+      <div className="bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-50  ">
         <ul className="flex relative">
           <span
-            className={`bg-icon-bg duration-500 ${Menus[active].dis} border-4 border-dark-blue h-14 w-14 absolute
+            className={`bg-icon-bg duration-500 ${Menus[active].dis} border-4 border-primary-bg h-14 w-14 absolute
          -top-5 rounded-3xl -z-10 ml-1 `}
           >
             <span

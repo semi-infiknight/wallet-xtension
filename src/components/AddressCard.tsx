@@ -31,22 +31,22 @@ const AddressCard = ({
         className="max-w-[92%] mx-auto m-3 "
       >
         <div
-          className={`flex flex-row gap-3 items-center bg-gray-800 text-white rounded-xl shadow-md px-4 py-2 border border-gray-700 hover:border-white ${
+          className={`flex flex-row gap-3 items-center bg-card-bg text-white rounded-xl shadow-md px-4 py-3 border-2 border-black hover:border-white ${
             isSelected ? "border-2 border-solid border-white " : ""
           }`}
         >
           <img
             src={generateAddressIcon(addresses)}
             alt="Address Logo"
-            className="min-w-[20%] w-15 h-15 rounded-xl object-cover mr-4 border"
+            className=" w-12 h-12 rounded-xl object-cover mr-4 border-2 border-gray-100 "
           />
 
-          <div className="min-w-[80%]">
-            <p className="text-xl font-semibold">{name} </p>
+          <div className="w-[80%]">
+            <p className="text-md font-semibold">{name} </p>
             <p
               className={` ${
                 name === "" ? "text-md" : "text-sm"
-              }  text-gray-200 font-semibold overflow-hidden `}
+              }  text-gray-200 font-semibold w-fit`}
             >
               {getShortDisplayString(addresses)}
             </p>

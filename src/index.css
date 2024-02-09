@@ -75,6 +75,10 @@
   }
 }
 
+.root {
+  background-color: #dcfce7;
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
