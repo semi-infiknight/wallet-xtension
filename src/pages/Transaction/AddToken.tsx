@@ -229,7 +229,7 @@ const AddTokens = () => {
 
   return (
     <>
-      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
+      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-dark-blue  ">
         <header className="mb-4">
           <div className="relative py-2 flex flex-row items-center text-white">
             <button
@@ -242,27 +242,27 @@ const AddTokens = () => {
           </div>
         </header>
 
-        <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
+        <div className="text-md flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div>
-            <h1 className="text-xl text-gray-300 font-semibold">From</h1>
+            <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-2 justify-center items-center">
               <img
                 className="h-6 rounded-lg border  border-white"
                 src={generateAddressIcon(smartAccountAddress)}
                 alt="address icon "
               />
-              <p className="text-base font-semibold tracking-wide ">
+              <p className="font-semibold tracking-wide text-sm">
                 {getShortDisplayString(smartAccountAddress)}
               </p>
             </div>
           </div>
-          <div className="text-base text-gray-200 my-auto flex justify-center item-center gap-2 ">
+          <div className="text-gray-200 my-auto flex justify-center item-center gap-2 ">
             <img
               className="h-9 border rounded-full p-1 "
               src={currentChainData.logo}
               alt={currentChainData.name}
             />
-            <p className="text-[15px] font-semibold w-[85px]">
+            <p className="text-sm font-semibold w-[85px]">
               {currentChainData.name}{" "}
             </p>
           </div>
@@ -271,7 +271,7 @@ const AddTokens = () => {
         <div className="overflow-y-scroll max-h-[450px]  mt-2">
           {transferData.map((transaction) => (
             <div key={transaction.uid}>
-              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
+              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-md">
                 <div className=" flex  justify-between   bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
@@ -303,7 +303,7 @@ const AddTokens = () => {
                 isEnteredAmountValid.uid === transaction.uid &&
                 transaction.assetType === ASSET_TYPE.TOKEN ? (
                   <div>
-                    <h1 className="font-semibold text-sm text-red-500 px-2 tracking-wide  text-center">
+                    <h1 className="font-semibold text-xs text-red-500 px-2 tracking-wide  text-center">
                       Amount exceeds available balance. Please adjust.
                     </h1>
                   </div>
@@ -344,10 +344,8 @@ const AddTokens = () => {
                                 {transaction.nft?.collectionName} #
                                 {transaction.nft?.id}
                               </p>
-                              <p className="text-[11px]">
-                                <span className="font-semibold mr-1">
-                                  Token Address:
-                                </span>
+                              <p className="text-sm">
+                                <span className="mr-1">Token Address:</span>
                                 {getShortDisplayString(
                                   transaction.nft?.address,
                                 )}
@@ -385,11 +383,14 @@ const AddTokens = () => {
                       )}
                     </div>
 
-                    <div className="flex justify-between px-2 text-sm ">
-                      <p className="font-semibold">
+                    <div className="flex justify-between px-2 text-sm">
+                      <p className="font-semibold text-sm">
                         {transaction.assetType === ASSET_TYPE.TOKEN ? (
                           <>
-                            Balance <span>{transaction.token?.balance}</span>
+                            Balance{" "}
+                            <span className="text-sm">
+                              {transaction.token?.balance}
+                            </span>
                           </>
                         ) : (
                           <>{transaction.nft?.collectionName}</>
@@ -400,7 +401,7 @@ const AddTokens = () => {
                         onClick={() => {
                           openRemoveTokenModal(transaction.uid);
                         }}
-                        className="text-red-500 font-semibold"
+                        className="text-red-500 font-semibold text-sm"
                       >
                         Delete
                       </button>
@@ -457,7 +458,7 @@ const AddTokens = () => {
           } bg-gray-950  hover:bg-black  left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
         `}
         >
-          <h1 className="text-xl font-semibold tracking-wider">Review</h1>
+          <h1 className="text-lg font-semibold tracking-wider">Review</h1>
         </button>
 
         <RemoveModal

@@ -4,6 +4,7 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
+import { toast } from "react-hot-toast";
 
 import { transferState } from "../../state/TransferState";
 import {
@@ -91,97 +92,103 @@ const ApproveTransaction = () => {
     transferData: TransferStateType[],
     _isGasless: boolean,
   ) {
-    MixPanel.track(
-      `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-        transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
-      }:Transaction started`,
-      {
-        transactionDetails: transferDataList,
-      },
-    );
-    const isValid = await biometricAuth(activeDevice.id);
-
-    if (!isValid) {
-      setAuthError("Authentication Failed");
-      return;
-    }
-
-    const rawTransaction: any[] = [];
-
-    setTransactionInProcess(true);
-
-    transferData.forEach((data: TransferStateType) => {
-      const obj: RawTransactionObjectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
-
-      if (data.token && data.token.amount) {
-        obj.assetType = ASSET_TYPE.TOKEN;
-
-        const isCoin = checkIsNativeToken(data.token?.address);
-
-        obj.to = isCoin ? data.address : data.token.address;
-        obj.args = isCoin
-          ? []
-          : [
-              data.address,
-              ethers.utils
-                .parseUnits(data.token.amount.toString(), data.token.decimal)
-                .toString(),
-            ];
-        obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-          : "0";
-        obj.from = smartAccountAddress;
-      } else if (data.nft && data.address && smartAccountAddress) {
-        obj.assetType = ASSET_TYPE.NFT;
-        obj.to = data.nft.address;
-        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-        obj.from = smartAccountAddress;
-      }
-
-      rawTransaction.push(obj);
-    });
-
-    const txns = constructTransactionData(rawTransaction);
-
-    const partialUserOp = await smartAccountProvider.buildUserOp(txns);
-    let finalUserOp = partialUserOp;
-
-    if (_isGasless === true) {
-      finalUserOp = await constructFinalUserOpForGasless(
-        smartAccountProvider,
-        finalUserOp,
-      );
-    } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
-      finalUserOp = await constructFinalUserOp(
-        smartAccountProvider,
-        finalUserOp,
-        selectedTokenForGas.tokenAddress,
-      );
-    }
-
     try {
-      const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
-      const transactionDetails = await userOpResponse.wait();
-
-      setTransactionHash(transactionDetails.receipt.transactionHash);
-      setIsTransactionModalOpen(true);
-    } catch (e) {
       MixPanel.track(
-        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+        `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
           transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
-        }`,
+        }:Transaction started`,
         {
           transactionDetails: transferDataList,
-          error: e,
         },
       );
-      log("Error while sending batch txn : ", e, "error");
+      const isValid = await biometricAuth(activeDevice.id);
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
+      }
+
+      const rawTransaction: any[] = [];
+
+      setTransactionInProcess(true);
+
+      transferData.forEach((data: TransferStateType) => {
+        const obj: RawTransactionObjectType = {
+          to: "",
+          args: [],
+          value: "0",
+          from: smartAccountAddress,
+          assetType: ASSET_TYPE.TOKEN,
+        };
+
+        if (data.token && data.token.amount) {
+          obj.assetType = ASSET_TYPE.TOKEN;
+
+          const isCoin = checkIsNativeToken(data.token?.address);
+
+          obj.to = isCoin ? data.address : data.token.address;
+          obj.args = isCoin
+            ? []
+            : [
+                data.address,
+                ethers.utils
+                  .parseUnits(data.token.amount.toString(), data.token.decimal)
+                  .toString(),
+              ];
+          obj.value = isCoin
+            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+            : "0";
+          obj.from = smartAccountAddress;
+        } else if (data.nft && data.address && smartAccountAddress) {
+          obj.assetType = ASSET_TYPE.NFT;
+          obj.to = data.nft.address;
+          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+          obj.from = smartAccountAddress;
+        }
+
+        rawTransaction.push(obj);
+      });
+
+      const txns = constructTransactionData(rawTransaction);
+
+      const partialUserOp = await smartAccountProvider.buildUserOp(txns);
+      let finalUserOp = partialUserOp;
+
+      if (_isGasless === true) {
+        finalUserOp = await constructFinalUserOpForGasless(
+          smartAccountProvider,
+          finalUserOp,
+        );
+      } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+        finalUserOp = await constructFinalUserOp(
+          smartAccountProvider,
+          finalUserOp,
+          selectedTokenForGas.tokenAddress,
+        );
+      }
+
+      try {
+        const userOpResponse = await smartAccountProvider.sendUserOp(
+          finalUserOp,
+        );
+        const transactionDetails = await userOpResponse.wait();
+
+        setTransactionHash(transactionDetails.receipt.transactionHash);
+        setIsTransactionModalOpen(true);
+      } catch (e) {
+        MixPanel.track(
+          `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+            transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+          }`,
+          {
+            transactionDetails: transferDataList,
+            error: e,
+          },
+        );
+        log("Error while sending batch txn : ", e, "error");
+      }
+    } catch (e) {
+      toast.error("Transaction was cancelled.");
     }
   }
 
@@ -192,7 +199,7 @@ const ApproveTransaction = () => {
       <div
         className={` ${
           isTransactionModalOpen ? "opacity-60" : ""
-        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-[#1f1f20] overflow-y-hidden  `}
+        } max-w-[350px] relative h-[600px] mx-auto mt-2 bg-dark-blue overflow-y-hidden  `}
       >
         <header className="mb-4 flex justify-between ">
           <div className="flex flex-row items-center">
@@ -204,12 +211,12 @@ const ApproveTransaction = () => {
             </button>
             <h1 className="text-xl font-semibold text-white">Edit</h1>
           </div>
-          <div className="flex justify-center item-center text-base font-semibold mr-2">
+          <div className="flex justify-center item-center text-md font-semibold mr-2">
             <button
               disabled={transactionInProcess}
               onClick={openCancelAllTransactionsModal}
               title="Cancel all transaction"
-              className={`border px-3 py-2 rounded-lg bg-gray-800 text-[14px] text-white ${
+              className={`border px-3 py-2 rounded-lg bg-gray-800 text-md text-white ${
                 !isTransactionModalOpen ? "hover:bg-red-500" : ""
               }  `}
             >
@@ -220,14 +227,14 @@ const ApproveTransaction = () => {
         <div className=" max-w-[325px] mx-auto">
           <div className="relative  mt-5">
             <hr className="border rounded-lg border-white opacity-70 " />
-            <h1 className="absolute top-[-15px] bg-[#1f1f20]  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-xl text-white">
+            <h1 className="absolute top-[-17px] bg-dark-blue  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
               Review
             </h1>
           </div>
           <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transaction, index) => (
+            {transferDataList.map((transaction, index: number) => (
               <div
-                className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base"
+                className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-md"
                 key={index}
               >
                 <div className=" bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
@@ -269,7 +276,7 @@ const ApproveTransaction = () => {
                             {transaction.nft?.collectionName} #
                             {transaction.nft?.id}
                           </p>
-                          <p className="text-[11px]">
+                          <p className="text-sm">
                             <span className="font-semibold mr-1">
                               Token Address:
                             </span>
@@ -318,71 +325,57 @@ const ApproveTransaction = () => {
             }}
             isAdModalOpen={openAdModal}
           />
-          <div className=" z-10 flex mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
+          <div className=" z-10 flex justify-center items-center mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black  text-xl text-white h-[55px] mx-auto ">
             {isGasless === true && isAdCompleted === false ? (
-              <>
-                <button
-                  disabled={transactionInProcess}
-                  onClick={() => {
-                    MixPanel.track("Gasless:Watch Ads");
-                    setOpenAdModal(true);
-                  }}
-                  className="w-full h-full"
-                >
-                  <div className="flex gap-3 w-full h-full justify-center items-center  ">
-                    <p>
-                      <div className="flex gap-1 w-full justify-center  items-center">
-                        Watch Ads
-                        <img
-                          className="h-11"
-                          src={WatchAds2}
-                          alt="fingerPrint"
-                        />
-                      </div>
-                    </p>
-                  </div>
-                </button>
-              </>
+              <button
+                disabled={transactionInProcess}
+                onClick={() => {
+                  MixPanel.track("Gasless:Watch Ads");
+                  setOpenAdModal(true);
+                }}
+                className="w-full h-full"
+              >
+                <div className="flex gap-3 w-full h-full justify-center items-center  ">
+                  <p>
+                    <div className="flex gap-1 w-full justify-center  items-center text-md">
+                      Watch Ads
+                      <img className="h-11" src={WatchAds2} alt="fingerPrint" />
+                    </div>
+                  </p>
+                </div>
+              </button>
             ) : (
-              <>
-                <button
-                  disabled={transactionInProcess}
-                  onClick={() => {
-                    if (isAdCompleted === true) {
-                      sendBatchTransaction(transferDataList, true);
-                    } else {
-                      sendBatchTransaction(transferDataList, false);
-                    }
-                  }}
-                  className="w-full h-full"
-                >
-                  {transactionInProcess === true ? (
-                    <div className="pt-2">
-                      <SyncLoader
-                        size={9}
-                        margin={7}
-                        loading={transactionInProcess}
-                        speedMultiplier={0.6}
-                        color="#4b5563"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex gap-3 w-full h-full justify-center items-center">
-                      <p>
-                        <div className="flex text-[18px] text gap-3 w-full justify-center  items-center">
-                          {authError || "Approve Transaction "}
+              <button
+                disabled={transactionInProcess}
+                onClick={() => {
+                  if (isAdCompleted === true) {
+                    sendBatchTransaction(transferDataList, true);
+                  } else {
+                    sendBatchTransaction(transferDataList, false);
+                  }
+                }}
+                className="w-full h-full "
+              >
+                {transactionInProcess === true ? (
+                  <div className="pt-2">
+                    <SyncLoader
+                      size={9}
+                      margin={7}
+                      loading={transactionInProcess}
+                      speedMultiplier={0.6}
+                      color="#4b5563"
+                    />
+                  </div>
+                ) : (
+                  // <div className="flex w-full h-full justify-center items-center">
+                  <div className="flex text-md gap-3 w-full justify-center  items-center">
+                    {authError || "Approve Transaction "}
 
-                          <img
-                            className="h-7"
-                            src={fingerPrint}
-                            alt="fingerPrint"
-                          />
-                        </div>
-                      </p>
-                    </div>
-                  )}
-                </button>
-              </>
+                    <img className="h-7" src={fingerPrint} alt="fingerPrint" />
+                  </div>
+                  // </div>
+                )}
+              </button>
             )}
           </div>
 

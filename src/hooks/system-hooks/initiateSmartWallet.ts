@@ -37,7 +37,7 @@ export default function initiateSmartWallet(
     const isLoggedIn = getItemFromStorage("isLoggedIn");
 
     if (!signer || !isLoggedIn) {
-      log("[Hooks] No signer", null, "error");
+      // log("[Hooks] No signer", null, "error");
       return;
     }
 

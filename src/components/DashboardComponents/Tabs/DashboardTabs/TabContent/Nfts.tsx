@@ -209,21 +209,20 @@ const Nfts = () => {
             {nftSource.length > 0 ? (
               <>
                 {nftSource.map((collection: CollectionType, index) => (
-                  <div key={index}>
-                    <Collection
-                      name={collection.name}
-                      tokenAddress={collection.tokenAddress}
-                      nftsData={collection.nftsData}
-                      canOpenNFTDetailsPage={true}
-                    />
-                  </div>
+                  <Collection
+                    name={collection.name}
+                    tokenAddress={collection.tokenAddress}
+                    nftsData={collection.nftsData}
+                    canOpenNFTDetailsPage={true}
+                    key={index}
+                  />
                 ))}
                 <button
                   onClick={openImportNftsModal}
-                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-[#3a3a3b] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-grayish-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                 >
                   <img src={plus} className="h-5" alt="add" />
-                  <p className="text-[17px]">Import NFT</p>
+                  <p className="text-sm">Import NFT</p>
                 </button>
               </>
             ) : (
@@ -237,21 +236,21 @@ const Nfts = () => {
                           src={galleryImage}
                           alt="no nfts found"
                         />
-                        <p className="text-2xl text-gray-200">No NFTs</p>
+                        <p className="text-xl text-gray-200">No NFTs</p>
                       </div>
-                      <p className="text-[14px] text-center text-gray-400 font-medium">
+                      <p className="text-sm text-center text-gray-400 font-medium">
                         Get started with your first NFT by visiting your
                         favorite marketplace
                       </p>
                     </div>
-                    <p className="text-[14px] text-center my-4">OR</p>
+                    <p className="text-xs text-center my-4">OR</p>
                     <div>
                       <button
                         onClick={openImportNftsModal}
-                        className="mx-auto border border-[#1f1f20] p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                        className="mx-auto border border-dark-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                       >
                         <img src={plus} className="h-5" alt="add" />
-                        <p className="text-[17px]">Import NFT</p>
+                        <p className="text-sm">Import NFT</p>
                       </button>
                     </div>
                   </div>

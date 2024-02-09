@@ -64,32 +64,30 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: TokenListType) => {
     <>
       <div className="max-h-[250px] overflow-y-scroll">
         {tokens &&
-          tokens.map((token: Token) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.logo}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token.decimal}
-                userAddress={SCW || smartAccountAddress}
-                clickedTokenData={() => null}
-              />
-            </>
+          tokens.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
         {tokenListFromIndexedDB &&
-          tokenListFromIndexedDB.map((token: Token) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.logo}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token.decimal}
-                userAddress={SCW || smartAccountAddress}
-                clickedTokenData={() => null}
-              />
-            </>
+          tokenListFromIndexedDB.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
         {isImportTokenDrawerAvaliable === true ? (
           <>

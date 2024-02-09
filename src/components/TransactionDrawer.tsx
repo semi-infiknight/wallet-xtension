@@ -55,7 +55,7 @@ const TransactionDrawer = ({
           alt="approved"
         />
 
-        <h1 className="text-xl font-semibold">
+        <h1 className="text-lg font-semibold">
           Status:
           <span className="text-green-400"> Confirmed</span>
         </h1>
@@ -64,11 +64,11 @@ const TransactionDrawer = ({
       <div className="flex flex-col gap-3 px-2 justify-center items-start ">
         <div
           onClick={() => copyToClipboard(transactionHash)}
-          className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer"
+          className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer text-sm"
         >
           <p>Copy Transaction Hash</p>
         </div>
-        <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black ">
+        <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black text-sm">
           <a href={`${explorer}/tx/${transactionHash}`} target="_blank">
             View on block explorer
           </a>
@@ -78,7 +78,7 @@ const TransactionDrawer = ({
         onClick={() => {
           navigate("/dashboard");
         }}
-        className="bg-gray-950 px-2 py-1 rounded-lg border-2 border-gray-300  font-semibold text-xl min-w-[325px] max-w-[350px] absolute bottom-2 "
+        className="bg-gray-950 px-2 py-1 rounded-lg border-2 border-gray-300  font-semibold text-lg min-w-[325px] max-w-[350px] absolute bottom-2 "
       >
         Go To Dashboard
       </button>

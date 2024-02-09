@@ -45,7 +45,7 @@ const AddressCard = ({
             <p className="text-xl font-semibold">{name} </p>
             <p
               className={` ${
-                name === "" ? "text-base" : "text-[14px]"
+                name === "" ? "text-md" : "text-sm"
               }  text-gray-200 font-semibold overflow-hidden `}
             >
               {getShortDisplayString(addresses)}

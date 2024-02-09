@@ -28,16 +28,16 @@ const index = () => (
       https://rarible.com
     </p>
     <p className="mt-4 text-center text-3xl font-bold">Signture request</p>
-    <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
+    <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-sm ">
       Only sign this message if you fully understand the content and trust the
       requesting site.
     </p>
-    <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
+    <p className="mt-4 mb-2 text-slate-400 text-md text-center ">
       You are signing:
     </p>
     <div className="p-4 border-y border-slate-400 text-slate-400">
-      <p className="mb-2 text-[17px]">Message:</p>
-      <p className="text-wrap text-[14px]">
+      <p className="mb-2 text-md">Message:</p>
+      <p className="text-wrap text-sm">
         I want to login on Rarible at 2024-01-14T03:01:36.677Z. I accept the
         Rarible Terms of Service https://statice.rarible.com/terms.pdf and I am
         at least 13 years old.

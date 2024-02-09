@@ -22,6 +22,10 @@ module.exports = {
     },
     extend: {
       colors: {
+        "icon-bg": "#4c1d95",
+        "dark-blue": "#1f1f20",
+        "bright-blue": "#3B82F6",
+        "grayish-blue": "#3a3a3b",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

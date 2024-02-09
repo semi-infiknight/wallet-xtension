@@ -85,8 +85,8 @@ const GasTokenCard = ({
         </div>
         <div className="w-[80%] flex  justify-between items-center ">
           <div>
-            <p className="text-base font-semibold">{tokenSymbol}</p>
-            <p className="text-base">
+            <p className="text-md font-semibold">{tokenSymbol}</p>
+            <p className="text-md">
               {tokenAddress === NATIVE_ADDRESS ? (
                 <>{tokenBalance}</>
               ) : (
@@ -109,9 +109,7 @@ const GasTokenCard = ({
             </p>
           </div>
           <div className="flex flex-col items-end">
-            <p className="text-[14px]">{` $${Number(tokenGasValue).toFixed(
-              5,
-            )}`}</p>
+            <p className="text-sm">{` $${Number(tokenGasValue).toFixed(5)}`}</p>
             <p className="flex item-center text-xs gap-1 ">
               <img className="h-4 opacity-70" src={gas} alt="gasCanImage" />
               {tokenGas > 0 ? (

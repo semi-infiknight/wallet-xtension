@@ -17,9 +17,9 @@ const SelectAssets = ({ uid, onClose }: params) => {
 
   return (
     <div className="flex flex-col items-center ">
-      <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-base tracking-wide ">
+      <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-md tracking-wide ">
         <div
-          className={`cursor-pointer text-[18px] truncate px-4 py-2 w-full text-center ${
+          className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
             activeTab === TAB_LIST.TOKEN
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
@@ -29,7 +29,7 @@ const SelectAssets = ({ uid, onClose }: params) => {
           Tokens
         </div>
         <div
-          className={`cursor-pointer text-[18px] px-4 py-2 w-full text-center ${
+          className={`cursor-pointer px-4 py-2 w-full text-center ${
             activeTab === TAB_LIST.NFT
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
@@ -39,7 +39,7 @@ const SelectAssets = ({ uid, onClose }: params) => {
           Nfts
         </div>
       </div>
-      <div className="mt-4 w-full">
+      <div className="w-full">
         {activeTab === TAB_LIST.TOKEN && (
           <TokenForAssetSelection onClose={onClose} uid={uid} />
         )}
