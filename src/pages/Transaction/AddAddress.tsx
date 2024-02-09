@@ -327,7 +327,7 @@ const AddAddresses = () => {
         <input
           type="text"
           placeholder="Enter address or ENS or Lens ID"
-          className="w-full focus:outline-none pl-1 bg-transparent pr-2"
+          className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
           value={enteredAddresses}
           onChange={handleInputChange}
           onFocus={handleFocus}
