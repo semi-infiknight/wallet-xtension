@@ -58,7 +58,7 @@ Once the installation is complete, you'll find the WalletX icon in your browser'
 3. Open your Chrome or Brave browser, go to the extensions tab, and toggle the developer mode on. Once that is done, click on **Load Unpacked** select the dist folder, and upload it.
 4. You will see the WalletX icon in the extensions tab.
 
-You can submit your feedback or any improvements on our [X (Twitter) Account](https://x.com/walletx_inc) or raise an issue in this GitHub repository.
+You can submit your feedback or any improvements on our [X (Twitter) Account](https://x.com/walletx_info) or raise an issue in this GitHub repository.
 
 ## 📊 Repo Activity
 

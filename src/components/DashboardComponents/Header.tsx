@@ -9,7 +9,6 @@ import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
 import Chains from "../../constants/chains";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
-import QuickSettings from "../Modals/QuickSettings";
 
 export default function Header() {
   const [defaultChainId] = useState<number>(80001);
@@ -19,21 +18,17 @@ export default function Header() {
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
-  const [isQuickSettingsModalOpen, setIsQuickSettingsModalOpen] =
-    useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
   const item = getItemFromStorage("smartAccount");
   const storageChainId = getItemFromStorage("network");
   const [SCW] = useState(item || null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
   };
@@ -42,17 +37,8 @@ export default function Header() {
     setIsChainSelectionModalOpen(false);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
-  };
-
   const closeAccountSelectionModal = () => {
     setIsAccountSelectionModalOpen(false);
-  };
-
-  const closeQuickSettingsModal = () => {
-    setIsQuickSettingsModalOpen(false);
   };
 
   const explorerUrl = `${
@@ -107,7 +93,6 @@ export default function Header() {
     <>
       <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
         <div className="flex items-center w-full px-1 py-2">
-          {/* Network selection  */}
           <div
             className="group fixed flex align-center justify-center bg-black hover:bg-gray-950 rounded-full px-2 py-1"
             onClick={() => {
@@ -125,7 +110,6 @@ export default function Header() {
             </span>
           </div>
 
-          {/* Account Type Selection  */}
           <div className="mx-auto  font-bold flex gap-1 items-center cursor-pointer  ">
             <img
               className=" w-6 rounded-full object-cover  border-2"
@@ -133,7 +117,6 @@ export default function Header() {
               alt="profile icon"
             />
             {deviceName?.[0]?.name}
-            {/* <ChevronDown size={23} /> */}
             <a href={explorerUrl} target="_blank">
               <img
                 className="h-5 cursor-pointer"
@@ -142,9 +125,6 @@ export default function Header() {
               />
             </a>
           </div>
-
-          {/* Notifications  & Quick Settings
-           */}
 
           <div className="justify-end fixed right-3 flex gap-2 items-center ">
             <img className="h-[18px]" src={worldIcon} alt="connect dapp icon" />
@@ -159,10 +139,6 @@ export default function Header() {
       <AccountSelection
         isOpen={isAccountSelectionModalOpen}
         onClose={closeAccountSelectionModal}
-      />
-      <QuickSettings
-        isOpen={isQuickSettingsModalOpen}
-        onClose={closeQuickSettingsModal}
       />
     </>
   );

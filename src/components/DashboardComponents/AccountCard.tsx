@@ -134,7 +134,6 @@ const AccountCard = () => {
             </div>
           </div>
 
-          {/* This should be created as a component  */}
           <div className="flex justify-center gap-5 items-center mx-auto w-fit mb-2">
             <div
               onClick={() => navigate("/dashboard/transaction/add-address")}
@@ -148,7 +147,6 @@ const AccountCard = () => {
               <span className="text-[13px]  ">Send</span>
             </div>
 
-            {/* This should  be removed after dapp integration is done */}
             <div
               onClick={() => navigate("/dashboard/receive")}
               className="relative flex flex-col gap-2 justify-center items-center group cursor-pointer"

@@ -39,7 +39,6 @@ export default function useInit() {
     const devices = getItemFromStorage("devices");
     const filter = devices.filter((d) => d.name === _deviceName)?.[0];
 
-    // const device = getItemFromStorage(generateSHA256Hash('device'));
     if (filter?.id) {
       setDeviceId(filter.id);
     }
@@ -79,8 +78,6 @@ export default function useInit() {
     if (provider) {
       setisInitialized(true);
       getSmartWalletHandler();
-    } else {
-      // setIsL
     }
   }, [provider]);
 

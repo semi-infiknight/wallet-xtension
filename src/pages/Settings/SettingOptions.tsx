@@ -80,7 +80,7 @@ const SettingOptions = () => {
             <img className="h-6 mr-1" src={websiteLogo} alt="twitter logo" />
           </a>
           <a
-            href="https://twitter.com/walletx_inc"
+            href="https://twitter.com/walletx_info"
             target="_blank"
             rel="noreferrer"
           >

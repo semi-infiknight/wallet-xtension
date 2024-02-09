@@ -88,12 +88,12 @@ function Login() {
           error: err,
         });
         toast.error("Something went wrong!", {
-          duration: 3000, // Duration in milliseconds
+          duration: 3000,
         });
       }
     } else {
       toast.error("Please select an option !", {
-        duration: 3000, // Duration in milliseconds
+        duration: 3000,
       });
     }
   }
@@ -104,14 +104,6 @@ function Login() {
       <h1 className="font-bold  text-center text-2xl m-auto">WalletX</h1>
       <div className="min-h-screen flex flex-col items-center justify-top gap-10">
         <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center text-lg mt-[60px]">
-          {/* <Input
-            className="min-w-[300px] placeholder:text-sm placeholder:italic placeholder:text-slate-400 max-w-xs text-center rounded-lg mb-4 outline-none"
-            type="text"
-            id="name"
-            name="name"
-            placeholder="Enter the Registered Username"
-            onChange={(e) => handleInputChange(e)}
-          /> */}
           <Select
             label="Select name"
             options={allDevices || []}

@@ -275,7 +275,6 @@ const ApproveTransaction = () => {
             </button>
           </div>
         </header>
-        {/* OverView */}
         <div className=" max-w-[325px] mx-auto">
           <div className="relative  mt-5">
             <hr className="border rounded-lg border-white opacity-70 " />
@@ -356,14 +355,12 @@ const ApproveTransaction = () => {
             ))}
           </div>
         </div>
-        {/* Gas and  Approve   */}
 
         <div
           className={`absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto  z-[0] ${
             (openAdModal || isCancelAllTransactionModalOpen) && "h-full"
           }`}
         >
-          {/* FETCH THE TOKEN DETAILS FOR GAS FROM THE SELECTED TOKEN FOR GAS  */}
           <GasManagement
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
@@ -379,7 +376,6 @@ const ApproveTransaction = () => {
             }}
             isAdModalOpen={openAdModal}
           />
-          {/* Approve button  */}
           <div className=" z-10 flex mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black items-center justify-center  text-xl text-white min-w-[325px] max-w-[350px] h-[55px]  ">
             {isGasless === true && isAdCompleted === false ? (
               <>
@@ -410,7 +406,6 @@ const ApproveTransaction = () => {
                 <button
                   disabled={transactionInProcess}
                   onClick={() => {
-                    // put a checker for the value of is gasless and the proceed on it
                     if (isAdCompleted === true) {
                       sendBatchTransaction(transferDataList, true);
                     } else {

@@ -24,7 +24,6 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
             Transact
           </h1>
 
-          {/* Swap & Bridge  */}
           <div className="flex w-full justify-between text-center gap-2">
             <div className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-300 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold ">
               <img
@@ -50,9 +49,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
             </div>
           </div>
 
-          {/* Send And Receive  */}
           <div className="flex w-full justify-between text-center gap-2 ">
-            {/* Receive  */}
             <div
               onClick={() => navigate("/dashboard/receive")}
               className="flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-50 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold "
@@ -65,7 +62,6 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
               Receive
             </div>
 
-            {/* Send  */}
             <div
               onClick={() => navigate("/dashboard/transaction/add-address")}
               className="flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-gray-50 text-black border-2 border-gray-950  rounded-xl text-xl  tracking-wide font-semibold "
