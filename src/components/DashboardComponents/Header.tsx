@@ -94,7 +94,7 @@ export default function Header() {
       <nav className="text-white fixed top-0 w-full p-2  bg-secondary-bg  shadow-md shadow-black">
         <div className="flex items-center w-full px-1 py-2">
           <div
-            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-gray-600 cursor-pointer"
+            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
             onClick={() => {
               openChainSelectionModal();
             }}
