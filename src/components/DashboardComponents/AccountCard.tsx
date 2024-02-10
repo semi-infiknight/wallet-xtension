@@ -125,9 +125,9 @@ const AccountCard = () => {
             <div className="text-center text-2xl">
               <>
                 {balance && Number(balance) > 0 ? (
-                  <>{fixPrecisionToDigits(Number(balance), 5)} </>
+                  <>{fixPrecisionToDigits(Number(balance), 4)} </>
                 ) : (
-                  <>{fixPrecisionToDigits(Number(balance), 5)} </>
+                  <>{fixPrecisionToDigits(Number(balance), 4)} </>
                 )}
                 {currentCoinName}
               </>

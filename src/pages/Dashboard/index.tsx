@@ -57,7 +57,7 @@ function Dashboard() {
       <Header />
       <AccountCard />
       <div>
-        <p className="text-md pl-4 py-2">Assets</p>
+        <p className="text-lg pl-4 py-2">Assets</p>
         <TokenList isImportTokenDrawerAvaliable={true} />
       </div>
 

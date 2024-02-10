@@ -35,7 +35,7 @@ const SettingOptions = () => {
       <div
         className={` ${
           settingOptions.length === 4 ? "mb-9" : "mb-32"
-        } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24 px-4  rounded-2xl bg-gray-800`}
+        } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24 px-4  rounded-2xl bg-secondary-bg`}
       >
         {settingOptions.map((options, index: number) => (
           <div key={index}>

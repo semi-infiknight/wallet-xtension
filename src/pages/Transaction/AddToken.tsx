@@ -389,7 +389,7 @@ const AddTokens = () => {
                       <p className="font-semibold text-sm">
                         {transaction.assetType === ASSET_TYPE.TOKEN ? (
                           <>
-                            Balance
+                            Balance{" "}
                             <span className="text-sm">
                               {transaction.token?.balance}
                             </span>

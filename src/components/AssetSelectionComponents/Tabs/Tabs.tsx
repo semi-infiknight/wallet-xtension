@@ -36,7 +36,7 @@ const SelectAssets = ({ uid, onClose }: params) => {
           }`}
           onClick={() => handleTabClick(TAB_LIST.NFT)}
         >
-          Nfts
+          NFTs
         </div>
       </div>
       <div className="w-full">
