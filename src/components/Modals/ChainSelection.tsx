@@ -27,7 +27,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         <div className="fixed inset-0 bg-black opacity-50"></div>
         <div className="bg-secondary-bg h-full w-96  rounded-lg shadow-lg relative ">
           <div className="flex justify-between mb-5 px-4 pt-3">
-            <div className="text-md font-bold m-auto">Select a Network</div>
+            <div className="text-lg font-bold m-auto">Select a Network</div>
             <button
               className="hover:opacity-70 text-xl"
               onClick={() => {
@@ -71,9 +71,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
                         alt={`${chain.name} logo`}
                       />
                     </div>
-                    <h1 className="my-auto font-semibold text-md  ">
-                      {chain.name}
-                    </h1>
+                    <h1 className="my-auto  text-md  ">{chain.name}</h1>
                   </div>
                 </div>
               ),
