@@ -85,8 +85,8 @@ const GasTokenCard = ({
         </div>
         <div className="w-[80%] flex  justify-between items-center ">
           <div>
-            <p className="text-md ">{tokenSymbol}</p>
-            <p className="text-sm">
+            <p className="text-sm">{tokenSymbol}</p>
+            <p className="text-xs">
               {tokenAddress === NATIVE_ADDRESS ? (
                 <>{tokenBalance}</>
               ) : (

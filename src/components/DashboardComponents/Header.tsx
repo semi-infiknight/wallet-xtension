@@ -120,7 +120,7 @@ export default function Header() {
             {deviceName?.[0]?.name}
             <a href={explorerUrl} target="_blank">
               <img
-                className=" h-5 cursor-pointer"
+                className=" h-5 cursor-pointer ml-2"
                 src={visitExplorer}
                 alt="View on explorer"
               />

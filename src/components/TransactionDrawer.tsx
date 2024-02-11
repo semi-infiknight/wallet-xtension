@@ -78,7 +78,7 @@ const TransactionDrawer = ({
         onClick={() => {
           navigate("/dashboard");
         }}
-        className="bg-gray-950 px-2 py-1 rounded-lg border-2 border-gray-300  font-semibold text-lg min-w-[325px] max-w-[350px] absolute bottom-2 "
+        className="bg-gray-950 px-2 py-2 rounded-lg border-2 border-gray-300  font-semibold text-md min-w-[325px] max-w-[350px] absolute bottom-2 "
       >
         Go To Dashboard
       </button>
