@@ -3,8 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
-import { ArrowLeft } from "react-feather";
+import { ArrowLeft, X } from "react-feather";
 import { toast } from "react-hot-toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 
 import { transferState } from "../../state/TransferState";
 import {
@@ -202,40 +208,48 @@ const ApproveTransaction = () => {
           isTransactionModalOpen ? "opacity-60" : ""
         } h-full w-full relative  mx-auto  bg-primary-bg overflow-y-hidden  `}
       >
-        <header className="mb-4 py-2 flex justify-between ">
-          <div className="flex flex-row items-center">
+        <header className="mb-4">
+          <div className="relative py-2 flex flex-row  items-center text-white">
             <button
+              className="absolute  left-0"
               disabled={transactionInProcess}
               onClick={() => navigate("/dashboard/transaction/add-tokens")}
             >
-              <ArrowLeft color="white" className="h-11 w-6 mx-3" />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <ArrowLeft className="h-11 w-6 mx-3" />
+                  </TooltipTrigger>
+                  <TooltipContent className="fixed top-2 left-5 bg-secondary-bg text-white border-black ">
+                    <p className="whitespace-nowrap">Edit</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </button>
-            <h1 className="text-lg font-semibold text-white">Edit</h1>
-          </div>
-          <div className="flex justify-center item-center text-md font-semibold mr-2">
-            <Button
+            <h1 className="text-lg font-semibold mx-auto">Review</h1>
+            <button
+              className=" absolute right-1"
               disabled={transactionInProcess}
-              onClick={openCancelAllTransactionsModal}
-              title="Cancel all transaction"
-              className={`border px-2  rounded-lg bg-card-bg text-sm text-white ${
-                !isTransactionModalOpen ? "hover:bg-red-500" : ""
-              }  `}
+              onClick={() => openCancelAllTransactionsModal()}
             >
-              Cancel
-            </Button>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <X size={30} />
+                  </TooltipTrigger>
+                  <TooltipContent className="fixed top-0 right-5 bg-secondary-bg text-white border-black">
+                    <p className="whitespace-nowrap">Cancel</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </button>
           </div>
         </header>
         <div className=" max-w-[325px] mx-auto">
-          <div className="relative  mt-5">
-            <hr className="border rounded-lg border-white opacity-70 " />
-            <h1 className="absolute top-[-17px] bg-primary-bg  px-4 rounded-lg left-1/2 transform -translate-x-1/2 font-semibold text-lg text-white">
-              Review
-            </h1>
-          </div>
-          <div className="mt-5 overflow-y-scroll  max-h-[375px] px-2">
+          <div className=" overflow-y-scroll  max-h-[375px] px-2">
             {transferDataList.map((transaction, index: number) => (
               <div
-                className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border-2 rounded-xl py-2 px-2 border-black mx-auto mt-5 text-white shadow-md text-md"
+                className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border-2 rounded-xl py-2 px-2 border-black mx-auto mt-2 text-white shadow-md text-md"
                 key={index}
               >
                 <div className=" bg-card-bg2 border border-black py-2 px-2 rounded-lg">
@@ -375,16 +389,15 @@ const ApproveTransaction = () => {
               </Button>
             </>
           )}
-
-          <RemoveModal
-            isOpen={isCancelAllTransactionModalOpen}
-            onCancel={closeCancelAllTransactionsModal}
-            onRemove={clearAllTransactions}
-            message="Do you want to delete all the transactions?"
-            actionBtnName="Delete"
-          />
         </div>
       </div>
+      <RemoveModal
+        isOpen={isCancelAllTransactionModalOpen}
+        onCancel={closeCancelAllTransactionsModal}
+        onRemove={clearAllTransactions}
+        message="Do you want to delete all the transactions?"
+        actionBtnName="Delete"
+      />
       <TransactionDrawer
         isOpen={isTransactionModalOpen}
         transactionHash={transactionHash}
