@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Trash } from "react-feather";
-
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -11,11 +16,12 @@ import {
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
-import addMoreAddress from "../../assets/add-user2.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import { TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
+
+import addAddress from "../../assets/add-row-svgrepo-com.svg";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -440,17 +446,27 @@ const AddTokens = () => {
               onClick={() => {
                 navigate("/dashboard/transaction/add-address");
               }}
+              className="relative"
             >
-              <img
-                className="h-12 "
-                src={addMoreAddress}
-                alt="add more addresses"
-              />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <img
+                      src={addAddress}
+                      alt="add more addresses"
+                      className="h-11"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className=" absolute  top-12 -right-24 bg-secondary-bg text-white border-black">
+                    <p className="whitespace-nowrap">Add more addresses</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </button>
           </div>
         </div>
 
-        <div className=" absolute bottom-2  flex justify-center items-center w-full ">
+        <div className=" absolute bottom-2  flex justify-center items-center w-full  ">
           <Button
             disabled={!validateTransferDetails(transferData)}
             onClick={() => handelProceedButton()}
