@@ -15,6 +15,7 @@ import addMoreAddress from "../../assets/add-user2.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import { TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { Button } from "../../components/ui/button";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -449,18 +450,16 @@ const AddTokens = () => {
           </div>
         </div>
 
-        <button
-          disabled={!validateTransferDetails(transferData)}
-          onClick={handelProceedButton}
-          className={`absolute ${
-            validateTransferDetails(transferData)
-              ? "border-gray-200"
-              : "text-opacity-50 border-gray-500"
-          } bg-gray-950  hover:bg-black  left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
-        `}
-        >
-          <h1 className="text-lg font-semibold tracking-wider">Review</h1>
-        </button>
+        <div className=" absolute bottom-2  flex justify-center items-center w-full ">
+          <Button
+            disabled={!validateTransferDetails(transferData)}
+            onClick={() => handelProceedButton()}
+            size={"tsx"}
+            variant={"tsxButton"}
+          >
+            Proceed
+          </Button>
+        </div>
 
         <RemoveModal
           onCancel={closeRemoveAddressModal}

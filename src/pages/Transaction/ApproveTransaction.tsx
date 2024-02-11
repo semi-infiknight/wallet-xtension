@@ -200,9 +200,9 @@ const ApproveTransaction = () => {
       <div
         className={` ${
           isTransactionModalOpen ? "opacity-60" : ""
-        } h-full w-full relative  mx-auto mt-2 bg-primary-bg overflow-y-hidden  `}
+        } h-full w-full relative  mx-auto  bg-primary-bg overflow-y-hidden  `}
       >
-        <header className="mb-4 flex justify-between ">
+        <header className="mb-4 py-2 flex justify-between ">
           <div className="flex flex-row items-center">
             <button
               disabled={transactionInProcess}
@@ -309,9 +309,7 @@ const ApproveTransaction = () => {
         </div>
 
         <div
-          className={`absolute left-1/2 translate-x-[-50%] bottom-0 flex flex-col item-center justify-center  py-2   max-w-[350px] bg-transparent text-2xl font-bold w-full mx-auto  z-[0] ${
-            (openAdModal || isCancelAllTransactionModalOpen) && "h-full"
-          }`}
+          className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
         >
           <GasManagement
             transactionInProcess={transactionInProcess}
@@ -328,27 +326,24 @@ const ApproveTransaction = () => {
             }}
             isAdModalOpen={openAdModal}
           />
-          <div className=" z-10 flex justify-center items-center mb-2 w-[90%] border-2 border-gray-200   rounded-lg bg-gray-950 hover:bg-black  text-xl text-white h-[55px] mx-auto ">
-            {isGasless === true && isAdCompleted === false ? (
-              <button
+          {isGasless === true && isAdCompleted === false ? (
+            <>
+              <Button
                 disabled={transactionInProcess}
                 onClick={() => {
                   MixPanel.track("Gasless:Watch Ads");
                   setOpenAdModal(true);
                 }}
-                className="w-full h-full"
+                variant={"tsxButton"}
+                size={"tsx"}
               >
-                <div className="flex gap-3 w-full h-full justify-center items-center  ">
-                  <p>
-                    <div className="flex gap-1 w-full justify-center  items-center text-md">
-                      Watch Ads
-                      <img className="h-11" src={WatchAds2} alt="fingerPrint" />
-                    </div>
-                  </p>
-                </div>
-              </button>
-            ) : (
-              <button
+                Watch Ads
+                <img className="h-8" src={WatchAds2} alt="fingerPrint" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button
                 disabled={transactionInProcess}
                 onClick={() => {
                   if (isAdCompleted === true) {
@@ -357,10 +352,11 @@ const ApproveTransaction = () => {
                     sendBatchTransaction(transferDataList, false);
                   }
                 }}
-                className="w-full h-full "
+                variant={"tsxButton"}
+                size={"tsx"}
               >
                 {transactionInProcess === true ? (
-                  <div className="pt-2">
+                  <>
                     <SyncLoader
                       size={9}
                       margin={7}
@@ -368,19 +364,17 @@ const ApproveTransaction = () => {
                       speedMultiplier={0.6}
                       color="#4b5563"
                     />
-                  </div>
+                  </>
                 ) : (
-                  // <div className="flex w-full h-full justify-center items-center">
-                  <div className="flex text-md gap-3 w-full justify-center  items-center">
+                  <>
                     {authError || "Approve Transaction "}
 
                     <img className="h-7" src={fingerPrint} alt="fingerPrint" />
-                  </div>
-                  // </div>
+                  </>
                 )}
-              </button>
-            )}
-          </div>
+              </Button>
+            </>
+          )}
 
           <RemoveModal
             isOpen={isCancelAllTransactionModalOpen}
