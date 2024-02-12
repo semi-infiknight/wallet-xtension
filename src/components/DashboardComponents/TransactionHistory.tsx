@@ -14,6 +14,10 @@ const TransactionHistory = ({
     setShowTransactionDetail(!showTransactionDetail);
   };
 
+  const value = Number(transaction.amount) / 10 ** 18;
+  const decimalPlaces = value.toString().split(".")[1]?.length || 0;
+  const formatAmountWithDecimals = decimalPlaces > 5 ? value.toFixed(5) : value;
+
   return (
     <div
       className="flex items-center gap-4 mt-2"
@@ -38,7 +42,9 @@ const TransactionHistory = ({
             {transaction.label}
           </p>
           <p className="font-semibold text-[17px]">
-            {(Number(transaction.amount) / 10 ** 18).toFixed(5)}
+            {transaction.label.includes("Send")
+              ? `- ${formatAmountWithDecimals}`
+              : `${formatAmountWithDecimals}`}
           </p>
         </div>
         <div className="flex justify-between">

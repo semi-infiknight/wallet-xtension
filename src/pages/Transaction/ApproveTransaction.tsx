@@ -44,12 +44,12 @@ import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 
 const ApproveTransaction = () => {
+  const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
     useState<boolean>(false);
-  const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [isCancelAllTransactionModalOpen, setIsCancelAllTransactionModalOpen] =
     useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
@@ -219,6 +219,9 @@ const ApproveTransaction = () => {
 
       // eslint-disable-next-line no-plusplus
       for (let i = 0; i < rawTransaction.length; i++) {
+        const currentAmount: number = transferDataList[i].token?.amount ?? 0;
+        const formattedAmount: number = currentAmount * 10 ** 18;
+
         const transactionData: TransactionData = {
           date: formatDateFromTimestamp(currentTimestamp),
           time: formatUnixTimestamp(currentTimestamp),
@@ -226,9 +229,11 @@ const ApproveTransaction = () => {
           from_address: transactionDetails.sender,
           to_address: rawTransaction[i].to,
           nonce: transactionDetails.nonce,
-          amount: rawTransaction[i].value,
+          amount: formattedAmount.toString(),
           gas_used: transactionDetails.actualGasUsed,
-          label: "Send",
+          label: `Send ${
+            transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
+          }`,
           status: transactionDetails.success ? "1" : "0",
           explorer: explorerUrl,
         };

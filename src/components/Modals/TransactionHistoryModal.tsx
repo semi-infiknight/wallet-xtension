@@ -101,7 +101,11 @@ const TransactionHistoryModal = ({
         <div className="flex justify-between mb-2 text-slate-400">
           <p>Amount</p>
           <p className="text-white">
-            {(Number(txnDetails.amount) / 10 ** 18).toFixed(5)}
+            <p className="text-white">
+              {txnDetails.label.includes("Send")
+                ? `- ${Number(txnDetails.amount) / 10 ** 18}`
+                : `${Number(txnDetails.amount) / 10 ** 18}`}
+            </p>
           </p>
         </div>
         {txnDetails.gas_limit && (
