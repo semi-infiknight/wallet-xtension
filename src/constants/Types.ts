@@ -94,13 +94,15 @@ export type SingleNftModalType = {
 // ./src/component/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity.tsx
 export type TransactionData = {
   date: string;
+  time: string;
   transaction_id: string;
   from_address: string;
   to_address: string;
   nonce: string;
   amount: string;
-  gas_limit: string;
-  gas_price: string;
+  gas_limit?: string;
+  gas_price?: string;
+  gas_used?: string;
   label: string;
   status: string;
   explorer: string;

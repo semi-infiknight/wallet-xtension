@@ -4,6 +4,8 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { SyncLoader } from "react-spinners";
 import { ArrowLeft } from "react-feather";
+import localforage from "localforage";
+import supportedChains from "../../constants/chains";
 
 import { transferState } from "../../state/TransferState";
 import {
@@ -35,17 +37,19 @@ import {
   SelectedTokenForGasType,
   RawTransactionObjectType,
   DeviceType,
+  TransactionData,
+  AllPreviousTransactions,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 
 const ApproveTransaction = () => {
+  const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
     useState<boolean>(false);
-  const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [isCancelAllTransactionModalOpen, setIsCancelAllTransactionModalOpen] =
     useState<boolean>(false);
   const [transactionHash, setTransactionHash] = useState<string>("");
@@ -73,6 +77,45 @@ const ApproveTransaction = () => {
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
 
+  const formatDateFromTimestamp = (timestamp: number) => {
+    const date = new Date(timestamp * 1000);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  function formatUnixTimestamp(unixTimestamp: number): string {
+    const date = new Date(unixTimestamp * 1000);
+    const hours: string = String(date.getUTCHours()).padStart(2, "0");
+    const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
+  const setDataInLocal = async (transactionData: TransactionData) => {
+    const previousTransactions: AllPreviousTransactions =
+      (await localforage.getItem("previousTransactions")) || {};
+
+    previousTransactions[smartAccountAddress] =
+      previousTransactions[smartAccountAddress] || {};
+    previousTransactions[smartAccountAddress][chainId] =
+      previousTransactions[smartAccountAddress][chainId] || {};
+
+    previousTransactions[smartAccountAddress][chainId][transactionData.date] =
+      previousTransactions[smartAccountAddress][chainId][
+        transactionData.date
+      ] || [];
+
+    previousTransactions[smartAccountAddress][chainId][
+      transactionData.date
+    ].unshift(transactionData);
+    await localforage.setItem("previousTransactions", previousTransactions);
+  };
+
+  // Cancel the whole transaction
   const clearAllTransactions = () => {
     setTransferDataList([]);
     setIsCancelAllTransactionModalOpen(false);
@@ -148,7 +191,6 @@ const ApproveTransaction = () => {
     });
 
     const txns = constructTransactionData(rawTransaction);
-
     const partialUserOp = await smartAccountProvider.buildUserOp(txns);
     let finalUserOp = partialUserOp;
 
@@ -168,6 +210,37 @@ const ApproveTransaction = () => {
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
       const transactionDetails = await userOpResponse.wait();
+      const currentTimestamp: number = Math.floor(Date.now() / 1000);
+
+      const explorerUrl: string = (
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl || ""
+      ).concat("/tx/");
+
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0; i < rawTransaction.length; i++) {
+        const currentAmount: number = transferDataList[i].token?.amount ?? 0;
+        const formattedAmount: number = currentAmount * 10 ** 18;
+
+        const transactionData: TransactionData = {
+          date: formatDateFromTimestamp(currentTimestamp),
+          time: formatUnixTimestamp(currentTimestamp),
+          transaction_id: transactionDetails.receipt.transactionHash,
+          from_address: transactionDetails.sender,
+          to_address: rawTransaction[i].to,
+          nonce: transactionDetails.nonce,
+          amount: formattedAmount.toString(),
+          gas_used: transactionDetails.actualGasUsed,
+          label: `Send ${
+            transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
+          }`,
+          status: transactionDetails.success ? "1" : "0",
+          explorer: explorerUrl,
+        };
+
+        // eslint-disable-next-line no-await-in-loop
+        await setDataInLocal(transactionData);
+      }
 
       setTransactionHash(transactionDetails.receipt.transactionHash);
       setIsTransactionModalOpen(true);

@@ -101,17 +101,31 @@ const TransactionHistoryModal = ({
         <div className="flex justify-between mb-2 text-slate-400">
           <p>Amount</p>
           <p className="text-white">
-            {(Number(txnDetails.amount) / 10 ** 18).toFixed(5)}
+            <p className="text-white">
+              {txnDetails.label.includes("Send")
+                ? `- ${Number(txnDetails.amount) / 10 ** 18}`
+                : `${Number(txnDetails.amount) / 10 ** 18}`}
+            </p>
           </p>
         </div>
-        <div className="flex justify-between mb-2 text-slate-400">
-          <p>Gas Limit</p>
-          <p>{txnDetails.gas_limit}</p>
-        </div>
-        <div className="flex justify-between mb-2 text-slate-400">
-          <p>Gas Price</p>
-          <p>{txnDetails.gas_price}</p>
-        </div>
+        {txnDetails.gas_limit && (
+          <div className="flex justify-between mb-2 text-slate-400">
+            <p>Gas Limit</p>
+            <p>{txnDetails.gas_limit}</p>
+          </div>
+        )}
+        {txnDetails.gas_price && (
+          <div className="flex justify-between mb-2 text-slate-400">
+            <p>Gas Price</p>
+            <p>{txnDetails.gas_price}</p>
+          </div>
+        )}
+        {txnDetails.gas_used && (
+          <div className="flex justify-between mb-2 text-slate-400">
+            <p>Gas Used</p>
+            <p>{txnDetails.gas_used}</p>
+          </div>
+        )}
       </div>
       {addABlockExplorer && (
         <div className="absolute rounded-lg top-0 left-0 h-full w-full bg-[#1f1f20] p-2 overflow-y-scroll">

@@ -176,14 +176,13 @@ const AddTokens = () => {
           transaction.token.balance > 0 &&
           transaction.token.amount &&
           transaction.token.amount > 0 &&
-          transaction.token.amount < transaction.token.balance
+          transaction.token.amount <= transaction.token.balance
         ) {
           checkValid.push(true);
         } else {
           checkValid.push(false);
         }
       });
-
       return !checkValid.filter((x) => x === false).length;
     }
 
@@ -208,7 +207,7 @@ const AddTokens = () => {
           transaction.token.balance &&
           transaction.token.balance > 0 &&
           transaction.token.amount &&
-          transaction.token.amount < transaction.token.balance,
+          transaction.token.amount <= transaction.token.balance,
       );
     }
 
@@ -223,7 +222,7 @@ const AddTokens = () => {
 
   useEffect(() => {
     validateTransferDetails(transferData);
-  }, [transferData]);
+  }, [transferData, enteredAmount]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
 
