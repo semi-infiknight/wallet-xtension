@@ -294,9 +294,7 @@ const ApproveTransaction = () => {
                             {transaction.nft?.id}
                           </p>
                           <p className="text-sm">
-                            <span className="font-semibold mr-1">
-                              Token Address:
-                            </span>
+                            <span className=" mr-1">Token Address:</span>
                             {getShortDisplayString(transaction.nft?.address)}
                           </p>
                         </>
