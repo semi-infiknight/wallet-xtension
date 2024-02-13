@@ -76,11 +76,11 @@ const SettingOptions = () => {
 
       <div className="flex flex-col gap-3 justify-center item-center   mb-32  ">
         <div className="flex gap-10 justify-center items-center">
-          <a href="https://www.walletx.info/" target="_blank" rel="noreferrer">
+          <a href="https://getwalletx.com/" target="_blank" rel="noreferrer">
             <img className="h-6 mr-1" src={websiteLogo} alt="twitter logo" />
           </a>
           <a
-            href="https://twitter.com/walletx_info"
+            href="https://twitter.com/getWalletX"
             target="_blank"
             rel="noreferrer"
           >
@@ -88,7 +88,7 @@ const SettingOptions = () => {
           </a>
         </div>
 
-        <span className="text-gray-400 text-xs text-center">Version 1.1.0</span>
+        <span className="text-gray-400 text-xs text-center">Version 1.2.3</span>
       </div>
 
       <Modal

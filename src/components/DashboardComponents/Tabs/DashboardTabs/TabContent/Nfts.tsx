@@ -228,15 +228,15 @@ const Nfts = () => {
             ) : (
               <div className="flex justify-center items-center h-full w-full">
                 <div className="h-fit w-full">
-                  <div className="px-5 py-6 bg-black bg-opacity-50 rounded-2xl">
+                  <div className="px-5 py-6 bg-secondary-bg bg-opacity-50 rounded-2xl">
                     <div className="flex flex-col gap-2 justify-center items-center">
                       <div className="flex items-center gap-4 mb-4">
                         <img
-                          className="h-14 rounded-xl"
+                          className="h-11 rounded-xl"
                           src={galleryImage}
                           alt="no nfts found"
                         />
-                        <p className="text-xl text-gray-200">No NFTs</p>
+                        <p className="text-lg text-gray-200">No NFTs</p>
                       </div>
                       <p className="text-sm text-center text-gray-400 font-medium">
                         Get started with your first NFT by visiting your
@@ -247,7 +247,7 @@ const Nfts = () => {
                     <div>
                       <button
                         onClick={openImportNftsModal}
-                        className="mx-auto border border-primary-bg p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                        className="mx-auto hover:border border-primary-bg p-2 px-4 rounded-lg flex gap-1 justify-center items-center hover:bg-card-bg"
                       >
                         <img src={plus} className="h-5" alt="add" />
                         <p className="text-sm">Import NFT</p>
