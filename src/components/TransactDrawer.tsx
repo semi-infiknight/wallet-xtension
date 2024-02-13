@@ -1,5 +1,11 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../components/ui/tooltip";
 
 import receiveIcon from "../assets/arrow-down.png";
 import sendIcon from "../assets/arrow-up.png";
@@ -12,6 +18,30 @@ type TransactParam = {
 const TransactDrawer = ({ isOpen }: TransactParam) => {
   const navigate = useNavigate();
 
+  const menu = [
+    {
+      icon: `${sendIcon}`,
+      name: "Send",
+      navigateTo: "/dashboard/transaction/add-address",
+    },
+    {
+      icon: `${receiveIcon}`,
+      name: "Receive",
+      navigateTo: "/dashboard/receive",
+    },
+
+    {
+      icon: `${swapIcon}`,
+      name: "Swap",
+      navigateTo: "",
+    },
+    {
+      icon: `${bridgeIcon}`,
+      name: "Bridge",
+      navigateTo: "",
+    },
+  ];
+
   return (
     <>
       <div
@@ -20,59 +50,40 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
         }   fixed flex justify-center items-end bottom-0 left-1/2 translate-x-[-50%]  w-full h-[110%] bg-primary-bg   text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform bg-opacity-90 pb-24`}
       >
         <div className="flex flex-col gap-3 w-full justify-center text-md ">
-          <h1 className="text-xl font-semibold tracking-wide mb-2 mx-auto">
+          <h1 className="text-lg font-semibold tracking-wide mb-2 mx-auto">
             Transact
           </h1>
-
-          <div className="flex w-full justify-between text-center gap-2">
-            <div className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide font-semibold ">
-              <img
-                className="h-9 p-2 bg-gray-50  rounded-full"
-                src={bridgeIcon}
-                alt="bridgeIcon"
-              />
-              <span className="absolute -top-8 right-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
-                Coming soon
-              </span>
-              Bridge
-            </div>
-            <div className="group relative flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl  tracking-wide font-semibold ">
-              <img
-                className="h-9 p-2 bg-gray-50 rounded-full"
-                src={swapIcon}
-                alt="swapIcon"
-              />
-              Swap
-              <span className="absolute -top-8 right-0 scale-0 rounded bg-gray-900 border p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
-                Coming soon
-              </span>
-            </div>
-          </div>
-
-          <div className="flex w-full justify-between text-center gap-2 ">
-            <div
-              onClick={() => navigate("/dashboard/receive")}
-              className="flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl  tracking-wide font-semibold "
-            >
-              <img
-                className="h-9 p-2 bg-gray-50 rounded-full"
-                src={receiveIcon}
-                alt="receiveIcon"
-              />
-              Receive
-            </div>
-
-            <div
-              onClick={() => navigate("/dashboard/transaction/add-address")}
-              className="flex justify-center items-center gap-3 w-1/2 px-2 py-3 bg-[#323232] text-white border-2 border-black  rounded-xl tracking-wide font-semibold "
-            >
-              <img
-                className="h-9 p-2 bg-gray-200 rounded-full"
-                src={sendIcon}
-                alt="sendIcon"
-              />
-              Send
-            </div>
+          <div className=" flex  flex-wrap justify-center gap-2 ">
+            <TooltipProvider>
+              {menu.reverse().map((item, index) => (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger className=" flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide  ">
+                      <button
+                        key={index}
+                        disabled={item.navigateTo === ""}
+                        onClick={() => {
+                          navigate(item.navigateTo);
+                        }}
+                        className="w-full flex justify-start items-center gap-3"
+                      >
+                        <img
+                          className="h-9 p-2 bg-gray-50  rounded-full"
+                          src={item.icon}
+                          alt="bridgeIcon"
+                        />
+                        {item.name}
+                      </button>
+                    </TooltipTrigger>
+                    {item.navigateTo === "" && (
+                      <TooltipContent className="bg-secondary-bg text-white border-black">
+                        <p>Coming Soon</p>
+                      </TooltipContent>
+                    )}
+                  </Tooltip>
+                </>
+              ))}
+            </TooltipProvider>
           </div>
         </div>
       </div>

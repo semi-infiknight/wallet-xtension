@@ -35,9 +35,7 @@ const TransactionHistory = ({
       <div className="flex-grow">
         <div className="flex justify-between ">
           <p className="font-semibold capitalize">{transaction.label}</p>
-          <p className="font-semibold">
-            {(Number(transaction.amount) / 10 ** 18).toFixed(5)}
-          </p>
+          <p>{(Number(transaction.amount) / 10 ** 18).toFixed(5)}</p>
         </div>
         <div className="flex justify-between">
           {transaction.status === "1" ? (
