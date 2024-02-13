@@ -3,19 +3,17 @@ import { useNavigate } from "react-router-dom";
 
 import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-import approved from "../assets/approve-tsx.svg";
+import approved from "../assets/approve-txn.svg";
+import failed from "../assets/failed-txn.svg";
 import supportedChains from "../constants/chains";
 import MixPanel from "../utils/MixPanel";
-
-type transactionModalParams = {
-  isOpen: boolean;
-  transactionHash: string;
-};
+import { TransactionDrawerType } from "../constants/Types";
+import { TRANSACTION_STATUS } from "../constants/Enums";
 
 const TransactionDrawer = ({
   isOpen,
-  transactionHash,
-}: transactionModalParams) => {
+  transactionDetails,
+}: TransactionDrawerType) => {
   const navigate = useNavigate();
   const { chainId } = useConfig();
   const [explorer, setExplorer] = useState<string>();
@@ -35,11 +33,27 @@ const TransactionDrawer = ({
   }, [explorer]);
 
   useEffect(() => {
-    MixPanel.track("Transaction status:: Confirmed", {
-      chainId,
-      transactionHash,
-      explorer,
-    });
+    if (transactionDetails.isError)
+      MixPanel.track("Transaction status:: Failed", {
+        chainId,
+        transactionHash: transactionDetails.transactionHash,
+        explorer,
+        data: transactionDetails.data,
+      });
+    else
+      MixPanel.track(
+        `Transaction status:: ${
+          transactionDetails.isError
+            ? TRANSACTION_STATUS.TRANSACTION_FAILED
+            : TRANSACTION_STATUS.TRANSACTION_CONFIRMED
+        }`,
+        {
+          chainId,
+          transactionHash: transactionDetails.transactionHash,
+          explorer,
+          data: transactionDetails.data,
+        },
+      );
   }, []);
 
   return (
@@ -51,29 +65,43 @@ const TransactionDrawer = ({
       <div className="flex flex-col gap-3 justify-center items-center transition ease-in duration-[3000s] delay-700">
         <img
           className="h-20 transition ease-in duration-[3000s]  "
-          src={approved}
-          alt="approved"
+          src={transactionDetails.isError ? failed : approved}
+          alt={`${transactionDetails.isError ? "failed" : "approved"}`}
         />
 
         <h1 className="text-xl font-semibold">
           Status:
-          <span className="text-green-400"> Confirmed</span>
+          <span
+            className={
+              transactionDetails.isError ? "text-red-400" : `text-green-400`
+            }
+          >
+            {" "}
+            {transactionDetails.isError
+              ? TRANSACTION_STATUS.TRANSACTION_FAILED
+              : TRANSACTION_STATUS.TRANSACTION_CONFIRMED}
+          </span>
         </h1>
       </div>
 
-      <div className="flex flex-col gap-3 px-2 justify-center items-start ">
-        <div
-          onClick={() => copyToClipboard(transactionHash)}
-          className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer"
-        >
-          <p>Copy Transaction Hash</p>
+      {!transactionDetails.isError && (
+        <div className="flex flex-col gap-3 px-2 justify-center items-start ">
+          <div
+            onClick={() => copyToClipboard(transactionDetails.transactionHash)}
+            className="flex   hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer"
+          >
+            <p>Copy Transaction Hash</p>
+          </div>
+          <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black ">
+            <a
+              href={`${explorer}/tx/${transactionDetails.transactionHash}`}
+              target="_blank"
+            >
+              View on block explorer
+            </a>
+          </div>
         </div>
-        <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black ">
-          <a href={`${explorer}/tx/${transactionHash}`} target="_blank">
-            View on block explorer
-          </a>
-        </div>
-      </div>
+      )}
       <button
         onClick={() => {
           navigate("/dashboard");

@@ -13,3 +13,12 @@ export enum TAB_LIST {
   NFT = "NFT",
   ACTIVITY = "ACTIVITY",
 }
+
+export enum TRANSACTION_ERROR {
+  TRANSACTION_FAILED = "TRANSACTION_FAILED",
+}
+
+export enum TRANSACTION_STATUS {
+  TRANSACTION_FAILED = "Failed",
+  TRANSACTION_CONFIRMED = "Confirmed",
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BeatLoader } from "react-spinners";
 
 import {
   checkIsNativeToken,
@@ -17,7 +18,7 @@ const TokenCardTransaction = ({
   userAddress,
   clickedTokenData,
 }: TokenCardTransactionType) => {
-  const [balance, setBalance] = useState<any>(0);
+  const [balance, setBalance] = useState<any>(null);
   const { provider } = useConfig();
 
   useEffect(() => {
@@ -34,42 +35,50 @@ const TokenCardTransaction = ({
     getBalance();
   }, [provider]);
 
-  return (
-    <div
-      onClick={() => {
-        clickedTokenData(balance);
-      }}
-      className=" mx-auto "
-    >
+  const renderData = () => {
+    if (balance === null) {
+      return <BeatLoader size={5} loading={true} color="#ffffff" />;
+    }
+
+    return (
       <div
-        className={
-          "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
-        }
+        onClick={() => {
+          clickedTokenData(balance);
+        }}
+        className=" mx-auto "
       >
-        <div>
-          <img
-            src={tokenIcon}
-            alt="token Logo"
-            className=" w-9 rounded-full object-cover mr-4 border-2"
-          />
-        </div>
-        <div className="w-full flex justify-between items-center">
+        <div
+          className={
+            "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
+          }
+        >
           <div>
-            <p className="text-[14px] font-semibold">{tokenName}</p>
-            <p className="text-[12px] font-semibold overflow-hidden text-gray-600">
-              {tokenSymbol}
-            </p>
+            <img
+              src={tokenIcon}
+              alt="token Logo"
+              className=" w-9 rounded-full object-cover mr-4 border-2"
+            />
           </div>
-          <div className="items-end text-base">
-            <p title="current Balance">
-              {fixPrecisionToDigits(Number(balance), 5)}
-            </p>
-            <p title="balance in dollars"></p>
+          <div className="w-full flex justify-between items-center">
+            <div>
+              <p className="text-[14px] font-semibold">{tokenName}</p>
+              <p className="text-[12px] font-semibold overflow-hidden text-gray-600">
+                {tokenSymbol}
+              </p>
+            </div>
+            <div className="items-end text-base">
+              <p title="current Balance">
+                {fixPrecisionToDigits(Number(balance), 5)}
+              </p>
+              <p title="balance in dollars"></p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
+    );
+  };
+
+  return renderData();
 };
 
 export default TokenCardTransaction;

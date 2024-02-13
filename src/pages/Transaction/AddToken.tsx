@@ -376,7 +376,6 @@ const AddTokens = () => {
                                 updateAmount(transaction.uid)
                               }
                             />
-                            <p className="text-sm ">$ 00.00</p>
                           </div>
                         </>
                       ) : (
