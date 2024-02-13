@@ -431,15 +431,13 @@ const AddTokens = () => {
                   </>
                 )}
               </div>
-              <AssetSelectionDrawer
-                isOpen={
-                  isTokenModalOpen && uidForAddingAsset === transaction.uid
-                }
-                onClose={closeAddTokenModal}
-                uid={transaction.uid}
-              />
             </div>
           ))}
+          <AssetSelectionDrawer
+            isOpen={isTokenModalOpen}
+            onClose={closeAddTokenModal}
+            uid={uidForAddingAsset}
+          />
 
           <div className="flex justify-center item-center mt-10 pb-28  ">
             <button
