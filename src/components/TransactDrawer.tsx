@@ -68,7 +68,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                         className="w-full flex justify-start items-center gap-3"
                       >
                         <img
-                          className="h-9 p-2 bg-gray-50  rounded-full"
+                          className="h-9 p-2 bg-gray-100  rounded-full"
                           src={item.icon}
                           alt="bridgeIcon"
                         />

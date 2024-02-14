@@ -408,7 +408,7 @@ const AddTokens = () => {
                         onClick={() => {
                           openRemoveTokenModal(transaction.uid);
                         }}
-                        className="text-red-500 font-semibold text-sm"
+                        className="text-[#b91c1c] font-semibold text-sm"
                       >
                         Delete
                       </button>
@@ -473,7 +473,7 @@ const AddTokens = () => {
           onCancel={closeRemoveAddressModal}
           onRemove={handleRemoveAddress}
           isOpen={isRemoveAddressModalOpen}
-          message="Do you want to delete the address for the transaction"
+          message="Do you want to delete this transaction ? "
           actionBtnName="Delete"
         />
         <RemoveModal
