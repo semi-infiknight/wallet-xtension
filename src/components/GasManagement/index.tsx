@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { ethers } from "ethers";
 import { v4 } from "uuid";
@@ -17,6 +18,7 @@ import {
 import {
   checkIsNativeToken,
   constructTransactionData,
+  getChainDetails,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import { ASSET_TYPE } from "../../constants/Enums";
@@ -46,9 +48,18 @@ const GasManagement = ({
     (d) => d.chainId === chainId,
   )[0];
 
+  const chainDetails = getChainDetails(chainId);
+
   const toggleSwitch = () => {
-    setIsGasless(!isGasless);
-    isTransactionGasless(!isGasless);
+    if (chainDetails.isGaslessEnabled) {
+      setIsGasless(!isGasless);
+      isTransactionGasless(!isGasless);
+    } else {
+      toast.success(`Coming super soon on\n${chainDetails.name} !`, {
+        icon: "🔥",
+        duration: 3000,
+      });
+    }
   };
 
   const openGasSelectionDrawer = () => {

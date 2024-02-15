@@ -45,7 +45,7 @@ const ChainSelectionDrawer = ({
           isOpen ? "bottom-0" : " translate-y-full"
         }  fixed flex flex-col  justify-center items-center bottom-0 left-1/2 translate-x-[-50%]  w-full h-[370px] bg-slate-900  text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform z-[100] border border-gray-300  `}
       >
-        <h1 className=" font-semibold text-xl">Select Network </h1>
+        <h1 className=" font-semibold text-lg">Select Network </h1>
 
         <div className="flex items-center w-[95%] mx-auto border border-gray-300 rounded-lg mt-2 mb-4 p-2">
           <button className="min-w-fit  pr-1 opacity-60">

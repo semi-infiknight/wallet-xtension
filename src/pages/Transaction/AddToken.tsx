@@ -266,7 +266,7 @@ const AddTokens = () => {
               src={currentChainData.logo}
               alt={currentChainData.name}
             />
-            <p className="text-sm font-semibold w-[85px]">
+            <p className="flex justify-center items-center text-sm font-semibold w-[85px] ">
               {currentChainData.name}{" "}
             </p>
           </div>
