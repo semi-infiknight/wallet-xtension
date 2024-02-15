@@ -4,12 +4,11 @@ import { useNavigate } from "react-router-dom";
 import {
   getItemFromStorage,
   getShortDisplayString,
-  getChainDetails,
   copyToClipboard,
   fixPrecisionToDigits,
   getCoinBalance,
+  getChainDetails,
 } from "../../utils/helper";
-import { useCoinBalance } from "../../hooks/functional-hooks";
 import { useConfig } from "../../context/ConfigProvider";
 import Chains from "../../constants/chains";
 import copy from "../../assets/copy-blue.svg";
@@ -37,18 +36,12 @@ const AccountCard = () => {
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
-  const chainDetails = getChainDetails(chainIDFromStorage);
-
-  const { balance: balanceFromHook } = useCoinBalance(
-    SCW || smartAccountAddress,
-    true,
-    chainDetails.wssRpc,
-  );
 
   useEffect(() => {
-    setBalance(balanceFromHook);
+    if (provider)
+      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
   }, [
-    balanceFromHook,
+    provider,
     smartAccountAddress,
     smartWalletAddress,
     currentChainLogo,

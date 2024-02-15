@@ -8,6 +8,7 @@ import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
 import TokenList from "../../components/DashboardComponents/TokenList";
+import PullToRefresh from "../../components/common/PullToRefresh";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -54,11 +55,12 @@ function Dashboard() {
 
   return (
     <>
+      <PullToRefresh />
       <Header />
       <AccountCard />
       <div>
-        <p className="text-lg pl-4 py-2">Assets</p>
-        <TokenList isImportTokenDrawerAvaliable={true} />
+        <p className="font-semibold text-xl pl-4 py-2">Assets</p>
+        <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 
       {isLoading || !isConnected ? <Loader /> : <></>}

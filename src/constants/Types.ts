@@ -94,13 +94,15 @@ export type SingleNftModalType = {
 // ./src/component/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity.tsx
 export type TransactionData = {
   date: string;
+  time: string;
   transaction_id: string;
   from_address: string;
   to_address: string;
   nonce: string;
   amount: string;
-  gas_limit: string;
-  gas_price: string;
+  gas_limit?: string;
+  gas_price?: string;
+  gas_used?: string;
   label: string;
   status: string;
   explorer: string;
@@ -215,7 +217,23 @@ export type TokenCardTransactionType = {
 };
 
 export type TokenListType = {
-  isImportTokenDrawerAvaliable: boolean;
+  isImportTokenDrawerAvailable: boolean;
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export type TransactionDrawerDetailsType = {
+  transactionHash: string;
+  isError: boolean;
+  data: any; // would be error object if isError = true, else transaction data if required
+};
+
+// ./src/components/TransactionDrawer.tsx
+export type TransactionDrawerType = {
+  isOpen: boolean;
+  transactionDetails: TransactionDrawerDetailsType;
 };
 
 // ----- END

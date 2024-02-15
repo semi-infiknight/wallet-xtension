@@ -12,7 +12,7 @@ import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
 import { Token, TokenListType } from "../../constants/Types";
 
-const TokenList = ({ isImportTokenDrawerAvaliable }: TokenListType) => {
+const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [tokens, setTokens] = useState<Token[] | null>(null);
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
     [],
@@ -89,7 +89,7 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: TokenListType) => {
               key={index}
             />
           ))}
-        {isImportTokenDrawerAvaliable === true ? (
+        {isImportTokenDrawerAvailable === true ? (
           <>
             <div className="flex flex-col gap-2 my-5 pb-6">
               <button

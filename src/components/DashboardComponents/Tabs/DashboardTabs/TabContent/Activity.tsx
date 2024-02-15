@@ -18,6 +18,15 @@ const Activity = () => {
     useState<AllPreviousTransactions>({});
   const { smartAccountAddress, chainId } = useConfig();
 
+  function formatTimestamp(timestamp: string) {
+    const date = new Date(timestamp);
+    const hours = String(date.getUTCHours()).padStart(2, "0");
+    const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
   const previousTransactionsHistory = async () => {
     try {
       const previousTransactions: AllPreviousTransactions =
@@ -50,6 +59,7 @@ const Activity = () => {
         const dateOnly = transaction.block_timestamp.substring(0, 10);
         const transactionData: TransactionData = {
           date: dateOnly,
+          time: formatTimestamp(transaction.block_timestamp),
           transaction_id: transaction.hash,
           from_address: transaction.from_address,
           to_address: transaction.to_address,
@@ -74,12 +84,26 @@ const Activity = () => {
         );
 
         if (!existingTransaction) {
-          const newVar = [
+          const sortedTransactions = [
             transactionData,
             ...previousTransactions[smartAccountAddress][chainId][dateOnly],
-          ];
+          ].sort((a, b) => {
+            const [aHour, aMinute, aSecond] = a.time.split(":").map(Number);
+            const [bHour, bMinute, bSecond] = b.time.split(":").map(Number);
 
-          previousTransactions[smartAccountAddress][chainId][dateOnly] = newVar;
+            if (aHour === bHour) {
+              if (aMinute === bMinute) {
+                return bSecond - aSecond;
+              }
+
+              return bMinute - aMinute;
+            }
+
+            return bHour - aHour;
+          });
+
+          previousTransactions[smartAccountAddress][chainId][dateOnly] =
+            sortedTransactions;
         }
       });
 

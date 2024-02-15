@@ -2,7 +2,7 @@ import TokenList from "../../../TokenList";
 
 const Tokens = () => (
   <>
-    <TokenList isImportTokenDrawerAvaliable={true} />
+    <TokenList isImportTokenDrawerAvailable={true} />
   </>
 );
 

@@ -6,6 +6,7 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
+import TransactionModal from "../components/TransactionDrawer";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
@@ -13,6 +14,7 @@ import Receive from "../pages/UpcomingFeatures/Receive";
 import { getItemFromStorage } from "../utils/helper";
 import Collectables from "../pages/Collectables";
 import Activity from "../pages/Activity";
+import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -53,6 +55,16 @@ export default function PrivateRoutes() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
+
+      <Route
+        path="transaction"
+        element={
+          <TransactionModal
+            isOpen={true}
+            transactionDetails={TransactionDrawerDetailsDefault}
+          />
+        }
+      />
     </Routes>
   );
 }

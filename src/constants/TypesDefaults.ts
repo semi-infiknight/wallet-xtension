@@ -9,7 +9,13 @@
  */
 import { NATIVE_ADDRESS } from "./Enums";
 import { getChainDetails } from "../utils/helper";
-import { TransferStateType, NFT, DeviceType, Token } from "./Types";
+import {
+  TransferStateType,
+  NFT,
+  DeviceType,
+  Token,
+  TransactionDrawerDetailsType,
+} from "./Types";
 
 // ----- Transfer State ----- //
 
@@ -60,6 +66,16 @@ export const DeviceDefault: DeviceType = {
   id: "",
   name: "",
   signer: "",
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export const TransactionDrawerDetailsDefault: TransactionDrawerDetailsType = {
+  transactionHash: "",
+  isError: false,
+  data: {}, // would be error object if isError = true, else transaction data if required
 };
 
 // ----- END
