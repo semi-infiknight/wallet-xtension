@@ -1,5 +1,6 @@
-import { getItemFromStorage, getChainDetails } from "../utils/helper";
-import { useTokenBalance } from "../hooks/functional-hooks";
+import { useEffect, useState } from "react";
+import { getTokenBalance } from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
 
 type tokenCardParams = {
   tokenIcon: string;
@@ -16,15 +17,12 @@ const TokenCard = ({
   tokenAddress,
   userAddress,
 }: tokenCardParams) => {
-  const storageChainId = getItemFromStorage("network");
-  const chainDetails = getChainDetails(storageChainId);
+  const [balance, setBalance] = useState<string>("");
+  const { provider } = useConfig();
 
-  const { balance } = useTokenBalance(
-    tokenAddress,
-    userAddress,
-    true,
-    chainDetails.wssRpc,
-  );
+  useEffect(() => {
+    getTokenBalance(tokenAddress, provider, userAddress, setBalance);
+  }, [balance, userAddress, tokenAddress]);
 
   return (
     <div className="flex border item-center py-2 px-3 gap-3 bg-gray-800 rounded-xl text-white border-gray-500 hover:bg-black mt-2">

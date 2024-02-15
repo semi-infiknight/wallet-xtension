@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BeatLoader } from "react-spinners";
 
 import {
   checkIsNativeToken,
@@ -17,7 +18,7 @@ const TokenCardTransaction = ({
   userAddress,
   clickedTokenData,
 }: TokenCardTransactionType) => {
-  const [balance, setBalance] = useState<any>(0);
+  const [balance, setBalance] = useState<any>(null);
   const { provider } = useConfig();
 
   useEffect(() => {
@@ -34,17 +35,23 @@ const TokenCardTransaction = ({
     getBalance();
   }, [provider]);
 
-  return (
+  const renderData = () => (
     <div
       onClick={() => {
+        if (balance === null) {
+          return;
+        }
+
         clickedTokenData(balance);
       }}
-      className=" mx-auto "
+      className={` mx-auto`}
     >
       <div
-        className={
-          "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
-        }
+        className={`flex gap-1 flex-row items-center ${
+          balance === null
+            ? "opacity-60"
+            : "hover:bg-gray-700  hover:bg-opacity-50"
+        }   px-4 pt-3 pb-4  `}
       >
         <div>
           <img
@@ -60,16 +67,22 @@ const TokenCardTransaction = ({
               {tokenSymbol}
             </p>
           </div>
+
           <div className="items-end text-base">
             <p title="current Balance">
-              {fixPrecisionToDigits(Number(balance), 5)}
+              {balance === null ? (
+                <BeatLoader size={5} loading={true} color="#ffffff" />
+              ) : (
+                `${fixPrecisionToDigits(Number(balance), 5)}`
+              )}
             </p>
-            <p title="balance in dollars"></p>
           </div>
         </div>
       </div>
     </div>
   );
+
+  return renderData();
 };
 
 export default TokenCardTransaction;

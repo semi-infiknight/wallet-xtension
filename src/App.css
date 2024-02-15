@@ -55,6 +55,24 @@ body * {
     );
   }
 }
+* {
+  /* Keyword values */
+  overscroll-behavior: auto; /* default */
+  overscroll-behavior: contain;
+  overscroll-behavior: none;
+
+  /* Two values */
+  overscroll-behavior: auto contain;
+
+  /* Global values */
+  overscroll-behavior: inherit;
+  overscroll-behavior: initial;
+  overscroll-behavior: revert;
+  overscroll-behavior: revert-layer;
+  overscroll-behavior: unset;
+
+  overscroll-behavior-y: contain;
+}
 
 /*Common css*/
 

@@ -27,10 +27,11 @@ import WatchAds2 from "../../assets/play-svgrepo-com.svg";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
-import { ASSET_TYPE } from "../../constants/Enums";
+import { ASSET_TYPE, TRANSACTION_ERROR } from "../../constants/Enums";
 import {
   DeviceDefault,
   SelectedTokenForGasDefault,
+  TransactionDrawerDetailsDefault,
 } from "../../constants/TypesDefaults";
 import {
   TransferStateType,
@@ -39,6 +40,7 @@ import {
   DeviceType,
   TransactionData,
   AllPreviousTransactions,
+  TransactionDrawerDetailsType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
@@ -52,7 +54,8 @@ const ApproveTransaction = () => {
     useState<boolean>(false);
   const [isCancelAllTransactionModalOpen, setIsCancelAllTransactionModalOpen] =
     useState<boolean>(false);
-  const [transactionHash, setTransactionHash] = useState<string>("");
+  const [transactionDrawerDetails, setTransactionDrawerDetails] =
+    useState<TransactionDrawerDetailsType>(TransactionDrawerDetailsDefault);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
@@ -217,8 +220,7 @@ const ApproveTransaction = () => {
           ?.explorerUrl || ""
       ).concat("/tx/");
 
-      // eslint-disable-next-line no-plusplus
-      for (let i = 0; i < rawTransaction.length; i++) {
+      for (let i = 0; i < rawTransaction.length; i += 1) {
         const currentAmount: number = transferDataList[i].token?.amount ?? 0;
         const formattedAmount: number = currentAmount * 10 ** 18;
 
@@ -242,7 +244,11 @@ const ApproveTransaction = () => {
         await setDataInLocal(transactionData);
       }
 
-      setTransactionHash(transactionDetails.receipt.transactionHash);
+      setTransactionDrawerDetails({
+        transactionHash: transactionDetails.receipt.transactionHash,
+        isError: false,
+        data: transactionDetails,
+      });
       setIsTransactionModalOpen(true);
     } catch (e) {
       MixPanel.track(
@@ -255,6 +261,12 @@ const ApproveTransaction = () => {
         },
       );
       log("Error while sending batch txn : ", e, "error");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+      setIsTransactionModalOpen(true);
     }
   }
 
@@ -470,7 +482,7 @@ const ApproveTransaction = () => {
       </div>
       <TransactionDrawer
         isOpen={isTransactionModalOpen}
-        transactionHash={transactionHash}
+        transactionDetails={transactionDrawerDetails}
       />
     </>
   );

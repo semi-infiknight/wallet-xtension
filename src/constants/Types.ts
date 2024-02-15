@@ -217,7 +217,23 @@ export type TokenCardTransactionType = {
 };
 
 export type TokenListType = {
-  isImportTokenDrawerAvaliable: boolean;
+  isImportTokenDrawerAvailable: boolean;
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export type TransactionDrawerDetailsType = {
+  transactionHash: string;
+  isError: boolean;
+  data: any; // would be error object if isError = true, else transaction data if required
+};
+
+// ./src/components/TransactionDrawer.tsx
+export type TransactionDrawerType = {
+  isOpen: boolean;
+  transactionDetails: TransactionDrawerDetailsType;
 };
 
 // ----- END
