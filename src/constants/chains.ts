@@ -16,6 +16,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://etherscan.io",
+    accentColor: "",
   },
   {
     name: "Ethereum Goerli",
@@ -34,6 +35,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://goerli.etherscan.io",
+    accentColor: "",
   },
   {
     name: "Ethereum Sepolia",
@@ -52,6 +54,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: false,
     isEnabled: false,
     explorerUrl: "https://sepolia.etherscan.io",
+    accentColor: "",
   },
   {
     name: "Polygon Mainnet",
@@ -71,6 +74,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://polygonscan.com",
+    accentColor: "",
   },
   {
     name: "Polygon Mumbai",
@@ -90,6 +94,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: true,
     explorerUrl: "https://mumbai.polygonscan.com",
+    accentColor: "#7342dc",
   },
   {
     name: "Arbitrum One Mainnet",
@@ -122,6 +127,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://nova.arbiscan.io",
+    accentColor: "",
   },
   {
     name: "Polygon ZKEVM Mainnet",
@@ -138,6 +144,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://zkevm.polygonscan.com",
+    accentColor: "",
   },
   {
     name: "BSC Mainnet",
@@ -154,6 +161,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://bscscan.com",
+    accentColor: "",
   },
   {
     name: "Optimism Mainnet",
@@ -170,6 +178,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://optimistic.etherscan.io",
+    accentColor: "",
   },
   {
     name: "Avalanche Mainnet",
@@ -186,6 +195,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://snowtrace.io",
+    accentColor: "",
   },
   {
     name: "Base Mainnet",
@@ -203,6 +213,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://basescan.org",
+    accentColor: "",
   },
   {
     name: "Moon Beam Mainnet",
@@ -219,6 +230,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://moonscan.io",
+    accentColor: "",
   },
   {
     name: "Linea Mainnet",
@@ -235,6 +247,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://lineascan.build",
+    accentColor: "",
   },
   {
     name: "Mantle Mainnet",
@@ -251,6 +264,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://mantlescan.info",
+    accentColor: "",
   },
   {
     name: "opBNB Mainnet",
@@ -267,6 +281,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://opbnb.bscscan.com",
+    accentColor: "",
   },
   {
     name: "BSC Testnet",
@@ -285,6 +300,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: true,
     explorerUrl: "https://testnet.bscscan.com",
+    accentColor: "#f3ba2f",
   },
   {
     name: "Polygon ZKEVM Testnet",
@@ -317,6 +333,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "",
+    accentColor: "",
   },
   {
     name: "Optimism Goerli Testnet",
@@ -333,6 +350,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://goerli-optimism.etherscan.io",
+    accentColor: "",
   },
   {
     name: "Avalanche Testnet",
@@ -349,6 +367,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://testnet.avascan.info/blockchain/c",
+    accentColor: "",
   },
   {
     name: "Base Goerli Testnet",
@@ -366,6 +385,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://goerli.basescan.org",
+    accentColor: "",
   },
   {
     name: "Linea Testnet",
@@ -382,6 +402,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://explorer.linea.build",
+    accentColor: "",
   },
   {
     name: "Moonbase Alpha Testnet",
@@ -398,6 +419,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://moonbase.moonscan.io",
+    accentColor: "",
   },
   {
     name: "Mantle Testnet",
@@ -414,6 +436,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "https://testnet.mantlescan.org",
+    accentColor: "",
   },
   {
     name: "Optimism Binance Testnet",
@@ -430,6 +453,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: true,
     isEnabled: false,
     explorerUrl: "",
+    accentColor: "",
   },
 ];
 

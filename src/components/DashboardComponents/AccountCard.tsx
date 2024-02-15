@@ -23,8 +23,15 @@ const AccountCard = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
-  const { getSmartWalletHandler, smartAccountAddress, provider, init } =
-    useConfig();
+  const [accentColor, setAccentColor] = useState("");
+
+  const {
+    getSmartWalletHandler,
+    smartAccountAddress,
+    provider,
+    init,
+    chainId: chainIdFromConfig,
+  } = useConfig();
   const item = getItemFromStorage("smartAccount");
   const chainIDFromStorage = getItemFromStorage("network");
 
@@ -96,6 +103,14 @@ const AccountCard = () => {
       );
   }, [currentChainLogo, chainIDFromStorage, provider]);
 
+  useEffect(() => {
+    const currentChainDetails = getChainDetails(chainIdFromConfig);
+
+    if (currentChainDetails) {
+      setAccentColor(currentChainDetails.accentColor);
+    }
+  }, [chainIdFromConfig]);
+
   return (
     <>
       {isLoading ? (
@@ -142,7 +157,8 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Send"
-                className="h-9 bg-icon-bg   rounded-full p-2 "
+                className={`  h-9    rounded-full p-2 `}
+                style={{ background: accentColor }}
               />
               <span className="text-gray-200  ">Send</span>
             </div>
@@ -154,7 +170,8 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Receive"
-                className="h-9 bg-icon-bg rounded-full p-2 rotate-180 "
+                className={`  h-9    rounded-full p-2 rotate-180 `}
+                style={{ background: accentColor }}
               />
               <span className="text-gray-200">Receive</span>
             </div>
