@@ -297,7 +297,7 @@ const ApproveTransaction = () => {
       <div
         className={` ${
           isTransactionModalOpen ? "opacity-60" : ""
-        } h-full w-full relative  mx-auto  bg-primary-bg overflow-y-hidden  `}
+        } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
       >
         <header className="mb-4">
           <div className="relative py-2 flex flex-row  items-center text-white">
