@@ -217,7 +217,7 @@ export type TokenCardTransactionType = {
 };
 
 export type TokenListType = {
-  isImportTokenDrawerAvaliable: boolean;
+  isImportTokenDrawerAvailable: boolean;
 };
 
 // ----- END

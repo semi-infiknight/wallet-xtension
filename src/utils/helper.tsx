@@ -350,3 +350,16 @@ export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
 
 export const getActiveDevice = (devices: any, smartAccount: string) =>
   devices.filter((device: any) => device.address === smartAccount)[0];
+
+export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
+  const endMove = function () {
+    window.removeEventListener("mousemove", whileMove);
+    window.removeEventListener("mouseup", endMove);
+  };
+
+  target.addEventListener("mousedown", (event: any) => {
+    event.stopPropagation(); // remove if you do want it to propagate ..
+    window.addEventListener("mousemove", whileMove);
+    window.addEventListener("mouseup", endMove);
+  });
+};
