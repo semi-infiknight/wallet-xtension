@@ -14,6 +14,7 @@ import { getItemFromStorage } from "../utils/helper";
 import TransactionModal from "../components/TransactionDrawer";
 import Collectables from "../pages/Collectables";
 import Activity from "../pages/Activity";
+import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -56,7 +57,12 @@ export default function PrivateRoutes() {
 
       <Route
         path="transaction"
-        element={<TransactionModal isOpen={true} transactionHash="" />}
+        element={
+          <TransactionModal
+            isOpen={true}
+            transactionDetails={TransactionDrawerDetailsDefault}
+          />
+        }
       />
     </Routes>
   );
