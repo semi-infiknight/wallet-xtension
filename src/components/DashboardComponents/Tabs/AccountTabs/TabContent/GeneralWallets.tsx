@@ -25,18 +25,18 @@ const GeneralWallets = () => {
         <div className="w-full flex justify-between items-center">
           <div>
             <p className="flex gap-2 ">
-              <span className="text-[14px] font-semibold">Account 1</span>
+              <span className="text-sm font-semibold">Account 1</span>
               <img
                 src={openPage}
                 className="h-5 "
                 alt="openThePageWithItsQRCode"
               />
             </p>
-            <p className="text-[12px] font-semibold overflow-hidden text-gray-400">
+            <p className="text-sm font-semibold overflow-hidden text-gray-400">
               {getShortDisplayString(EOA)}
             </p>
           </div>
-          <div className="items-end text-base">
+          <div className="items-end text-md">
             <p title="current Balance">{Number(balance.EOA).toFixed(5)}</p>
             <p title="balance in dollars"></p>
           </div>

@@ -147,14 +147,14 @@ const Activity = () => {
                 </div>
               ))
           ) : (
-            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-black bg-opacity-50   rounded-2xl">
+            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl">
               <img
                 className="h-14 rounded-xl"
                 src={activity}
                 alt="no nfts found"
               />
-              <p className="text-2xl text-gray-200 "> No Recent Activity</p>
-              <p className="text-[14px] text-gray-400 font-medium text-center ">
+              <p className="text-lg text-gray-200 "> No Recent Activity</p>
+              <p className="text-sm text-gray-400 font-medium text-center ">
                 Your transactions and app activity will show up here when you
                 start using WalletX
               </p>

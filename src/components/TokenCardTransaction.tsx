@@ -62,13 +62,12 @@ const TokenCardTransaction = ({
         </div>
         <div className="w-full flex justify-between items-center">
           <div>
-            <p className="text-[14px] font-semibold">{tokenName}</p>
-            <p className="text-[12px] font-semibold overflow-hidden text-gray-600">
+            <p className="text-sm ">{tokenName}</p>
+            <p className="text-xs font-semibold overflow-hidden text-gray-500">
               {tokenSymbol}
             </p>
           </div>
-
-          <div className="items-end text-base">
+          <div className="items-end text-sm">
             <p title="current Balance">
               {balance === null ? (
                 <BeatLoader size={5} loading={true} color="#ffffff" />

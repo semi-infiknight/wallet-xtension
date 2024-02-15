@@ -11,9 +11,9 @@ const Tabs = () => {
 
   return (
     <div className="flex flex-col items-center ">
-      <div className="flex space-x-4 w-full justify-between px-6 text-base tracking-wide ">
+      <div className="flex space-x-4 w-full justify-between px-6 text-md tracking-wide ">
         <div
-          className={`cursor-pointer text-[13px] truncate px-4 py-2 ${
+          className={`cursor-pointer text-sm truncate px-4 py-2 ${
             activeTab === "EOA"
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
@@ -23,7 +23,7 @@ const Tabs = () => {
           General Wallets
         </div>
         <div
-          className={`cursor-pointer text-[13px] px-4 py-2 ${
+          className={`cursor-pointer text-sm px-4 py-2 ${
             activeTab === "SCW"
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""

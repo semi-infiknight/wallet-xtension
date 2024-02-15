@@ -205,7 +205,7 @@ const GasManagement = ({
 
     return (
       <div className="timer">
-        <div className="value text-[17px]">{remainingTime}</div>
+        <div className="value text-md">{remainingTime}</div>
       </div>
     );
   };

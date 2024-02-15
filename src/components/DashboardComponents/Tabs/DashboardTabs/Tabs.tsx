@@ -13,7 +13,7 @@ const Tabs = () => {
 
   return (
     <div className="flex flex-col items-center ">
-      <div className="flex space-x-4 w-full justify-between px-6 text-base tracking-wide ">
+      <div className="flex space-x-4 w-full justify-between px-6 text-md tracking-wide ">
         <div
           className={`cursor-pointer px-4 py-2 ${
             activeTab === TAB_LIST.TOKEN

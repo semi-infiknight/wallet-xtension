@@ -35,10 +35,10 @@ const SettingOptions = () => {
       <div
         className={` ${
           settingOptions.length === 4 ? "mb-9" : "mb-32"
-        } max-w-[335px] mx-auto mt-2 divide-y-2 divide-opacity-20 divide-gray-500 mb-24 px-4  rounded-2xl bg-gray-800`}
+        } max-w-[335px] mx-auto mt-2  mb-24 px-4  rounded-2xl bg-secondary-bg`}
       >
-        {settingOptions.map((options) => (
-          <>
+        {settingOptions.map((options, index: number) => (
+          <div key={index}>
             <div
               onClick={() => {
                 if (options.title === "Log Out") {
@@ -51,7 +51,7 @@ const SettingOptions = () => {
                   });
                 } else navigate(options.navigateTo);
               }}
-              className={`flex text-gray-100 py-4 hover:opacity-75`}
+              className={`flex text-gray-100 py-4 hover:opacity-75 cursor-pointer`}
             >
               <div className="w-[10%] flex justify-center items-center">
                 <img
@@ -61,7 +61,7 @@ const SettingOptions = () => {
                 />
               </div>
               <div className="w-[80%] px-2 my-auto">
-                <h1 className="font-semibold text-base "> {options.title}</h1>
+                <h1 className="font-semibold text-md "> {options.title}</h1>
                 <p className="text-xs pr-1 text-gray-300 ">
                   {options.description}
                 </p>
@@ -70,17 +70,17 @@ const SettingOptions = () => {
                 <img className="h-6" src={angle} alt="forward angle button" />
               </div>
             </div>
-          </>
+          </div>
         ))}
       </div>
 
       <div className="flex flex-col gap-3 justify-center item-center   mb-32  ">
         <div className="flex gap-10 justify-center items-center">
-          <a href="https://www.walletx.info/" target="_blank" rel="noreferrer">
+          <a href="https://getwalletx.com/" target="_blank" rel="noreferrer">
             <img className="h-6 mr-1" src={websiteLogo} alt="twitter logo" />
           </a>
           <a
-            href="https://twitter.com/walletx_info"
+            href="https://twitter.com/getWalletX"
             target="_blank"
             rel="noreferrer"
           >
@@ -88,7 +88,7 @@ const SettingOptions = () => {
           </a>
         </div>
 
-        <span className="text-gray-400 text-xs ">Version 1.1.0</span>
+        <span className="text-gray-400 text-xs text-center">Version 1.2.3</span>
       </div>
 
       <Modal

@@ -64,42 +64,40 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     <>
       <div className="max-h-[250px] overflow-y-scroll">
         {tokens &&
-          tokens.map((token: Token) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.logo}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token.decimal}
-                userAddress={SCW || smartAccountAddress}
-                clickedTokenData={() => null}
-              />
-            </>
+          tokens.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
         {tokenListFromIndexedDB &&
-          tokenListFromIndexedDB.map((token: Token) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.logo}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token.decimal}
-                userAddress={SCW || smartAccountAddress}
-                clickedTokenData={() => null}
-              />
-            </>
+          tokenListFromIndexedDB.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
         {isImportTokenDrawerAvailable === true ? (
           <>
-            <div className="flex flex-col gap-2 my-5 pb-5">
+            <div className="flex flex-col gap-2 my-5 pb-6">
               <button
                 onClick={() => openImportTokenModal()}
                 className="flex gap-1 justify-center items-center"
               >
                 <Plus />
-                <p className=" text-[17px] font-semibold">Import Tokens</p>
+                <p className=" text-sm font-semibold">Import Tokens</p>
               </button>
             </div>
           </>

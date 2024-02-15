@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import homeIcon from "../assets/NavBarIcons/home-icon.svg";
@@ -7,8 +7,21 @@ import fetauresIcon from "../assets/NavBarIcons/features-icon.svg";
 import activityIcon from "../assets/NavBarIcons/activity-icon.svg";
 import settingsIcon from "../assets/NavBarIcons/settings-icon.svg";
 import TransactDrawer from "./TransactDrawer";
+import { getChainDetails } from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
 
 const BottomNavBar = () => {
+  const { chainId } = useConfig();
+  const [accentColor, setAccentColor] = useState("");
+
+  useEffect(() => {
+    const currentChainDetails = getChainDetails(chainId);
+
+    if (currentChainDetails) {
+      setAccentColor(currentChainDetails.accentColor);
+    }
+  }, [chainId]);
+
   const Menus = [
     {
       name: "Home",
@@ -47,10 +60,11 @@ const BottomNavBar = () => {
 
   return (
     <>
-      <div className="bg-[#1f1f20] max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-50  ">
+      <div className="bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-40  ">
         <ul className="flex relative">
           <span
-            className={`bg-blue-500  duration-500 ${Menus[active].dis} border-4 border-[#1f1f20] h-14 w-14 absolute
+            style={{ background: accentColor }}
+            className={`duration-500 ${Menus[active].dis} border-4 border-primary-bg h-14 w-14 absolute
          -top-5 rounded-3xl -z-10 ml-1 `}
           >
             <span
@@ -81,14 +95,14 @@ const BottomNavBar = () => {
                 onClick={() => setActive(i)}
               >
                 <span
-                  className={`text-xl cursor-pointer duration-500 flex items-center justify-center ${
+                  className={` cursor-pointer duration-500 flex items-center justify-center ${
                     i === active && "-mt-3  text-white"
                   }`}
                 >
                   <img className="h-7" src={menu.icon} />
                 </span>
                 <span
-                  className={` ${
+                  className={` text-sm ${
                     active === i
                       ? "translate-y-[10px] duration-1000 opacity-100   "
                       : "opacity-0 translate-y-10"

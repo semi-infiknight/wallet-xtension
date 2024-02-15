@@ -25,9 +25,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         }`}
       >
         <div className="fixed inset-0 bg-black opacity-50"></div>
-        <div className="bg-gray-800 h-full w-96  rounded-lg shadow-lg relative">
+        <div className="bg-secondary-bg h-full w-96  rounded-lg shadow-lg relative ">
           <div className="flex justify-between mb-5 px-4 pt-3">
-            <div className="text-base font-bold m-auto">Select a Network</div>
+            <div className="text-lg font-bold m-auto">Select a Network</div>
             <button
               className="hover:opacity-70 text-xl"
               onClick={() => {
@@ -46,18 +46,17 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               type="text"
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
-              value=""
             />
           </div>
 
           <div className=" flex flex-col w-full  h-[450px] overflow-y-scroll">
-            {Chains.map((chain) =>
+            {Chains.map((chain, index: number) =>
               !chain.isEnabled ? null : (
-                <>
+                <div key={index}>
                   <div
-                    className={`flex w-full mx-auto  py-4 hover:bg-gray-900 hover:bg-opacity-50 ${
+                    className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
                       chain.chainId === storageChainId
-                        ? "border-l-4 border-blue-500 bg-blue-500 bg-opacity-25"
+                        ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
                         : ""
                     } `}
                     onClick={() => {
@@ -72,11 +71,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
                         alt={`${chain.name} logo`}
                       />
                     </div>
-                    <h1 className="my-auto font-semibold text-base  ">
-                      {chain.name}
-                    </h1>
+                    <h1 className="my-auto  text-md  ">{chain.name}</h1>
                   </div>
-                </>
+                </div>
               ),
             )}
           </div>

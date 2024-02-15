@@ -149,7 +149,7 @@ const AddAddresses = () => {
       ensHandle === ".eth" &&
       (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
     ) {
-      setErrorMessage("ENS is not supported for this network");
+      setErrorMessage("ENS is not supported for this network.");
     } else if (
       lensHandle === ".lens" &&
       (chainId !== 137 || chainId !== 80001)
@@ -302,13 +302,13 @@ const AddAddresses = () => {
   }, [enteredAddresses]);
 
   return (
-    <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
+    <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
       <header className="mb-4">
         <div className="relative flex items-center py-2">
           <button className="left-0 absolute " onClick={() => openBackModal()}>
             <ArrowLeft color="white" className="h-11 w-6 mx-3" />
           </button>
-          <h1 className="text-xl font-semibold mx-auto">Select Address</h1>
+          <h1 className="text-lg font-semibold mx-auto">Select Address</h1>
           {transferData.length > 0 && (
             <button
               className="absolute right-0"
@@ -327,7 +327,7 @@ const AddAddresses = () => {
         <input
           type="text"
           placeholder="Enter address or ENS or Lens ID"
-          className="w-full focus:outline-none pl-1 bg-transparent pr-2"
+          className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
           value={enteredAddresses}
           onChange={handleInputChange}
           onFocus={handleFocus}
@@ -339,7 +339,9 @@ const AddAddresses = () => {
           <div className=" absolute w-full ">
             {errorMessage !== "" ? (
               <>
-                <p className="text-red-500 text-center">{errorMessage}</p>
+                <p className="text-red-500 text-center text-md w-[80%] mx-auto">
+                  {errorMessage}
+                </p>
               </>
             ) : (
               <>
@@ -371,7 +373,7 @@ const AddAddresses = () => {
                 : ""
             } transition duration-[4000]  translate`}
           >
-            <p className="text-xl text-center font-semibold text-gray-500">
+            <p className="text-lg text-center font-semibold text-gray-500">
               Addresses
             </p>
             {generateUniqueAddressCards()}
