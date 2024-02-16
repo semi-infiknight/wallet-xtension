@@ -8,7 +8,7 @@ const Gasless = ({ isGasless, toggleSwitch, isAdCompleted }: GaslessType) => (
       <div className="w-full flex justify-center items-center gap-1 py-1">
         <ArrowDown size={17} className="animate-bounce" />
         <p className=" text-xs text-center">
-          Click below to finalize your gasless transaction.
+          Proceed with your gasless transaction.
         </p>
       </div>
     ) : (
