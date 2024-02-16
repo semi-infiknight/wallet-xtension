@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Check, Copy, ExternalLink } from "react-feather";
 
 import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
@@ -9,6 +10,7 @@ import supportedChains from "../constants/chains";
 import MixPanel from "../utils/MixPanel";
 import { TransactionDrawerType } from "../constants/Types";
 import { TRANSACTION_STATUS } from "../constants/Enums";
+import { Button } from "./ui/button";
 
 const TransactionDrawer = ({
   isOpen,
@@ -17,6 +19,7 @@ const TransactionDrawer = ({
   const navigate = useNavigate();
   const { chainId } = useConfig();
   const [explorer, setExplorer] = useState<string>();
+  const [isTransactionHashCopied, setIsTransactionHashCopied] = useState(false);
 
   useEffect(() => {
     const fetchExplorer = () => {
@@ -68,12 +71,12 @@ const TransactionDrawer = ({
         }`}
       >
         <img
-          className="h-20 transition ease-in duration-[3000s]  "
+          className="h-16 transition ease-in duration-[3000s]  "
           src={transactionDetails.isError ? failed : approved}
           alt={`${transactionDetails.isError ? "failed" : "approved"}`}
         />
 
-        <h1 className="text-lg font-semibold">
+        <h1 className="text-md font-semibold">
           Status:
           <span
             className={
@@ -87,33 +90,58 @@ const TransactionDrawer = ({
           </span>
         </h1>
       </div>
-
-      {!transactionDetails.isError && (
-        <div className="flex flex-col gap-3 px-2 justify-center items-start ">
-          <div
-            onClick={() => copyToClipboard(transactionDetails.transactionHash)}
-            className="flex hover:rounded-xl px-2 py-1 hover:bg-gray-50 hover:text-black cursor-pointer text-sm"
-          >
-            <p>Copy Transaction Hash</p>
-          </div>
-          <div className="border rounded-lg px-2 py-1 w-full text-center hover:bg-slate-50 hover:text-black text-sm">
-            <a
-              href={`${explorer}/tx/${transactionDetails.transactionHash}`}
-              target="_blank"
+      <div className="mb-3">
+        {!transactionDetails.isError && (
+          <div className="flex flex-col gap-3 px-2 justify-center items-center ">
+            <div
+              onClick={() => {
+                copyToClipboard(transactionDetails.transactionHash);
+                setIsTransactionHashCopied(true);
+              }}
+              className="flex justify-center items-center gap-2 rounded-xl px-2 py-2 bg-card-bg2 cursor-pointer text-sm hover:scale-105"
             >
-              View on block explorer
-            </a>
+              {isTransactionHashCopied === false ? (
+                <>
+                  <Copy size={18} />
+                  <p> Copy Transaction Hash</p>
+                </>
+              ) : (
+                <>
+                  <Check color="green" size={18} />
+                  <p> Copied</p>
+                </>
+              )}
+            </div>
+            <div className=" flex justify-center items-center gap-2  rounded-lg px-2 py-2 w-full text-center bg-card-bg2 hover:scale-105 text-sm">
+              <ExternalLink size={17} />
+              <a
+                href={`${explorer}/tx/${transactionDetails.transactionHash}`}
+                target="_blank"
+              >
+                View on block explorer
+              </a>
+            </div>
           </div>
-        </div>
-      )}
-      <button
-        onClick={() => {
-          navigate("/dashboard");
-        }}
-        className="bg-gray-950 px-2 py-2 rounded-lg border-2 border-gray-300  font-semibold text-md min-w-[325px] max-w-[350px] absolute bottom-2 "
-      >
-        Go To Dashboard
-      </button>
+        )}
+      </div>
+      <div className="absolute bottom-2 px-2 py-2 w-full flex justify-evenly gap-3">
+        <Button
+          onClick={() => {
+            navigate("/dashboard");
+          }}
+          className="w-full bg-card-bg2 hover:bg-black"
+        >
+          Dashboard
+        </Button>
+        <Button
+          onClick={() => {
+            navigate("/dashboard/activity");
+          }}
+          className="w-full bg-card-bg2 hover:bg-black"
+        >
+          Activity
+        </Button>
+      </div>
     </div>
   );
 };

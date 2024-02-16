@@ -441,7 +441,7 @@ const ApproveTransaction = () => {
                 variant={"tsxButton"}
                 size={"tsx"}
               >
-                Watch Ads
+                Watch Ad
                 <img className="h-8" src={WatchAds2} alt="fingerPrint" />
               </Button>
             </>

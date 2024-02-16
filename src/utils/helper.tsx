@@ -365,3 +365,13 @@ export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
     window.addEventListener("mouseup", endMove);
   });
 };
+
+export const getAccentColor = (_chainId: any): string => {
+  const currentChainDetails = getChainDetails(_chainId);
+
+  if (currentChainDetails) {
+    return currentChainDetails.accentColor;
+  }
+
+  return "#000000";
+};
