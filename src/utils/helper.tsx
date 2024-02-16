@@ -135,7 +135,6 @@ export const constructFinalUserOp: any = async (
     partialUserOp,
     { mode: "ERC20", tokenList: [gasFeeAddress] },
   );
-
   const requiredFeeQuotes = feeQuotesResponse.feeQuotes[0];
   const spender = feeQuotesResponse.tokenPaymasterAddress || "";
 
