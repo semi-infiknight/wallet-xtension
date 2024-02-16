@@ -1,5 +1,9 @@
-const ComingSoon = () => (
-  <div className="py-4 h-full flex justify-center items-center">
+const ComingSoon = ({ isNotFullHeight }: any) => (
+  <div
+    className={`${
+      isNotFullHeight ? "" : "h-full"
+    } py-4  flex justify-center items-center`}
+  >
     <div className="relative mt-12">
       <h2 className="text-white text-3xl md:text-xl font-bold flex flex-row justify-center items-center">
         Coming

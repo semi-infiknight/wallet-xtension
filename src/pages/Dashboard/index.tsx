@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSetRecoilState } from "recoil";
-import { getItemFromStorage } from "../../utils/helper";
+import { getDevicesFromStorage, getItemFromStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 
 import Loader from "../../components/common/Loader";
@@ -28,12 +28,12 @@ function Dashboard() {
     init,
     isConnected,
   } = useConfig();
-  const allDevices = getItemFromStorage("devices");
+  const allDevices = getDevicesFromStorage();
   const smartAddress = getItemFromStorage("smartAccount");
 
   useEffect(() => {
     async function initializeSmartWallet() {
-      if (!smartAccountAddress) {
+      if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
         const myDevice = allDevices?.filter(
           (d: any) => d.address === smartAddress,
         )?.[0];

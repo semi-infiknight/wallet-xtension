@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import homeIcon from "../assets/NavBarIcons/home-icon.svg";
@@ -7,20 +7,12 @@ import fetauresIcon from "../assets/NavBarIcons/features-icon.svg";
 import activityIcon from "../assets/NavBarIcons/activity-icon.svg";
 import settingsIcon from "../assets/NavBarIcons/settings-icon.svg";
 import TransactDrawer from "./TransactDrawer";
-import { getChainDetails } from "../utils/helper";
+import { getAccentColor } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 
 const BottomNavBar = () => {
   const { chainId } = useConfig();
-  const [accentColor, setAccentColor] = useState("");
-
-  useEffect(() => {
-    const currentChainDetails = getChainDetails(chainId);
-
-    if (currentChainDetails) {
-      setAccentColor(currentChainDetails.accentColor);
-    }
-  }, [chainId]);
+  const accentColor = getAccentColor(chainId);
 
   const Menus = [
     {

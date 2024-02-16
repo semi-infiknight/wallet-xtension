@@ -20,7 +20,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] =
     useState<boolean>(false);
   const chain = getItemFromStorage("network");
-  const chainId = chain.toString();
+  const chainId = chain?.toString();
 
   const { smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");

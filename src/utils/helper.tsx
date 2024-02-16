@@ -51,6 +51,8 @@ export const removeItemFromStorage: any = (
   _window[storage].removeItem(name);
 };
 
+export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
+
 export const getShortDisplayString: any = (address: string) => {
   const firstFourDigit = address?.slice(0, 4);
   const lastFourDigit = address?.slice(Number(address?.length) - 4);
@@ -362,4 +364,14 @@ export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
     window.addEventListener("mousemove", whileMove);
     window.addEventListener("mouseup", endMove);
   });
+};
+
+export const getAccentColor = (_chainId: any): string => {
+  const currentChainDetails = getChainDetails(_chainId);
+
+  if (currentChainDetails) {
+    return currentChainDetails.accentColor;
+  }
+
+  return "#000000";
 };

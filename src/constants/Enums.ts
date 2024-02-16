@@ -24,3 +24,5 @@ export enum TRANSACTION_STATUS {
   TRANSACTION_FAILED = "Failed",
   TRANSACTION_CONFIRMED = "Confirmed",
 }
+
+export const DEFAULT_CHAIN_ID = "80001";

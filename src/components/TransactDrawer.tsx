@@ -11,12 +11,16 @@ import receiveIcon from "../assets/arrow-down.png";
 import sendIcon from "../assets/arrow-up.png";
 import swapIcon from "../assets/swap.png";
 import bridgeIcon from "../assets/bridge.png";
+import { getAccentColor } from "../utils/helper";
+import { useConfig } from "../context/ConfigProvider";
 
 type TransactParam = {
   isOpen: boolean;
 };
 const TransactDrawer = ({ isOpen }: TransactParam) => {
   const navigate = useNavigate();
+  const { chainId } = useConfig();
+  const accentColor = getAccentColor(chainId);
 
   const menu = [
     {
@@ -58,17 +62,24 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
               {menu.reverse().map((item, index) => (
                 <>
                   <Tooltip>
-                    <TooltipTrigger className=" flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide  ">
+                    <TooltipTrigger
+                      style={{
+                        background: item.navigateTo !== "" ? accentColor : "",
+                      }}
+                      className=" flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide  hover:scale-105"
+                    >
                       <button
                         key={index}
                         disabled={item.navigateTo === ""}
                         onClick={() => {
                           navigate(item.navigateTo);
                         }}
-                        className="w-full flex justify-start items-center gap-3"
+                        className="w-full flex justify-start items-center gap-3 "
                       >
                         <img
-                          className="h-9 p-2 bg-gray-100  rounded-full"
+                          className={` ${
+                            item.navigateTo === "" && "bg-white"
+                          } h-9 p-2 rounded-full bg-white`}
                           src={item.icon}
                           alt="bridgeIcon"
                         />

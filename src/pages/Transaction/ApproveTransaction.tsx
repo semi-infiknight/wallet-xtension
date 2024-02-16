@@ -26,6 +26,7 @@ import {
   constructFinalUserOpForGasless,
   checkIsNativeToken,
   getActiveDevice,
+  getDevicesFromStorage,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
@@ -76,7 +77,7 @@ const ApproveTransaction = () => {
 
   const biometricAuth = validateBiometric();
 
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
@@ -498,7 +499,7 @@ const ApproveTransaction = () => {
                 variant={"tsxButton"}
                 size={"tsx"}
               >
-                Watch Ads
+                Watch Ad
                 <img className="h-8" src={WatchAds2} alt="fingerPrint" />
               </Button>
             </>

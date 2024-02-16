@@ -16,6 +16,7 @@ import {
   generateSHA256Hash,
   getCoinBalance,
   log,
+  getDevicesFromStorage,
 } from "../../utils/helper";
 
 export default function initiateSmartWallet(
@@ -95,7 +96,7 @@ export default function initiateSmartWallet(
     log("[Hooks] Smart Account Address: ", smartAccountAddress, "info");
 
     login();
-    let devices = getItemFromStorage("devices");
+    let devices = getDevicesFromStorage();
     let index = devices.findIndex((d: any) => d.id === deviceId);
 
     if (index < 0) {
