@@ -51,6 +51,8 @@ export const removeItemFromStorage: any = (
   _window[storage].removeItem(name);
 };
 
+export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
+
 export const getShortDisplayString: any = (address: string) => {
   const firstFourDigit = address?.slice(0, 4);
   const lastFourDigit = address?.slice(Number(address?.length) - 4);

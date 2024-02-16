@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
-// import { ChevronDown } from "react-feather";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import visitExplorer from "../../assets/export.svg";
-
-import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
+import {
+  generateAddressIcon,
+  getDevicesFromStorage,
+  getItemFromStorage,
+} from "../../utils/helper";
 import Chains from "../../constants/chains";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
@@ -45,7 +53,7 @@ export default function Header() {
     Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
   }/address/${smartAccountAddress || ""}`;
 
-  const deviceName = getItemFromStorage("devices").filter(
+  const deviceName = getDevicesFromStorage().filter(
     (dev: any) => dev.address === item,
   );
 
@@ -117,13 +125,28 @@ export default function Header() {
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
-            {deviceName?.[0]?.name}
-            <a href={explorerUrl} target="_blank">
-              <img
-                className=" h-5 cursor-pointer ml-2"
-                src={visitExplorer}
-                alt="View on explorer"
-              />
+            <p className="flex justify-center items-center">
+              {deviceName?.[0]?.name}
+            </p>
+            <a
+              href={explorerUrl}
+              target="_blank"
+              className="flex justify-center items-center"
+            >
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <img
+                      className=" h-5 cursor-pointer ml-2"
+                      src={visitExplorer}
+                      alt="View on explorer"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className="bg-secondary-bg text-white border-black ">
+                    <p className="whitespace-nowrap">View on explorer</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </a>
           </div>
 

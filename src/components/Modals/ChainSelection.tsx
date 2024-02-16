@@ -3,6 +3,7 @@ import Chains from "../../../src/constants/chains";
 
 import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
+import ComingSoon from "../common/ComingSoon";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
@@ -16,6 +17,31 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     init(chainId);
     await setItemInStorage("network", chainId);
   };
+
+  const renderChains = (chain: any, index: number) => (
+    <div key={index}>
+      <div
+        className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
+          chain.chainId === storageChainId
+            ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
+            : ""
+        } `}
+        onClick={() => {
+          handleNetworkSwitch(chain.chainId);
+          onClose();
+        }}
+      >
+        <div className="w-[20%] flex justify-center items-center">
+          <img
+            className="h-8"
+            src={chain.chainUri}
+            alt={`${chain.name} logo`}
+          />
+        </div>
+        <h1 className="my-auto  text-md  ">{chain.name}</h1>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -50,31 +76,20 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           </div>
 
           <div className=" flex flex-col w-full  h-[450px] overflow-y-scroll">
-            {Chains.map((chain, index: number) =>
-              !chain.isEnabled ? null : (
-                <div key={index}>
-                  <div
-                    className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
-                      chain.chainId === storageChainId
-                        ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
-                        : ""
-                    } `}
-                    onClick={() => {
-                      handleNetworkSwitch(chain.chainId);
-                      onClose();
-                    }}
-                  >
-                    <div className="w-[20%] flex justify-center items-center">
-                      <img
-                        className="h-8"
-                        src={chain.chainUri}
-                        alt={`${chain.name} logo`}
-                      />
-                    </div>
-                    <h1 className="my-auto  text-md  ">{chain.name}</h1>
-                  </div>
-                </div>
-              ),
+            <p className="font-semibold text-md pl-4 py-2">Testnets</p>
+            {Chains.filter((chain) => !chain.isMainnet).map(
+              (chain, index: number) =>
+                !chain.isEnabled ? null : renderChains(chain, index),
+            )}
+            <p className="font-semibold text-md pl-4 py-2">Mainnets</p>
+            {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
+              .length <= 0 ? (
+              <ComingSoon isNotFullHeight={true} />
+            ) : (
+              Chains.filter((chain) => chain.isMainnet).map(
+                (chain, index: number) =>
+                  !chain.isEnabled ? null : renderChains(chain, index),
+              )
             )}
           </div>
         </div>
