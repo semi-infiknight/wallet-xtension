@@ -7,6 +7,7 @@ import {
   copyToClipboard,
   getChainDetails,
   getShortDisplayString,
+  getAccentColor,
 } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 
@@ -14,15 +15,14 @@ const Receive = () => {
   const navigate = useNavigate();
   const walletAddress = getItemFromStorage("smartAccount");
   const [chainLogo, setChainLogo] = useState("");
-  const [accentColor, setAccentColor] = useState("");
   const { chainId } = useConfig();
+  const accentColor = getAccentColor(chainId);
 
   useEffect(() => {
     const currentChainDetails = getChainDetails(chainId);
 
     if (currentChainDetails) {
       setChainLogo(currentChainDetails.chainUri);
-      setAccentColor(currentChainDetails.accentColor);
     }
   }, [chainId]);
 

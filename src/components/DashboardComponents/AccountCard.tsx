@@ -7,7 +7,7 @@ import {
   copyToClipboard,
   fixPrecisionToDigits,
   getCoinBalance,
-  getChainDetails,
+  getAccentColor,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import Chains from "../../constants/chains";
@@ -16,14 +16,6 @@ import send from "../../assets/diagonal-right-up-arrow.svg";
 import Loader from "../common/Loader";
 
 const AccountCard = () => {
-  const [balance, setBalance] = useState<string>("");
-  const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
-  const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
-  const navigate = useNavigate();
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [currentCoinName, setCurrentCoinName] = useState<string>("");
-  const [accentColor, setAccentColor] = useState("");
-
   const {
     getSmartWalletHandler,
     smartAccountAddress,
@@ -31,6 +23,15 @@ const AccountCard = () => {
     init,
     chainId: chainIdFromConfig,
   } = useConfig();
+
+  const [balance, setBalance] = useState<string>("");
+  const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
+  const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [currentCoinName, setCurrentCoinName] = useState<string>("");
+  const accentColor = getAccentColor(chainIdFromConfig);
+
   const item = getItemFromStorage("smartAccount");
   const chainIDFromStorage = getItemFromStorage("network");
 
@@ -95,14 +96,6 @@ const AccountCard = () => {
         setBalance,
       );
   }, [currentChainLogo, chainIDFromStorage, provider]);
-
-  useEffect(() => {
-    const currentChainDetails = getChainDetails(chainIdFromConfig);
-
-    if (currentChainDetails) {
-      setAccentColor(currentChainDetails.accentColor);
-    }
-  }, [chainIdFromConfig]);
 
   return (
     <>
