@@ -5,6 +5,12 @@ import { ethers } from "ethers";
 import { v4 } from "uuid";
 import { X } from "react-feather";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
+import {
+  log,
+  checkIsNativeToken,
+  constructTransactionData,
+  getChainDetails,
+} from "../../utils/helper";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
@@ -15,11 +21,6 @@ import {
   RawTransactionObjectType,
   GasStateType,
 } from "../../constants/Types";
-import {
-  checkIsNativeToken,
-  constructTransactionData,
-  getChainDetails,
-} from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import { ASSET_TYPE } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
@@ -159,6 +160,8 @@ const GasManagement = ({
         userOp,
         { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
       );
+
+      log("feeQuotesResponse", feeQuotesResponse, "info");
 
       const supportedTokens: GasStateType[] = [];
 

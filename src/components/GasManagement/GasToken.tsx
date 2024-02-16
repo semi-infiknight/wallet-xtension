@@ -22,7 +22,7 @@ const GasToken = ({
       onClick={() => openGasSelectionDrawer()}
     >
       <p className="font-sans text-sm  font-semibold">
-        {`~$${selectedTokenForGas.tokenGasValue.toFixed(8)}`}
+        {`${selectedTokenForGas.tokenGasValue.toFixed(8)}`}
       </p>
       <img
         className="h-6"

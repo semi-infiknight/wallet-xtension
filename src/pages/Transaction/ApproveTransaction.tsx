@@ -86,8 +86,63 @@ const ApproveTransaction = () => {
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
+    // eslint-disable-next-line no-use-before-define
+    getNativeAssetGas(transferDataList);
+
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
+
+  const getNativeAssetGas = async (transferData: any) => {
+    const rawTransaction: any[] = [];
+
+    transferData.forEach((data: TransferStateType) => {
+      const obj: RawTransactionObjectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
+
+      if (data.token && data.token.amount) {
+        obj.assetType = ASSET_TYPE.TOKEN;
+
+        const isCoin = checkIsNativeToken(data.token?.address);
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+          : "0";
+        obj.from = smartAccountAddress;
+      } else if (data.nft && data.address && smartAccountAddress) {
+        obj.assetType = ASSET_TYPE.NFT;
+        obj.to = data.nft.address;
+        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+        obj.from = smartAccountAddress;
+      }
+
+      rawTransaction.push(obj);
+    });
+
+    const txns = constructTransactionData(rawTransaction);
+    const { callGasLimit, maxFeePerGas } =
+      await smartAccountProvider.buildUserOp(txns);
+
+    const gasPrice = ethers.utils.formatUnits(
+      (maxFeePerGas * callGasLimit).toString(),
+      "ether",
+    );
+
+    return gasPrice;
+  };
 
   const formatDateFromTimestamp = (timestamp: number) => {
     const date = new Date(timestamp * 1000);
@@ -205,6 +260,9 @@ const ApproveTransaction = () => {
 
       const txns = constructTransactionData(rawTransaction);
       const partialUserOp = await smartAccountProvider.buildUserOp(txns);
+
+      log("Partial User Op : ", partialUserOp, "info");
+
       let finalUserOp = partialUserOp;
 
       if (_isGasless === true) {
@@ -218,6 +276,8 @@ const ApproveTransaction = () => {
           finalUserOp,
           selectedTokenForGas.tokenAddress,
         );
+
+        log("Final User Op : ", finalUserOp, "info");
       }
 
       try {
