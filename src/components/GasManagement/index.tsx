@@ -6,7 +6,6 @@ import { v4 } from "uuid";
 import { X } from "react-feather";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import {
-  log,
   checkIsNativeToken,
   constructTransactionData,
   getChainDetails,
@@ -160,8 +159,6 @@ const GasManagement = ({
         userOp,
         { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
       );
-
-      log("feeQuotesResponse", feeQuotesResponse, "info");
 
       const supportedTokens: GasStateType[] = [];
 

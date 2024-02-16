@@ -136,9 +136,6 @@ export const constructFinalUserOp: any = async (
     { mode: "ERC20", tokenList: [gasFeeAddress] },
   );
 
-  // eslint-disable-next-line no-use-before-define
-  log("Fee Quotes Response : ", feeQuotesResponse, "info");
-
   const requiredFeeQuotes = feeQuotesResponse.feeQuotes[0];
   const spender = feeQuotesResponse.tokenPaymasterAddress || "";
 

@@ -261,8 +261,6 @@ const ApproveTransaction = () => {
       const txns = constructTransactionData(rawTransaction);
       const partialUserOp = await smartAccountProvider.buildUserOp(txns);
 
-      log("Partial User Op : ", partialUserOp, "info");
-
       let finalUserOp = partialUserOp;
 
       if (_isGasless === true) {
@@ -276,8 +274,6 @@ const ApproveTransaction = () => {
           finalUserOp,
           selectedTokenForGas.tokenAddress,
         );
-
-        log("Final User Op : ", finalUserOp, "info");
       }
 
       try {
