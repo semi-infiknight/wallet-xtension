@@ -69,6 +69,7 @@ const ApproveTransaction = () => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
+  const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
 
   const item = getItemFromStorage("smartAccount");
   const [SCW] = useState(item || null);
@@ -141,7 +142,7 @@ const ApproveTransaction = () => {
       "ether",
     );
 
-    return gasPrice;
+    setNativeAssetgas(gasPrice);
   };
 
   const formatDateFromTimestamp = (timestamp: number) => {
@@ -484,6 +485,7 @@ const ApproveTransaction = () => {
               setIsAdCompleted(true);
             }}
             isAdModalOpen={openAdModal}
+            nativeAssetGas={nativeAssetgas}
           />
           {isGasless === true && isAdCompleted === false ? (
             <>

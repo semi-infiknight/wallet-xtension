@@ -1,3 +1,4 @@
+import { BeatLoader } from "react-spinners";
 import selectArrow from "../../assets/angle-down.svg";
 import { GasTokenType } from "../../constants/Types";
 
@@ -7,6 +8,7 @@ const GasToken = ({
   isGasless,
   selectedTokenForGas,
   isERC20TokenGasSupported,
+  nativeAssetGas,
 }: GasTokenType) => (
   <div
     className={` ${
@@ -21,8 +23,21 @@ const GasToken = ({
       disabled={transactionInProcess}
       onClick={() => openGasSelectionDrawer()}
     >
-      <p className="font-sans text-sm  font-semibold">
-        {`${selectedTokenForGas.tokenGasValue.toFixed(8)}`}
+      <p className="font-sans text-sm  font-semibold mr-1 flex items-center">
+        {selectedTokenForGas.tokenAddress ===
+        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ? (
+          <>
+            {nativeAssetGas === "loading" ? (
+              <>
+                <BeatLoader size={8} color="gray" />
+              </>
+            ) : (
+              <>{`< ${Number(nativeAssetGas).toFixed(6)}`}</>
+            )}
+          </>
+        ) : (
+          <>{`~ ${selectedTokenForGas.tokenGasValue.toFixed(6)}`}</>
+        )}
       </p>
       <img
         className="h-6"

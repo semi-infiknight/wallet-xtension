@@ -18,6 +18,7 @@ const GasTokenSelectionDrawer = ({
   selectedTokenForGas,
   onClose,
   gasSupportedTokens,
+  nativeAssetGas,
 }: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
@@ -70,8 +71,8 @@ const GasTokenSelectionDrawer = ({
                     tokenAddress={NATIVE_ADDRESS}
                     tokenBalance={balance.SCW}
                     tokenSymbol={chainDetails.nativeAsset}
-                    tokenGasValue={1}
-                    tokenGas={1}
+                    tokenGasValue={0}
+                    tokenGas={Number(nativeAssetGas)}
                     tokenLogo={chainDetails.coinUri}
                     tokenName={chainDetails.name}
                     tokenUID={v4()}

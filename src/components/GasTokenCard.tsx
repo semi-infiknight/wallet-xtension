@@ -88,7 +88,7 @@ const GasTokenCard = ({
             <p className="text-sm">{tokenSymbol}</p>
             <p className="text-xs">
               {tokenAddress === NATIVE_ADDRESS ? (
-                <>{tokenBalance}</>
+                <>{Number(tokenBalance).toFixed(5)}</>
               ) : (
                 <>
                   {balance === null ? (
@@ -109,17 +109,30 @@ const GasTokenCard = ({
             </p>
           </div>
           <div className="flex flex-col items-end">
-            <p className="text-sm">{` $${Number(tokenGasValue).toFixed(5)}`}</p>
-            <p className="flex item-center text-xs gap-1 ">
-              <img className="h-4 opacity-70" src={gas} alt="gasCanImage" />
-              {tokenGas > 0 ? (
-                <>{Number(tokenGas).toFixed(10)}</>
+            <p className="text-sm">
+              {tokenGasValue === 0 ? (
+                <></>
               ) : (
-                <>
-                  <BeatLoader size={5} loading={true} color="#ffffff" />
-                </>
+                <>{`$${Number(tokenGasValue).toFixed(5)}`}</>
               )}
             </p>
+            <>
+              {tokenGasValue === 0 ? (
+                <>
+                  <p className="flex item-center text-sm gap-1 ">
+                    <img className="h-4  my-auto" src={gas} alt="gasCanImage" />
+                    {tokenGas > 0 && <>{Number(tokenGas).toFixed(6)}</>}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="flex item-center text-xs gap-1 ">
+                    <img className="h-4 " src={gas} alt="gasCanImage" />
+                    {tokenGas > 0 && <>{Number(tokenGas).toFixed(8)}</>}
+                  </p>
+                </>
+              )}
+            </>
           </div>
         </div>
       </div>

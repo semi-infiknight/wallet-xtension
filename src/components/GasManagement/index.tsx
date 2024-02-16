@@ -34,6 +34,7 @@ const GasManagement = ({
   isTransactionGasless,
   statusOfAd,
   isAdModalOpen,
+  nativeAssetGas,
 }: GasManagementType) => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
@@ -239,6 +240,7 @@ const GasManagement = ({
           isGasless={isGasless}
           selectedTokenForGas={selectedTokenForGas}
           isERC20TokenGasSupported={isERC20GasPaymentSupported}
+          nativeAssetGas={nativeAssetGas}
         />
       </div>
       {isERC20GasPaymentSupported ? (
@@ -248,6 +250,7 @@ const GasManagement = ({
           selectedTokenForGas={selectedTokenForGas}
           onClose={closeGasSelectionDrawer}
           gasSupportedTokens={gasSupportedTokens || null}
+          nativeAssetGas={nativeAssetGas}
         />
       ) : (
         <></>
