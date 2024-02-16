@@ -11,7 +11,7 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
-import { getItemFromStorage } from "../utils/helper";
+import { getDevicesFromStorage } from "../utils/helper";
 import Collectables from "../pages/Collectables";
 import Activity from "../pages/Activity";
 import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
@@ -19,7 +19,7 @@ import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
 
   useEffect(() => {
     if (devices.length <= 0) {

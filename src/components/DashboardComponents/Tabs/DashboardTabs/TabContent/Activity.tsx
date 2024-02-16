@@ -67,7 +67,9 @@ const Activity = () => {
           amount: transaction.value,
           gas_limit: transaction.gas || "",
           gas_price: transaction.gas_price,
-          label: transaction.decoded_call?.label || "Receive",
+          label: transaction.decoded_call?.label
+            ? transaction.decoded_call?.label.replace("Send ", "Sent")
+            : "Received",
           status: transaction.receipt_status,
           explorer: explorerUrl,
         };

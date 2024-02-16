@@ -79,7 +79,6 @@ const AddAddresses = () => {
     if (ethers.utils.isAddress(address)) {
       setLoader(false);
       setErrorMessage("");
-      setEnteredAddresses("");
 
       return true;
     }
@@ -100,7 +99,6 @@ const AddAddresses = () => {
     if (result.value) {
       setCardAddress(result.value);
       setUserHandleAddressLoading(false);
-      setEnteredAddresses("");
 
       setErrorMessage("");
     }
@@ -116,7 +114,6 @@ const AddAddresses = () => {
         setUserHandle(_ensId);
         setCardAddress(address);
         setUserHandleAddressLoading(false);
-        setEnteredAddresses("");
 
         setErrorMessage("");
       } else {
@@ -272,20 +269,9 @@ const AddAddresses = () => {
     ));
 
   useEffect(() => {
-    setIsValid(isEthereumAddress(enteredAddresses));
-    setIsValid(isEthereumAddress(cardAddress));
-    if (isValid === true) {
-      setSendToAddresses(cardAddress);
-      setLoader(false);
-      setErrorMessage("");
-      setEnteredAddresses("");
-    } else if (
-      isValid === false &&
-      enteredAddresses !== "" &&
-      enteredAddresses.charAt(0) === "0"
-    ) {
-      setErrorMessage("Please enter a valid ethereum address");
-    }
+    if (isEthereumAddress(enteredAddresses) && isEthereumAddress(cardAddress))
+      setIsValid(true);
+    else setIsValid(false);
   }, [
     enteredAddresses,
     cardAddress,
@@ -293,6 +279,22 @@ const AddAddresses = () => {
     sendToAddresses,
     userHandleAddressLoading,
   ]);
+
+  useEffect(() => {
+    if (isValid === true) {
+      setSendToAddresses(cardAddress);
+      setLoader(false);
+      setErrorMessage("");
+    } else if (
+      isValid === false &&
+      enteredAddresses !== "" &&
+      enteredAddresses.charAt(0) === "0"
+    ) {
+      setErrorMessage("Please enter a valid ethereum address");
+    } else if (enteredAddresses.charAt(0) !== "0") {
+      setErrorMessage("ENS/Lens handle not supported");
+    }
+  }, [isValid, userHandleAddressLoading, enteredAddresses]);
 
   useEffect(() => {
     if (enteredAddresses === "") {
@@ -335,7 +337,7 @@ const AddAddresses = () => {
       </div>
 
       <div className="relative">
-        {loader === true || errorMessage !== "" || enteredAddresses !== "" ? (
+        {loader === true || errorMessage !== "" ? (
           <div className=" absolute w-full ">
             {errorMessage !== "" ? (
               <>
@@ -373,8 +375,8 @@ const AddAddresses = () => {
                 : ""
             } transition duration-[4000]  translate`}
           >
-            <p className="text-lg text-center font-semibold text-gray-500">
-              Addresses
+            <p className="text-md text-center font-semibold text-gray-500">
+              Selected Addresses
             </p>
             {generateUniqueAddressCards()}
           </div>

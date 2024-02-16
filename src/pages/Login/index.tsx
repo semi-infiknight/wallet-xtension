@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { client } from "@passwordless-id/webauthn";
 import { v4 } from "uuid";
 
 import Button from "../../components/common/Button";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
+import { getDevicesFromStorage, setItemInStorage } from "../../utils/helper";
 import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 import MixPanel from "../../utils/MixPanel";
@@ -14,14 +14,13 @@ import MixPanel from "../../utils/MixPanel";
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
 
-  const navigate = useNavigate();
   const { login } = useAuth();
 
   const handleInputChange = (val: any) => {
     setDeviceName(val);
   };
 
-  const devicesFromStorage = getItemFromStorage("devices");
+  const devicesFromStorage = getDevicesFromStorage();
 
   const allDevices = useMemo(() => {
     if (devicesFromStorage) {
@@ -80,7 +79,6 @@ function Login() {
             icon: "🚀",
             duration: 3000,
           });
-          navigate(`/dashboard`);
         }
       } catch (err) {
         MixPanel.track("Error:: Login", {

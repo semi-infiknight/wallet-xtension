@@ -260,7 +260,7 @@ const GasManagement = ({
         <div className="absolute top-1 right-1  flex justify-center items-center">
           <CountdownCircleTimer
             isPlaying={showIframe !== ""}
-            duration={10}
+            duration={30}
             colors={"#2563eb"}
             onComplete={() => ({ shouldRepeat: false, delay: 1 })}
             size={37}
