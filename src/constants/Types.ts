@@ -171,6 +171,7 @@ export type GasTokenType = {
   isGasless: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   isERC20TokenGasSupported: boolean;
+  nativeAssetGas: string;
 };
 
 export type GasManagementType = {
@@ -183,6 +184,7 @@ export type GasManagementType = {
   isDappTransaction: boolean;
   statusOfAd: () => any;
   isAdModalOpen: boolean;
+  nativeAssetGas: string;
 };
 
 export type RawTransactionObjectType = {
@@ -204,6 +206,7 @@ export type GasTokenSelectionDrawerType = {
   updateGasToken: (tokenData: SelectedTokenForGasType) => any;
   selectedTokenForGas: SelectedTokenForGasType;
   gasSupportedTokens: GasStateType[] | null;
+  nativeAssetGas: string;
 };
 
 export type TokenCardTransactionType = {
