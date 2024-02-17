@@ -1,21 +1,28 @@
+import { useState } from "react";
 import { Search, X } from "react-feather";
 import Chains from "../../../src/constants/chains";
 
 import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
+import { TAB_LIST } from "../../constants/Enums";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
   onClose: () => any;
 };
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
+  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
   const storageChainId = getItemFromStorage("network");
   const { init } = useConfig();
 
   const handleNetworkSwitch = async (chainId: number) => {
     init(chainId);
     await setItemInStorage("network", chainId);
+  };
+
+  const handleTabClick = async (tab: TAB_LIST) => {
+    setActiveTab(tab);
   };
 
   const renderChains = (chain: any, index: number) => (
@@ -75,16 +82,40 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             />
           </div>
 
-          <div className=" flex flex-col w-full  h-[450px] overflow-y-scroll">
-            <p className="font-semibold text-md pl-4 py-2">Testnets</p>
-            {Chains.filter((chain) => !chain.isMainnet).map(
-              (chain, index: number) =>
-                !chain.isEnabled ? null : renderChains(chain, index),
-            )}
-            <p className="font-semibold text-md pl-4 py-2">Mainnets</p>
-            {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
+          <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-md tracking-wide ">
+            <div
+              className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
+                activeTab === TAB_LIST.TESTNET
+                  ? "text-blue-500 border-b-2 border-blue-500"
+                  : ""
+              }`}
+              onClick={() => handleTabClick(TAB_LIST.TESTNET)}
+            >
+              Testnets
+            </div>
+            <div
+              className={`cursor-pointer px-4 py-2 w-full text-center ${
+                activeTab === TAB_LIST.MAINNET
+                  ? "text-blue-500 border-b-2 border-blue-500"
+                  : ""
+              }`}
+              onClick={() => handleTabClick(TAB_LIST.MAINNET)}
+            >
+              Mainnets
+            </div>
+          </div>
+
+          <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+            {activeTab === TAB_LIST.TESTNET &&
+              Chains.filter((chain) => !chain.isMainnet).map(
+                (chain, index: number) =>
+                  !chain.isEnabled ? null : renderChains(chain, index),
+              )}
+
+            {activeTab === TAB_LIST.MAINNET &&
+            Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
               .length <= 0 ? (
-              <ComingSoon isNotFullHeight={true} />
+              <ComingSoon />
             ) : (
               Chains.filter((chain) => chain.isMainnet).map(
                 (chain, index: number) =>

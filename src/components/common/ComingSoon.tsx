@@ -4,7 +4,7 @@ const ComingSoon = ({ isNotFullHeight }: any) => (
       isNotFullHeight ? "" : "h-full"
     } py-4  flex justify-center items-center`}
   >
-    <div className="relative mt-12">
+    <div className="relative">
       <h2 className="text-white text-3xl md:text-xl font-bold flex flex-row justify-center items-center">
         Coming
         <div className="relative text-sm mx-2">

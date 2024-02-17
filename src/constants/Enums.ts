@@ -12,6 +12,8 @@ export enum TAB_LIST {
   TOKEN = "TOKEN",
   NFT = "NFT",
   ACTIVITY = "ACTIVITY",
+  MAINNET = "MAINNET",
+  TESTNET = "TESTNET",
 }
 
 export enum TRANSACTION_ERROR {
