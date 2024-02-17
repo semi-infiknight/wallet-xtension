@@ -82,7 +82,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             />
           </div>
 
-          <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-md tracking-wide ">
+          <div className="flex space-x-4 w-full justify-between items-center pb-2 px-8 gap-6 text-md tracking-wide ">
             <div
               className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
                 activeTab === TAB_LIST.TESTNET
