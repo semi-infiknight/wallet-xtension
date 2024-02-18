@@ -19,7 +19,7 @@ const TransactionHistory = ({
       className="flex items-center gap-4 mt-2"
       onClick={toggleTransactionDetail}
     >
-      {transaction.label === "Receive" ? (
+      {transaction.label === "Received" ? (
         <img
           src={arrow}
           className="h-8 p-1 rounded-full bg-blue-500 rotate-180"

@@ -303,7 +303,7 @@ const ApproveTransaction = () => {
             nonce: transactionDetails.nonce,
             amount: formattedAmount.toString(),
             gas_used: transactionDetails.actualGasUsed,
-            label: `Send ${
+            label: `Sent ${
               transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
             }`,
             status: transactionDetails.success ? "1" : "0",
