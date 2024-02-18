@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
-import { SyncLoader } from "react-spinners";
 import { ArrowLeft, X } from "react-feather";
 import { toast } from "react-hot-toast";
 import localforage from "localforage";
@@ -84,6 +83,31 @@ const ApproveTransaction = () => {
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
+
+  // Progress bar logic
+  const [progress, setProgress] = useState<number>(0);
+  const [fillStarted, setFillStarted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (fillStarted) {
+      const startTime = Date.now();
+
+      const fillProgressBar = () => {
+        const elapsedTime = Date.now() - startTime;
+
+        if (elapsedTime >= 10000) {
+          setProgress(90);
+        } else {
+          const percentage = (elapsedTime / 10000) * 90;
+
+          setProgress(percentage);
+          setTimeout(fillProgressBar, 50);
+        }
+      };
+
+      fillProgressBar();
+    }
+  }, [fillStarted]);
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
@@ -222,7 +246,7 @@ const ApproveTransaction = () => {
       const rawTransaction: any[] = [];
 
       setTransactionInProcess(true);
-
+      setFillStarted(true);
       transferData.forEach((data: TransferStateType) => {
         const obj: RawTransactionObjectType = {
           to: "",
@@ -319,6 +343,8 @@ const ApproveTransaction = () => {
           isError: false,
           data: transactionDetails,
         });
+        setProgress(100);
+        setFillStarted(false);
         setIsTransactionModalOpen(true);
       } catch (e) {
         MixPanel.track(
@@ -335,6 +361,8 @@ const ApproveTransaction = () => {
           isError: true,
           data: e,
         });
+        setProgress(0);
+        setFillStarted(false);
         setIsTransactionModalOpen(true);
       }
     } catch (e) {
@@ -344,6 +372,8 @@ const ApproveTransaction = () => {
         isError: true,
         data: e,
       });
+      setProgress(0);
+      setFillStarted(false);
       setIsTransactionModalOpen(true);
     }
   }
@@ -505,36 +535,48 @@ const ApproveTransaction = () => {
             </>
           ) : (
             <>
-              <Button
-                disabled={transactionInProcess}
-                onClick={() => {
-                  if (isAdCompleted === true) {
-                    sendBatchTransaction(transferDataList, true);
-                  } else {
-                    sendBatchTransaction(transferDataList, false);
-                  }
-                }}
-                variant={"tsxButton"}
-                size={"tsx"}
-              >
-                {transactionInProcess === true ? (
-                  <>
-                    <SyncLoader
-                      size={9}
-                      margin={7}
-                      loading={transactionInProcess}
-                      speedMultiplier={0.6}
-                      color="#4b5563"
-                    />
-                  </>
-                ) : (
-                  <>
-                    {authError || "Approve Transaction "}
+              {transactionInProcess === true ? (
+                <div
+                  style={{
+                    width: "315px",
+                    margin: "15px 0px",
+                    border: "1px solid grey",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <div
+                    style={{
+                      top: 0,
+                      left: 0,
+                      width: `${progress}%`,
+                      height: "20px",
+                      backgroundColor: "green",
+                      transition: "width 0.1s ease-in-out",
+                      borderRadius: "8px",
 
-                    <img className="h-7" src={fingerPrint} alt="fingerPrint" />
-                  </>
-                )}
-              </Button>
+                      opacity: "0.7",
+                    }}
+                  />
+                </div>
+              ) : (
+                <Button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    if (isAdCompleted === true) {
+                      sendBatchTransaction(transferDataList, true);
+                    } else {
+                      sendBatchTransaction(transferDataList, false);
+                    }
+                  }}
+                  variant={"tsxButton"}
+                  size={"tsx"}
+                  style={{ position: "relative" }}
+                >
+                  {authError || "Approve Transaction "}
+
+                  <img className="h-7" src={fingerPrint} alt="fingerPrint" />
+                </Button>
+              )}
             </>
           )}
         </div>
