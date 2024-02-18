@@ -85,6 +85,31 @@ const ApproveTransaction = () => {
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
 
+  // Progress bar logic
+  const [progress, setProgress] = useState<number>(0);
+  const [fillStarted, setFillStarted] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (fillStarted) {
+      const startTime = Date.now();
+
+      const fillProgressBar = () => {
+        const elapsedTime = Date.now() - startTime;
+
+        if (elapsedTime >= 10000) {
+          setProgress(90);
+        } else {
+          const percentage = (elapsedTime / 10000) * 90;
+
+          setProgress(percentage);
+          setTimeout(fillProgressBar, 50);
+        }
+      };
+
+      fillProgressBar();
+    }
+  }, [fillStarted]);
+
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
@@ -222,7 +247,7 @@ const ApproveTransaction = () => {
       const rawTransaction: any[] = [];
 
       setTransactionInProcess(true);
-
+      setFillStarted(true);
       transferData.forEach((data: TransferStateType) => {
         const obj: RawTransactionObjectType = {
           to: "",
@@ -319,6 +344,8 @@ const ApproveTransaction = () => {
           isError: false,
           data: transactionDetails,
         });
+        setProgress(100);
+        setFillStarted(false);
         setIsTransactionModalOpen(true);
       } catch (e) {
         MixPanel.track(
@@ -335,6 +362,8 @@ const ApproveTransaction = () => {
           isError: true,
           data: e,
         });
+        setProgress(0);
+        setFillStarted(false);
         setIsTransactionModalOpen(true);
       }
     } catch (e) {
@@ -344,6 +373,8 @@ const ApproveTransaction = () => {
         isError: true,
         data: e,
       });
+      setProgress(0);
+      setFillStarted(false);
       setIsTransactionModalOpen(true);
     }
   }
@@ -516,6 +547,7 @@ const ApproveTransaction = () => {
                 }}
                 variant={"tsxButton"}
                 size={"tsx"}
+                style={{ position: "relative" }}
               >
                 {transactionInProcess === true ? (
                   <>
@@ -525,6 +557,18 @@ const ApproveTransaction = () => {
                       loading={transactionInProcess}
                       speedMultiplier={0.6}
                       color="#4b5563"
+                    />
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: 0,
+                        left: 0,
+                        width: `${progress}%`,
+                        height: "100%",
+                        backgroundColor: "green",
+                        transition: "width 0.1s ease-in-out",
+                        opacity: "0.7",
+                      }}
                     />
                   </>
                 ) : (
