@@ -13,6 +13,7 @@ import RemoveModal from "../../components/Modal";
 import { log } from "../../utils/helper";
 import { NFT, TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { ERROR_MESSAGES } from "../../constants/Messages";
 import { useConfig } from "../../context/ConfigProvider";
 
 const AddAddresses = () => {
@@ -91,7 +92,7 @@ const AddAddresses = () => {
     const result = await execute({ handle: `lens/${lensId[0]}` });
 
     if (result.isFailure()) {
-      setErrorMessage("Please enter a valid ens or lens id");
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
       return;
     }
 
@@ -100,10 +101,11 @@ const AddAddresses = () => {
       setCardAddress(result.value);
       setUserHandleAddressLoading(false);
 
+      setLoader(false);
       setErrorMessage("");
     }
 
-    setErrorMessage("Please enter a valid ens or lens id");
+    setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
   };
 
   const resolveENSId = async (_ensId: string) => {
@@ -115,13 +117,14 @@ const AddAddresses = () => {
         setCardAddress(address);
         setUserHandleAddressLoading(false);
 
+        setLoader(false);
         setErrorMessage("");
       } else {
-        setErrorMessage("Please enter a valid ens or lens id");
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_FOUND);
       }
     } catch (e: any) {
       if (e.message.includes("does not support ENS")) {
-        setErrorMessage("Network does not support ENS");
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
       }
     }
   };
@@ -146,12 +149,12 @@ const AddAddresses = () => {
       ensHandle === ".eth" &&
       (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
     ) {
-      setErrorMessage("ENS is not supported for this network.");
+      setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
     } else if (
       lensHandle === ".lens" &&
       (chainId !== 137 || chainId !== 80001)
     ) {
-      setErrorMessage("Lens is not supported for this network");
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_SUPPORTED);
     }
   };
 
@@ -212,7 +215,7 @@ const AddAddresses = () => {
         }
 
         handleProceed(_enteredAddresses, userHandle);
-        setErrorMessage("Please enter a valid ens or lens id");
+        setErrorMessage(ERROR_MESSAGES.INVALID_LENS_ENS);
       }}
     />
   );
@@ -227,7 +230,7 @@ const AddAddresses = () => {
     if (chainId === 137 || chainId === 1 || chainId === 80001) {
       validateHandle(inputValue);
     } else if (enteredAddresses.charAt(0) !== "0") {
-      setErrorMessage("ENS/Lens handle not supported");
+      setErrorMessage(ERROR_MESSAGES.LENS_ENS_NOT_SUPPORTED);
     }
 
     setEnteredAddresses(inputValue);
@@ -269,9 +272,12 @@ const AddAddresses = () => {
     ));
 
   useEffect(() => {
-    if (isEthereumAddress(enteredAddresses) && isEthereumAddress(cardAddress))
+    if (isEthereumAddress(enteredAddresses) || isEthereumAddress(cardAddress))
       setIsValid(true);
-    else setIsValid(false);
+    else {
+      setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+      setIsValid(false);
+    }
   }, [
     enteredAddresses,
     cardAddress,
@@ -285,16 +291,8 @@ const AddAddresses = () => {
       setSendToAddresses(cardAddress);
       setLoader(false);
       setErrorMessage("");
-    } else if (
-      isValid === false &&
-      enteredAddresses !== "" &&
-      enteredAddresses.charAt(0) === "0"
-    ) {
-      setErrorMessage("Please enter a valid ethereum address");
-    } else if (enteredAddresses.charAt(0) !== "0") {
-      setErrorMessage("ENS/Lens handle not supported");
-    }
-  }, [isValid, userHandleAddressLoading, enteredAddresses]);
+    } else setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+  }, [isValid]);
 
   useEffect(() => {
     if (enteredAddresses === "") {
