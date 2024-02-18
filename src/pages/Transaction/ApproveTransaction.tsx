@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
-import { SyncLoader } from "react-spinners";
 import { ArrowLeft, X } from "react-feather";
 import { toast } from "react-hot-toast";
 import localforage from "localforage";
@@ -536,49 +535,48 @@ const ApproveTransaction = () => {
             </>
           ) : (
             <>
-              <Button
-                disabled={transactionInProcess}
-                onClick={() => {
-                  if (isAdCompleted === true) {
-                    sendBatchTransaction(transferDataList, true);
-                  } else {
-                    sendBatchTransaction(transferDataList, false);
-                  }
-                }}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {transactionInProcess === true ? (
-                  <>
-                    <SyncLoader
-                      size={9}
-                      margin={7}
-                      loading={transactionInProcess}
-                      speedMultiplier={0.6}
-                      color="#4b5563"
-                    />
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: `${progress}%`,
-                        height: "100%",
-                        backgroundColor: "green",
-                        transition: "width 0.1s ease-in-out",
-                        opacity: "0.7",
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    {authError || "Approve Transaction "}
+              {transactionInProcess === true ? (
+                <div
+                  style={{
+                    width: "315px",
+                    margin: "15px 0px",
+                    border: "1px solid grey",
+                    borderRadius: "8px",
+                  }}
+                >
+                  <div
+                    style={{
+                      top: 0,
+                      left: 0,
+                      width: `${progress}%`,
+                      height: "20px",
+                      backgroundColor: "green",
+                      transition: "width 0.1s ease-in-out",
+                      borderRadius: "8px",
 
-                    <img className="h-7" src={fingerPrint} alt="fingerPrint" />
-                  </>
-                )}
-              </Button>
+                      opacity: "0.7",
+                    }}
+                  />
+                </div>
+              ) : (
+                <Button
+                  disabled={transactionInProcess}
+                  onClick={() => {
+                    if (isAdCompleted === true) {
+                      sendBatchTransaction(transferDataList, true);
+                    } else {
+                      sendBatchTransaction(transferDataList, false);
+                    }
+                  }}
+                  variant={"tsxButton"}
+                  size={"tsx"}
+                  style={{ position: "relative" }}
+                >
+                  {authError || "Approve Transaction "}
+
+                  <img className="h-7" src={fingerPrint} alt="fingerPrint" />
+                </Button>
+              )}
             </>
           )}
         </div>
