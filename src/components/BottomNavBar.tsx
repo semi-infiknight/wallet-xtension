@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import homeIcon from "../assets/NavBarIcons/home-icon.svg";
@@ -49,6 +49,12 @@ const BottomNavBar = () => {
   const [active, setActive] = useState(0);
   const [openTransactDrawer, setOpenTransactDrawer] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (window.location.pathname.includes("activity")) {
+      setActive(3);
+    }
+  }, []);
 
   return (
     <>
