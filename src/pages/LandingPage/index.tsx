@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Slider from "react-slick";
 import { Player } from "@lottiefiles/react-lottie-player";
@@ -6,14 +5,11 @@ import Button from "../../components/common/Button";
 import { LandingTagLines } from "../../constants/landingTagLines";
 
 function LandingPage() {
-  const [currentSlide, setCurrentSlide] = useState<number>(0);
   const navigate = useNavigate();
 
   const settings = {
-    dots: currentSlide < LandingTagLines.length - 1,
     infinite: false,
     autoplay: true,
-    arrows: false,
     speed: 400,
     className: "center my-10 ",
     adaptiveHeight: true,
@@ -22,7 +18,6 @@ function LandingPage() {
     centerPadding: "60px",
     slidesToShow: 1,
     slidesToScroll: 1,
-    beforeChange: (current: number) => setCurrentSlide(current),
   };
 
   return (

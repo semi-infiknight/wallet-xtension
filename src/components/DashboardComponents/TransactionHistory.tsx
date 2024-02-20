@@ -40,10 +40,10 @@ const TransactionHistory = ({
       )}
       <div className="flex-grow">
         <div className="flex justify-between ">
-          <p className="font-semibold capitalize">
+          <p className="font-semibold capitalize flex align-center">
             {transaction.label}{" "}
             {transaction.isGasless && (
-              <span className="bg-green-100 text-green-500 text-xs bg-green-900 rounded dark:bg-green-900 dark:text-green-300 px-2 py-0.5">
+              <span className=" text-black text-xs font-semibold ml-2 rounded-lg px-2 py-0.5 gold-badge-effect mt-1 mb-auto">
                 Gasless
               </span>
             )}
