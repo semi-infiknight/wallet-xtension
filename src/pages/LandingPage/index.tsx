@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import Slider from "react-slick";
 import { Player } from "@lottiefiles/react-lottie-player";
+import { FaCircleChevronLeft, FaCircleChevronRight } from "react-icons/fa6";
 import Button from "../../components/common/Button";
 import { LandingTagLines } from "../../constants/landingTagLines";
 
@@ -18,6 +19,8 @@ function LandingPage() {
     centerPadding: "60px",
     slidesToShow: 1,
     slidesToScroll: 1,
+    prevArrow: <FaCircleChevronLeft color="#9aa9cb" width={40} height={40} />,
+    nextArrow: <FaCircleChevronRight color="#9aa9cb" width={40} height={40} />,
   };
 
   return (

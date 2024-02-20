@@ -85,30 +85,39 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-
-.gold-badge-effect{
+.gold-badge-effect {
   background-image: linear-gradient(
- to right,
-  #462523 0,
-  #cb9b51 22%, 
-  #f6e27a 45%,
-  #f6f2c0 50%,
-  #f6e27a 55%,
-  #cb9b51 78%,
-  #462523 100%
-);
+    to right,
+    #462523 0,
+    #cb9b51 22%,
+    #f6e27a 45%,
+    #f6f2c0 50%,
+    #f6e27a 55%,
+    #cb9b51 78%,
+    #462523 100%
+  );
 }
 
 /*React slick*/
 
-.slick-prev{
-left: 10px !important;
-position: fixed !important;
-z-index: 9999 ;
+.slick-prev {
+  left: 10px !important;
+  position: fixed !important;
+  width: 35px !important;
+  height: 35px !important;
+  z-index: 9999;
 }
 .slick-next {
-  right: 10px !important;
+  right: 20px !important;
   position: fixed !important;
-z-index: 9999 ;
+  width: 35px !important;
+  height: 35px !important;
+  z-index: 9999;
+  display: none;
+}
 
+.slick-next:before,.slick-prev:before{
+  font-size: 35px !important;
+  /* opacity: 1 !important; */
+  color:#9aa9cb !important
 }
