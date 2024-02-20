@@ -43,7 +43,7 @@ const TransactionHistory = ({
           <p className="font-semibold capitalize flex align-center">
             {transaction.label}{" "}
             {transaction.isGasless && (
-              <span className=" text-black text-xs font-semibold ml-2 rounded-lg px-2 py-0.5 gold-badge-effect mt-1 mb-auto">
+              <span className=" text-green-800 text-xs bg-green-200 border-green-800 rounded-full  px-2 py-0.5 ml-2 mt-1 mb-auto">
                 Gasless
               </span>
             )}

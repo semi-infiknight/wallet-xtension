@@ -85,18 +85,6 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
-.gold-badge-effect {
-  background-image: linear-gradient(
-    to right,
-    #462523 0,
-    #cb9b51 22%,
-    #f6e27a 45%,
-    #f6f2c0 50%,
-    #f6e27a 55%,
-    #cb9b51 78%,
-    #462523 100%
-  );
-}
 
 /*React slick*/
 
@@ -116,8 +104,9 @@ input[type="number"] {
   display: none;
 }
 
-.slick-next:before,.slick-prev:before{
+.slick-next:before,
+.slick-prev:before {
   font-size: 35px !important;
   /* opacity: 1 !important; */
-  color:#9aa9cb !important
+  color: #9aa9cb !important;
 }
