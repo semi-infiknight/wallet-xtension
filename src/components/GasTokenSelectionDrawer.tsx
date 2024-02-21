@@ -18,6 +18,7 @@ const GasTokenSelectionDrawer = ({
   selectedTokenForGas,
   onClose,
   gasSupportedTokens,
+  nativeAssetGas,
 }: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
@@ -49,9 +50,9 @@ const GasTokenSelectionDrawer = ({
         ref={drawer}
         className={`${
           isOpen ? "bottom-0" : " translate-y-full"
-        }  absolute bottom-0 left-1/2 translate-x-[-50%]  w-[345px] h-[350px] bg-slate-900 border-gray-300 text-white border rounded-t-3xl rounded-b-lg mt-10  pt-2 pb-4 transition duration-500  transform z-20 text-sm`}
+        }  absolute bottom-[-2] left-1/2 translate-x-[-50%]  w-[345px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  pt-2  transition duration-500  transform z-20 text-sm`}
       >
-        <h1 className="text-center font-semibold text-xl pt-3">
+        <h1 className="text-center font-semibold text-md pt-3">
           Select Token For Gas
         </h1>
 
@@ -70,8 +71,8 @@ const GasTokenSelectionDrawer = ({
                     tokenAddress={NATIVE_ADDRESS}
                     tokenBalance={balance.SCW}
                     tokenSymbol={chainDetails.nativeAsset}
-                    tokenGasValue={1}
-                    tokenGas={1}
+                    tokenGasValue={0}
+                    tokenGas={Number(nativeAssetGas)}
                     tokenLogo={chainDetails.coinUri}
                     tokenName={chainDetails.name}
                     tokenUID={v4()}
@@ -80,7 +81,7 @@ const GasTokenSelectionDrawer = ({
                     }
                     selectedTokenForGas={selectedTokenForGas}
                   />
-                  {gasData.map((token) => (
+                  {gasData.map((token, index) => (
                     <>
                       <GasTokenCard
                         tokenAddress={token.tokenAddress}
@@ -95,6 +96,7 @@ const GasTokenSelectionDrawer = ({
                           updateGasToken(_tokenData)
                         }
                         selectedTokenForGas={selectedTokenForGas}
+                        key={index}
                       />
                     </>
                   ))}

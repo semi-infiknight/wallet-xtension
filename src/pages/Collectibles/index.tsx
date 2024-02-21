@@ -1,4 +1,6 @@
-import Nfts from "../../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Nfts";
+import ComingSoon from "../../components/common/ComingSoon";
+// TODO: this needs to be added later
+// import Nfts from "../../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Nfts";
 
 const Collectibles = () => (
   <div>
@@ -7,7 +9,9 @@ const Collectibles = () => (
         Collectibles
       </h1>
     </header>
-    <Nfts />
+
+    <ComingSoon />
+    {/* <Nfts /> */}
   </div>
 );
 

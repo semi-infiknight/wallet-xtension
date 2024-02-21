@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Trash } from "react-feather";
-
+import { ArrowLeft, Plus, Trash } from "react-feather";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -11,10 +16,10 @@ import {
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
-import addMoreAddress from "../../assets/add-user2.svg";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import { TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { Button } from "../../components/ui/button";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -176,14 +181,13 @@ const AddTokens = () => {
           transaction.token.balance > 0 &&
           transaction.token.amount &&
           transaction.token.amount > 0 &&
-          transaction.token.amount < transaction.token.balance
+          transaction.token.amount <= transaction.token.balance
         ) {
           checkValid.push(true);
         } else {
           checkValid.push(false);
         }
       });
-
       return !checkValid.filter((x) => x === false).length;
     }
 
@@ -208,7 +212,7 @@ const AddTokens = () => {
           transaction.token.balance &&
           transaction.token.balance > 0 &&
           transaction.token.amount &&
-          transaction.token.amount < transaction.token.balance,
+          transaction.token.amount <= transaction.token.balance,
       );
     }
 
@@ -223,13 +227,13 @@ const AddTokens = () => {
 
   useEffect(() => {
     validateTransferDetails(transferData);
-  }, [transferData]);
+  }, [transferData, enteredAmount]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
 
   return (
     <>
-      <div className=" max-w-[350px] h-[600px] relative mx-auto  bg-[#1f1f20]  ">
+      <div className="h-full w-full relative mx-auto  bg-primary-bg  ">
         <header className="mb-4">
           <div className="relative py-2 flex flex-row items-center text-white">
             <button
@@ -238,31 +242,31 @@ const AddTokens = () => {
             >
               <ArrowLeft className="h-11 w-6 mx-3" />
             </button>
-            <h1 className="text-xl font-semibold mx-auto">Add Assets</h1>
+            <h1 className="text-lg font-semibold mx-auto">Add Assets</h1>
           </div>
         </header>
 
-        <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
+        <div className="text-md flex justify-between items-start bg-card-bg2 border border-black  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div>
-            <h1 className="text-xl text-gray-300 font-semibold">From</h1>
+            <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-2 justify-center items-center">
               <img
                 className="h-6 rounded-lg border  border-white"
                 src={generateAddressIcon(smartAccountAddress)}
                 alt="address icon "
               />
-              <p className="text-base font-semibold tracking-wide ">
+              <p className="font-semibold tracking-wide text-sm">
                 {getShortDisplayString(smartAccountAddress)}
               </p>
             </div>
           </div>
-          <div className="text-base text-gray-200 my-auto flex justify-center item-center gap-2 ">
+          <div className="text-gray-200 my-auto flex justify-center item-center gap-2 ">
             <img
               className="h-9 border rounded-full p-1 "
               src={currentChainData.logo}
               alt={currentChainData.name}
             />
-            <p className="text-[15px] font-semibold w-[85px]">
+            <p className="flex justify-center items-center text-sm font-semibold w-[85px] ">
               {currentChainData.name}{" "}
             </p>
           </div>
@@ -271,8 +275,8 @@ const AddTokens = () => {
         <div className="overflow-y-scroll max-h-[450px]  mt-2">
           {transferData.map((transaction) => (
             <div key={transaction.uid}>
-              <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
-                <div className=" flex  justify-between   bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
+              <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-5 text-white shadow-md text-md">
+                <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg">
                   <div className="flex justify-center item-center gap-2">
                     <img
                       className="h-7 border rounded-lg my-auto"
@@ -286,7 +290,9 @@ const AddTokens = () => {
                     ) : (
                       <div className="flex  gap-3 font-medium">
                         <p>{transaction.name} </p>
-                        <p>({getShortDisplayString(transaction.address)})</p>
+                        <p className="text-sm my-auto">
+                          ({getShortDisplayString(transaction.address)})
+                        </p>
                       </div>
                     )}
                   </div>
@@ -303,7 +309,7 @@ const AddTokens = () => {
                 isEnteredAmountValid.uid === transaction.uid &&
                 transaction.assetType === ASSET_TYPE.TOKEN ? (
                   <div>
-                    <h1 className="font-semibold text-sm text-red-500 px-2 tracking-wide  text-center">
+                    <h1 className="font-semibold text-xs text-red-500 px-2 tracking-wide  text-center">
                       Amount exceeds available balance. Please adjust.
                     </h1>
                   </div>
@@ -313,12 +319,12 @@ const AddTokens = () => {
 
                 {transaction.assetType ? (
                   <>
-                    <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
+                    <div className="flex bg-card-bg2 border  border-black py-3  gap-2 rounded-lg px-2   justify-between w-full items-center ">
                       <div
                         onClick={() => {
                           openAddAssetModal(transaction.uid);
                         }}
-                        className="flex justify-center items-center gap-2"
+                        className="flex justify-center items-center gap-2 hover:cursor-pointer"
                       >
                         <img
                           className="h-8 w-8 object-scale-down "
@@ -340,14 +346,12 @@ const AddTokens = () => {
                             </>
                           ) : (
                             <>
-                              <p className="tracking-wide">
+                              <p className="tracking-wide text-md ">
                                 {transaction.nft?.collectionName} #
                                 {transaction.nft?.id}
                               </p>
-                              <p className="text-[11px]">
-                                <span className="font-semibold mr-1">
-                                  Token Address:
-                                </span>
+                              <p className="text-sm">
+                                <span className="mr-1">Token Address:</span>
                                 {getShortDisplayString(
                                   transaction.nft?.address,
                                 )}
@@ -377,7 +381,6 @@ const AddTokens = () => {
                                 updateAmount(transaction.uid)
                               }
                             />
-                            <p className="text-sm ">$ 00.00</p>
                           </div>
                         </>
                       ) : (
@@ -385,11 +388,14 @@ const AddTokens = () => {
                       )}
                     </div>
 
-                    <div className="flex justify-between px-2 text-sm ">
-                      <p className="font-semibold">
+                    <div className="flex justify-between px-2 text-sm">
+                      <p className="font-semibold text-sm">
                         {transaction.assetType === ASSET_TYPE.TOKEN ? (
                           <>
-                            Balance <span>{transaction.token?.balance}</span>
+                            Balance{" "}
+                            <span className="text-sm">
+                              {transaction.token?.balance}
+                            </span>
                           </>
                         ) : (
                           <>{transaction.nft?.collectionName}</>
@@ -400,7 +406,7 @@ const AddTokens = () => {
                         onClick={() => {
                           openRemoveTokenModal(transaction.uid);
                         }}
-                        className="text-red-500 font-semibold"
+                        className="text-[#b91c1c] font-semibold text-sm"
                       >
                         Delete
                       </button>
@@ -408,7 +414,7 @@ const AddTokens = () => {
                   </>
                 ) : (
                   <>
-                    <div className="self-center  bg-gray-900 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
+                    <div className="self-center  bg-card-bg2 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
                       <button
                         onClick={() => {
                           openAddAssetModal(transaction.uid);
@@ -420,51 +426,52 @@ const AddTokens = () => {
                     </div>
                   </>
                 )}
-
-                <AssetSelectionDrawer
-                  isOpen={
-                    isTokenModalOpen && uidForAddingAsset === transaction.uid
-                  }
-                  onClose={closeAddTokenModal}
-                  uid={transaction.uid}
-                />
               </div>
             </div>
           ))}
+          <AssetSelectionDrawer
+            isOpen={isTokenModalOpen}
+            onClose={closeAddTokenModal}
+            uid={uidForAddingAsset}
+          />
 
           <div className="flex justify-center item-center mt-10 pb-28  ">
             <button
               onClick={() => {
                 navigate("/dashboard/transaction/add-address");
               }}
+              className="relative"
             >
-              <img
-                className="h-12 "
-                src={addMoreAddress}
-                alt="add more addresses"
-              />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Plus className="opacity-75 hover:opacity-100" size={40} />
+                  </TooltipTrigger>
+                  <TooltipContent className=" absolute  top-12 -right-24 bg-secondary-bg text-white border-black">
+                    <p className="whitespace-nowrap">Add more addresses</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </button>
           </div>
         </div>
 
-        <button
-          disabled={!validateTransferDetails(transferData)}
-          onClick={handelProceedButton}
-          className={`absolute ${
-            validateTransferDetails(transferData)
-              ? "border-gray-200"
-              : "text-opacity-50 border-gray-500"
-          } bg-gray-950  hover:bg-black  left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px] 
-        `}
-        >
-          <h1 className="text-xl font-semibold tracking-wider">Review</h1>
-        </button>
+        <div className=" absolute bottom-2  flex justify-center items-center w-full  ">
+          <Button
+            disabled={!validateTransferDetails(transferData)}
+            onClick={() => handelProceedButton()}
+            size={"tsx"}
+            variant={"tsxButton"}
+          >
+            Proceed
+          </Button>
+        </div>
 
         <RemoveModal
           onCancel={closeRemoveAddressModal}
           onRemove={handleRemoveAddress}
           isOpen={isRemoveAddressModalOpen}
-          message="Do you want to delete the address for the transaction"
+          message="Do you want to delete this transaction ? "
           actionBtnName="Delete"
         />
         <RemoveModal

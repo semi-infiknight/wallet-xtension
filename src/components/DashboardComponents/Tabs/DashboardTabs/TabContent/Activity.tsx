@@ -18,6 +18,15 @@ const Activity = () => {
     useState<AllPreviousTransactions>({});
   const { smartAccountAddress, chainId } = useConfig();
 
+  function formatTimestamp(timestamp: string) {
+    const date = new Date(timestamp);
+    const hours = String(date.getUTCHours()).padStart(2, "0");
+    const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
   const previousTransactionsHistory = async () => {
     try {
       const previousTransactions: AllPreviousTransactions =
@@ -50,6 +59,7 @@ const Activity = () => {
         const dateOnly = transaction.block_timestamp.substring(0, 10);
         const transactionData: TransactionData = {
           date: dateOnly,
+          time: formatTimestamp(transaction.block_timestamp),
           transaction_id: transaction.hash,
           from_address: transaction.from_address,
           to_address: transaction.to_address,
@@ -57,7 +67,9 @@ const Activity = () => {
           amount: transaction.value,
           gas_limit: transaction.gas || "",
           gas_price: transaction.gas_price,
-          label: transaction.decoded_call?.label || "Receive",
+          label: transaction.decoded_call?.label
+            ? transaction.decoded_call?.label.replace("Send ", "Sent")
+            : "Received",
           status: transaction.receipt_status,
           explorer: explorerUrl,
         };
@@ -74,12 +86,26 @@ const Activity = () => {
         );
 
         if (!existingTransaction) {
-          const newVar = [
+          const sortedTransactions = [
             transactionData,
             ...previousTransactions[smartAccountAddress][chainId][dateOnly],
-          ];
+          ].sort((a, b) => {
+            const [aHour, aMinute, aSecond] = a.time.split(":").map(Number);
+            const [bHour, bMinute, bSecond] = b.time.split(":").map(Number);
 
-          previousTransactions[smartAccountAddress][chainId][dateOnly] = newVar;
+            if (aHour === bHour) {
+              if (aMinute === bMinute) {
+                return bSecond - aSecond;
+              }
+
+              return bMinute - aMinute;
+            }
+
+            return bHour - aHour;
+          });
+
+          previousTransactions[smartAccountAddress][chainId][dateOnly] =
+            sortedTransactions;
         }
       });
 
@@ -123,14 +149,14 @@ const Activity = () => {
                 </div>
               ))
           ) : (
-            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-black bg-opacity-50   rounded-2xl">
+            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl">
               <img
                 className="h-14 rounded-xl"
                 src={activity}
                 alt="no nfts found"
               />
-              <p className="text-2xl text-gray-200 "> No Recent Activity</p>
-              <p className="text-[14px] text-gray-400 font-medium text-center ">
+              <p className="text-lg text-gray-200 "> No Recent Activity</p>
+              <p className="text-sm text-gray-400 font-medium text-center ">
                 Your transactions and app activity will show up here when you
                 start using WalletX
               </p>

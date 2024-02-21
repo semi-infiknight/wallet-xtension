@@ -19,7 +19,7 @@ const TransactionHistory = ({
       className="flex items-center gap-4 mt-2"
       onClick={toggleTransactionDetail}
     >
-      {transaction.label === "Receive" ? (
+      {transaction.label === "Received" ? (
         <img
           src={arrow}
           className="h-8 p-1 rounded-full bg-blue-500 rotate-180"
@@ -34,18 +34,14 @@ const TransactionHistory = ({
       )}
       <div className="flex-grow">
         <div className="flex justify-between ">
-          <p className="font-semibold text-[17px] capitalize">
-            {transaction.label}
-          </p>
-          <p className="font-semibold text-[17px]">
-            {(Number(transaction.amount) / 10 ** 18).toFixed(5)}
-          </p>
+          <p className="font-semibold capitalize">{transaction.label}</p>
+          <p>{(Number(transaction.amount) / 10 ** 18).toFixed(5)}</p>
         </div>
         <div className="flex justify-between">
           {transaction.status === "1" ? (
-            <p className="text-green-500 text-[15px]">Confirmed</p>
+            <p className="text-green-500 text-sm">Confirmed</p>
           ) : (
-            <p className="text-red-500 text-[15px]">Rejected</p>
+            <p className="text-red-500 text-sm">Rejected</p>
           )}
         </div>
       </div>

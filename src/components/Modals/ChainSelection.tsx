@@ -1,14 +1,18 @@
+import { useState } from "react";
 import { Search, X } from "react-feather";
 import Chains from "../../../src/constants/chains";
 
 import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
+import ComingSoon from "../common/ComingSoon";
+import { TAB_LIST } from "../../constants/Enums";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
   onClose: () => any;
 };
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
+  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
   const storageChainId = getItemFromStorage("network");
   const { init } = useConfig();
 
@@ -16,6 +20,35 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     init(chainId);
     await setItemInStorage("network", chainId);
   };
+
+  const handleTabClick = async (tab: TAB_LIST) => {
+    setActiveTab(tab);
+  };
+
+  const renderChains = (chain: any, index: number) => (
+    <div key={index}>
+      <div
+        className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
+          chain.chainId === storageChainId
+            ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
+            : ""
+        } `}
+        onClick={() => {
+          handleNetworkSwitch(chain.chainId);
+          onClose();
+        }}
+      >
+        <div className="w-[20%] flex justify-center items-center">
+          <img
+            className="h-8"
+            src={chain.chainUri}
+            alt={`${chain.name} logo`}
+          />
+        </div>
+        <h1 className="my-auto  text-md  ">{chain.name}</h1>
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -25,9 +58,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         }`}
       >
         <div className="fixed inset-0 bg-black opacity-50"></div>
-        <div className="bg-gray-800 h-full w-96  rounded-lg shadow-lg relative">
+        <div className="bg-secondary-bg h-full w-96  rounded-lg shadow-lg relative ">
           <div className="flex justify-between mb-5 px-4 pt-3">
-            <div className="text-base font-bold m-auto">Select a Network</div>
+            <div className="text-lg font-bold m-auto">Select a Network</div>
             <button
               className="hover:opacity-70 text-xl"
               onClick={() => {
@@ -46,38 +79,48 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               type="text"
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
-              value=""
             />
           </div>
 
-          <div className=" flex flex-col w-full  h-[450px] overflow-y-scroll">
-            {Chains.map((chain) =>
-              !chain.isEnabled ? null : (
-                <>
-                  <div
-                    className={`flex w-full mx-auto  py-4 hover:bg-gray-900 hover:bg-opacity-50 ${
-                      chain.chainId === storageChainId
-                        ? "border-l-4 border-blue-500 bg-blue-500 bg-opacity-25"
-                        : ""
-                    } `}
-                    onClick={() => {
-                      handleNetworkSwitch(chain.chainId);
-                      onClose();
-                    }}
-                  >
-                    <div className="w-[20%] flex justify-center items-center">
-                      <img
-                        className="h-8"
-                        src={chain.chainUri}
-                        alt={`${chain.name} logo`}
-                      />
-                    </div>
-                    <h1 className="my-auto font-semibold text-base  ">
-                      {chain.name}
-                    </h1>
-                  </div>
-                </>
-              ),
+          <div className="flex space-x-4 w-full justify-between items-center pb-2 px-8 gap-6 text-md tracking-wide ">
+            <div
+              className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
+                activeTab === TAB_LIST.TESTNET
+                  ? "text-blue-500 border-b-2 border-blue-500"
+                  : ""
+              }`}
+              onClick={() => handleTabClick(TAB_LIST.TESTNET)}
+            >
+              Testnets
+            </div>
+            <div
+              className={`cursor-pointer px-4 py-2 w-full text-center ${
+                activeTab === TAB_LIST.MAINNET
+                  ? "text-blue-500 border-b-2 border-blue-500"
+                  : ""
+              }`}
+              onClick={() => handleTabClick(TAB_LIST.MAINNET)}
+            >
+              Mainnets
+            </div>
+          </div>
+
+          <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+            {activeTab === TAB_LIST.TESTNET &&
+              Chains.filter((chain) => !chain.isMainnet).map(
+                (chain, index: number) =>
+                  !chain.isEnabled ? null : renderChains(chain, index),
+              )}
+
+            {activeTab === TAB_LIST.MAINNET &&
+            Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
+              .length <= 0 ? (
+              <ComingSoon />
+            ) : (
+              Chains.filter((chain) => chain.isMainnet).map(
+                (chain, index: number) =>
+                  !chain.isEnabled ? null : renderChains(chain, index),
+              )
             )}
           </div>
         </div>

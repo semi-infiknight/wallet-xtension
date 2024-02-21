@@ -13,6 +13,7 @@ import RemoveModal from "../../components/Modal";
 import { log } from "../../utils/helper";
 import { NFT, TransferStateType } from "../../constants/Types";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { ERROR_MESSAGES } from "../../constants/Messages";
 import { useConfig } from "../../context/ConfigProvider";
 
 const AddAddresses = () => {
@@ -79,7 +80,6 @@ const AddAddresses = () => {
     if (ethers.utils.isAddress(address)) {
       setLoader(false);
       setErrorMessage("");
-      setEnteredAddresses("");
 
       return true;
     }
@@ -92,7 +92,7 @@ const AddAddresses = () => {
     const result = await execute({ handle: `lens/${lensId[0]}` });
 
     if (result.isFailure()) {
-      setErrorMessage("Please enter a valid ens or lens id");
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
       return;
     }
 
@@ -100,12 +100,12 @@ const AddAddresses = () => {
     if (result.value) {
       setCardAddress(result.value);
       setUserHandleAddressLoading(false);
-      setEnteredAddresses("");
 
+      setLoader(false);
       setErrorMessage("");
     }
 
-    setErrorMessage("Please enter a valid ens or lens id");
+    setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
   };
 
   const resolveENSId = async (_ensId: string) => {
@@ -116,15 +116,15 @@ const AddAddresses = () => {
         setUserHandle(_ensId);
         setCardAddress(address);
         setUserHandleAddressLoading(false);
-        setEnteredAddresses("");
 
+        setLoader(false);
         setErrorMessage("");
       } else {
-        setErrorMessage("Please enter a valid ens or lens id");
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_FOUND);
       }
     } catch (e: any) {
       if (e.message.includes("does not support ENS")) {
-        setErrorMessage("Network does not support ENS");
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
       }
     }
   };
@@ -149,12 +149,12 @@ const AddAddresses = () => {
       ensHandle === ".eth" &&
       (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
     ) {
-      setErrorMessage("ENS is not supported for this network");
+      setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
     } else if (
       lensHandle === ".lens" &&
       (chainId !== 137 || chainId !== 80001)
     ) {
-      setErrorMessage("Lens is not supported for this network");
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_SUPPORTED);
     }
   };
 
@@ -215,7 +215,7 @@ const AddAddresses = () => {
         }
 
         handleProceed(_enteredAddresses, userHandle);
-        setErrorMessage("Please enter a valid ens or lens id");
+        setErrorMessage(ERROR_MESSAGES.INVALID_LENS_ENS);
       }}
     />
   );
@@ -230,7 +230,7 @@ const AddAddresses = () => {
     if (chainId === 137 || chainId === 1 || chainId === 80001) {
       validateHandle(inputValue);
     } else if (enteredAddresses.charAt(0) !== "0") {
-      setErrorMessage("ENS/Lens handle not supported");
+      setErrorMessage(ERROR_MESSAGES.LENS_ENS_NOT_SUPPORTED);
     }
 
     setEnteredAddresses(inputValue);
@@ -272,19 +272,11 @@ const AddAddresses = () => {
     ));
 
   useEffect(() => {
-    setIsValid(isEthereumAddress(enteredAddresses));
-    setIsValid(isEthereumAddress(cardAddress));
-    if (isValid === true) {
-      setSendToAddresses(cardAddress);
-      setLoader(false);
-      setErrorMessage("");
-      setEnteredAddresses("");
-    } else if (
-      isValid === false &&
-      enteredAddresses !== "" &&
-      enteredAddresses.charAt(0) === "0"
-    ) {
-      setErrorMessage("Please enter a valid ethereum address");
+    if (isEthereumAddress(enteredAddresses) || isEthereumAddress(cardAddress))
+      setIsValid(true);
+    else {
+      setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+      setIsValid(false);
     }
   }, [
     enteredAddresses,
@@ -295,6 +287,14 @@ const AddAddresses = () => {
   ]);
 
   useEffect(() => {
+    if (isValid === true) {
+      setSendToAddresses(cardAddress);
+      setLoader(false);
+      setErrorMessage("");
+    } else setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+  }, [isValid]);
+
+  useEffect(() => {
     if (enteredAddresses === "") {
       setErrorMessage("");
       setLoader(false);
@@ -302,13 +302,13 @@ const AddAddresses = () => {
   }, [enteredAddresses]);
 
   return (
-    <div className="max-w-[350px]  mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
+    <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
       <header className="mb-4">
         <div className="relative flex items-center py-2">
           <button className="left-0 absolute " onClick={() => openBackModal()}>
             <ArrowLeft color="white" className="h-11 w-6 mx-3" />
           </button>
-          <h1 className="text-xl font-semibold mx-auto">Select Address</h1>
+          <h1 className="text-lg font-semibold mx-auto">Select Address</h1>
           {transferData.length > 0 && (
             <button
               className="absolute right-0"
@@ -327,7 +327,7 @@ const AddAddresses = () => {
         <input
           type="text"
           placeholder="Enter address or ENS or Lens ID"
-          className="w-full focus:outline-none pl-1 bg-transparent pr-2"
+          className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
           value={enteredAddresses}
           onChange={handleInputChange}
           onFocus={handleFocus}
@@ -335,11 +335,13 @@ const AddAddresses = () => {
       </div>
 
       <div className="relative">
-        {loader === true || errorMessage !== "" || enteredAddresses !== "" ? (
+        {loader === true || errorMessage !== "" ? (
           <div className=" absolute w-full ">
             {errorMessage !== "" ? (
               <>
-                <p className="text-red-500 text-center">{errorMessage}</p>
+                <p className="text-red-500 text-center text-md w-[80%] mx-auto">
+                  {errorMessage}
+                </p>
               </>
             ) : (
               <>
@@ -371,8 +373,8 @@ const AddAddresses = () => {
                 : ""
             } transition duration-[4000]  translate`}
           >
-            <p className="text-xl text-center font-semibold text-gray-500">
-              Addresses
+            <p className="text-md text-center font-semibold text-gray-500">
+              Selected Addresses
             </p>
             {generateUniqueAddressCards()}
           </div>

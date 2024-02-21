@@ -9,17 +9,20 @@ type params = {
 };
 
 const SelectAssets = ({ uid, onClose }: params) => {
+  // TODO: uncomment it in later release
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [activeTab, setActiveTab] = useState(TAB_LIST.TOKEN);
 
-  const handleTabClick = (tab: any) => {
-    setActiveTab(tab);
-  };
+  // TODO: This tab needs to be added later so not deleting the code.
+  // const handleTabClick = (tab: any) => {
+  //   setActiveTab(tab);
+  // };
 
   return (
     <div className="flex flex-col items-center ">
-      <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-base tracking-wide ">
-        <div
-          className={`cursor-pointer text-[18px] truncate px-4 py-2 w-full text-center ${
+      <div className="flex space-x-4 w-full justify-between items-center px-8 gap-6 text-md tracking-wide ">
+        {/* <div
+          className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
             activeTab === TAB_LIST.TOKEN
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
@@ -27,19 +30,19 @@ const SelectAssets = ({ uid, onClose }: params) => {
           onClick={() => handleTabClick(TAB_LIST.TOKEN)}
         >
           Tokens
-        </div>
-        <div
-          className={`cursor-pointer text-[18px] px-4 py-2 w-full text-center ${
+        </div> */}
+        {/* <div
+          className={`cursor-pointer px-4 py-2 w-full text-center ${
             activeTab === TAB_LIST.NFT
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
           }`}
           onClick={() => handleTabClick(TAB_LIST.NFT)}
         >
-          Nfts
-        </div>
+          NFTs
+        </div> */}
       </div>
-      <div className="mt-4 w-full">
+      <div className="w-full">
         {activeTab === TAB_LIST.TOKEN && (
           <TokenForAssetSelection onClose={onClose} uid={uid} />
         )}

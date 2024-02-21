@@ -42,6 +42,7 @@ function App() {
                     color: "white",
                     background: "#030712",
                     padding: "5px 8px",
+                    fontSize: "1rem",
                   },
                 }}
               />

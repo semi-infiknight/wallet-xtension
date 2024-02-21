@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 
 import initiateSmartWallet from "./initiateSmartWallet";
 import initiateEOA from "./initiateEOA";
-import { getItemFromStorage, getChainDetails } from "../../utils/helper";
+import { getChainDetails, getDevicesFromStorage } from "../../utils/helper";
 import { useAuth } from "./useAuth";
+import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
 
 export default function useInit() {
   const [signer, setSigner] = useState(null);
@@ -28,7 +29,7 @@ export default function useInit() {
 
   function init(_chainId, _deviceName) {
     setIsConnected(false);
-    const _chainData = getChainDetails(_chainId);
+    const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
     setRpcUrl(_chainData.rpc);
     setBundlerUrl(_chainData.bundlerUrl);
@@ -36,7 +37,7 @@ export default function useInit() {
     setPaymasterUrl(_chainData.paymasterUrl);
     setChainData(_chainData);
 
-    const devices = getItemFromStorage("devices");
+    const devices = getDevicesFromStorage();
     const filter = devices.filter((d) => d.name === _deviceName)?.[0];
 
     if (filter?.id) {

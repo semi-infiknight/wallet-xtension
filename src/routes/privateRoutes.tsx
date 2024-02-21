@@ -6,14 +6,15 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
+import TransactionModal from "../components/TransactionDrawer";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
-import { getItemFromStorage } from "../utils/helper";
-import TransactionModal from "../components/TransactionDrawer";
+import { getDevicesFromStorage } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
+import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
 
 import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
@@ -23,7 +24,7 @@ import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
 
   // Clear the local storage if you get the error
   useEffect(() => {
@@ -41,22 +42,23 @@ export default function PrivateRoutes() {
         <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
+        <Route path="/dashboard/receive" element={<Receive />} />
+        <Route path="/dashboard/bridge" element={<Bridge />} />
+        <Route path="/dashboard/swap" element={<Swap />} />
+        <Route
+          path="/dashboard/transaction/add-address"
+          element={<AddAddresses />}
+        />
+        <Route
+          path="/dashboard/transaction/add-tokens"
+          element={<AddTokens />}
+        />
+
+        <Route
+          path="/dashboard/transaction/approve-transactions"
+          element={<ApproveTransaction />}
+        />
       </Route>
-
-      <Route path="/dashboard/receive" element={<Receive />} />
-      <Route path="/dashboard/bridge" element={<Bridge />} />
-      <Route path="/dashboard/swap" element={<Swap />} />
-
-      <Route
-        path="/dashboard/transaction/add-address"
-        element={<AddAddresses />}
-      />
-      <Route path="/dashboard/transaction/add-tokens" element={<AddTokens />} />
-
-      <Route
-        path="/dashboard/transaction/approve-transactions"
-        element={<ApproveTransaction />}
-      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
 
@@ -73,7 +75,12 @@ export default function PrivateRoutes() {
 
       <Route
         path="transaction"
-        element={<TransactionModal isOpen={true} transactionHash="" />}
+        element={
+          <TransactionModal
+            isOpen={true}
+            transactionDetails={TransactionDrawerDetailsDefault}
+          />
+        }
       />
     </Routes>
   );

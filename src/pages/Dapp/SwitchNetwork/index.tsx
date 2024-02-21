@@ -14,7 +14,7 @@ const index = () => {
       <p className=" mt-4 text-center text-2xl font-semibold">
         Allow this site to switch the network?
       </p>
-      <p className="text-gray-400 mt-2 text-center text-[15px]">
+      <p className="text-gray-400 mt-2 text-center text-sm">
         This will switch the selected network within WalletX to a previously
         added network:
       </p>

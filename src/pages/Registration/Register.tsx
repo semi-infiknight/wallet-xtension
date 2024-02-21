@@ -12,6 +12,7 @@ import {
   getItemFromStorage,
   setItemInStorage,
   generateSHA256Hash,
+  getDevicesFromStorage,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
@@ -27,7 +28,7 @@ const Register = () => {
   const { login } = useAuth();
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
-  const allDevicesData = getItemFromStorage("devices");
+  const allDevicesData = getDevicesFromStorage();
 
   async function getSmartWalletAddress() {
     await init(defaultChainId, deviceName);
@@ -91,45 +92,49 @@ const Register = () => {
   };
 
   async function registerDevice() {
-    if (deviceName && allDevicesData) {
-      const deviceExist = allDevicesData.find(
-        (dev: any) => dev.name === deviceName,
-      );
+    try {
+      if (deviceName && allDevicesData) {
+        const deviceExist = allDevicesData.find(
+          (dev: any) => dev.name === deviceName,
+        );
 
-      if (deviceExist) {
-        toast.error(`An Username with ${deviceName} already exists.`);
-        return;
+        if (deviceExist) {
+          toast.error(`An Username with ${deviceName} already exists.`);
+          return;
+        }
       }
-    }
 
-    const challenge = v4();
+      const challenge = v4();
 
-    const registration = deviceName
-      ? await client.register(deviceName, challenge, {
-          authenticatorType: "both",
-          userVerification: "required",
-          timeout: 60000,
-          attestation: false,
-          debug: false,
-        })
-      : null;
+      const registration = deviceName
+        ? await client.register(deviceName, challenge, {
+            authenticatorType: "both",
+            userVerification: "required",
+            timeout: 60000,
+            attestation: false,
+            debug: false,
+          })
+        : null;
 
-    if (deviceName && registration) {
-      const deviceData = {
-        hashCode: generateSHA256Hash(deviceName?.toString()),
-        name: deviceName?.toString(),
-        id: registration?.credential.id,
-      };
+      if (deviceName && registration) {
+        const deviceData = {
+          hashCode: generateSHA256Hash(deviceName?.toString()),
+          name: deviceName?.toString(),
+          id: registration?.credential.id,
+        };
 
-      setItemInStorage("isLoggedIn", true);
-      generateEOA(registration?.credential.id, deviceData);
+        setItemInStorage("isLoggedIn", true);
+        generateEOA(registration?.credential.id, deviceData);
+      }
+    } catch (error) {
+      toast.error("The operation either timed out or was not allowed.");
     }
   }
 
   return (
     <>
       <div className="min-h-screen flex flex-col items-center justify-top gap-10">
-        <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center text-lg mt-[60px]">
+        <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center mt-[60px]">
           <Input
             className="min-w-[300px] placeholder:text-sm placeholder:italic placeholder:text-slate-400 max-w-xs text-center rounded-lg mb-4 outline-none"
             type="text"
@@ -139,19 +144,19 @@ const Register = () => {
             onChange={(e) => handleInputChange(e)}
           />
           <Button
-            className="min-w-[300px] mt-[70px] text-white text-base bg-gray-900 hover:bg-gray-600 rounded-lg flex justify-center m-auto
+            className="min-w-[300px] mt-[70px] text-white bg-gray-900 hover:bg-neutral-600 rounded-lg flex justify-center m-auto
         transition duration-500 hover:scale-110 p-2 "
             onClick={registerDevice}
           >
             {buttonTitle}
           </Button>
-          <Link className={`mt-3 text-[12px] `} to={"/login"}>
+          <Link className={`mt-3 text-sm `} to={"/login"}>
             Already Have an account ? Login
           </Link>
         </div>
 
         <div className="absolute bottom-2 underline underline-offset-4 decoration-sky-600/30">
-          <p className="text-xl mb-2">Non-custodial biometric wallet</p>
+          <p className="mb-2">Non-custodial biometric wallet</p>
         </div>
       </div>
     </>

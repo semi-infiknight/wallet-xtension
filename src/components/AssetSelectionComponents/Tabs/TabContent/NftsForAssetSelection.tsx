@@ -110,8 +110,8 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       {nftData && nftData.length ? (
         <>
           {nftData.map((collection: CollectionType, index: number) => (
-            <>
-              <div key={index}>
+            <div key={index}>
+              <div>
                 <Collection
                   name={collection.name}
                   tokenAddress={collection.tokenAddress}
@@ -122,11 +122,13 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
                   }
                 />
               </div>
-            </>
+            </div>
           ))}
         </>
       ) : (
-        <p className="text-center mb-4">No NFT data available.</p>
+        <div className="flex justify-center items-center h-full w-full ">
+          <p className=" text-sm mb-4  ">No NFT data available.</p>
+        </div>
       )}
     </div>
   );

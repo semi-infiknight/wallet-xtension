@@ -1,6 +1,10 @@
 import { useState, useEffect } from "react";
 import { useSetRecoilState } from "recoil";
-import { getChainDetails, getItemFromStorage } from "../../utils/helper";
+import {
+  getChainDetails,
+  getDevicesFromStorage,
+  getItemFromStorage,
+} from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 
 import Loader from "../../components/common/Loader";
@@ -8,6 +12,7 @@ import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
 import TokenList from "../../components/DashboardComponents/TokenList";
+import PullToRefresh from "../../components/common/PullToRefresh";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -30,13 +35,13 @@ function Dashboard() {
     init,
     isConnected,
   } = useConfig();
-  const allDevices = getItemFromStorage("devices");
+  const allDevices = getDevicesFromStorage();
   const smartAddress = getItemFromStorage("smartAccount");
   const chainDetails = getChainDetails(chain);
 
   useEffect(() => {
     async function initializeSmartWallet() {
-      if (!smartAccountAddress) {
+      if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
         const myDevice = allDevices?.filter(
           (d: any) => d.address === smartAddress,
         )?.[0];
@@ -73,10 +78,11 @@ function Dashboard() {
 
   return (
     <>
+      <PullToRefresh />
       <Header />
       <AccountCard />
       <div>
-        <p className="font-semibold text-xl pl-4 py-2">Assets</p>
+        <p className="font-semibold text-lg pl-4 py-2">Assets</p>
         <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 

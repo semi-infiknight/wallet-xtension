@@ -52,6 +52,8 @@ export const removeItemFromStorage: any = (
   _window[storage].removeItem(name);
 };
 
+export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
+
 export const getShortDisplayString: any = (address: string) => {
   const firstFourDigit = address?.slice(0, 4);
   const lastFourDigit = address?.slice(Number(address?.length) - 4);
@@ -361,3 +363,26 @@ export const initialSelectedTokenForGas = (
   tokenAddress: NATIVE_ADDRESS,
   tokenGasValue: 0,
 });
+
+export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
+  const endMove = function () {
+    window.removeEventListener("mousemove", whileMove);
+    window.removeEventListener("mouseup", endMove);
+  };
+
+  target.addEventListener("mousedown", (event: any) => {
+    event.stopPropagation(); // remove if you do want it to propagate ..
+    window.addEventListener("mousemove", whileMove);
+    window.addEventListener("mouseup", endMove);
+  });
+};
+
+export const getAccentColor = (_chainId: any): string => {
+  const currentChainDetails = getChainDetails(_chainId);
+
+  if (currentChainDetails) {
+    return currentChainDetails.accentColor;
+  }
+
+  return "#000000";
+};
