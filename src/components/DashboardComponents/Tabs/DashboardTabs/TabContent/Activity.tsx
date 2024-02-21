@@ -72,6 +72,7 @@ const Activity = () => {
             : "Received",
           status: transaction.receipt_status,
           explorer: explorerUrl,
+          isGasless: false,
         };
 
         previousTransactions[smartAccountAddress][chainId][dateOnly] =

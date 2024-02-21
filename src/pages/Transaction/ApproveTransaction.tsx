@@ -340,6 +340,7 @@ const ApproveTransaction = () => {
             }`,
             status: transactionDetails.success ? "1" : "0",
             explorer: explorerUrl,
+            isGasless: _isGasless,
           };
 
           // eslint-disable-next-line no-await-in-loop

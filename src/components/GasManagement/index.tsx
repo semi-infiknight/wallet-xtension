@@ -192,7 +192,7 @@ const GasManagement = ({
     if (isAdModalOpen === true) {
       MixPanel.track("Gasless:Video start");
       setShowIframe(
-        "https://bafybeiaewqmznmdb2r73vcrm32jmhf5babixhmf6j7bwlam6jw7wo2sqe4.ipfs.dweb.link/",
+        "https://ipfs.io/ipns/k51qzi5uqu5djnbuezk59kqcbs281hzkruqmbaq32xk5ttxnl2zix1psbd306g/",
       );
     }
   }, [isAdModalOpen]);

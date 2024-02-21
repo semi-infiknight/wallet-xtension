@@ -106,6 +106,7 @@ export type TransactionData = {
   label: string;
   status: string;
   explorer: string;
+  isGasless: boolean;
 };
 
 export type TransactionsByDate = {
