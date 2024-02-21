@@ -73,7 +73,7 @@ const ApproveTransaction = () => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
-  const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
+  const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
 
   const item = getItemFromStorage("smartAccount");
   const [SCW] = useState(item || null);
@@ -116,15 +116,6 @@ const ApproveTransaction = () => {
       fillProgressBar();
     }
   }, [fillStarted]);
-
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
-    // eslint-disable-next-line no-use-before-define
-    getNativeAssetGas(transferDataList);
-
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
 
   const getNativeAssetGas = async (transferData: any) => {
     const rawTransaction: any[] = [];
@@ -175,8 +166,16 @@ const ApproveTransaction = () => {
       "ether",
     );
 
-    setNativeAssetgas(gasPrice);
+    setNativeAssetGas(gasPrice);
   };
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    getNativeAssetGas(transferDataList);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
 
   const formatDateFromTimestamp = (timestamp: number) => {
     const date = new Date(timestamp * 1000);
@@ -523,7 +522,7 @@ const ApproveTransaction = () => {
             isDappTransaction={false}
             statusOfAd={() => setIsAdCompleted(true)}
             isAdModalOpen={openAdModal}
-            nativeAssetGas={nativeAssetgas}
+            nativeAssetGas={nativeAssetGas}
           />
           {isGasless === true && isAdCompleted === false ? (
             <>
