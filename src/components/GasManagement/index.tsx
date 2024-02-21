@@ -272,14 +272,12 @@ const GasManagement = ({
             {renderTime}
           </CountdownCircleTimer>
         </div>
-        <iframe
-          src={showIframe}
-          title={"YouTube video player"}
-          referrerPolicy="no-referrer-when-downgrade"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
+        <video
           className="max-w-[270px]"
-        ></iframe>
+          src={showIframe}
+          autoPlay={true}
+          controls={false}
+        ></video>
       </div>
     </div>
   );

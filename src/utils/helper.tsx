@@ -1,8 +1,9 @@
 /* eslint-disable security-node/detect-crlf */
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
+import { UserOperation } from "@biconomy/core-types";
 import { toSvg } from "jdenticon";
-import { ethers } from "ethers";
+import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
 import toast from "react-hot-toast";
@@ -385,4 +386,25 @@ export const getAccentColor = (_chainId: any): string => {
   }
 
   return "#000000";
+};
+
+export const getNativeAssetGas = async (
+  partialUserOp: Partial<UserOperation>,
+  setNativeAssetGas: React.Dispatch<React.SetStateAction<string>>,
+) => {
+  if (!partialUserOp) setNativeAssetGas("0");
+
+  const { callGasLimit, maxFeePerGas } = partialUserOp;
+
+  if (!callGasLimit || !maxFeePerGas) setNativeAssetGas("0");
+
+  const bnCallGasLimit = BigNumber.from(callGasLimit || 0);
+  const bnMaxFeePerGas = BigNumber.from(maxFeePerGas || 0);
+
+  const gasPrice: any = ethers.utils.formatUnits(
+    bnCallGasLimit.mul(bnMaxFeePerGas).toString(),
+    "ether",
+  );
+
+  setNativeAssetGas(gasPrice);
 };

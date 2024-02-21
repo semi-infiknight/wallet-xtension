@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ethers } from "ethers";
+import { UserOperation } from "@biconomy/core-types";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
@@ -13,6 +13,7 @@ import {
   getShortDisplayString,
   initialSelectedTokenForGas,
   log,
+  getNativeAssetGas,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import { SelectedTokenForGasType } from "../../../constants/Types";
@@ -21,6 +22,9 @@ import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 
 export default function SignatureRequest() {
+  const [partialTransaction, setPartialTransaction] = useState<
+    Partial<UserOperation>
+  >({ sender: "" });
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>({});
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -68,28 +72,6 @@ export default function SignatureRequest() {
     EthProvider.onCancel(reason);
   };
 
-  const getNativeAssetGas = async () => {
-    const transactions: any[] = [];
-    const obj: any = {};
-
-    obj.to = transactionData.to;
-    obj.value = transactionData.value || "0";
-    obj.from = transactionData.from;
-    obj.data = transactionData.data || "0x";
-
-    transactions.push(obj);
-
-    const { callGasLimit, maxFeePerGas } =
-      await smartAccountProvider.buildUserOp(transactions);
-
-    const gasPrice = ethers.utils.formatUnits(
-      (maxFeePerGas * callGasLimit).toString(),
-      "ether",
-    );
-
-    setNativeAssetGas(gasPrice);
-  };
-
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
@@ -101,7 +83,7 @@ export default function SignatureRequest() {
 
     initializeSmartWallet();
     getSmartWalletHandler();
-    getNativeAssetGas();
+    getNativeAssetGas(partialTransaction, setNativeAssetGas);
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
@@ -125,20 +107,7 @@ export default function SignatureRequest() {
         return;
       }
 
-      const transactions: any[] = [];
-      const obj: any = {};
-
-      obj.to = transactionData.to;
-      obj.value = transactionData.value || "0";
-      obj.from = transactionData.from;
-      obj.data = transactionData.data || "0x";
-
-      transactions.push(obj);
-
-      const partialUserOp = await smartAccountProvider.buildUserOp(
-        transactions,
-      );
-      let finalUserOp = partialUserOp;
+      let finalUserOp = partialTransaction;
 
       if (_isGasless) {
         finalUserOp = await constructFinalUserOpForGasless(
@@ -171,6 +140,53 @@ export default function SignatureRequest() {
       EthProvider.onCancel(e.message);
     }
   };
+
+  const buildPartialTransaction = async (transferData: any) => {
+    const transactions: any[] = [];
+    const obj: any = {};
+
+    obj.to = transferData.to;
+    obj.value = transferData.value || "0";
+    obj.from = transferData.from;
+    obj.data = transferData.data || "0x";
+
+    transactions.push(obj);
+
+    const partialUserOp: Partial<UserOperation> =
+      await smartAccountProvider.buildUserOp(transactions);
+
+    setPartialTransaction(partialUserOp);
+    getNativeAssetGas(partialUserOp, setNativeAssetGas);
+  };
+
+  useEffect(() => {
+    async function buildAndSetPartialData() {
+      if (
+        transactionData &&
+        transactionData.data &&
+        transactionData.from &&
+        transactionData.to &&
+        transactionData.value
+      ) {
+        try {
+          await buildPartialTransaction(transactionData);
+        } catch (e: any) {
+          log(
+            "Error while building partial txn : ",
+            { e, msg: e?.message },
+            "error",
+          );
+        }
+      }
+    }
+
+    buildAndSetPartialData();
+  }, [
+    transactionData.data,
+    transactionData.from,
+    transactionData.to,
+    transactionData.value,
+  ]);
 
   return (
     <div className="text-white">

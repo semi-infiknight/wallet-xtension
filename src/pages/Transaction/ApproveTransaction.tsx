@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { ArrowLeft, X } from "react-feather";
+import { UserOperation } from "@biconomy/core-types";
 import { toast } from "react-hot-toast";
 import localforage from "localforage";
 import {
@@ -53,12 +54,16 @@ import {
   getActiveDevice,
   initialSelectedTokenForGas,
   getDevicesFromStorage,
+  getNativeAssetGas,
 } from "../../utils/helper";
 
 import fingerPrint from "../../assets/biometric-identification.svg";
 import WatchAds2 from "../../assets/play-video.svg";
 
 const ApproveTransaction = () => {
+  const [partialTransaction, setPartialTransaction] = useState<
+    Partial<UserOperation>
+  >({ sender: "" });
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
@@ -117,62 +122,10 @@ const ApproveTransaction = () => {
     }
   }, [fillStarted]);
 
-  const getNativeAssetGas = async (transferData: any) => {
-    const rawTransaction: any[] = [];
-
-    transferData.forEach((data: TransferStateType) => {
-      const obj: RawTransactionObjectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
-
-      if (data.token && data.token.amount) {
-        obj.assetType = ASSET_TYPE.TOKEN;
-
-        const isCoin = checkIsNativeToken(data.token?.address);
-
-        obj.to = isCoin ? data.address : data.token.address;
-        obj.args = isCoin
-          ? []
-          : [
-              data.address,
-              ethers.utils
-                .parseUnits(data.token.amount.toString(), data.token.decimal)
-                .toString(),
-            ];
-        obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-          : "0";
-        obj.from = smartAccountAddress;
-      } else if (data.nft && data.address && smartAccountAddress) {
-        obj.assetType = ASSET_TYPE.NFT;
-        obj.to = data.nft.address;
-        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-        obj.from = smartAccountAddress;
-      }
-
-      rawTransaction.push(obj);
-    });
-
-    const txns = constructTransactionData(rawTransaction);
-    const { callGasLimit, maxFeePerGas } =
-      await smartAccountProvider.buildUserOp(txns);
-
-    const gasPrice = ethers.utils.formatUnits(
-      (maxFeePerGas * callGasLimit).toString(),
-      "ether",
-    );
-
-    setNativeAssetGas(gasPrice);
-  };
-
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
-    getNativeAssetGas(transferDataList);
+    getNativeAssetGas(partialTransaction, setNativeAssetGas);
 
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
@@ -230,14 +183,96 @@ const ApproveTransaction = () => {
     setIsCancelAllTransactionModalOpen(false);
   };
 
-  async function sendBatchTransaction(
-    transferData: TransferStateType[],
+  const sendTransaction = async (
+    finalUserOp: Partial<UserOperation>,
     _isGasless: boolean,
-  ) {
+  ) => {
+    try {
+      const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
+      const transactionDetails = await userOpResponse.wait();
+      const currentTimestamp: number = Math.floor(Date.now() / 1000);
+
+      const explorerUrl: string = (
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl || ""
+      ).concat("/tx/");
+
+      for (let i = 0; i < transferDataList.length; i += 1) {
+        const currentAmount: number = transferDataList[i].token?.amount ?? 0;
+        const formattedAmount: number = currentAmount * 10 ** 18;
+
+        const txnData = transferDataList[i];
+        let toAddress = txnData.address;
+
+        if (txnData.token && txnData.token.amount) {
+          const isCoin = checkIsNativeToken(txnData.token?.address);
+
+          toAddress = isCoin ? txnData.address : txnData.token.address;
+        } else if (txnData.nft && txnData.address && smartAccountAddress) {
+          toAddress = txnData.nft.address;
+        }
+
+        const transactionData: TransactionData = {
+          date: formatDateFromTimestamp(currentTimestamp),
+          time: formatUnixTimestamp(currentTimestamp),
+          transaction_id: transactionDetails.receipt.transactionHash,
+          from_address: transactionDetails.sender,
+          to_address: toAddress,
+          nonce: transactionDetails.nonce,
+          amount: formattedAmount.toString(),
+          gas_used: transactionDetails.actualGasUsed,
+          label: `Sent ${
+            transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
+          }`,
+          status: transactionDetails.success ? "1" : "0",
+          explorer: explorerUrl,
+          isGasless: _isGasless,
+        };
+
+        // eslint-disable-next-line no-await-in-loop
+        await setDataInLocal(transactionData);
+      }
+
+      setProgress(100);
+      setTransactionDrawerDetails({
+        transactionHash: transactionDetails.receipt.transactionHash,
+        isError: false,
+        data: transactionDetails,
+      });
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
+    } catch (e) {
+      MixPanel.track(
+        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+          transferDataList.length > 1
+            ? "Batch Transaction"
+            : "Single Transaction"
+        }`,
+        {
+          transactionDetails: transferDataList,
+          error: e,
+        },
+      );
+
+      log("Error while sending batch txn : ", e, "error");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+      setProgress(0);
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
+    }
+  };
+
+  const sendBatchTransaction = async (_isGasless: boolean) => {
     try {
       MixPanel.track(
         `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-          transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+          transferDataList.length > 1
+            ? "Batch Transaction"
+            : "Single Transaction"
         }:Transaction started`,
         {
           transactionDetails: transferDataList,
@@ -250,51 +285,10 @@ const ApproveTransaction = () => {
         return;
       }
 
-      const rawTransaction: any[] = [];
-
       setTransactionInProcess(true);
       setFillStarted(true);
-      transferData.forEach((data: TransferStateType) => {
-        const obj: RawTransactionObjectType = {
-          to: "",
-          args: [],
-          value: "0",
-          from: smartAccountAddress,
-          assetType: ASSET_TYPE.TOKEN,
-        };
 
-        if (data.token && data.token.amount) {
-          obj.assetType = ASSET_TYPE.TOKEN;
-
-          const isCoin = checkIsNativeToken(data.token?.address);
-
-          obj.to = isCoin ? data.address : data.token.address;
-          obj.args = isCoin
-            ? []
-            : [
-                data.address,
-                ethers.utils
-                  .parseUnits(data.token.amount.toString(), data.token.decimal)
-                  .toString(),
-              ];
-          obj.value = isCoin
-            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-            : "0";
-          obj.from = smartAccountAddress;
-        } else if (data.nft && data.address && smartAccountAddress) {
-          obj.assetType = ASSET_TYPE.NFT;
-          obj.to = data.nft.address;
-          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-          obj.from = smartAccountAddress;
-        }
-
-        rawTransaction.push(obj);
-      });
-
-      const txns = constructTransactionData(rawTransaction);
-      const partialUserOp = await smartAccountProvider.buildUserOp(txns);
-
-      let finalUserOp = partialUserOp;
+      let finalUserOp = partialTransaction;
 
       if (_isGasless === true) {
         finalUserOp = await constructFinalUserOpForGasless(
@@ -309,70 +303,7 @@ const ApproveTransaction = () => {
         );
       }
 
-      try {
-        const userOpResponse = await smartAccountProvider.sendUserOp(
-          finalUserOp,
-        );
-        const transactionDetails = await userOpResponse.wait();
-        const currentTimestamp: number = Math.floor(Date.now() / 1000);
-
-        const explorerUrl: string = (
-          supportedChains.find((chain) => chain.chainId === chainId)
-            ?.explorerUrl || ""
-        ).concat("/tx/");
-
-        for (let i = 0; i < rawTransaction.length; i += 1) {
-          const currentAmount: number = transferDataList[i].token?.amount ?? 0;
-          const formattedAmount: number = currentAmount * 10 ** 18;
-
-          const transactionData: TransactionData = {
-            date: formatDateFromTimestamp(currentTimestamp),
-            time: formatUnixTimestamp(currentTimestamp),
-            transaction_id: transactionDetails.receipt.transactionHash,
-            from_address: transactionDetails.sender,
-            to_address: rawTransaction[i].to,
-            nonce: transactionDetails.nonce,
-            amount: formattedAmount.toString(),
-            gas_used: transactionDetails.actualGasUsed,
-            label: `Sent ${
-              transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
-            }`,
-            status: transactionDetails.success ? "1" : "0",
-            explorer: explorerUrl,
-            isGasless: _isGasless,
-          };
-
-          // eslint-disable-next-line no-await-in-loop
-          await setDataInLocal(transactionData);
-        }
-
-        setTransactionDrawerDetails({
-          transactionHash: transactionDetails.receipt.transactionHash,
-          isError: false,
-          data: transactionDetails,
-        });
-        setProgress(100);
-        setFillStarted(false);
-        setIsTransactionModalOpen(true);
-      } catch (e) {
-        MixPanel.track(
-          `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-            transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
-          }:Transaction started`,
-          {
-            transactionDetails: transferDataList,
-          },
-        );
-        log("Error while sending batch txn : ", e, "error");
-        setTransactionDrawerDetails({
-          transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
-          isError: true,
-          data: e,
-        });
-        setProgress(0);
-        setFillStarted(false);
-        setIsTransactionModalOpen(true);
-      }
+      await sendTransaction(finalUserOp, _isGasless);
     } catch (e) {
       toast.error("Transaction was cancelled.");
       setTransactionDrawerDetails({
@@ -384,7 +315,65 @@ const ApproveTransaction = () => {
       setFillStarted(false);
       setIsTransactionModalOpen(true);
     }
-  }
+  };
+
+  const buildPartialTransaction = async (transferData: TransferStateType[]) => {
+    const rawTransaction: any[] = [];
+
+    transferData.forEach((data: TransferStateType) => {
+      const obj: RawTransactionObjectType = {
+        to: "",
+        args: [],
+        value: "0",
+        from: smartAccountAddress,
+        assetType: ASSET_TYPE.TOKEN,
+      };
+
+      if (data.token && data.token.amount) {
+        obj.assetType = ASSET_TYPE.TOKEN;
+
+        const isCoin = checkIsNativeToken(data.token?.address);
+
+        obj.to = isCoin ? data.address : data.token.address;
+        obj.args = isCoin
+          ? []
+          : [
+              data.address,
+              ethers.utils
+                .parseUnits(data.token.amount.toString(), data.token.decimal)
+                .toString(),
+            ];
+        obj.value = isCoin
+          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+          : "0";
+        obj.from = smartAccountAddress;
+      } else if (data.nft && data.address && smartAccountAddress) {
+        obj.assetType = ASSET_TYPE.NFT;
+        obj.to = data.nft.address;
+        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+        obj.from = smartAccountAddress;
+      }
+
+      rawTransaction.push(obj);
+    });
+
+    const txns = constructTransactionData(rawTransaction);
+
+    const partialUserOp: Partial<UserOperation> =
+      await smartAccountProvider.buildUserOp(txns);
+
+    setPartialTransaction(partialUserOp);
+    getNativeAssetGas(partialUserOp, setNativeAssetGas);
+  };
+
+  useEffect(() => {
+    async function buildAndSetPartialData() {
+      if (transferDataList && transferDataList.length) {
+        await buildPartialTransaction(transferDataList);
+      }
+    }
+    buildAndSetPartialData();
+  }, [transferDataList]);
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
@@ -516,7 +505,7 @@ const ApproveTransaction = () => {
             setSelectedTokenForGas={setSelectedTokenForGas}
             isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
             sendGaslessTransaction={(_isGasless) => {
-              sendBatchTransaction(transferDataList, _isGasless);
+              sendBatchTransaction(_isGasless);
             }}
             transferDataList={transferDataList}
             isDappTransaction={false}
@@ -569,9 +558,9 @@ const ApproveTransaction = () => {
                   disabled={transactionInProcess}
                   onClick={() => {
                     if (isAdCompleted === true) {
-                      sendBatchTransaction(transferDataList, true);
+                      sendBatchTransaction(true);
                     } else {
-                      sendBatchTransaction(transferDataList, false);
+                      sendBatchTransaction(false);
                     }
                   }}
                   variant={"tsxButton"}
