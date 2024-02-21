@@ -59,7 +59,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
           <div className=" flex  flex-wrap justify-center gap-2 ">
             <TooltipProvider>
               {menu.reverse().map((item, index) => (
-                <>
+                <div key={index}>
                   <Tooltip>
                     <TooltipTrigger
                       style={{
@@ -91,7 +91,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                       </TooltipContent>
                     )}
                   </Tooltip>
-                </>
+                </div>
               ))}
             </TooltipProvider>
           </div>

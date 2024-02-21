@@ -82,7 +82,7 @@ const GasTokenSelectionDrawer = ({
                     selectedTokenForGas={selectedTokenForGas}
                   />
                   {gasData.map((token, index) => (
-                    <>
+                    <div key={index}>
                       <GasTokenCard
                         tokenAddress={token.tokenAddress}
                         tokenGas={token.tokenGas}
@@ -98,7 +98,7 @@ const GasTokenSelectionDrawer = ({
                         selectedTokenForGas={selectedTokenForGas}
                         key={index}
                       />
-                    </>
+                    </div>
                   ))}
                 </>
               )}

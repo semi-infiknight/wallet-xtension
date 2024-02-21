@@ -44,7 +44,7 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
             type="text"
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
-            value=""
+            // TODO: ADD value and onChange
           />
         </div>
       </div>

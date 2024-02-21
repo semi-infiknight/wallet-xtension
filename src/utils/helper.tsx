@@ -7,6 +7,7 @@ import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
 import toast from "react-hot-toast";
+import localforage from "localforage";
 
 import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
@@ -16,7 +17,11 @@ import {
   NATIVE_MATIC_ADDRESS,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
-import { SelectedTokenForGasType } from "../constants/Types";
+import {
+  SelectedTokenForGasType,
+  TransactionData,
+  AllPreviousTransactions,
+} from "../constants/Types";
 
 export const getItemFromStorage: any = (
   key: string,
@@ -407,4 +412,50 @@ export const getNativeAssetGas = async (
   );
 
   setNativeAssetGas(gasPrice);
+};
+
+export const getExplorerUrl = (chainId: number) =>
+  (Chains.find((chain) => chain.chainId === chainId)?.explorerUrl || "").concat(
+    "/tx/",
+  );
+
+export const setTransactionDataInLocal = async (
+  smartAccountAddress: string,
+  chainId: number,
+  transactionData: TransactionData,
+) => {
+  const previousTransactions: AllPreviousTransactions =
+    (await localforage.getItem("previousTransactions")) || {};
+
+  previousTransactions[smartAccountAddress] =
+    previousTransactions[smartAccountAddress] || {};
+  previousTransactions[smartAccountAddress][chainId] =
+    previousTransactions[smartAccountAddress][chainId] || {};
+
+  previousTransactions[smartAccountAddress][chainId][transactionData.date] =
+    previousTransactions[smartAccountAddress][chainId][transactionData.date] ||
+    [];
+
+  previousTransactions[smartAccountAddress][chainId][
+    transactionData.date
+  ].unshift(transactionData);
+  await localforage.setItem("previousTransactions", previousTransactions);
+};
+
+export const formatDateFromTimestamp = (timestamp: number) => {
+  const date = new Date(timestamp * 1000);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+export const formatUnixTimestamp = (unixTimestamp: number): string => {
+  const date = new Date(unixTimestamp * 1000);
+  const hours: string = String(date.getUTCHours()).padStart(2, "0");
+  const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
+  const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
+
+  return `${hours}:${minutes}:${seconds}`;
 };

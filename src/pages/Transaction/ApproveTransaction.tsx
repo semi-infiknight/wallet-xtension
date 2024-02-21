@@ -5,7 +5,6 @@ import { ethers } from "ethers";
 import { ArrowLeft, X } from "react-feather";
 import { UserOperation } from "@biconomy/core-types";
 import { toast } from "react-hot-toast";
-import localforage from "localforage";
 import {
   Tooltip,
   TooltipContent,
@@ -13,19 +12,13 @@ import {
   TooltipTrigger,
 } from "../../components/ui/tooltip";
 import { Button } from "../../../src/components/ui/button";
-
-import supportedChains from "../../constants/chains";
-
 import { transferState } from "../../state/TransferState";
-
 import { useConfig } from "../../context/ConfigProvider";
 import { validateBiometric } from "../../hooks/functional-hooks";
-
 import RemoveModal from "../../components/Modal";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import GasManagement from "../../components/GasManagement";
 import { ASSET_TYPE, TRANSACTION_ERROR } from "../../constants/Enums";
-
 import {
   DeviceDefault,
   SelectedTokenForGasDefault,
@@ -37,7 +30,6 @@ import {
   RawTransactionObjectType,
   DeviceType,
   TransactionData,
-  AllPreviousTransactions,
   TransactionDrawerDetailsType,
 } from "../../constants/Types";
 
@@ -55,6 +47,10 @@ import {
   initialSelectedTokenForGas,
   getDevicesFromStorage,
   getNativeAssetGas,
+  getExplorerUrl,
+  setTransactionDataInLocal,
+  formatDateFromTimestamp,
+  formatUnixTimestamp,
 } from "../../utils/helper";
 
 import fingerPrint from "../../assets/biometric-identification.svg";
@@ -130,44 +126,6 @@ const ApproveTransaction = () => {
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
 
-  const formatDateFromTimestamp = (timestamp: number) => {
-    const date = new Date(timestamp * 1000);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
-
-  function formatUnixTimestamp(unixTimestamp: number): string {
-    const date = new Date(unixTimestamp * 1000);
-    const hours: string = String(date.getUTCHours()).padStart(2, "0");
-    const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
-    const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
-
-    return `${hours}:${minutes}:${seconds}`;
-  }
-
-  const setDataInLocal = async (transactionData: TransactionData) => {
-    const previousTransactions: AllPreviousTransactions =
-      (await localforage.getItem("previousTransactions")) || {};
-
-    previousTransactions[smartAccountAddress] =
-      previousTransactions[smartAccountAddress] || {};
-    previousTransactions[smartAccountAddress][chainId] =
-      previousTransactions[smartAccountAddress][chainId] || {};
-
-    previousTransactions[smartAccountAddress][chainId][transactionData.date] =
-      previousTransactions[smartAccountAddress][chainId][
-        transactionData.date
-      ] || [];
-
-    previousTransactions[smartAccountAddress][chainId][
-      transactionData.date
-    ].unshift(transactionData);
-    await localforage.setItem("previousTransactions", previousTransactions);
-  };
-
   // Cancel the whole transaction
   const clearAllTransactions = () => {
     setTransferDataList([]);
@@ -192,10 +150,7 @@ const ApproveTransaction = () => {
       const transactionDetails = await userOpResponse.wait();
       const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
-      const explorerUrl: string = (
-        supportedChains.find((chain) => chain.chainId === chainId)
-          ?.explorerUrl || ""
-      ).concat("/tx/");
+      const explorerUrl: string = getExplorerUrl(chainId);
 
       for (let i = 0; i < transferDataList.length; i += 1) {
         const currentAmount: number = transferDataList[i].token?.amount ?? 0;
@@ -230,7 +185,11 @@ const ApproveTransaction = () => {
         };
 
         // eslint-disable-next-line no-await-in-loop
-        await setDataInLocal(transactionData);
+        await setTransactionDataInLocal(
+          SCW || smartAccountAddress,
+          chainId,
+          transactionData,
+        );
       }
 
       setProgress(100);
