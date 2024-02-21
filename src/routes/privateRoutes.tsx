@@ -6,34 +6,29 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
-import Collectables from "../pages/Collectables";
-import Activity from "../pages/Activity";
+import TransactionModal from "../components/TransactionDrawer";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/UpcomingFeatures/Receive";
-import { getItemFromStorage, log } from "../utils/helper";
-import SignatureRequest from "../pages/Dapp/Signature/SignatureRequest";
-import DappTransaction from "../pages/Dapp/Transaction/Transaction";
-import DappConnect from "../pages/Dapp/Connect/Connect";
-import DappConnectOld from "../pages/Dapp/DappConnect";
-import DappConnectAccount from "../pages/Dapp/DappConnectAccount";
-import DappConnecting from "../pages/Dapp/DappConnecting";
-import DappInteraction from "../pages/DappInteraction";
-import SwitchNetworkScreen from "../pages/SwitchNetworkScreen";
-import WebInteractionScreen from "../pages/WebInteractionScreen";
-import ConnectScreen from "../pages/ConnectScreen";
-import TransactionModal from "../components/TransactionDrawer";
+import { getDevicesFromStorage } from "../utils/helper";
+import Collectibles from "../pages/Collectibles";
+import Activity from "../pages/Activity";
+import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
+
+import SignatureRequest from "../pages/Dapp/Signature";
+import DappTransaction from "../pages/Dapp/Transaction";
+import DappConnect from "../pages/Dapp/Connect";
+import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
 
   // Clear the local storage if you get the error
   useEffect(() => {
     if (devices.length <= 0) {
-      log("Clear all data from local storage");
       localforage.clear();
       localStorage.clear();
       navigate("/login");
@@ -44,43 +39,48 @@ export default function PrivateRoutes() {
     <Routes>
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
-        <Route path="/dashboard/collectables" element={<Collectables />} />
+        <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
+        <Route path="/dashboard/receive" element={<Receive />} />
+        <Route path="/dashboard/bridge" element={<Bridge />} />
+        <Route path="/dashboard/swap" element={<Swap />} />
+        <Route
+          path="/dashboard/transaction/add-address"
+          element={<AddAddresses />}
+        />
+        <Route
+          path="/dashboard/transaction/add-tokens"
+          element={<AddTokens />}
+        />
+
+        <Route
+          path="/dashboard/transaction/approve-transactions"
+          element={<ApproveTransaction />}
+        />
       </Route>
 
-      <Route path="/dashboard/receive" element={<Receive />} />
-      <Route path="/dashboard/bridge" element={<Bridge />} />
-      <Route path="/dashboard/swap" element={<Swap />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
 
-      <Route
-        path="/dashboard/transaction/add-address"
-        element={<AddAddresses />}
-      />
-      <Route path="/dashboard/transaction/add-tokens" element={<AddTokens />} />
-
-      <Route
-        path="/dashboard/transaction/approve-transactions"
-        element={<ApproveTransaction />}
-      />
       {/* DAPP connection routes  */}
       <Route path="/dashboard/dapp/signature" element={<SignatureRequest />} />
       <Route path="/dashboard/dapp/transaction" element={<DappTransaction />} />
       <Route path="/dashboard/dapp/connect" element={<DappConnect />} />
-
-      <Route path="/dashboard/dapp/connect-old" element={<DappConnectOld />} />
-      <Route path="/dashboard/dapp/sign" element={<DappConnectAccount />} />
-      <Route path="/dashboard/dapp/connecting" element={<DappConnecting />} />
+      <Route
+        path="/dashboard/dapp/switch-network"
+        element={<SwitchNetwork />}
+      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      {/* This is an temporary route and should be removed */}
-      <Route path="dappinteraction" element={<DappInteraction />} />
-      <Route path="switch-network" element={<SwitchNetworkScreen />} />
-      <Route path="web-injection" element={<WebInteractionScreen />} />
-      <Route path="connect-screen" element={<ConnectScreen />} />
+
       <Route
         path="transaction"
-        element={<TransactionModal isOpen={true} transactionHash="" />}
+        element={
+          <TransactionModal
+            isOpen={true}
+            transactionDetails={TransactionDrawerDetailsDefault}
+          />
+        }
       />
     </Routes>
   );

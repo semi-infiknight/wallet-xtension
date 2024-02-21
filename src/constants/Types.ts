@@ -34,7 +34,7 @@ export type NFT = {
 
 export type TransferStateType = {
   uid: string;
-  name?: string;
+  name: string;
   address: string;
   assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
   token?: Token;
@@ -51,6 +51,20 @@ export type GasStateType = {
   tokenGas: number;
   tokenGasValue: number;
 };
+
+// ----- END
+
+// ----- DEVICE ----- //
+
+export type DeviceType = {
+  address: string;
+  hashCode: string;
+  id: string;
+  name: string;
+  signer: string;
+};
+
+// ----- END
 
 // ----- Collection.tsx ---- //
 // ./src/components/Collection.tsx
@@ -80,16 +94,19 @@ export type SingleNftModalType = {
 // ./src/component/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity.tsx
 export type TransactionData = {
   date: string;
+  time: string;
   transaction_id: string;
   from_address: string;
   to_address: string;
   nonce: string;
   amount: string;
-  gas_limit: string;
-  gas_price: string;
+  gas_limit?: string;
+  gas_price?: string;
+  gas_used?: string;
   label: string;
   status: string;
   explorer: string;
+  isGasless: boolean;
 };
 
 export type TransactionsByDate = {
@@ -140,16 +157,6 @@ export type AssetSelectionType = {
 
 // ----- END
 
-// ----- QuickSettings ----- //
-// ./src/components/Modals/QuickSettings.tsx
-
-export type QuickSettingsType = {
-  isOpen: boolean;
-  onClose: () => any;
-};
-
-// ----- END
-
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 
@@ -164,6 +171,8 @@ export type GasTokenType = {
   openGasSelectionDrawer: () => any;
   isGasless: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
+  isERC20TokenGasSupported: boolean;
+  nativeAssetGas: string;
 };
 
 export type GasManagementType = {
@@ -171,11 +180,12 @@ export type GasManagementType = {
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   sendGaslessTransaction: (isGasless: boolean) => any;
-  isTransactionGasless: (_isGasles: boolean) => any;
+  isTransactionGasless: (_isGasless: boolean) => any;
   transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
   statusOfAd: () => any;
   isAdModalOpen: boolean;
+  nativeAssetGas: string;
 };
 
 export type RawTransactionObjectType = {
@@ -196,7 +206,49 @@ export type GasTokenSelectionDrawerType = {
   onClose: () => void;
   updateGasToken: (tokenData: SelectedTokenForGasType) => any;
   selectedTokenForGas: SelectedTokenForGasType;
-  gasSupportedTokens: GasStateType[];
+  gasSupportedTokens: GasStateType[] | null;
+  nativeAssetGas: string;
+};
+
+export type TokenCardTransactionType = {
+  tokenIcon?: string;
+  tokenName?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
+  tokenDecimal?: number;
+  userAddress: string;
+  clickedTokenData: (data?: any) => any;
+};
+
+export type TokenListType = {
+  isImportTokenDrawerAvailable: boolean;
+};
+
+// ----- END
+
+// ----- GasTokenCard ----- //
+// ./src/components/GasTokenCard.tsx
+
+export type GasTokenCardType = GasStateType & {
+  tokenGasValue: number;
+  updateGasToken: (_tokenData: SelectedTokenForGasType) => void;
+  selectedTokenForGas: SelectedTokenForGasType;
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export type TransactionDrawerDetailsType = {
+  transactionHash: string;
+  isError: boolean;
+  data: any; // would be error object if isError = true, else transaction data if required
+};
+
+// ./src/components/TransactionDrawer.tsx
+export type TransactionDrawerType = {
+  isOpen: boolean;
+  transactionDetails: TransactionDrawerDetailsType;
 };
 
 // ----- END

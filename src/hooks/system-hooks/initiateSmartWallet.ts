@@ -16,6 +16,7 @@ import {
   generateSHA256Hash,
   getCoinBalance,
   log,
+  getDevicesFromStorage,
 } from "../../utils/helper";
 
 export default function initiateSmartWallet(
@@ -37,7 +38,7 @@ export default function initiateSmartWallet(
     const isLoggedIn = getItemFromStorage("isLoggedIn");
 
     if (!signer || !isLoggedIn) {
-      log("[Hooks] No signer", null, "error");
+      // log("[Hooks] No signer", null, "error");
       return;
     }
 
@@ -47,7 +48,6 @@ export default function initiateSmartWallet(
     const storageChainId: any = getItemFromStorage("network");
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
-    // Need to work on
     if (
       isInitialized === false &&
       SCWProvider &&
@@ -80,9 +80,6 @@ export default function initiateSmartWallet(
       bundler,
       paymaster,
     };
-    // const account = new BiconomySmartAccount(smartAccountConfig);
-    // const smartAccount = await account.init();
-    // const smartAccountAddress = await smartAccount.getSmartAccountAddress();
 
     const module = await ECDSAOwnershipValidationModule.create({
       signer,
@@ -93,14 +90,13 @@ export default function initiateSmartWallet(
       defaultValidationModule: module,
       activeValidationModule: module,
     });
-    // const smartAccount = await account.create();
 
     const smartAccountAddress = await smartAccount.getAccountAddress();
 
     log("[Hooks] Smart Account Address: ", smartAccountAddress, "info");
 
     login();
-    let devices = getItemFromStorage("devices");
+    let devices = getDevicesFromStorage();
     let index = devices.findIndex((d: any) => d.id === deviceId);
 
     if (index < 0) {

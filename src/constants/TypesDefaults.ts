@@ -9,9 +9,26 @@
  */
 import maticLogo from "../assets/tokens/matic.png";
 import { NATIVE_ADDRESS } from "./Enums";
-import { TransferStateType, SelectedTokenForGasType, NFT } from "./Types";
+import {
+  TransferStateType,
+  NFT,
+  DeviceType,
+  Token,
+  SelectedTokenForGasType,
+  TransactionDrawerDetailsType,
+} from "./Types";
 
 // ----- Transfer State ----- //
+
+export const TokenDefault: Token = {
+  address: "",
+  decimal: 0,
+  logo: "",
+  name: "",
+  symbol: "",
+  balance: 0,
+  amount: 0,
+};
 
 export const NftDefault: NFT = {
   collectionName: "",
@@ -23,6 +40,7 @@ export const NftDefault: NFT = {
 };
 
 export const TransferStateDefault: TransferStateType = {
+  name: "",
   uid: "",
   address: "",
 };
@@ -37,6 +55,28 @@ export const SelectedTokenForGasDefault: SelectedTokenForGasType = {
   tokenSymbol: "MATIC",
   tokenAddress: NATIVE_ADDRESS,
   tokenGasValue: 0,
+};
+
+// ----- END
+
+// ----- DEVICE ----- //
+
+export const DeviceDefault: DeviceType = {
+  address: "",
+  hashCode: "",
+  id: "",
+  name: "",
+  signer: "",
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export const TransactionDrawerDetailsDefault: TransactionDrawerDetailsType = {
+  transactionHash: "",
+  isError: false,
+  data: {}, // would be error object if isError = true, else transaction data if required
 };
 
 // ----- END

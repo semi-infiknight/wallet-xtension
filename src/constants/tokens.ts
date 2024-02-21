@@ -133,6 +133,58 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
+  11155111: [
+    {
+      name: "Ethereum",
+      symbol: "sETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+    {
+      name: "Uniswap",
+      symbol: "UNI",
+      address: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7083.png",
+      balance: 0,
+    },
+    {
+      name: "WETH",
+      symbol: "WETH",
+      address: "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
+      balance: 0,
+    },
+  ],
+  97: [
+    {
+      name: "BNB",
+      symbol: "tBNB",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
+      balance: 0,
+    },
+    {
+      name: "DAI",
+      symbol: "DAI",
+      address: "0xEC5dCb5Dbf4B114C9d0F65BcCAb49EC54F6A0867",
+      decimal: 18,
+      logo: "https://tokens.pancakeswap.finance/images/symbol/dai.png",
+      balance: 0,
+    },
+    {
+      name: "Binance USD",
+      symbol: "BUSD",
+      address: "0xeD24FC36d5Ee211Ea25A80239Fb8C4Cfd80f12Ee",
+      decimal: 18,
+      logo: "https://tokens.pancakeswap.finance/images/symbol/busd.png",
+      balance: 0,
+    },
+  ],
 };
 
 export default tokens;

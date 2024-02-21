@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
-import { ChevronDown } from "react-feather";
 
-import Store from "../../dapp-connection/js/components/StoreComponent";
-import EthProvider from "../../dapp-connection/js/services/EthProvider";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import threeDots from "../../assets/dots-three-vertical.svg";
-
-import { generateAddressIcon, getItemFromStorage } from "../../utils/helper";
+import visitExplorer from "../../assets/export.svg";
+import {
+  generateAddressIcon,
+  getDevicesFromStorage,
+  getItemFromStorage,
+} from "../../utils/helper";
 import Chains from "../../constants/chains";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
-import QuickSettings from "../Modals/QuickSettings";
+
+import Store from "../../dapp-connection/js/components/StoreComponent";
+import EthProvider from "../../dapp-connection/js/services/EthProvider";
 
 export default function Header() {
+  const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(80001);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
@@ -22,16 +31,13 @@ export default function Header() {
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
-  const [isQuickSettingsModalOpen, setIsQuickSettingsModalOpen] =
-    useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
   const item = getItemFromStorage("smartAccount");
   const storageChainId = getItemFromStorage("network");
   const [SCW] = useState(item || null);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [chainId, setChainId] = useState(storageChainId);
+  const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
@@ -44,27 +50,33 @@ export default function Header() {
     setIsChainSelectionModalOpen(false);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
-  };
-
   const closeAccountSelectionModal = () => {
     setIsAccountSelectionModalOpen(false);
   };
 
-  const openQuickSettingsModal = () => {
-    setIsQuickSettingsModalOpen(true);
-  };
+  const explorerUrl = `${
+    Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
+  }/address/${smartAccountAddress || ""}`;
 
-  const closeQuickSettingsModal = () => {
-    setIsQuickSettingsModalOpen(false);
-  };
-
-  const [storeData, setStoreData] = useState<any>(Store.getState());
-  const deviceName = getItemFromStorage("devices").filter(
+  const deviceName = getDevicesFromStorage().filter(
     (dev: any) => dev.address === item,
   );
+
+  const getCurrentChainName = () => {
+    const currentChain = Chains.find(
+      (chain) => chain.chainId === storageChainId,
+    );
+
+    if (currentChain && currentChain.name) {
+      setCurrentChainName(currentChain.name);
+    } else {
+      setCurrentChainName("");
+    }
+  };
+
+  useEffect(() => {
+    getCurrentChainName();
+  }, [storageChainId]);
 
   useEffect(() => {
     if (storageChainId) {
@@ -81,7 +93,7 @@ export default function Header() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId || defaultChainId);
+        init(storageChainId || defaultChainId);
       }
     }
 
@@ -89,41 +101,11 @@ export default function Header() {
 
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
-
-  // const handleNetworkSwitch = (
-  //   _chainId: number,
-  //   _chainUri: string,
-  //   nativeAsset: string,
-  // ) => {
-  //   setCurrentChainLogo(_chainUri);
-  //   setChainId(_chainId);
-  //   setCurrentCoinName(nativeAsset);
-  //   init(_chainId);
-  //   setItemInStorage("network", _chainId);
-  // };
-
-  // const navigate = useNavigate();
-  // const { logout } = useAuth();
-
-  // const showNav = (key?: string) => {
-  //   if (key === "/logout") {
-  //     logout();
-  //     setItemInStorage("isLoggedIn", false);
-  //     removeItemFromStorage("smartAccount");
-
-  //     navigate("/login");
-  //   }
-
-  //   setToggle(!toggle);
-  // };
-
-  // start mobile first plus facile
-
   useEffect(() => {
     const data = Store.getState();
 
     setStoreData(data);
-  }, [storeData.connect_origin, storeData.connect_title, Store.getState()]);
+  }, [storeData.connect_origin, storeData.connect_title]);
 
   const disconnectDapp = () => {
     if (storeData?.connect_origin) {
@@ -141,104 +123,65 @@ export default function Header() {
 
   return (
     <>
-      <nav className="text-white fixed top-0 w-full p-2  bg-[#1f1f20] shadow-md shadow-black">
-        <div className="flex justify-between items-center w-full px-1 py-2">
-          {/* Network selection  */}
+      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black">
+        <div className="flex items-center w-full px-1 py-2">
           <div
-            className="flex align-center justify-center  cursor-pointer bg-black hover:bg-gray-950 rounded-full py-1 pl-2 pr-1 "
+            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
             onClick={() => {
-              // openChainSelectionDrawer();
               openChainSelectionModal();
             }}
           >
             <img
-              className="h-4 m-auto rounded-full"
+              className="h-5 rounded-full "
               src={currentChainLogo}
               alt={`${currentCoinName} logo`}
             />
-            <ChevronDown size={23} className="ml-2" />
+            {/* <ChevronDown size={23} className="ml-2" /> */}
+            <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
+              {currentChainName}
+              <span className="text-xs">(click to change)</span>
+            </span>
           </div>
 
-          {/* Account Type Selection  */}
-          <div
-            className="  font-bold flex gap-1 items-center cursor-pointer  "
-            onClick={() => {
-              // setOpenAccountModal(true);
-              // openAccountSelectionModal();
-            }}
-          >
+          <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
             <img
-              className=" w-6 rounded-full object-cover  border-2"
+              className=" w-5 rounded-full object-cover  border-2"
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
-            {deviceName?.[0]?.name}
-            {/* <ChevronDown size={23} /> */}
+            <p className="flex justify-center items-center">
+              {deviceName?.[0]?.name}
+            </p>
+            <a
+              href={explorerUrl}
+              target="_blank"
+              className="flex justify-center items-center"
+            >
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <img
+                      className=" h-5 cursor-pointer ml-2"
+                      src={visitExplorer}
+                      alt="View on explorer"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent className="bg-secondary-bg text-white border-black ">
+                    <p className="whitespace-nowrap">View on explorer</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </a>
           </div>
 
-          {/* Notifications  & Quick Settings
-           */}
-
-          <div className="justify-end flex gap-2 items-center ">
+          <div className="justify-end fixed right-3 flex gap-2 items-center ">
             <img
               onClick={disconnectDapp}
-              className="h-5"
+              className="h-[18px]"
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />
-
-            <img
-              onClick={() => openQuickSettingsModal()}
-              className="h-5 cursor-pointer"
-              src={threeDots}
-              alt="Additional settings"
-            />
           </div>
-
-          <>
-            {/* CURRENTLY NOT IN USE FUNCTIONS AND FEATURES  */}
-
-            {/* User & quick settings  */}
-            {/* <div className=" border rounded-lg ">
-                <img
-                  className="h-8"
-                  src={generateAddressIcon(smartAccountAddress)}
-                  alt="profile icon"
-                />
-              </div> */}
-
-            {/* <button
-                className="flex justify-end  hover:opacity-70"
-                onClick={() => showNav()}
-              >
-                <img className="w-6" src={menuIcon} alt="X" />
-              </button>
-              <ul
-                className={`${
-                  toggle
-                    ? "fixed flex flex-col top-[61px] right-0 text-white bg-gray-700 rounded-md"
-                    : " hidden"
-                }  `}
-              >
-                {toggle &&
-                  navbarData.map((link, index) => {
-                    return (
-                      <li
-                        key={index}
-                        className={`relative flex flex-row items-center h-9 focus:outline-none  border-l-4 border-transparent pr-6 ${link.cname}`}
-                      >
-                        <Link
-                          className="inline-flex justify-center items-center ml-4"
-                          to={link.href}
-                          onClick={() => showNav(link.href)}
-                        >
-                          {link.title}
-                        </Link>
-                      </li>
-                    );
-                  })}
-              </ul> */}
-          </>
         </div>
       </nav>
 
@@ -249,10 +192,6 @@ export default function Header() {
       <AccountSelection
         isOpen={isAccountSelectionModalOpen}
         onClose={closeAccountSelectionModal}
-      />
-      <QuickSettings
-        isOpen={isQuickSettingsModalOpen}
-        onClose={closeQuickSettingsModal}
       />
     </>
   );

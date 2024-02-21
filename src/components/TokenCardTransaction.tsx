@@ -1,66 +1,57 @@
 import { useEffect, useState } from "react";
+import { BeatLoader } from "react-spinners";
 
-import { fixPrecisionToDigits, getTokenBalance } from "../utils/helper";
+import {
+  checkIsNativeToken,
+  fixPrecisionToDigits,
+  getCoinBalance,
+  getTokenBalance,
+} from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-
-type tokenCardParams = {
-  tokenIcon?: string;
-  tokenName?: string;
-  tokenSymbol?: string;
-  tokenAddress?: string;
-  tokenDecimal?: number;
-
-  userAddress: string;
-
-  clickedTokenData: (data?: any) => any;
-  isSelected?: boolean;
-  index?: number;
-};
+import { TokenCardTransactionType } from "../constants/Types";
 
 const TokenCardTransaction = ({
   tokenIcon,
   tokenName,
   tokenSymbol,
   tokenAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  tokenDecimal,
   userAddress,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  isSelected,
   clickedTokenData,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  index,
-}: tokenCardParams) => {
-  const [balance, setBalance] = useState<any>(0);
+}: TokenCardTransactionType) => {
+  const [balance, setBalance] = useState<any>(null);
   const { provider } = useConfig();
 
   useEffect(() => {
-    async function getBalance() {
+    function getBalance() {
       if (provider && tokenAddress) {
-        const tokenBalance = await getTokenBalance(
-          tokenAddress,
-          provider,
-          userAddress,
-        );
-
-        setBalance(tokenBalance);
+        if (checkIsNativeToken(tokenAddress)) {
+          getCoinBalance(userAddress, provider, setBalance);
+        } else {
+          getTokenBalance(tokenAddress, provider, userAddress, setBalance);
+        }
       }
     }
 
     getBalance();
   }, [provider]);
 
-  return (
+  const renderData = () => (
     <div
       onClick={() => {
+        if (balance === null) {
+          return;
+        }
+
         clickedTokenData(balance);
       }}
-      className=" mx-auto "
+      className={` mx-auto`}
     >
       <div
-        className={
-          "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
-        }
+        className={`flex gap-1 flex-row items-center ${
+          balance === null
+            ? "opacity-60"
+            : "hover:bg-gray-700  hover:bg-opacity-50"
+        }   px-4 pt-3 pb-4  `}
       >
         <div>
           <img
@@ -71,21 +62,26 @@ const TokenCardTransaction = ({
         </div>
         <div className="w-full flex justify-between items-center">
           <div>
-            <p className="text-[14px] font-semibold">{tokenName}</p>
-            <p className="text-[12px] font-semibold overflow-hidden text-gray-600">
+            <p className="text-sm ">{tokenName}</p>
+            <p className="text-xs font-semibold overflow-hidden text-gray-500">
               {tokenSymbol}
             </p>
           </div>
-          <div className="items-end text-base">
+          <div className="items-end text-sm">
             <p title="current Balance">
-              {fixPrecisionToDigits(Number(balance), 5)}
+              {balance === null ? (
+                <BeatLoader size={5} loading={true} color="#ffffff" />
+              ) : (
+                `${fixPrecisionToDigits(Number(balance), 5)}`
+              )}
             </p>
-            <p title="balance in dollars"></p>
           </div>
         </div>
       </div>
     </div>
   );
+
+  return renderData();
 };
 
 export default TokenCardTransaction;

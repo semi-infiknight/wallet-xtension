@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ethers } from "ethers";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
@@ -10,21 +11,18 @@ import {
   getChainDetails,
   getItemFromStorage,
   getShortDisplayString,
+  initialSelectedTokenForGas,
   log,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import { SelectedTokenForGasType } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
-import arrowRight from "../../../assets/arrow-right.svg";
+import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 
 export default function SignatureRequest() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>({});
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
-    SelectedTokenForGasDefault,
-  );
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [isGasless, setIsGasless] = useState<boolean>(false);
 
@@ -46,6 +44,11 @@ export default function SignatureRequest() {
   const chainDetails = getChainDetails(chainIDFromStorage);
   const storeData: any = Store.getState();
 
+  const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
+    chainId ? initialSelectedTokenForGas(chainId) : SelectedTokenForGasDefault,
+  );
+  const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+
   useEffect(() => {
     const data: any = Store.getTempState();
 
@@ -65,6 +68,28 @@ export default function SignatureRequest() {
     EthProvider.onCancel(reason);
   };
 
+  const getNativeAssetGas = async () => {
+    const transactions: any[] = [];
+    const obj: any = {};
+
+    obj.to = transactionData.to;
+    obj.value = transactionData.value || "0";
+    obj.from = transactionData.from;
+    obj.data = transactionData.data || "0x";
+
+    transactions.push(obj);
+
+    const { callGasLimit, maxFeePerGas } =
+      await smartAccountProvider.buildUserOp(transactions);
+
+    const gasPrice = ethers.utils.formatUnits(
+      (maxFeePerGas * callGasLimit).toString(),
+      "ether",
+    );
+
+    setNativeAssetGas(gasPrice);
+  };
+
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
@@ -76,6 +101,7 @@ export default function SignatureRequest() {
 
     initializeSmartWallet();
     getSmartWalletHandler();
+    getNativeAssetGas();
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
@@ -257,12 +283,13 @@ export default function SignatureRequest() {
         transactionInProcess={false}
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
-        isTransactionGasless={() => setIsGasless(false)}
+        isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
         sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
-        statusOfAd={() => setIsGasless(false)}
+        statusOfAd={() => setIsGasless(true)}
         isAdModalOpen={false}
+        nativeAssetGas={nativeAssetGas}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button

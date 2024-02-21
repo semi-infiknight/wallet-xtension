@@ -1,19 +1,16 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Slider from "react-slick";
 import { Player } from "@lottiefiles/react-lottie-player";
+import { FaCircleChevronLeft, FaCircleChevronRight } from "react-icons/fa6";
 import Button from "../../components/common/Button";
 import { LandingTagLines } from "../../constants/landingTagLines";
 
 function LandingPage() {
-  const [currentSlide, setCurrentSlide] = useState<number>(0);
   const navigate = useNavigate();
 
   const settings = {
-    dots: currentSlide < LandingTagLines.length - 1,
     infinite: false,
     autoplay: true,
-    arrows: false,
     speed: 400,
     className: "center my-10 ",
     adaptiveHeight: true,
@@ -22,7 +19,8 @@ function LandingPage() {
     centerPadding: "60px",
     slidesToShow: 1,
     slidesToScroll: 1,
-    beforeChange: (current: number) => setCurrentSlide(current),
+    prevArrow: <FaCircleChevronLeft color="#9aa9cb" width={40} height={40} />,
+    nextArrow: <FaCircleChevronRight color="#9aa9cb" width={40} height={40} />,
   };
 
   return (
@@ -30,7 +28,7 @@ function LandingPage() {
       <Slider {...settings}>
         {LandingTagLines.map((details) => (
           <div key={details.title} className="mb-10 w-full h-full">
-            <h2 className="title mb-3 font-bold text-3xl text-white h-[90px]">
+            <h2 className="title mb-3 font-bold text-lg text-white h-[90px]">
               {details.title}
             </h2>
             {details.jsonLogo && (
@@ -42,7 +40,7 @@ function LandingPage() {
               ></Player>
             )}
             <p
-              className={`p-8 pb-3 text-base text-center mx-2 text-purple-200 ${
+              className={`p-8 pb-3 text-center mx-2 text-purple-200 ${
                 details.isFinal ? "mb-3" : ""
               } `}
             >
@@ -50,7 +48,7 @@ function LandingPage() {
             </p>
             {details.isFinal && (
               <Button
-                className="min-w-[250px] border-0 text-white text-base bg-gray-900 hover:bg-gray-950 rounded-lg flex justify-center m-auto
+                className="min-w-[250px] border-0 text-white bg-gray-900 hover:bg-gray-950 rounded-lg flex justify-center m-auto
                 transition duration-500 hover:scale-105 p-3"
                 onClick={() => {
                   navigate("/register", { replace: true });

@@ -9,6 +9,7 @@ import {
   setItemInStorage,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
+import EthProvider from "../dapp-connection/js/services/EthProvider";
 
 function AppRoutes() {
   const navigate = useNavigate();
@@ -20,8 +21,16 @@ function AppRoutes() {
 
   const difference = Date.now() - storedTime;
 
+  const redirectApp = (path: string) => {
+    navigate(path);
+  };
+
   useEffect(() => {
-    // Logout user after 24 hours of un-interactivity
+    EthProvider.init(redirectApp);
+  });
+
+  useEffect(() => {
+    // Logout user after 24 hours of inactivity
     if (storedTime && difference > 24 * 60 * 60 * 1000) {
       setSigner(null);
       logout();

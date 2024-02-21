@@ -10,27 +10,17 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
-import { Token } from "../../constants/Types";
+import { Token, TokenListType } from "../../constants/Types";
 
-type tokenDataT = {
-  tokenAddress: string;
-  tokenSymbol: string;
-  tokenName: string;
-  tokenLogoUrl: string;
-  tokenDecimal: number;
-};
-
-type tokenListParams = {
-  isImportTokenDrawerAvaliable: boolean;
-};
-
-const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
+const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [tokens, setTokens] = useState<Token[] | null>(null);
-  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<any>([]);
+  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
+    [],
+  );
   const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] =
     useState<boolean>(false);
   const chain = getItemFromStorage("network");
-  const chainId = chain.toString();
+  const chainId = chain?.toString();
 
   const { smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
@@ -42,14 +32,13 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
     setIsImportTokenDrawerOpen(false);
   };
 
-  // function to fetch the data form Indexed DB using localFORage
-  const getTokenDataForKey = async (key: string) => {
+  const getTokenDataForKey = async (key: string): Promise<Token[] | []> => {
     try {
-      const data = await localforage.getItem(
+      const data: Token[] | null = await localforage.getItem(
         generateSHA256Hash(key.toString()),
       );
 
-      setTokenListFromIndexedDB(data);
+      setTokenListFromIndexedDB(data || []);
       return data || [];
     } catch (error) {
       log("Error getting token data:", error, "error");
@@ -63,7 +52,7 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
     setTokens(tokenList);
 
     async function fetchData() {
-      const retrievedData = await getTokenDataForKey(chainId);
+      const retrievedData: Token[] = await getTokenDataForKey(chainId);
 
       setTokenListFromIndexedDB(retrievedData);
     }
@@ -73,48 +62,42 @@ const TokenList = ({ isImportTokenDrawerAvaliable }: tokenListParams) => {
 
   return (
     <>
-      <div className="max-h-[275px] overflow-y-scroll">
+      <div className="max-h-[250px] overflow-y-scroll">
         {tokens &&
-          tokens.map((token: Token) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.logo}
-                tokenName={token.name}
-                tokenSymbol={token.symbol}
-                tokenAddress={token.address}
-                tokenDecimal={token.decimal}
-                userAddress={SCW || smartAccountAddress}
-                isSelected={false}
-                clickedTokenData={() => null}
-                index={0}
-              />
-            </>
+          tokens.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
         {tokenListFromIndexedDB &&
-          tokenListFromIndexedDB.map((token: tokenDataT) => (
-            <>
-              <TokenCardTransaction
-                tokenIcon={token.tokenLogoUrl}
-                tokenName={token.tokenName}
-                tokenSymbol={token.tokenSymbol}
-                tokenAddress={token.tokenAddress}
-                tokenDecimal={token.tokenDecimal}
-                userAddress={""}
-                isSelected={false}
-                clickedTokenData={() => null}
-                index={0}
-              />
-            </>
+          tokenListFromIndexedDB.map((token: Token, index: number) => (
+            <TokenCardTransaction
+              tokenIcon={token.logo}
+              tokenName={token.name}
+              tokenSymbol={token.symbol}
+              tokenAddress={token.address}
+              tokenDecimal={token.decimal}
+              userAddress={SCW || smartAccountAddress}
+              clickedTokenData={() => null}
+              key={index}
+            />
           ))}
-        {isImportTokenDrawerAvaliable === true ? (
+        {isImportTokenDrawerAvailable === true ? (
           <>
-            <div className="flex flex-col gap-2 my-5 pb-5">
+            <div className="flex flex-col gap-2 my-5 pb-6">
               <button
                 onClick={() => openImportTokenModal()}
                 className="flex gap-1 justify-center items-center"
               >
                 <Plus />
-                <p className=" text-[17px] font-semibold">Import Tokens</p>
+                <p className=" text-sm font-semibold">Import Tokens</p>
               </button>
             </div>
           </>
