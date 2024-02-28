@@ -1,8 +1,13 @@
 import { ethers } from "ethers";
-import { setItemInStorage, getCoinBalance } from "../../utils/helper";
+import {
+  setItemInStorage,
+  getCoinBalance,
+  generateMnemonicAndEoa,
+} from "../../utils/helper";
+import { DeviceType } from "~/src/constants/Types";
 
 export default function initiateEOA(
-  credentialId: any,
+  device: DeviceType,
   setSigner: any,
   rpc: string,
   setProvider: any,
@@ -10,15 +15,11 @@ export default function initiateEOA(
   setBalance: any,
 ) {
   return () => {
-    if (!credentialId) {
+    if (!device || !device?.id) {
       return;
     }
 
-    const inputBytes = ethers.utils.toUtf8Bytes(credentialId);
-    const hash = ethers.utils.keccak256(inputBytes);
-
-    const mnemonic = ethers.utils.entropyToMnemonic(hash);
-    const eoa = ethers.Wallet.fromMnemonic(mnemonic);
+    const { eoa } = generateMnemonicAndEoa(device);
 
     setItemInStorage("signer", eoa.address);
 

@@ -8,6 +8,7 @@ import { sha256 } from "js-sha256";
 import chalk from "chalk";
 import toast from "react-hot-toast";
 import localforage from "localforage";
+import CryptoJs from "crypto-js";
 
 import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
@@ -21,6 +22,7 @@ import {
   SelectedTokenForGasType,
   TransactionData,
   AllPreviousTransactions,
+  DeviceType,
 } from "../constants/Types";
 
 export const getItemFromStorage: any = (
@@ -288,6 +290,12 @@ export const getCoinBalance = async (
 
 export const generateSHA256Hash = (data: string) => sha256(data);
 
+export const encryptData = (data: string, encryptionString: string) =>
+  CryptoJs.AES.encrypt(data, encryptionString).toString();
+
+export const decryptData = (data: string, encryptionString: string) =>
+  CryptoJs.AES.decrypt(data, encryptionString).toString(CryptoJs.enc.Utf8);
+
 export const log = (message: string, data: any = {}, type = "info") => {
   if (type === "info") {
     console.log(chalk.blue(message), data);
@@ -458,4 +466,44 @@ export const formatUnixTimestamp = (unixTimestamp: number): string => {
   const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
 
   return `${hours}:${minutes}:${seconds}`;
+};
+
+export const generateEoaWithMnemonic = (mnemonic: string) =>
+  ethers.Wallet.fromMnemonic(mnemonic);
+
+export const generateEoaWithCredentialId = (
+  credentialId: string,
+): { eoa: any; mnemonic: any } => {
+  const inputBytes = ethers.utils.toUtf8Bytes(credentialId);
+  const hash = ethers.utils.keccak256(inputBytes);
+
+  const mnemonic = ethers.utils.entropyToMnemonic(hash);
+  const eoa = generateEoaWithMnemonic(mnemonic);
+
+  return { mnemonic, eoa };
+};
+
+export const generateMnemonicAndEoa = (
+  device: DeviceType,
+): { eoa: any; mnemonic: any } => {
+  if (!device) {
+    return { eoa: null, mnemonic: null };
+  }
+
+  if (device.id) {
+    if (device.mnemonic) {
+      const mnemonic = decryptData(device?.mnemonic, device?.id);
+
+      const eoa = generateEoaWithMnemonic(mnemonic);
+
+      return {
+        mnemonic,
+        eoa,
+      };
+    }
+
+    return generateEoaWithCredentialId(device.id);
+  }
+
+  return { eoa: null, mnemonic: null };
 };

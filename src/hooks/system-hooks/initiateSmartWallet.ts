@@ -18,6 +18,7 @@ import {
   log,
   getDevicesFromStorage,
 } from "../../utils/helper";
+import { DeviceType } from "~/src/constants/Types";
 
 export default function initiateSmartWallet(
   rpcUrl: string,
@@ -32,7 +33,7 @@ export default function initiateSmartWallet(
   setBalance: any,
   setIsConnected: any,
   isInitialized: boolean,
-  deviceId: any,
+  device: DeviceType,
 ) {
   return async () => {
     const isLoggedIn = getItemFromStorage("isLoggedIn");
@@ -97,7 +98,7 @@ export default function initiateSmartWallet(
 
     login();
     let devices = getDevicesFromStorage();
-    let index = devices.findIndex((d: any) => d.id === deviceId);
+    let index = devices.findIndex((d: any) => d.id === device?.id);
 
     if (index < 0) {
       index = 0;

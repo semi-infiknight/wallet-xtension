@@ -5,6 +5,8 @@ type settingOptionsType = {
   title: string;
   description?: string;
   navigateTo: string;
+  shouldNavigate: boolean;
+  hasFunction: boolean;
 };
 
 // eslint-disable-next-line import/prefer-default-export
@@ -13,5 +15,15 @@ export const settingOptions: settingOptionsType[] = [
     logo: `${logOut}`,
     title: "Log Out",
     navigateTo: "",
+    shouldNavigate: false,
+    hasFunction: true,
+  },
+  {
+    // TODO: change export logo
+    logo: `${logOut}`,
+    title: "Export Mnemonic",
+    navigateTo: "",
+    shouldNavigate: false,
+    hasFunction: true,
   },
 ];

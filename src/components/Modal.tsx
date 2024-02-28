@@ -35,16 +35,17 @@ const RemoveModal = ({
           >
             Cancel
           </Button>
-
-          <Button
-            onClick={() => {
-              onRemove();
-            }}
-            variant={"destructive"}
-            size={"lg"}
-          >
-            {actionBtnName}
-          </Button>
+          {actionBtnName !== "" && (
+            <Button
+              onClick={() => {
+                onRemove();
+              }}
+              variant={"destructive"}
+              size={"lg"}
+            >
+              {actionBtnName}
+            </Button>
+          )}
         </div>
       </div>
     </div>

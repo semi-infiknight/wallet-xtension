@@ -11,7 +11,7 @@ export default function useInit() {
   const [smartAccountProvider, setSmartAccountProvider] = useState(null);
   const [smartAccountAddress, setSmartAccountAddress] = useState(null);
   const [provider, setProvider] = useState(null);
-  const [deviceId, setDeviceId] = useState(null);
+  const [device, setDevice] = useState(null);
   const [rpcUrl, setRpcUrl] = useState(null);
   const [bundlerUrl, setBundlerUrl] = useState(null);
   const [chainId, setChainId] = useState(null);
@@ -41,12 +41,12 @@ export default function useInit() {
     const filter = devices.filter((d) => d.name === _deviceName)?.[0];
 
     if (filter?.id) {
-      setDeviceId(filter.id);
+      setDevice(filter);
     }
   }
 
   const getEOA = initiateEOA(
-    deviceId,
+    device,
     setSigner,
     rpcUrl,
     setProvider,
@@ -66,14 +66,14 @@ export default function useInit() {
     setSCWBalance,
     setIsConnected,
     isInitialized,
-    deviceId,
+    device,
   );
 
   useEffect(() => {
-    if (deviceId || chainId) {
+    if ((device && device?.id) || chainId) {
       getEOA();
     }
-  }, [deviceId, chainId]);
+  }, [device, device?.id, chainId]);
 
   useEffect(() => {
     if (provider) {
