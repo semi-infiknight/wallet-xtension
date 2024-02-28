@@ -498,7 +498,7 @@ const supportedChains = [
     isERC20GasPaymentSupported: false,
     isEnabled: true,
     isGaslessEnabled: true,
-    explorerUrl: "https://168587773.testnet.routescan.io",
+    explorerUrl: "https://testnet.blastscan.io",
     accentColor: "#FAFD2DCC",
   },
 ];
