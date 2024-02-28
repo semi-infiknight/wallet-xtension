@@ -82,7 +82,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
   return (
     <>
       <div className="overflow-y-scroll max-h-[315px]">
-        {Tokens[chainId].map((token: Token, index: number) => (
+        {Tokens[chainId]?.map((token: Token, index: number) => (
           <TokenCardTransaction
             tokenIcon={token.logo}
             tokenName={token.name}
@@ -94,7 +94,7 @@ const TokenForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
             key={index}
           />
         ))}
-        {tokenListFromIndexedDB.map((token: Token, index: number) => (
+        {tokenListFromIndexedDB?.map((token: Token, index: number) => (
           <TokenCardTransaction
             tokenIcon={token.logo}
             tokenName={token.name}
