@@ -28,10 +28,10 @@ const Activity = () => {
   }
 
   const previousTransactionsHistory = async () => {
-    try {
-      const previousTransactions: AllPreviousTransactions =
-        (await localforage.getItem("previousTransactions")) || {};
+    const previousTransactions: AllPreviousTransactions =
+      (await localforage.getItem("previousTransactions")) || {};
 
+    try {
       previousTransactions[smartAccountAddress] =
         previousTransactions[smartAccountAddress] || {};
       previousTransactions[smartAccountAddress][chainId] =
@@ -114,6 +114,7 @@ const Activity = () => {
       setAllPreviousTransactions(previousTransactions);
     } catch (e) {
       log("Couldn't get previous transactions", e, "error");
+      setAllPreviousTransactions(previousTransactions);
     }
     setIsLoading(false);
   };

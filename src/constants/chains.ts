@@ -481,6 +481,26 @@ const supportedChains = [
     explorerUrl: "",
     accentColor: "",
   },
+  {
+    name: "Blast Sepolia Testnet",
+    chainId: 168587773,
+    rpc: "https://sepolia.blast.io",
+    wssRpc: "",
+    nativeAsset: "ETH",
+    chainUri: "https://cms-cdn.avascan.com/cms2/blast.dead36673539.png",
+    coinUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+    bundlerUrl:
+      "https://bundler.biconomy.io/api/v2/168587773/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
+    paymasterUrl:
+      "https://paymaster.biconomy.io/api/v1/168587773/naS0sDNVo.1f61a357-2b87-4c56-8b02-421da93d8efb",
+    isMainnet: false,
+    isL2: true,
+    isERC20GasPaymentSupported: false,
+    isEnabled: true,
+    isGaslessEnabled: true,
+    explorerUrl: "https://testnet.blastscan.io",
+    accentColor: "#FAFD2DCC",
+  },
 ];
 
 export default supportedChains;

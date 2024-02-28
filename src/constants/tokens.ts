@@ -185,6 +185,16 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
+  168587773: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
 };
 
 export default tokens;
