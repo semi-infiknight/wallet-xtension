@@ -75,10 +75,8 @@ const Import = () => {
     if (allDevicesData) {
       setItemInStorage("devices", [newData, ...allDevicesData]);
     } else {
-      log("in else generateEOA ");
       setItemInStorage("devices", [newData]);
     }
-    // setItemInStorage("signer", eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
     const localSigner = eoa.connect(provider);
@@ -140,12 +138,6 @@ const Import = () => {
       };
 
       log("Import wallet and register deviceData", { deviceData });
-      // let allDevices = [deviceData];
-      // if (allDevicesData) {
-      //   allDevices = [deviceData, ...allDevicesData];
-      // }
-      // log(allDevices, allDevicesData, deviceData);
-      // setItemInStorage("devices", allDevices);
       setItemInStorage("isLoggedIn", true);
       generateEOA(deviceData, mnemonic);
     }
