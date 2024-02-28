@@ -191,9 +191,7 @@ const GasManagement = ({
   useEffect(() => {
     if (isAdModalOpen === true) {
       MixPanel.track("Gasless:Video start");
-      setShowIframe(
-        "https://ipfs.io/ipns/k51qzi5uqu5djnbuezk59kqcbs281hzkruqmbaq32xk5ttxnl2zix1psbd306g/",
-      );
+      setShowIframe("https://getwalletx.com/dummy_advertisement.mp4");
     }
   }, [isAdModalOpen]);
 

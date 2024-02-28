@@ -13,6 +13,7 @@ import {
   setItemInStorage,
   generateSHA256Hash,
   getDevicesFromStorage,
+  generateEoaWithCredentialId,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
@@ -64,11 +65,7 @@ const Register = () => {
 
   function generateEOA(credentialId: any, data: any) {
     setButtonTitle("Registering...");
-    const inputBytes = ethers.utils.toUtf8Bytes(credentialId);
-    const hash = ethers.utils.keccak256(inputBytes);
-
-    const mnemonic = ethers.utils.entropyToMnemonic(hash);
-    const eoa = ethers.Wallet.fromMnemonic(mnemonic);
+    const { eoa } = generateEoaWithCredentialId(credentialId);
 
     const newData = {
       ...data,

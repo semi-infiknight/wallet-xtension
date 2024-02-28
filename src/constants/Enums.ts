@@ -28,3 +28,9 @@ export enum TRANSACTION_STATUS {
 }
 
 export const DEFAULT_CHAIN_ID = "80001";
+
+export enum REGISTER {
+  REGISTER_NEW = "REGISTER_NEW",
+  IMPORT = "IMPORT",
+  DEFAULT = "DEFAULT",
+}
