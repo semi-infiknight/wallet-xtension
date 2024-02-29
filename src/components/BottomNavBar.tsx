@@ -54,6 +54,10 @@ const BottomNavBar = () => {
     if (window.location.pathname.includes("activity")) {
       setActive(3);
     }
+
+    if (window.location.pathname.includes("collectibles")) {
+      setActive(1);
+    }
   }, []);
 
   return (

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-undef */
 import Web3Provider from "./js/Web3Provider/Web3Provider";
 

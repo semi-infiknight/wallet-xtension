@@ -15,6 +15,7 @@ import {
   log,
   encryptData,
   generateEoaWithMnemonic,
+  getDevicesFromStorage,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
@@ -37,7 +38,7 @@ const Import = () => {
   const { login } = useAuth();
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
-  const allDevicesData = getItemFromStorage("devices");
+  const allDevicesData = getDevicesFromStorage();
 
   async function getSmartWalletAddress() {
     await init(defaultChainId, deviceName);

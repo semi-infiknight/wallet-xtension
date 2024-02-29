@@ -6,6 +6,7 @@ import {
   getItemFromStorage,
   getShortDisplayString,
   getChainDetails,
+  getDevicesFromStorage,
 } from "../../../utils/helper";
 import {
   validateBiometric,
@@ -26,7 +27,7 @@ export default function DappConnect() {
     connect_origin: null,
   });
   const biometricAuth = validateBiometric();
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
   const dName = devices[0];
 
   const { getSmartWalletHandler, smartAccountAddress, init } = useConfig();

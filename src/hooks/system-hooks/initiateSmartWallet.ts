@@ -18,7 +18,7 @@ import {
   log,
   getDevicesFromStorage,
 } from "../../utils/helper";
-import { DeviceType } from "~/src/constants/Types";
+import { DeviceType } from "../../constants/Types";
 
 export default function initiateSmartWallet(
   rpcUrl: string,
@@ -34,6 +34,7 @@ export default function initiateSmartWallet(
   setIsConnected: any,
   isInitialized: boolean,
   device: DeviceType,
+  isNewAccount: boolean,
 ) {
   return async () => {
     const isLoggedIn = getItemFromStorage("isLoggedIn");
@@ -50,6 +51,7 @@ export default function initiateSmartWallet(
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
     if (
+      !isNewAccount &&
       isInitialized === false &&
       SCWProvider &&
       storageChainId &&
@@ -68,6 +70,8 @@ export default function initiateSmartWallet(
       return;
     }
 
+    let devices = getDevicesFromStorage();
+
     const bundler = new Bundler({
       bundlerUrl,
       chainId,
@@ -81,6 +85,12 @@ export default function initiateSmartWallet(
       bundler,
       paymaster,
     };
+
+    if (isNewAccount) {
+      const total = devices.filter((d: any) => d.id === device?.id);
+
+      smartAccountConfig.index = total.length - 1;
+    }
 
     const module = await ECDSAOwnershipValidationModule.create({
       signer,
@@ -97,14 +107,22 @@ export default function initiateSmartWallet(
     log("[Hooks] Smart Account Address: ", smartAccountAddress, "info");
 
     login();
-    let devices = getDevicesFromStorage();
-    let index = devices.findIndex((d: any) => d.id === device?.id);
 
-    if (index < 0) {
-      index = 0;
+    let newModified;
+
+    if (isNewAccount) {
+      newModified = devices.filter(
+        (d: any) => d.id === device?.id && d.address === "",
+      );
+    } else {
+      let index = devices.findIndex((d: any) => d.id === device?.id);
+
+      if (index < 0) {
+        index = 0;
+      }
+
+      newModified = devices.splice(index, 1)?.[0];
     }
-
-    let newModified = devices.splice(index, 1)?.[0];
 
     newModified = {
       ...newModified,
