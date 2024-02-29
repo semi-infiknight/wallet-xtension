@@ -13,9 +13,8 @@ import Web3Provider from "./js/Web3Provider/Web3Provider";
   // //   chainId: false,
   // //   connected: false,
   // // };
-
   // window.walletX = new Web3Provider();
-  window.ethereum = new Web3Provider();
+  // window.ethereum = new Web3Provider();
 })();
 
 // }
