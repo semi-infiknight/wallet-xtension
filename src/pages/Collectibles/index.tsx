@@ -8,7 +8,7 @@ const Collectibles = () => (
       <h1 className="text-lg font-semibold mx-auto mt-4 mb-1 ">Collectibles</h1>
     </header>
 
-    <ComingSoon customHeight="h-[480px]" />
+    <ComingSoon isNotFullHeight={true} customHeight="h-[480px]" />
     {/* <Nfts /> */}
   </div>
 );
