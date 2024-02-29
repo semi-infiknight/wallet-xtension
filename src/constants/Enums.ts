@@ -9,11 +9,16 @@ export const NATIVE_MATIC_ADDRESS =
   "0x0000000000000000000000000000000000001010";
 
 export enum TAB_LIST {
+  // Bottom navbar or tokens
   TOKEN = "TOKEN",
   NFT = "NFT",
   ACTIVITY = "ACTIVITY",
+  // Network type selection tab
   MAINNET = "MAINNET",
   TESTNET = "TESTNET",
+  // Account selection Tabs
+  EOA = "EOA",
+  SCW = "SCW",
 }
 
 export enum TRANSACTION_ERROR {
