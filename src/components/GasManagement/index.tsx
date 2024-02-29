@@ -180,13 +180,20 @@ const GasManagement = ({
 
       setGasSupportedTokens(supportedTokens);
     } catch (e) {
+      if (isGasless) {
+        toast.error(
+          "Unable to process gasless transaction at this moment. Please try again later",
+        );
+        toggleSwitch();
+      }
+
       setGasSupportedTokens(null);
     }
   };
 
   useEffect(() => {
     supportedTokensForGas(transferDataList);
-  }, [transferDataList]);
+  }, [transferDataList, isGasless]);
 
   useEffect(() => {
     if (isAdModalOpen === true) {
