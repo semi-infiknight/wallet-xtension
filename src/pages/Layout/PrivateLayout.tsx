@@ -12,7 +12,7 @@ export const PrivateLayout = () => {
         <Outlet />
         {route === "/" ||
         route === "/dashboard" ||
-        route === "/dashboard/collectables" ||
+        route === "/dashboard/collectibles" ||
         route === "/dashboard/activity" ||
         route === "/dashboard/settings" ? (
           <BottomNavBar />

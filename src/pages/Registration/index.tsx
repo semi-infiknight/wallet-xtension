@@ -43,7 +43,7 @@ function Registration() {
               }}
             >
               <div className="p-2 flex justify-between items-center gap-5 font-bold">
-                Import Wallet <ArrowRightCircle />{" "}
+                Recover Wallet <ArrowRightCircle />{" "}
               </div>
             </Button>
             <Link className={`mt-3 flex justify-center`} to={"/login"}>
