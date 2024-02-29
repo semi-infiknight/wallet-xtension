@@ -14,6 +14,7 @@ import {
   initialSelectedTokenForGas,
   log,
   getNativeAssetGas,
+  getDevicesFromStorage,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import { SelectedTokenForGasType } from "../../../constants/Types";
@@ -31,7 +32,7 @@ export default function SignatureRequest() {
   const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
   const dName = devices[0];
 
   const {

@@ -5,6 +5,7 @@ import { useConfig } from "../../../context/ConfigProvider";
 import {
   generateAddressIcon,
   getChainDetails,
+  getDevicesFromStorage,
   getItemFromStorage,
   getShortDisplayString,
   log,
@@ -30,7 +31,7 @@ export default function SignatureRequest() {
     connect_origin: null,
   });
   const biometricAuth = validateBiometric();
-  const devices = getItemFromStorage("devices");
+  const devices = getDevicesFromStorage();
   const dName = devices[0];
 
   const {

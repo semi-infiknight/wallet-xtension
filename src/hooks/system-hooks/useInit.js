@@ -67,6 +67,7 @@ export default function useInit() {
     setIsConnected,
     isInitialized,
     device,
+    false,
   );
 
   useEffect(() => {
