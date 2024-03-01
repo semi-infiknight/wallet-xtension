@@ -63,6 +63,7 @@ export type DeviceType = {
   name: string;
   signer: string;
   mnemonic?: string;
+  index?: number;
 };
 
 // ----- END

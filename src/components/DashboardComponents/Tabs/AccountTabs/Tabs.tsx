@@ -3,7 +3,10 @@ import GeneralWallets from "./TabContent/GeneralWallets";
 import SmartWallets from "./TabContent/SmartWallets";
 import { TAB_LIST } from "../../../../constants/Enums";
 
-const Tabs = () => {
+type TabsType = {
+  onClose: () => any;
+};
+const Tabs = ({ onClose }: TabsType) => {
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.SCW);
 
   const handleTabClick = (tab: any) => {
@@ -36,7 +39,7 @@ const Tabs = () => {
       </div>
       <div className="mt-4 w-full">
         {activeTab === TAB_LIST.EOA && <GeneralWallets />}
-        {activeTab === TAB_LIST.SCW && <SmartWallets />}
+        {activeTab === TAB_LIST.SCW && <SmartWallets onClose={onClose} />}
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ const AccountSelection = ({ isOpen, onClose }: accountSelectionModalParams) => (
             className="w-full focus:outline-none pl-1 bg-transparent"
           />
         </div>
-        <Tabs />
+        <Tabs onClose={onClose} />
       </div>
     </div>
   </>
