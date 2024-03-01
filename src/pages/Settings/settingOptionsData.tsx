@@ -18,13 +18,12 @@ export const settingOptions: settingOptionsType[] = [
     shouldNavigate: false,
     hasFunction: true,
   },
-  // TODO: uncomment for later releases
-  // {
-  //   // TODO: change export logo
-  //   logo: `${logOut}`,
-  //   title: "Export Mnemonic",
-  //   navigateTo: "",
-  //   shouldNavigate: false,
-  //   hasFunction: true,
-  // },
+  {
+    // TODO: change export logo
+    logo: `${logOut}`,
+    title: "Export Mnemonic",
+    navigateTo: "",
+    shouldNavigate: false,
+    hasFunction: true,
+  },
 ];
