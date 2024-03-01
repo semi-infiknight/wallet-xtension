@@ -29,9 +29,9 @@ const RemoveModal = ({
       <div className="text-center py-4 px-2 ">
         {type === "mnemonic" ? (
           <div className="flex flex-wrap gap-2 justify-center">
-            {message?.split(" ").map((mnemonic) => (
-              <span className="bg-blue-100 text-primary text-sm font-medium me-2 py-0.5 rounded w-[74px]">
-                {mnemonic}
+            {message?.split(" ").map((mnemonic, index) => (
+              <span className="bg-blue-100 text-primary text-sm font-medium me-2 py-0.5 rounded px-2">
+                {`${index + 1}. ${mnemonic}`}
               </span>
             ))}
             <Button
