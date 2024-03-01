@@ -35,6 +35,7 @@ const GasManagement = ({
   statusOfAd,
   isAdModalOpen,
   nativeAssetGas,
+  setIsButtonLoading,
 }: GasManagementType) => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
@@ -90,6 +91,7 @@ const GasManagement = ({
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
+    setIsButtonLoading(true);
     try {
       const rawTransaction: RawTransactionObjectType[] = [];
       const dappRawTransactions: any[] = [];
@@ -163,37 +165,44 @@ const GasManagement = ({
 
       const supportedTokens: GasStateType[] = [];
 
-      feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
-        const tokenObj: GasStateType = {
-          tokenUID: v4(),
-          tokenLogo: token.logoUrl || "",
-          tokenName: token.symbol,
-          tokenSymbol: token.symbol,
-          tokenAddress: token.tokenAddress,
-          tokenBalance: 0,
-          tokenGas: token.maxGasFee,
-          tokenGasValue: token.maxGasFeeUSD || 0,
-        };
+      if (!isGasless)
+        feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+          const tokenObj: GasStateType = {
+            tokenUID: v4(),
+            tokenLogo: token.logoUrl || "",
+            tokenName: token.symbol,
+            tokenSymbol: token.symbol,
+            tokenAddress: token.tokenAddress,
+            tokenBalance: 0,
+            tokenGas: token.maxGasFee,
+            tokenGasValue: token.maxGasFeeUSD || 0,
+          };
 
-        return supportedTokens.push(tokenObj);
-      });
+          return supportedTokens.push(tokenObj);
+        });
 
       setGasSupportedTokens(supportedTokens);
-    } catch (e) {
-      if (isGasless) {
+      setIsButtonLoading(false);
+    } catch (e: any) {
+      if (isGasless && !e.message.includes("No tokens are supported")) {
         toast.error(
-          "Unable to process gasless transaction at this moment. Please try again later",
+          "Unable to process gasless transaction at this moment. Please proceed with native transaction.",
         );
         toggleSwitch();
       }
 
       setGasSupportedTokens(null);
+      setIsButtonLoading(false);
     }
   };
 
   useEffect(() => {
     supportedTokensForGas(transferDataList);
-  }, [transferDataList, isGasless]);
+  }, [transferDataList]);
+
+  useEffect(() => {
+    if (isGasless) supportedTokensForGas(transferDataList);
+  }, [isGasless]);
 
   useEffect(() => {
     if (isAdModalOpen === true) {
