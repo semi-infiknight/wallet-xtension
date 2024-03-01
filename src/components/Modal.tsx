@@ -28,9 +28,9 @@ const RemoveModal = ({
     <div className="bg-primary-bg text-sm tracking-wide max-w-[85%] mx-auto rounded-lg shadow-lg z-50 border-2 border-white border-opacity-80 text-white px-3 py-2">
       <div className="text-center py-4 px-2 ">
         {type === "mnemonic" ? (
-          <div className="flex flex-wrap gap-2 justify-center">
+          <div className="flex flex-wrap gap-2 justify-between">
             {message?.split(" ").map((mnemonic, index) => (
-              <span className="bg-blue-100 text-primary text-sm font-medium me-2 py-0.5 rounded px-2">
+              <span className="bg-blue-100 text-primary text-xs font-medium me-2 py-0.5 rounded px-2">
                 {`${index + 1}. ${mnemonic}`}
               </span>
             ))}
