@@ -17,7 +17,7 @@ const Tabs = ({ onClose }: TabsType) => {
     <div className="flex flex-col items-center ">
       <div className="flex space-x-4 w-full justify-between px-6 text-md tracking-wide ">
         <div
-          className={`cursor-pointer text-sm truncate px-4 py-2 ${
+          className={`cursor-pointer text-sm truncate px-2 py-2 ${
             activeTab === TAB_LIST.EOA
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
@@ -27,14 +27,14 @@ const Tabs = ({ onClose }: TabsType) => {
           General Wallets
         </div>
         <div
-          className={`cursor-pointer text-sm px-4 py-2 ${
+          className={`cursor-pointer text-sm px-2 py-2 ${
             activeTab === TAB_LIST.SCW
               ? "text-blue-500 border-b-2 border-blue-500"
               : ""
           }`}
           onClick={() => handleTabClick(TAB_LIST.SCW)}
         >
-          SmartWallets
+          Smart Wallets
         </div>
       </div>
       <div className="mt-4 w-full">

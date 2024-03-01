@@ -103,7 +103,7 @@ function Login() {
       <div className="min-h-screen flex flex-col items-center justify-top gap-10">
         <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center mt-[60px]">
           <Select
-            label="Select name"
+            label="Select a wallet"
             options={allDevices || []}
             onChange={handleInputChange}
             className="min-w-[300px]  bg-gray-900 placeholder:text-sm placeholder:italic placeholder:text-slate-400 max-w-xs text-center rounded-lg mt-2 mb-4 outline-none"
@@ -116,7 +116,7 @@ function Login() {
             Login
           </Button>
           <Link className="mt-3 text-sm cursor-pointer" to="/register">
-            Don't have an account ? Register
+            Don't have a Wallet? Register
           </Link>
         </div>
 
