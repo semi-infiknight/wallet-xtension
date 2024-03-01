@@ -22,6 +22,7 @@ const ConfigProvider = ({ children }) => {
     },
     isConnected: initParams.isConnected,
     isInitialized: initParams.isInitialized,
+    signer: initParams.signer,
     setSigner: initParams.setSigner,
   };
 

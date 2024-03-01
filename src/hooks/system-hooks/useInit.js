@@ -27,7 +27,7 @@ export default function useInit() {
 
   const { isLoggedIn } = auth;
 
-  function init(_chainId, _deviceName) {
+  function init(_chainId, _deviceName, _deviceIndex) {
     setIsConnected(false);
     const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
@@ -38,7 +38,11 @@ export default function useInit() {
     setChainData(_chainData);
 
     const devices = getDevicesFromStorage();
-    const filter = devices.filter((d) => d.name === _deviceName)?.[0];
+    const filter = devices.filter(
+      (d) =>
+        d.name === _deviceName &&
+        (_deviceIndex ? d.index === Number(_deviceIndex) : true),
+    )?.[0];
 
     if (filter?.id) {
       setDevice(filter);
@@ -98,6 +102,7 @@ export default function useInit() {
     isConnected,
     isInitialized,
     chainData,
+    signer,
     setSigner,
   };
 }

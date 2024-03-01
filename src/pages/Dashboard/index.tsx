@@ -46,7 +46,7 @@ function Dashboard() {
           (d: any) => d.address === smartAddress,
         )?.[0];
 
-        init(chainId, myDevice?.name);
+        init(chainId, myDevice?.name, myDevice?.index);
       }
     }
 

@@ -35,7 +35,7 @@ const AccountCard = () => {
   const item = getItemFromStorage("smartAccount");
   const chainIDFromStorage = getItemFromStorage("network");
 
-  const [SCW] = useState(item || null);
+  const [SCW, setSCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
 
   useEffect(() => {
@@ -50,6 +50,8 @@ const AccountCard = () => {
   ]);
 
   useEffect(() => {
+    setSCW(getItemFromStorage("smartAccount"));
+
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init(chainId);
@@ -77,6 +79,7 @@ const AccountCard = () => {
   }, [chainIDFromStorage]);
 
   useEffect(() => {
+    setSmartWalletAddress(SCW || smartAccountAddress);
     if (chainIDFromStorage) {
       const currentChain = Chains.filter(
         (ch) => ch.chainId === chainIDFromStorage,
@@ -95,7 +98,7 @@ const AccountCard = () => {
         provider,
         setBalance,
       );
-  }, [currentChainLogo, chainIDFromStorage, provider]);
+  }, [currentChainLogo, chainIDFromStorage, provider, SCW]);
 
   return (
     <>

@@ -5,6 +5,7 @@ import {
   checkIsNativeToken,
   fixPrecisionToDigits,
   getCoinBalance,
+  getItemFromStorage,
   getTokenBalance,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
@@ -18,22 +19,28 @@ const TokenCardTransaction = ({
   userAddress,
   clickedTokenData,
 }: TokenCardTransactionType) => {
+  const item = getItemFromStorage("smartAccount");
+  const [SCW, setSCW] = useState(item || null);
   const [balance, setBalance] = useState<any>(null);
-  const { provider } = useConfig();
+  const { provider, smartAccountAddress } = useConfig();
 
-  useEffect(() => {
-    function getBalance() {
-      if (provider && tokenAddress) {
-        if (checkIsNativeToken(tokenAddress)) {
-          getCoinBalance(userAddress, provider, setBalance);
-        } else {
-          getTokenBalance(tokenAddress, provider, userAddress, setBalance);
-        }
+  function getBalance() {
+    if (provider && tokenAddress) {
+      if (checkIsNativeToken(tokenAddress)) {
+        getCoinBalance(userAddress, provider, setBalance);
+      } else {
+        getTokenBalance(tokenAddress, provider, userAddress, setBalance);
       }
     }
+  }
 
+  useEffect(() => {
     getBalance();
-  }, [provider]);
+  }, [provider, SCW, smartAccountAddress]);
+
+  useEffect(() => {
+    setSCW(getItemFromStorage("smartAccount"));
+  }, [smartAccountAddress]);
 
   const renderData = () => (
     <div

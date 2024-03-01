@@ -145,7 +145,7 @@ const SettingOptions = () => {
           </a>
         </div>
 
-        <span className="text-gray-400 text-xs text-center">Version 2.0.2</span>
+        <span className="text-gray-400 text-xs text-center">Version 2.0.3</span>
       </div>
 
       <Modal
