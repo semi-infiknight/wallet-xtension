@@ -91,7 +91,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           ))}
         {isImportTokenDrawerAvailable === true ? (
           <>
-            <div className="flex flex-col gap-2 my-5 pb-6">
+            <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
               <button
                 onClick={() => openImportTokenModal()}
                 className="flex gap-1 justify-center items-center"

@@ -87,10 +87,10 @@ const SettingOptions = () => {
       <div
         className={` ${
           settingOptions.length === 4 ? "mb-9" : "mb-32"
-        } max-w-[335px] mx-auto mt-2  mb-24 px-4  rounded-2xl bg-secondary-bg`}
+        } max-w-[335px] mx-auto flex flex-col mt-2 gap-3  mb-24   `}
       >
         {settingOptions.map((options, index: number) => (
-          <div key={index}>
+          <div key={index} className="bg-secondary-bg px-4 rounded-2xl ">
             <div
               onClick={() => {
                 if (options.hasFunction && !options.shouldNavigate) {
@@ -118,7 +118,7 @@ const SettingOptions = () => {
                 />
               </div>
               <div className="w-[80%] px-2 my-auto">
-                <h1 className="font-semibold text-md "> {options.title}</h1>
+                <h1 className="font-semibold text-[15px]"> {options.title}</h1>
                 <p className="text-xs pr-1 text-gray-300 ">
                   {options.description}
                 </p>
