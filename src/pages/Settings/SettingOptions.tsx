@@ -118,7 +118,7 @@ const SettingOptions = () => {
                 />
               </div>
               <div className="w-[80%] px-2 my-auto">
-                <h1 className="font-semibold text-md "> {options.title}</h1>
+                <h1 className="font-semibold text-[15px]"> {options.title}</h1>
                 <p className="text-xs pr-1 text-gray-300 ">
                   {options.description}
                 </p>
