@@ -187,6 +187,7 @@ export type GasManagementType = {
   statusOfAd: () => any;
   isAdModalOpen: boolean;
   nativeAssetGas: string;
+  setIsButtonLoading: (isLoading: boolean) => any;
 };
 
 export type RawTransactionObjectType = {

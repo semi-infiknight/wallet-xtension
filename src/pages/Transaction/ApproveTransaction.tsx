@@ -5,6 +5,7 @@ import { ethers } from "ethers";
 import { ArrowLeft, X } from "react-feather";
 import { UserOperation } from "@biconomy/core-types";
 import { toast } from "react-hot-toast";
+import { BeatLoader } from "react-spinners";
 import {
   Tooltip,
   TooltipContent,
@@ -57,6 +58,7 @@ import fingerPrint from "../../assets/biometric-identification.svg";
 import WatchAds2 from "../../assets/play-video.svg";
 
 const ApproveTransaction = () => {
+  const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
   >({ sender: "" });
@@ -471,11 +473,12 @@ const ApproveTransaction = () => {
             statusOfAd={() => setIsAdCompleted(true)}
             isAdModalOpen={openAdModal}
             nativeAssetGas={nativeAssetGas}
+            setIsButtonLoading={setIsButtonLoading}
           />
           {isGasless === true && isAdCompleted === false ? (
             <>
               <Button
-                disabled={transactionInProcess}
+                disabled={transactionInProcess || isButtonLoading}
                 onClick={() => {
                   MixPanel.track("Gasless:Watch Ads");
                   setOpenAdModal(true);
@@ -483,8 +486,14 @@ const ApproveTransaction = () => {
                 variant={"tsxButton"}
                 size={"tsx"}
               >
-                Watch Ad
-                <img className="h-8" src={WatchAds2} alt="fingerPrint" />
+                {isButtonLoading ? (
+                  <BeatLoader size={5} loading={true} color="#ffffff" />
+                ) : (
+                  <>
+                    Watch Ad
+                    <img className="h-8" src={WatchAds2} alt="fingerPrint" />
+                  </>
+                )}
               </Button>
             </>
           ) : (
@@ -514,7 +523,7 @@ const ApproveTransaction = () => {
                 </div>
               ) : (
                 <Button
-                  disabled={transactionInProcess}
+                  disabled={transactionInProcess || isButtonLoading}
                   onClick={() => {
                     if (isAdCompleted === true) {
                       sendBatchTransaction(true);

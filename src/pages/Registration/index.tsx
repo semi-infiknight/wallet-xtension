@@ -9,9 +9,7 @@ import { removeItemFromStorage } from "../../utils/helper";
 import { REGISTER } from "../../constants/Enums";
 
 function Registration() {
-  const [showRegister, setShowRegister] = useState<string>(
-    REGISTER.REGISTER_NEW,
-  );
+  const [showRegister, setShowRegister] = useState<string>(REGISTER.DEFAULT);
 
   const renderComponent = () => {
     switch (showRegister) {

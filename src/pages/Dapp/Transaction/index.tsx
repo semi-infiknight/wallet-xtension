@@ -23,6 +23,7 @@ import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 
 export default function SignatureRequest() {
+  const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
   >({ sender: "" });
@@ -307,6 +308,7 @@ export default function SignatureRequest() {
         statusOfAd={() => setIsGasless(true)}
         isAdModalOpen={false}
         nativeAssetGas={nativeAssetGas}
+        setIsButtonLoading={setIsButtonLoading}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button
@@ -316,6 +318,7 @@ export default function SignatureRequest() {
           Reject
         </button>
         <button
+          disabled={isButtonLoading}
           onClick={() => handleConfirm(false)}
           className="flex-grow border p-2 rounded"
         >
