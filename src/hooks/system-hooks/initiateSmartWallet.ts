@@ -34,7 +34,6 @@ export default function initiateSmartWallet(
   setIsConnected: any,
   isInitialized: boolean,
   device: DeviceType,
-  isNewAccount: boolean,
 ) {
   return async () => {
     const isLoggedIn = getItemFromStorage("isLoggedIn");
@@ -51,7 +50,6 @@ export default function initiateSmartWallet(
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
     if (
-      !isNewAccount &&
       isInitialized === false &&
       SCWProvider &&
       storageChainId &&
@@ -86,11 +84,7 @@ export default function initiateSmartWallet(
       paymaster,
     };
 
-    if (isNewAccount) {
-      const total = devices.filter((d: any) => d.id === device?.id);
-
-      smartAccountConfig.index = total.length - 1;
-    }
+    if (device.index) smartAccountConfig.index = device.index;
 
     const module = await ECDSAOwnershipValidationModule.create({
       signer,
@@ -108,28 +102,21 @@ export default function initiateSmartWallet(
 
     login();
 
-    let newModified;
+    const index = devices.findIndex(
+      (d: any) => d.id === device?.id && !device.address,
+    );
 
-    if (isNewAccount) {
-      newModified = devices.filter(
-        (d: any) => d.id === device?.id && d.address === "",
-      );
-    } else {
-      let index = devices.findIndex((d: any) => d.id === device?.id);
+    if (index >= 0) {
+      let newModified = devices.splice(index, 1)?.[0];
 
-      if (index < 0) {
-        index = 0;
-      }
-
-      newModified = devices.splice(index, 1)?.[0];
+      newModified = {
+        ...newModified,
+        address: smartAccountAddress,
+      };
+      devices = [...devices, newModified];
+      setItemInStorage("devices", devices);
     }
 
-    newModified = {
-      ...newModified,
-      address: smartAccountAddress,
-    };
-    devices = [...devices, newModified];
-    setItemInStorage("devices", devices);
     setItemInStorage("smartAccount", smartAccountAddress);
     setItemInStorage("network", chainId);
     setItemInStorage("isLoggedIn", true);

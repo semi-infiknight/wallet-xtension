@@ -3,7 +3,6 @@ import {
   generateAddressIcon,
   getShortDisplayString,
 } from "../../../../../utils/helper";
-import openPage from "../../../../../assets/open.svg";
 
 const GeneralWallets = () => {
   const { EOA, balance } = useConfig();
@@ -26,11 +25,6 @@ const GeneralWallets = () => {
           <div>
             <p className="flex gap-2 ">
               <span className="text-sm font-semibold">Account 1</span>
-              <img
-                src={openPage}
-                className="h-5 "
-                alt="openThePageWithItsQRCode"
-              />
             </p>
             <p className="text-sm font-semibold overflow-hidden text-gray-400">
               {getShortDisplayString(EOA)}

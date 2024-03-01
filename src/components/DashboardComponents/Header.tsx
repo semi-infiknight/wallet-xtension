@@ -54,6 +54,10 @@ export default function Header() {
     setIsAccountSelectionModalOpen(false);
   };
 
+  const openAccountSelectionModal = () => {
+    setIsAccountSelectionModalOpen(true);
+  };
+
   const explorerUrl = `${
     Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
   }/address/${smartAccountAddress || ""}`;
@@ -149,7 +153,10 @@ export default function Header() {
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
-            <p className="flex justify-center items-center">
+            <p
+              className="flex justify-center items-center"
+              onClick={openAccountSelectionModal}
+            >
               {deviceName?.[0]?.name}
             </p>
             <a

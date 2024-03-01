@@ -492,7 +492,7 @@ const supportedChains = [
     bundlerUrl:
       "https://bundler.biconomy.io/api/v2/168587773/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
     paymasterUrl:
-      "https://paymaster.biconomy.io/api/v1/168587773/naS0sDNVo.1f61a357-2b87-4c56-8b02-421da93d8efb",
+      "https://paymaster.biconomy.io/api/v1/168587773/2RQEkrWA_.5c976e0d-1809-418a-922e-4e355874dbe5",
     isMainnet: false,
     isL2: true,
     isERC20GasPaymentSupported: false,
