@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import icon128 from "../../assets/icons/main-logo.png";
 import Register from "./Register";
 import Import from "./Import";
@@ -53,12 +54,14 @@ function Registration() {
               </a>
             </div>
             <div className="flex justify-center">
-              <a
-                href="/login"
-                className="inline-block px-12 py-3 mx-auto text-white bg-blue-600 rounded-full hover:bg-blue-700 md:mx-0 border-2"
-              >
-                Login to Account
-              </a>{" "}
+              <Link to="/login">
+                <a
+                  href="_#"
+                  className="inline-block px-12 py-3 mx-auto text-white bg-blue-600 rounded-full hover:bg-blue-700 md:mx-0 border-2"
+                >
+                  Login to Account
+                </a>
+              </Link>{" "}
             </div>
             <button
               className={`m-auto mt-5 flex text-[15px]`}
@@ -67,7 +70,7 @@ function Registration() {
                 removeItemFromStorage("smartAccount");
               }}
             >
-              Want to recover your account?
+              Want to recover your account ?
             </button>
           </>
         );
