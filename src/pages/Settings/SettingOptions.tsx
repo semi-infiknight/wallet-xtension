@@ -158,7 +158,8 @@ const SettingOptions = () => {
       <Modal
         isOpen={isExportModalOpen}
         onCancel={closeExportModal}
-        message={`${exportedMnemonic}`}
+        message={exportedMnemonic}
+        type="mnemonic"
         actionBtnName=""
         onRemove={() => {
           log("Export Modal");
