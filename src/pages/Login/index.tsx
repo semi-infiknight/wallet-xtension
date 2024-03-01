@@ -10,6 +10,7 @@ import { getDevicesFromStorage, setItemInStorage } from "../../utils/helper";
 import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 import MixPanel from "../../utils/MixPanel";
+import { DeviceType } from "../../constants/Types";
 
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -20,15 +21,21 @@ function Login() {
     setDeviceName(val);
   };
 
-  const devicesFromStorage = getDevicesFromStorage();
+  const devicesFromStorage: DeviceType[] = getDevicesFromStorage();
 
   const allDevices = useMemo(() => {
     if (devicesFromStorage) {
-      const resultedOption = devicesFromStorage.map((d: any) => ({
-        ...d,
-        label: d?.name,
-        value: d?.name,
-      }));
+      const resultedOption: any[] = [];
+
+      devicesFromStorage.forEach((d: DeviceType) => {
+        if (!d.index || d.index === 0) {
+          resultedOption.push({
+            ...d,
+            label: d?.name,
+            value: d?.name,
+          });
+        }
+      });
 
       return resultedOption;
     }
