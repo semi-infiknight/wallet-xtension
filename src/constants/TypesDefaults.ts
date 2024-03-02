@@ -43,6 +43,8 @@ export const TransferStateDefault: TransferStateType = {
   name: "",
   uid: "",
   address: "",
+  assets: [],
+  usersDomainName: "",
 };
 
 // ----- END

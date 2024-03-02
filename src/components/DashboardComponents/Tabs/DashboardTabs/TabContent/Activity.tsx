@@ -128,7 +128,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="p-4 pt-0 h-[530px] flex flex-col overflow-y-scroll">
+        <div className="pt-0 px-3 pb-20 h-[530px] flex flex-col overflow-y-scroll bg-primary-bg">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
@@ -137,7 +137,7 @@ const Activity = () => {
               .reverse()
               .map((transactionDate, index) => (
                 <div key={index}>
-                  <p className="my-4 border-b border-slate-500">
+                  <p className="my-3 border-b border-slate-500">
                     {formatDateToWords(transactionDate)}
                   </p>
                   {allPreviousTransactions[smartAccountAddress][chainId][

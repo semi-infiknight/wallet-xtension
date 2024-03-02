@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import supportIcon from "../../assets/customer.svg";
 
 import {
   Tooltip,
@@ -33,6 +35,8 @@ export default function Header() {
     useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
+
+  const navigate = useNavigate();
 
   const item = getItemFromStorage("smartAccount");
   const storageChainId = getItemFromStorage("network");
@@ -181,7 +185,11 @@ export default function Header() {
             </a>
           </div>
 
-          <div className="justify-end fixed right-3 flex gap-2 items-center ">
+          <div className="justify-end fixed right-3 flex gap-3 items-center ">
+            <button onClick={() => navigate("/dashboard/settings")}>
+              <img className="h-[22px]" src={supportIcon} alt="support icon" />
+            </button>
+
             <img
               onClick={disconnectDapp}
               className="h-[18px]"

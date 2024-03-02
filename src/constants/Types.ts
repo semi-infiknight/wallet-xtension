@@ -9,7 +9,7 @@
  */
 
 import { BigNumber } from "ethers";
-import { ASSET_TYPE } from "./Enums";
+import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
 
@@ -32,13 +32,19 @@ export type NFT = {
   description: string;
 };
 
+export type AssetType = {
+  assetUID: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenDetails?: Token;
+  nftDetails?: NFT;
+};
+
 export type TransferStateType = {
   uid: string;
   name: string;
   address: string;
-  assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
-  token?: Token;
-  nft?: NFT;
+  assets: AssetType[];
+  usersDomainName: string;
 };
 
 export type GasStateType = {
@@ -153,7 +159,8 @@ export type TokenDataType = {
 // ./src/components/AssetSelectionComponents/Tabs/TabContent/*ForAssetSelection.tsx
 
 export type AssetSelectionType = {
-  uid: string;
+  transactionUID: string;
+  assetUID: string;
   onClose: () => any;
 };
 
@@ -252,6 +259,43 @@ export type TransactionDrawerDetailsType = {
 export type TransactionDrawerType = {
   isOpen: boolean;
   transactionDetails: TransactionDrawerDetailsType;
+};
+
+// ----- END
+
+// ./src/components/.tsx
+export type PageTitleType = {
+  title: string;
+  leftButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  rightButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  leftDestinationRoute?: string;
+  rightDestinationRoute?: string;
+  leftButtonToolTip?: string;
+  rightButtonToolTip?: string;
+  leftButtonToolTipCss?: string;
+  rightButtonToolTipCss?: string;
+  isLeftButtonDisabled?: boolean;
+  isRightButtonDisabled?: boolean;
+  onLeftButtonClick?: () => void;
+  onRightButtonClick?: () => void;
+};
+
+// ----- END
+
+// ----- AddressBook ----- //
+// ./src/components/AddressBookModal.tsx
+export type AddressInAddressBookType = {
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- Add Token  ----- //
+// ./src/components/AddressBookModal.tsx
+export type UIDSForAddingAndRemovingAssetsType = {
+  transactionUID: string;
+  assetUID: string;
 };
 
 // ----- END

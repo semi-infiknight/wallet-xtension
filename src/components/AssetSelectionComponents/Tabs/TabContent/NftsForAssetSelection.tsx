@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import localforage from "localforage";
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
@@ -13,7 +14,12 @@ import {
   NFT,
 } from "../../../../constants/Types";
 
-const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
+const NftsForAssetSelection = ({
+  transactionUID,
+  assetUID,
+  onClose,
+}: AssetSelectionType) => {
+  // If assetUID is present then update the array of asset in the transactionUId with the same assetUID
   const [nftData, setNftData] = useState<any>();
   const { smartAccountAddress, chainId } = useConfig();
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -70,7 +76,7 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       const newTransferData = transferData.map((transferDetail) => {
         let data = { ...transferDetail };
 
-        if (transferDetail.uid === uid && imageUrl && name) {
+        if (transferDetail.uid === transactionUID && imageUrl && name) {
           delete data.token;
           data = {
             ...data,
@@ -92,7 +98,6 @@ const NftsForAssetSelection = ({ uid, onClose }: AssetSelectionType) => {
       setTransferData(newTransferData);
       log("transfer data added successfully", newTransferData, "success");
     } else {
-      log("NFT details already exist in transferData", uid, "warning");
       toast.error(
         ` You have already added the ${collectionName} #${id} in the transaction. `,
       );

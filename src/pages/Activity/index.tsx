@@ -1,10 +1,14 @@
+import PageTitle from "../../components/PageTitle";
 import ActivityComponent from "../../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 
 const Activity = () => (
   <div>
-    <header className="flex justify-center items-center  text-white">
-      <h1 className="text-lg font-semibold mx-auto mt-4 mb-1 ">Activity</h1>
-    </header>
+    <PageTitle
+      title="Activity"
+      leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+      rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+    />
     <ActivityComponent />
   </div>
 );

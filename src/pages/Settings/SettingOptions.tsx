@@ -87,50 +87,47 @@ const SettingOptions = () => {
       <div
         className={` ${
           settingOptions.length === 4 ? "mb-9" : "mb-32"
-        } max-w-[335px] mx-auto flex flex-col mt-2 gap-3  mb-24   `}
+        } w-full mx-auto mt-2  mb-24  flex  flex-col  gap-3  `}
       >
         {settingOptions.map((options, index: number) => (
-          <div key={index} className="bg-secondary-bg px-4 rounded-2xl ">
-            <div
-              onClick={() => {
-                if (options.hasFunction && !options.shouldNavigate) {
-                  if (options.title === "Log Out") {
-                    openLogOutModal();
-                  } else if (options.title === "Export Mnemonic") {
-                    openExportModal();
-                  }
-                } else if (
-                  options.navigateTo === "" &&
-                  !options.shouldNavigate
-                ) {
-                  toast("Coming Soon", {
-                    icon: "🔥",
-                  });
-                } else navigate(options.navigateTo);
-              }}
-              className={`flex text-gray-100 py-4 hover:opacity-75 cursor-pointer`}
-            >
-              <div className="w-[10%] flex justify-center items-center">
-                <img
-                  className="h-7 mx-auto  opacity-90"
-                  src={options.logo}
-                  alt={`${options.title} icon`}
-                />
-              </div>
-              <div className="w-[80%] px-2 my-auto">
-                <h1 className="font-semibold text-[15px]"> {options.title}</h1>
-                <p className="text-xs pr-1 text-gray-300 ">
-                  {options.description}
-                </p>
-              </div>
-              <div className=" flex justify-center item-center w-[10%] text-xl font-semibold text-gray-300">
-                <img className="h-6" src={angle} alt="forward angle button" />
-              </div>
+          <div
+            key={index}
+            onClick={() => {
+              if (options.hasFunction && !options.shouldNavigate) {
+                if (options.title === "Log Out") {
+                  openLogOutModal();
+                } else if (options.title === "Export Mnemonic") {
+                  openExportModal();
+                }
+              } else if (options.navigateTo === "" && !options.shouldNavigate) {
+                toast("Coming Soon", {
+                  icon: "🔥",
+                });
+              } else navigate(options.navigateTo);
+            }}
+            className={`flex text-gray-100  hover:opacity-75 cursor-pointer rounded-xl px-2 py-3 bg-secondary-bg w-full`}
+          >
+            <div className="w-[10%] flex justify-center items-center">
+              {typeof options.logo !== "string" ? (
+                <>{options.logo}</>
+              ) : (
+                <>
+                  <img src={options.logo} alt="" />
+                </>
+              )}
+            </div>
+            <div className="w-[80%] px-2 my-auto">
+              <h1 className="font-semibold text-md "> {options.title}</h1>
+              <p className="text-xs pr-1 text-gray-300 ">
+                {options.description}
+              </p>
+            </div>
+            <div className=" flex justify-center item-center w-[10%] text-xl font-semibold text-gray-300">
+              <img className="h-6" src={angle} alt="forward angle button" />
             </div>
           </div>
         ))}
       </div>
-
       <div className="flex flex-col gap-3 justify-center item-center   mb-32  ">
         <div className="flex gap-10 justify-center items-center">
           <a href="https://getwalletx.com/" target="_blank" rel="noreferrer">
@@ -144,10 +141,8 @@ const SettingOptions = () => {
             <img className="h-4" src={twitterLogo} alt="twitter logo" />
           </a>
         </div>
-
         <span className="text-gray-400 text-xs text-center">Version 2.0.3</span>
       </div>
-
       <Modal
         isOpen={isLogOutModalOpen}
         onCancel={closeLogOutModal}

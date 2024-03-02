@@ -2,24 +2,37 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
-import { ArrowLeft, X } from "react-feather";
-import { UserOperation } from "@biconomy/core-types";
 import { toast } from "react-hot-toast";
-import { BeatLoader } from "react-spinners";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../../components/ui/tooltip";
-import { Button } from "../../../src/components/ui/button";
+import localforage from "localforage";
+import supportedChains from "../../constants/chains";
+
 import { transferState } from "../../state/TransferState";
-import { useConfig } from "../../context/ConfigProvider";
-import { validateBiometric } from "../../hooks/functional-hooks";
+import {
+  generateAddressIcon,
+  getShortDisplayString,
+  constructTransactionData,
+  constructFinalUserOp,
+  getItemFromStorage,
+  log,
+  constructFinalUserOpForGasless,
+  checkIsNativeToken,
+  getActiveDevice,
+  getDevicesFromStorage,
+} from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
+import fingerPrint from "../../assets/biometric-identification.svg";
+
+import WatchAds2 from "../../assets/play-video.svg";
+import { Button } from "../../../src/components/ui/button";
+
+import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
-import GasManagement from "../../components/GasManagement";
-import { ASSET_TYPE, TRANSACTION_ERROR } from "../../constants/Enums";
+import { validateBiometric } from "../../hooks/functional-hooks";
+import {
+  ASSET_TYPE,
+  PAGE_TITLE_BUTTON_TYPE,
+  TRANSACTION_ERROR,
+} from "../../constants/Enums";
 import {
   DeviceDefault,
   SelectedTokenForGasDefault,
@@ -31,37 +44,17 @@ import {
   RawTransactionObjectType,
   DeviceType,
   TransactionData,
+  AllPreviousTransactions,
   TransactionDrawerDetailsType,
+  Token,
+  NFT,
+  AssetType,
 } from "../../constants/Types";
-
+import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
-import {
-  generateAddressIcon,
-  getShortDisplayString,
-  constructTransactionData,
-  constructFinalUserOp,
-  getItemFromStorage,
-  log,
-  constructFinalUserOpForGasless,
-  checkIsNativeToken,
-  getActiveDevice,
-  initialSelectedTokenForGas,
-  getDevicesFromStorage,
-  getNativeAssetGas,
-  getExplorerUrl,
-  setTransactionDataInLocal,
-  formatDateFromTimestamp,
-  formatUnixTimestamp,
-} from "../../utils/helper";
-
-import fingerPrint from "../../assets/biometric-identification.svg";
-import WatchAds2 from "../../assets/play-video.svg";
+import PageTitle from "../../components/PageTitle";
 
 const ApproveTransaction = () => {
-  const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
-  const [partialTransaction, setPartialTransaction] = useState<
-    Partial<UserOperation>
-  >({ sender: "" });
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
@@ -76,7 +69,7 @@ const ApproveTransaction = () => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
-  const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+  const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
 
   const item = getItemFromStorage("smartAccount");
   const [SCW] = useState(item || null);
@@ -89,11 +82,7 @@ const ApproveTransaction = () => {
   const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
-    useState<SelectedTokenForGasType>(
-      chainId
-        ? initialSelectedTokenForGas(chainId)
-        : SelectedTokenForGasDefault,
-    );
+    useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
 
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
@@ -123,162 +112,13 @@ const ApproveTransaction = () => {
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
-    getNativeAssetGas(partialTransaction, setNativeAssetGas);
+    // eslint-disable-next-line no-use-before-define
+    getNativeAssetGas(transferDataList);
 
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
 
-  // Cancel the whole transaction
-  const clearAllTransactions = () => {
-    setTransferDataList([]);
-    setIsCancelAllTransactionModalOpen(false);
-    navigate("/dashboard");
-  };
-
-  const openCancelAllTransactionsModal = () => {
-    setIsCancelAllTransactionModalOpen(true);
-  };
-
-  const closeCancelAllTransactionsModal = () => {
-    setIsCancelAllTransactionModalOpen(false);
-  };
-
-  const sendTransaction = async (
-    finalUserOp: Partial<UserOperation>,
-    _isGasless: boolean,
-  ) => {
-    try {
-      const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
-      const transactionDetails = await userOpResponse.wait();
-      const currentTimestamp: number = Math.floor(Date.now() / 1000);
-
-      const explorerUrl: string = getExplorerUrl(chainId);
-
-      for (let i = 0; i < transferDataList.length; i += 1) {
-        const currentAmount: number = transferDataList[i].token?.amount ?? 0;
-        const formattedAmount: number = currentAmount * 10 ** 18;
-
-        const txnData = transferDataList[i];
-        let toAddress = txnData.address;
-
-        if (txnData.token && txnData.token.amount) {
-          const isCoin = checkIsNativeToken(txnData.token?.address);
-
-          toAddress = isCoin ? txnData.address : txnData.token.address;
-        } else if (txnData.nft && txnData.address && smartAccountAddress) {
-          toAddress = txnData.nft.address;
-        }
-
-        const transactionData: TransactionData = {
-          date: formatDateFromTimestamp(currentTimestamp),
-          time: formatUnixTimestamp(currentTimestamp),
-          transaction_id: transactionDetails.receipt.transactionHash,
-          from_address: transactionDetails.sender,
-          to_address: toAddress,
-          nonce: transactionDetails.nonce,
-          amount: formattedAmount.toString(),
-          gas_used: transactionDetails.actualGasUsed,
-          label: `Sent ${
-            transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
-          }`,
-          status: transactionDetails.success ? "1" : "0",
-          explorer: explorerUrl,
-          isGasless: _isGasless,
-        };
-
-        // eslint-disable-next-line no-await-in-loop
-        await setTransactionDataInLocal(
-          SCW || smartAccountAddress,
-          chainId,
-          transactionData,
-        );
-      }
-
-      setProgress(100);
-      setTransactionDrawerDetails({
-        transactionHash: transactionDetails.receipt.transactionHash,
-        isError: false,
-        data: transactionDetails,
-      });
-      setFillStarted(false);
-      setIsTransactionModalOpen(true);
-    } catch (e) {
-      MixPanel.track(
-        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }`,
-        {
-          transactionDetails: transferDataList,
-          error: e,
-        },
-      );
-
-      log("Error while sending batch txn : ", e, "error");
-      setTransactionDrawerDetails({
-        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
-        isError: true,
-        data: e,
-      });
-      setProgress(0);
-      setFillStarted(false);
-      setIsTransactionModalOpen(true);
-    }
-  };
-
-  const sendBatchTransaction = async (_isGasless: boolean) => {
-    try {
-      MixPanel.track(
-        `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }:Transaction started`,
-        {
-          transactionDetails: transferDataList,
-        },
-      );
-      const isValid = await biometricAuth(activeDevice.id);
-
-      if (!isValid) {
-        setAuthError("Authentication Failed");
-        return;
-      }
-
-      setTransactionInProcess(true);
-      setFillStarted(true);
-
-      let finalUserOp = partialTransaction;
-
-      if (_isGasless === true) {
-        finalUserOp = await constructFinalUserOpForGasless(
-          smartAccountProvider,
-          finalUserOp,
-        );
-      } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
-        finalUserOp = await constructFinalUserOp(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
-      }
-
-      await sendTransaction(finalUserOp, _isGasless);
-    } catch (e) {
-      toast.error("Transaction was cancelled.");
-      setTransactionDrawerDetails({
-        transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
-        isError: true,
-        data: e,
-      });
-      setProgress(0);
-      setFillStarted(false);
-      setIsTransactionModalOpen(true);
-    }
-  };
-
-  const buildPartialTransaction = async (transferData: TransferStateType[]) => {
+  const getNativeAssetGas = async (transferData: any) => {
     const rawTransaction: any[] = [];
 
     transferData.forEach((data: TransferStateType) => {
@@ -319,24 +159,313 @@ const ApproveTransaction = () => {
     });
 
     const txns = constructTransactionData(rawTransaction);
-
-    const partialUserOp: Partial<UserOperation> =
+    const { callGasLimit, maxFeePerGas } =
       await smartAccountProvider.buildUserOp(txns);
 
-    setPartialTransaction(partialUserOp);
-    getNativeAssetGas(partialUserOp, setNativeAssetGas);
+    const gasPrice = ethers.utils.formatUnits(
+      (maxFeePerGas * callGasLimit).toString(),
+      "ether",
+    );
+
+    setNativeAssetgas(gasPrice);
   };
 
-  useEffect(() => {
-    async function buildAndSetPartialData() {
-      if (transferDataList && transferDataList.length) {
-        await buildPartialTransaction(transferDataList);
+  const formatDateFromTimestamp = (timestamp: number) => {
+    const date = new Date(timestamp * 1000);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
+  function formatUnixTimestamp(unixTimestamp: number): string {
+    const date = new Date(unixTimestamp * 1000);
+    const hours: string = String(date.getUTCHours()).padStart(2, "0");
+    const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
+  const setDataInLocal = async (transactionData: TransactionData) => {
+    const previousTransactions: AllPreviousTransactions =
+      (await localforage.getItem("previousTransactions")) || {};
+
+    previousTransactions[smartAccountAddress] =
+      previousTransactions[smartAccountAddress] || {};
+    previousTransactions[smartAccountAddress][chainId] =
+      previousTransactions[smartAccountAddress][chainId] || {};
+
+    previousTransactions[smartAccountAddress][chainId][transactionData.date] =
+      previousTransactions[smartAccountAddress][chainId][
+        transactionData.date
+      ] || [];
+
+    previousTransactions[smartAccountAddress][chainId][
+      transactionData.date
+    ].unshift(transactionData);
+    await localforage.setItem("previousTransactions", previousTransactions);
+  };
+
+  // Cancel the whole transaction
+  const clearAllTransactions = () => {
+    setTransferDataList([]);
+    setIsCancelAllTransactionModalOpen(false);
+    navigate("/dashboard");
+  };
+
+  const openCancelAllTransactionsModal = () => {
+    setIsCancelAllTransactionModalOpen(true);
+  };
+
+  const closeCancelAllTransactionsModal = () => {
+    setIsCancelAllTransactionModalOpen(false);
+  };
+
+  async function sendBatchTransaction(
+    transferData: TransferStateType[],
+    _isGasless: boolean,
+  ) {
+    try {
+      MixPanel.track(
+        `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+          transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+        }:Transaction started`,
+        {
+          transactionDetails: transferDataList,
+        },
+      );
+      const isValid = await biometricAuth(activeDevice.id);
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
       }
+
+      const rawTransaction: any[] = [];
+
+      setTransactionInProcess(true);
+      setFillStarted(true);
+      transferData.forEach((data: TransferStateType) => {
+        const obj: RawTransactionObjectType = {
+          to: "",
+          args: [],
+          value: "0",
+          from: smartAccountAddress,
+          assetType: ASSET_TYPE.TOKEN,
+        };
+
+        if (data.token && data.token.amount) {
+          obj.assetType = ASSET_TYPE.TOKEN;
+
+          const isCoin = checkIsNativeToken(data.token?.address);
+
+          obj.to = isCoin ? data.address : data.token.address;
+          obj.args = isCoin
+            ? []
+            : [
+                data.address,
+                ethers.utils
+                  .parseUnits(data.token.amount.toString(), data.token.decimal)
+                  .toString(),
+              ];
+          obj.value = isCoin
+            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
+            : "0";
+          obj.from = smartAccountAddress;
+        } else if (data.nft && data.address && smartAccountAddress) {
+          obj.assetType = ASSET_TYPE.NFT;
+          obj.to = data.nft.address;
+          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
+          obj.from = smartAccountAddress;
+        }
+
+        rawTransaction.push(obj);
+      });
+
+      const txns = constructTransactionData(rawTransaction);
+      const partialUserOp = await smartAccountProvider.buildUserOp(txns);
+
+      let finalUserOp = partialUserOp;
+
+      if (_isGasless === true) {
+        finalUserOp = await constructFinalUserOpForGasless(
+          smartAccountProvider,
+          finalUserOp,
+        );
+      } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+        finalUserOp = await constructFinalUserOp(
+          smartAccountProvider,
+          finalUserOp,
+          selectedTokenForGas.tokenAddress,
+        );
+      }
+
+      try {
+        const userOpResponse = await smartAccountProvider.sendUserOp(
+          finalUserOp,
+        );
+        const transactionDetails = await userOpResponse.wait();
+        const currentTimestamp: number = Math.floor(Date.now() / 1000);
+
+        const explorerUrl: string = (
+          supportedChains.find((chain) => chain.chainId === chainId)
+            ?.explorerUrl || ""
+        ).concat("/tx/");
+
+        for (let i = 0; i < rawTransaction.length; i += 1) {
+          const currentAmount: number = transferDataList[i].token?.amount ?? 0;
+          const formattedAmount: number = currentAmount * 10 ** 18;
+
+          const transactionData: TransactionData = {
+            date: formatDateFromTimestamp(currentTimestamp),
+            time: formatUnixTimestamp(currentTimestamp),
+            transaction_id: transactionDetails.receipt.transactionHash,
+            from_address: transactionDetails.sender,
+            to_address: rawTransaction[i].to,
+            nonce: transactionDetails.nonce,
+            amount: formattedAmount.toString(),
+            gas_used: transactionDetails.actualGasUsed,
+            label: `Sent ${
+              transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
+            }`,
+            status: transactionDetails.success ? "1" : "0",
+            explorer: explorerUrl,
+            isGasless: _isGasless,
+          };
+
+          // eslint-disable-next-line no-await-in-loop
+          await setDataInLocal(transactionData);
+        }
+
+        setTransactionDrawerDetails({
+          transactionHash: transactionDetails.receipt.transactionHash,
+          isError: false,
+          data: transactionDetails,
+        });
+        setProgress(100);
+        setFillStarted(false);
+        setIsTransactionModalOpen(true);
+      } catch (e) {
+        MixPanel.track(
+          `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
+            transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
+          }:Transaction started`,
+          {
+            transactionDetails: transferDataList,
+          },
+        );
+        log("Error while sending batch txn : ", e, "error");
+        setTransactionDrawerDetails({
+          transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+          isError: true,
+          data: e,
+        });
+        setProgress(0);
+        setFillStarted(false);
+        setIsTransactionModalOpen(true);
+      }
+    } catch (e) {
+      toast.error("Transaction was cancelled.");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
+        isError: true,
+        data: e,
+      });
+      setProgress(0);
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
     }
-    buildAndSetPartialData();
-  }, [transferDataList]);
+  }
 
   if (transferDataList.length === 0) navigate("/dashboard");
+
+  const generateTokenCard = (_token: Token) => (
+    <>
+      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+          <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
+            <img
+              className="h-8  object-scale-down rounded-full  "
+              src={_token.logo}
+              alt="tokenIcon"
+            />
+
+            <div className="flex flex-col items-start z-10 ">
+              <div className=" flex flex-col ">
+                <div className="flex justify-start items-center gap-1">
+                  <p className="text-sm place-self-center text-center font-semibold">
+                    {_token.symbol}
+                  </p>
+                </div>
+                <p className="text-xs ">
+                  Balance: <span>{Number(_token?.balance).toFixed(5)}</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end text-sm  px-1">
+            <div className=" flex gap-2 ">
+              <input
+                className="bg-transparent  border-black outline-none max-w-[50px] text-right "
+                type="number"
+                min={0}
+                placeholder="0"
+                defaultValue={`${_token?.amount === 0 ? "" : _token?.amount}`}
+                disabled={true}
+              />
+            </div>
+
+            {/* <p className="text-xs text-gray-200">$0.19 USD</p> */}
+          </div>
+        </div>
+
+        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
+      </div>
+    </>
+  );
+
+  const generateNFTCard = (_nft: NFT) => (
+    <>
+      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+          <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
+            <img
+              className="h-8  object-scale-down rounded-full  "
+              src={_nft.imageUrl}
+              alt="tokenIcon"
+            />
+
+            <div className="flex flex-col items-start z-10 ">
+              <p className="tracking-wide text-md ">
+                {_nft.collectionName} #{_nft.id}
+              </p>
+              <p className="text-sm">
+                <span className="mr-1">Token Address:</span>
+                {getShortDisplayString(_nft.address)}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
+      </div>
+    </>
+  );
+
+  const generateAssetCard = (_asset: AssetType) => {
+    if (_asset.assetType === ASSET_TYPE.TOKEN && _asset.tokenDetails) {
+      return generateTokenCard(_asset.tokenDetails);
+    }
+
+    if (_asset.assetType === ASSET_TYPE.NFT && _asset.nftDetails) {
+      return generateNFTCard(_asset.nftDetails);
+    }
+
+    return <></>;
+  };
 
   return (
     <>
@@ -345,111 +474,55 @@ const ApproveTransaction = () => {
           isTransactionModalOpen ? "opacity-60" : ""
         } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
       >
-        <header className="mb-4">
-          <div className="relative py-2 flex flex-row  items-center text-white">
-            <button
-              className="absolute  left-0"
-              disabled={transactionInProcess}
-              onClick={() => navigate("/dashboard/transaction/add-tokens")}
-            >
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <ArrowLeft className="h-11 w-6 mx-3" />
-                  </TooltipTrigger>
-                  <TooltipContent className="fixed top-2 left-5 bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">Edit</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </button>
-            <h1 className="text-lg font-semibold mx-auto">Review</h1>
-            <button
-              className=" absolute right-1"
-              disabled={transactionInProcess}
-              onClick={() => openCancelAllTransactionsModal()}
-            >
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <X size={30} />
-                  </TooltipTrigger>
-                  <TooltipContent className="fixed top-0 right-5 bg-secondary-bg text-white border-black">
-                    <p className="whitespace-nowrap">Cancel</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </button>
-          </div>
-        </header>
+        <PageTitle
+          title="Review"
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          leftButtonToolTip="Edit"
+          leftButtonToolTipCss="fixed top-2 left-5 bg-secondary-bg text-white border-black "
+          leftDestinationRoute="/dashboard/transaction/add-tokens"
+          isLeftButtonDisabled={transactionInProcess}
+          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
+          rightButtonToolTip="Cancel"
+          rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
+          isRightButtonDisabled={transactionInProcess}
+          onRightButtonClick={() => openCancelAllTransactionsModal()}
+        />
+
         <div className=" max-w-[325px] mx-auto">
           <div className=" overflow-y-scroll  max-h-[375px] px-2">
-            {transferDataList.map((transaction, index: number) => (
-              <div
-                className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border-2 rounded-xl py-2 px-2 border-black mx-auto mt-2 text-white shadow-md text-md"
-                key={index}
-              >
-                <div className=" bg-card-bg2 border border-black py-2 px-2 rounded-lg">
-                  <div className="flex justify-center item-center gap-2">
-                    <img
-                      className="h-7 border rounded-lg my-auto"
-                      src={generateAddressIcon(transaction.address)}
-                      alt="generate it from the token"
-                    />
-                    {transaction.name === "" ? (
-                      <p className="font-medium">
-                        {getShortDisplayString(transaction.address)}
-                      </p>
-                    ) : (
-                      <div className="flex  gap-3 font-medium">
-                        <p>{transaction.name} </p>
-                        <p className="text-sm my-auto">
-                          ({getShortDisplayString(transaction.address)})
+            {transferDataList.map((transaction) => (
+              <div className="my-2" key={transaction.uid}>
+                <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
+                  <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
+                    <div className="flex justify-center item-center gap-2">
+                      <img
+                        className="h-7 border rounded-lg my-auto"
+                        src={generateAddressIcon(transaction.address)}
+                        alt="generate it from the token"
+                      />
+                      {transaction.name === "" ? (
+                        <p className="font-medium">
+                          {getShortDisplayString(transaction.address)}
                         </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-                <div className="flex bg-card-bg2 border-black py-3  gap-2 rounded-lg px-4   justify-between w-full items-center   ">
-                  <div className="flex justify-center items-center gap-2">
-                    <img
-                      className="h-8 w-8 object-scale-down "
-                      src={transaction.token?.logo || transaction.nft?.imageUrl}
-                      alt="tokenIcon"
-                    />
-
-                    <div className="flex flex-col items-start ">
-                      {transaction.assetType === ASSET_TYPE.TOKEN ? (
-                        <>
-                          <p>{transaction.token?.symbol}</p>
-                          <p className="text-sm">{transaction.token?.name}</p>
-                        </>
                       ) : (
-                        <>
-                          <p className="tracking-wide">
-                            {transaction.nft?.collectionName} #
-                            {transaction.nft?.id}
+                        <div className="flex  gap-3 font-medium">
+                          <p>{transaction.name} </p>
+                          <p className="text-sm my-auto">
+                            ({getShortDisplayString(transaction.address)})
                           </p>
-                          <p className="text-sm">
-                            <span className=" mr-1">Token Address:</span>
-                            {getShortDisplayString(transaction.nft?.address)}
-                          </p>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  {transaction.assetType === ASSET_TYPE.TOKEN ? (
+                  {transaction.assets && transaction.assets.length > 0 && (
                     <>
-                      <div className="flex flex-col items-end ">
-                        <p className=" bg-transparent  border-black outline-none max-w-[80px] text-right">
-                          {transaction.token?.amount}
-                        </p>
-                        <p className="text-sm "></p>
+                      <div>
+                        {transaction.assets.map((asset) => (
+                          <> {generateAssetCard(asset)}</>
+                        ))}
                       </div>
                     </>
-                  ) : (
-                    <></>
                   )}
                 </div>
               </div>
@@ -466,19 +539,20 @@ const ApproveTransaction = () => {
             setSelectedTokenForGas={setSelectedTokenForGas}
             isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
             sendGaslessTransaction={(_isGasless) => {
-              sendBatchTransaction(_isGasless);
+              sendBatchTransaction(transferDataList, _isGasless);
             }}
             transferDataList={transferDataList}
             isDappTransaction={false}
-            statusOfAd={() => setIsAdCompleted(true)}
+            statusOfAd={() => {
+              setIsAdCompleted(true);
+            }}
             isAdModalOpen={openAdModal}
-            nativeAssetGas={nativeAssetGas}
-            setIsButtonLoading={setIsButtonLoading}
+            nativeAssetGas={nativeAssetgas}
           />
           {isGasless === true && isAdCompleted === false ? (
             <>
               <Button
-                disabled={transactionInProcess || isButtonLoading}
+                disabled={transactionInProcess}
                 onClick={() => {
                   MixPanel.track("Gasless:Watch Ads");
                   setOpenAdModal(true);
@@ -486,14 +560,8 @@ const ApproveTransaction = () => {
                 variant={"tsxButton"}
                 size={"tsx"}
               >
-                {isButtonLoading ? (
-                  <BeatLoader size={5} loading={true} color="#ffffff" />
-                ) : (
-                  <>
-                    Watch Ad
-                    <img className="h-8" src={WatchAds2} alt="fingerPrint" />
-                  </>
-                )}
+                Watch Ad
+                <img className="h-8" src={WatchAds2} alt="fingerPrint" />
               </Button>
             </>
           ) : (
@@ -523,12 +591,12 @@ const ApproveTransaction = () => {
                 </div>
               ) : (
                 <Button
-                  disabled={transactionInProcess || isButtonLoading}
+                  disabled={transactionInProcess}
                   onClick={() => {
                     if (isAdCompleted === true) {
-                      sendBatchTransaction(true);
+                      sendBatchTransaction(transferDataList, true);
                     } else {
-                      sendBatchTransaction(false);
+                      sendBatchTransaction(transferDataList, false);
                     }
                   }}
                   variant={"tsxButton"}
