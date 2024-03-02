@@ -2,7 +2,7 @@
   "version": "2.0.3",
   "manifest_version": 3,
   "name": "WalletX | A Gasless Smart Wallet",
-  "description": "A Gasless Smart Wallet for gasless transaction",
+  "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",

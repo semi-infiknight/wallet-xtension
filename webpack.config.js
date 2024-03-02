@@ -68,7 +68,7 @@ module.exports = [
         process: "process",
       }),
       new CopyPlugin({
-        patterns: [{ from: "./public/manifest.json", to: "../manifest.json" }],
+        patterns: [{ from: "./src/manifest.json", to: "../manifest.json" }],
       }),
 
       new CopyPlugin({
