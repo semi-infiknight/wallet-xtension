@@ -8,7 +8,6 @@
  * 5. Start and end type of a file with // -----
  */
 
-import { BigNumber } from "ethers";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
@@ -195,15 +194,17 @@ export type GasManagementType = {
   statusOfAd: () => any;
   isAdModalOpen: boolean;
   nativeAssetGas: string;
-  setIsButtonLoading: (isLoading: boolean) => any;
 };
 
 export type RawTransactionObjectType = {
   to: string;
   args: string[];
-  value?: string | BigNumber;
+  value?: string;
   from: string;
   assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenSymbol?: string;
+  nftName?: string;
+  decimal?: number;
 };
 
 // ----- END

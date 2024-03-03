@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
-import { ethers } from "ethers";
 import { v4 } from "uuid";
 import { X } from "react-feather";
 import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import {
-  checkIsNativeToken,
   constructTransactionData,
   getChainDetails,
+  getRawTransactionObject,
 } from "../../utils/helper";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
@@ -21,7 +20,6 @@ import {
   GasStateType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
-import { ASSET_TYPE } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
 import chains from "../../constants/chains";
 
@@ -35,7 +33,6 @@ const GasManagement = ({
   statusOfAd,
   isAdModalOpen,
   nativeAssetGas,
-  setIsButtonLoading,
 }: GasManagementType) => {
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
@@ -91,7 +88,6 @@ const GasManagement = ({
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
-    setIsButtonLoading(true);
     try {
       const rawTransaction: RawTransactionObjectType[] = [];
       const dappRawTransactions: any[] = [];
@@ -109,43 +105,11 @@ const GasManagement = ({
         });
       } else {
         transferData.forEach((data: TransferStateType) => {
-          const obj: RawTransactionObjectType = {
-            to: "",
-            args: [],
-            value: "0",
-            from: smartAccountAddress,
-            assetType: ASSET_TYPE.TOKEN,
-          };
+          const obj = getRawTransactionObject(data, smartAccountAddress);
 
-          if (data.token && data.token.amount) {
-            obj.assetType = ASSET_TYPE.TOKEN;
-
-            const isCoin = checkIsNativeToken(data.token?.address);
-
-            obj.to = isCoin ? data.address : data.token.address;
-            obj.args = isCoin
-              ? []
-              : [
-                  data.address,
-                  ethers.utils
-                    .parseUnits(
-                      data.token.amount.toString(),
-                      data.token.decimal,
-                    )
-                    .toString(),
-                ];
-            obj.value = isCoin
-              ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-              : "0";
-            obj.from = smartAccountAddress;
-          } else if (data.nft && data.address && smartAccountAddress) {
-            obj.assetType = ASSET_TYPE.NFT;
-            obj.to = data.nft.address;
-            obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-            obj.from = smartAccountAddress;
-          }
-
-          rawTransaction.push(obj);
+          obj.forEach((element: any) => {
+            rawTransaction.push(element);
+          });
         });
       }
 
@@ -182,7 +146,6 @@ const GasManagement = ({
         });
 
       setGasSupportedTokens(supportedTokens);
-      setIsButtonLoading(false);
     } catch (e: any) {
       if (isGasless && !e.message.includes("No tokens are supported")) {
         toast.error(
@@ -192,7 +155,6 @@ const GasManagement = ({
       }
 
       setGasSupportedTokens(null);
-      setIsButtonLoading(false);
     }
   };
 

@@ -18,6 +18,7 @@ import {
   checkIsNativeToken,
   getActiveDevice,
   getDevicesFromStorage,
+  getRawTransactionObject,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import fingerPrint from "../../assets/biometric-identification.svg";
@@ -119,43 +120,14 @@ const ApproveTransaction = () => {
   }, [SCW, smartAccountAddress]);
 
   const getNativeAssetGas = async (transferData: any) => {
-    const rawTransaction: any[] = [];
+    const rawTransaction: RawTransactionObjectType[] = [];
 
     transferData.forEach((data: TransferStateType) => {
-      const obj: RawTransactionObjectType = {
-        to: "",
-        args: [],
-        value: "0",
-        from: smartAccountAddress,
-        assetType: ASSET_TYPE.TOKEN,
-      };
+      const obj = getRawTransactionObject(data, smartAccountAddress);
 
-      if (data.token && data.token.amount) {
-        obj.assetType = ASSET_TYPE.TOKEN;
-
-        const isCoin = checkIsNativeToken(data.token?.address);
-
-        obj.to = isCoin ? data.address : data.token.address;
-        obj.args = isCoin
-          ? []
-          : [
-              data.address,
-              ethers.utils
-                .parseUnits(data.token.amount.toString(), data.token.decimal)
-                .toString(),
-            ];
-        obj.value = isCoin
-          ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-          : "0";
-        obj.from = smartAccountAddress;
-      } else if (data.nft && data.address && smartAccountAddress) {
-        obj.assetType = ASSET_TYPE.NFT;
-        obj.to = data.nft.address;
-        obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-        obj.from = smartAccountAddress;
-      }
-
-      rawTransaction.push(obj);
+      obj.forEach((element: any) => {
+        rawTransaction.push(element);
+      });
     });
 
     const txns = constructTransactionData(rawTransaction);
@@ -243,45 +215,16 @@ const ApproveTransaction = () => {
         return;
       }
 
-      const rawTransaction: any[] = [];
+      const rawTransaction: RawTransactionObjectType[] = [];
 
       setTransactionInProcess(true);
       setFillStarted(true);
       transferData.forEach((data: TransferStateType) => {
-        const obj: RawTransactionObjectType = {
-          to: "",
-          args: [],
-          value: "0",
-          from: smartAccountAddress,
-          assetType: ASSET_TYPE.TOKEN,
-        };
+        const obj = getRawTransactionObject(data, smartAccountAddress);
 
-        if (data.token && data.token.amount) {
-          obj.assetType = ASSET_TYPE.TOKEN;
-
-          const isCoin = checkIsNativeToken(data.token?.address);
-
-          obj.to = isCoin ? data.address : data.token.address;
-          obj.args = isCoin
-            ? []
-            : [
-                data.address,
-                ethers.utils
-                  .parseUnits(data.token.amount.toString(), data.token.decimal)
-                  .toString(),
-              ];
-          obj.value = isCoin
-            ? ethers.utils.parseEther(data.token.amount.toString()).toString()
-            : "0";
-          obj.from = smartAccountAddress;
-        } else if (data.nft && data.address && smartAccountAddress) {
-          obj.assetType = ASSET_TYPE.NFT;
-          obj.to = data.nft.address;
-          obj.args = [smartAccountAddress, data.address, data.nft.id, "0x"];
-          obj.from = smartAccountAddress;
-        }
-
-        rawTransaction.push(obj);
+        obj.forEach((element: any) => {
+          rawTransaction.push(element);
+        });
       });
 
       const txns = constructTransactionData(rawTransaction);
@@ -315,8 +258,13 @@ const ApproveTransaction = () => {
         ).concat("/tx/");
 
         for (let i = 0; i < rawTransaction.length; i += 1) {
-          const currentAmount: number = transferDataList[i].token?.amount ?? 0;
-          const formattedAmount: number = currentAmount * 10 ** 18;
+          const currentAmount: string =
+            rawTransaction[i]?.args[1]?.toString() ||
+            rawTransaction[i]?.value?.toString() ||
+            "0";
+          const formattedAmount: string = ethers.utils
+            .formatUnits(currentAmount, rawTransaction[i]?.decimal)
+            .toString();
 
           const transactionData: TransactionData = {
             date: formatDateFromTimestamp(currentTimestamp),
@@ -328,7 +276,7 @@ const ApproveTransaction = () => {
             amount: formattedAmount.toString(),
             gas_used: transactionDetails.actualGasUsed,
             label: `Sent ${
-              transferDataList[i].token?.symbol ?? transferDataList[i].nft?.name
+              rawTransaction[i]?.tokenSymbol || rawTransaction[i]?.nftName
             }`,
             status: transactionDetails.success ? "1" : "0",
             explorer: explorerUrl,
@@ -346,7 +294,8 @@ const ApproveTransaction = () => {
         });
         setProgress(100);
         setFillStarted(false);
-        setIsTransactionModalOpen(true);
+
+        setTimeout(() => setIsTransactionModalOpen(true), 500);
       } catch (e) {
         MixPanel.track(
           `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
@@ -500,13 +449,18 @@ const ApproveTransaction = () => {
                         src={generateAddressIcon(transaction.address)}
                         alt="generate it from the token"
                       />
-                      {transaction.name === "" ? (
+                      {transaction.name === "" &&
+                      transaction.usersDomainName === "" ? (
                         <p className="font-medium">
                           {getShortDisplayString(transaction.address)}
                         </p>
                       ) : (
                         <div className="flex  gap-3 font-medium">
-                          <p>{transaction.name} </p>
+                          <p>
+                            {transaction.name !== ""
+                              ? transaction.name
+                              : transaction.usersDomainName}
+                          </p>
                           <p className="text-sm my-auto">
                             ({getShortDisplayString(transaction.address)})
                           </p>
