@@ -23,6 +23,7 @@ import { settingOptions } from "./settingOptionsData";
 import angle from "../../assets/angle-right.svg";
 import twitterLogo from "../../assets/twitter-logo.svg";
 import websiteLogo from "../../assets/website.svg";
+import manifest from "../../manifest.json";
 
 const SettingOptions = () => {
   const { smartAccountAddress } = useConfig();
@@ -141,7 +142,10 @@ const SettingOptions = () => {
             <img className="h-4" src={twitterLogo} alt="twitter logo" />
           </a>
         </div>
-        <span className="text-gray-400 text-xs text-center">Version 2.0.3</span>
+
+        <span className="text-gray-400 text-xs text-center">
+          Version {manifest.version}
+        </span>
       </div>
       <Modal
         isOpen={isLogOutModalOpen}
