@@ -12,6 +12,7 @@ import {
   AssetSelectionType,
   CollectionType,
   NFT,
+  TransferStateType,
 } from "../../../../constants/Types";
 
 const NftsForAssetSelection = ({
@@ -58,51 +59,89 @@ const NftsForAssetSelection = ({
       return null;
     };
 
-    const collectionName = _collection.name;
     const address = _collection.tokenAddress;
-    const name = getNameAndImageUrl()?.name;
-    const imageUrl = getNameAndImageUrl()?.nftUrl;
+    const collectionName = _collection.name;
     const id = _tokenID;
+    const imageUrl = getNameAndImageUrl()?.nftUrl || "";
+    const name = getNameAndImageUrl()?.name || "";
 
-    const isNFTDetailsExist = transferData.some(
-      (transferDetail) =>
-        transferDetail.assetType === ASSET_TYPE.NFT &&
-        transferDetail.nft?.address &&
-        transferDetail.nft.address === address &&
-        transferDetail.nft.id === id,
-    );
+    const newTransferData = transferData.map(
+      (transferDetail: TransferStateType) => {
+        let data: TransferStateType = { ...transferDetail };
 
-    if (!isNFTDetailsExist) {
-      const newTransferData = transferData.map((transferDetail) => {
-        let data = { ...transferDetail };
+        if (
+          transferDetail.uid === transactionUID &&
+          assetUID !== "" &&
+          data.assets
+        ) {
+          const tokenAlreadyAdded = data.assets.some(
+            (asset) => asset.nftDetails && asset.nftDetails.address === address,
+          );
 
-        if (transferDetail.uid === transactionUID && imageUrl && name) {
-          delete data.token;
+          if (tokenAlreadyAdded) {
+            toast.error(`${collectionName} is already added for this asset.`);
+            return data; // Return the unchanged data
+          }
+
+          const updatedAssets = data.assets.map((asset) => {
+            if (asset.assetUID === assetUID) {
+              return {
+                ...asset,
+                assetType: ASSET_TYPE.NFT,
+                tokenDetails: undefined,
+                nftDetails: {
+                  address,
+                  collectionName,
+                  id,
+                  name,
+                  imageUrl,
+                  description: "",
+                },
+              };
+            }
+
+            return asset;
+          });
+
           data = {
             ...data,
-            assetType: ASSET_TYPE.NFT,
-            nft: {
-              address,
-              collectionName,
-              id,
-              imageUrl,
-              name,
-              description: "",
-            },
+            assets: updatedAssets,
           };
+        } else if (transferDetail.uid === transactionUID && data.assets) {
+          const tokenAlreadyAdded = data.assets.some(
+            (asset) => asset.nftDetails && asset.nftDetails.address === address,
+          );
+
+          if (tokenAlreadyAdded) {
+            toast.error(`${collectionName} is already added for this address.`);
+          } else {
+            data = {
+              ...data,
+              assets: [
+                ...data.assets,
+                {
+                  assetUID: crypto.randomUUID(),
+                  assetType: ASSET_TYPE.NFT,
+                  nftDetails: {
+                    address,
+                    collectionName,
+                    id,
+                    imageUrl,
+                    name,
+                    description: "",
+                  },
+                },
+              ],
+            };
+          }
         }
 
         return data;
-      });
+      },
+    );
 
-      setTransferData(newTransferData);
-      log("transfer data added successfully", newTransferData, "success");
-    } else {
-      toast.error(
-        ` You have already added the ${collectionName} #${id} in the transaction. `,
-      );
-    }
-
+    setTransferData(newTransferData);
+    log("Transfer data added successfully NFT ", newTransferData, "success");
     onClose();
   };
 

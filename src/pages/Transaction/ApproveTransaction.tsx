@@ -333,7 +333,7 @@ const ApproveTransaction = () => {
   const generateTokenCard = (_token: Token) => (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2 h-12  justify-between  items-center z-20 ">
           <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
             <img
               className="h-8  object-scale-down rounded-full  "
@@ -379,19 +379,19 @@ const ApproveTransaction = () => {
   const generateNFTCard = (_nft: NFT) => (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2  h-12  justify-between  items-center z-20 ">
           <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
             <img
-              className="h-8  object-scale-down rounded-full  "
+              className="h-8  object-scale-down rounded-lg  "
               src={_nft.imageUrl}
               alt="tokenIcon"
             />
 
-            <div className="flex flex-col items-start z-10 ">
-              <p className="tracking-wide text-md ">
+            <div className="flex flex-col items-start z-10 leading-4">
+              <p className="tracking-wide text-sm font-semibold ">
                 {_nft.collectionName} #{_nft.id}
               </p>
-              <p className="text-sm">
+              <p className="text-xs">
                 <span className="mr-1">Token Address:</span>
                 {getShortDisplayString(_nft.address)}
               </p>

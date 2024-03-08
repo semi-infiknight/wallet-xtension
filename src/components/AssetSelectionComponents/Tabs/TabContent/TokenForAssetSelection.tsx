@@ -58,6 +58,7 @@ const TokenForAssetSelection = ({
               return {
                 ...asset,
                 assetType: ASSET_TYPE.TOKEN,
+                nftDetails: undefined,
                 tokenDetails: {
                   address: token.address,
                   decimal: token.decimal,
@@ -116,7 +117,7 @@ const TokenForAssetSelection = ({
     );
 
     setTransferData(newTransferData);
-    log("Transfer data added successfully ", newTransferData, "success");
+    log("Transfer data added successfully TOKEN ", newTransferData, "success");
     onClose();
   };
 

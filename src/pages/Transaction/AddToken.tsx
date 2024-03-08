@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
-import { ChevronDown, Plus, X } from "react-feather";
+import { Plus, X } from "react-feather";
 import {
   Tooltip,
   TooltipContent,
@@ -282,7 +282,7 @@ const AddTokens = () => {
   ) => (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   h-12  justify-between  items-center z-20 ">
           <div
             onClick={() => {
               openAssetSelectionDrawer(_transactionUID, _assetUID);
@@ -352,7 +352,7 @@ const AddTokens = () => {
   ) => (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   justify-between  items-center z-20 ">
+        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2  h-12  justify-between  items-center z-20 ">
           <div
             onClick={() => {
               openAssetSelectionDrawer(_transactionUID, _assetUID);
@@ -360,16 +360,16 @@ const AddTokens = () => {
             className="flex justify-center items-center gap-2 hover:cursor-pointer"
           >
             <img
-              className="h-8  object-scale-down rounded-full  "
+              className="h-8  object-scale-down rounded-lg  "
               src={_nft.imageUrl}
               alt="tokenIcon"
             />
 
-            <div className="flex flex-col items-start z-10 ">
-              <p className="tracking-wide text-md ">
+            <div className="flex flex-col items-start z-10 leading-4 ">
+              <p className="tracking-wide text-sm font-semibold ">
                 {_nft.collectionName} #{_nft.id}
               </p>
-              <p className="text-sm">
+              <p className="text-xs">
                 <span className="mr-1">Token Address:</span>
                 {getShortDisplayString(_nft.address)}
               </p>
@@ -424,7 +424,7 @@ const AddTokens = () => {
         <div className="text-md flex justify-between items-center bg-card-bg2 border border-black  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
           <div className="flex gap-2">
             <h1 className=" text-gray-300 font-semibold">From</h1>
-            <div className="flex gap-2 justify-center items-center">
+            <div className="flex gap-1 justify-center items-center">
               <img
                 className="h-6 rounded-lg border  border-white"
                 src={generateAddressIcon(smartAccountAddress)}
@@ -433,7 +433,7 @@ const AddTokens = () => {
               <p className="font-semibold tracking-wide text-sm">
                 {getShortDisplayString(smartAccountAddress)}
               </p>
-              <ChevronDown size={20} />
+              {/* <ChevronDown size={20} /> */}
             </div>
           </div>
           <div className="text-gray-200 my-auto flex justify-center item-center gap-2 ">
