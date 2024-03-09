@@ -31,9 +31,9 @@ export const settingOptions: settingOptionsType[] = [
   {
     logo: <Lock />,
     title: "Export Mnemonic",
-    navigateTo: "",
-    shouldNavigate: false,
-    hasFunction: true,
+    navigateTo: "/settings/warning-page",
+    shouldNavigate: true,
+    hasFunction: false,
   },
   {
     logo: <LogOut />,

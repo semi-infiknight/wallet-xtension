@@ -1,23 +1,10 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
-import MixPanel from "../../utils/MixPanel";
 import Modal from "../../components/Modal";
-import { validateBiometric } from "../../hooks/functional-hooks";
-import { DeviceType } from "../../constants/Types";
-import { DeviceDefault } from "../../constants/TypesDefaults";
-import { useConfig } from "../../context/ConfigProvider";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import {
-  generateMnemonicAndEoa,
-  getActiveDevice,
-  getDevicesFromStorage,
-  getItemFromStorage,
-  log,
-  removeItemFromStorage,
-  setItemInStorage,
-} from "../../utils/helper";
+import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 
 import angle from "../../assets/angle-right.svg";
@@ -26,24 +13,10 @@ import websiteLogo from "../../assets/website.svg";
 import manifest from "../../manifest.json";
 
 const SettingOptions = () => {
-  const { smartAccountAddress } = useConfig();
   const { logout } = useAuth();
   const navigate = useNavigate();
-  const biometricAuth = validateBiometric();
-  const devices = getDevicesFromStorage();
-  const item = getItemFromStorage("smartAccount");
-  const [SCW] = useState(item || null);
 
-  const [exportedMnemonic, setExportedMnemonic] = useState<string>("");
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [isLogOutModalOpen, setIsLogOutModalOpen] = useState<boolean>(false);
-  const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
 
   const openLogOutModal = () => {
     setIsLogOutModalOpen(true);
@@ -51,29 +24,6 @@ const SettingOptions = () => {
 
   const closeLogOutModal = () => {
     setIsLogOutModalOpen(false);
-  };
-
-  const openExportModal = async () => {
-    try {
-      MixPanel.track(`Exporting Mnemonic`);
-      const isValid = await biometricAuth(activeDevice.id);
-
-      if (!isValid) {
-        toast.error("Authentication Failed");
-      }
-
-      const { mnemonic } = generateMnemonicAndEoa(activeDevice);
-
-      setExportedMnemonic(mnemonic);
-      setIsExportModalOpen(true);
-    } catch (e) {
-      toast.error("Can't export mnemonic, try again later.");
-    }
-  };
-
-  const closeExportModal = () => {
-    setExportedMnemonic("");
-    setIsExportModalOpen(false);
   };
 
   const logOut = async () => {
@@ -97,8 +47,6 @@ const SettingOptions = () => {
               if (options.hasFunction && !options.shouldNavigate) {
                 if (options.title === "Log Out") {
                   openLogOutModal();
-                } else if (options.title === "Export Mnemonic") {
-                  openExportModal();
                 }
               } else if (options.navigateTo === "" && !options.shouldNavigate) {
                 toast("Coming Soon", {
@@ -153,16 +101,6 @@ const SettingOptions = () => {
         message="Do you want to logout"
         actionBtnName="Log Out"
         onRemove={() => logOut()}
-      />
-      <Modal
-        isOpen={isExportModalOpen}
-        onCancel={closeExportModal}
-        message={exportedMnemonic}
-        type="mnemonic"
-        actionBtnName=""
-        onRemove={() => {
-          log("Export Modal");
-        }}
       />
     </div>
   );

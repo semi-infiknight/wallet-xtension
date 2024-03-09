@@ -89,8 +89,8 @@ const PageTitle = ({
   };
 
   return (
-    <header className="mb-4 w-[92.5%] mx-auto">
-      <div className="relative py-2 flex flex-row items-center text-white ">
+    <header className="mb-2 w-[92.5%] mx-auto h-11">
+      <div className="relative h-full py-2 flex flex-row items-center text-white ">
         {leftButtonIcon !== PAGE_TITLE_BUTTON_TYPE.NONE && (
           <button
             className="absolute left-0  flex justify-center items-center"
@@ -105,7 +105,7 @@ const PageTitle = ({
           </button>
         )}
 
-        <h1 className="text-lg font-semibold mx-auto">{title}</h1>
+        <h1 className="text-md font-semibold mx-auto">{title}</h1>
 
         {rightButtonIcon !== PAGE_TITLE_BUTTON_TYPE.NONE && (
           <button
