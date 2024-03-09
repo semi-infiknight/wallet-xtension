@@ -143,7 +143,7 @@ const ManageAddressModal = ({
         onRemove={() =>
           deleteAddressFromAddressBook(address, smartAccountAddress)
         }
-        message="Do you want to deleted this address from the addressbook"
+        message="Do you want to delete this address."
         actionBtnName="Delete"
       />
     </>
