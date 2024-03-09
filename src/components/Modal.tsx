@@ -16,13 +16,11 @@ const RemoveModal = ({
   actionBtnName,
 }: removeModal) => (
   <div
-    className={`text-md fixed inset-0 flex items-center justify-center z-50  ${
+    className={`fixed top-0 left-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center  ${
       isOpen ? "" : "hidden"
     }`}
   >
-    <div className=" absolute w-full h-full bg-gray-900 opacity-70   "></div>
-
-    <div className="bg-primary-bg text-sm tracking-wide max-w-[85%] mx-auto rounded-lg shadow-lg z-50 border-2 border-white border-opacity-80 text-white px-3 py-2">
+    <div className=" flex flex-col gap-3 py-3 px-2 w-[90%]  justify-center items-center  rounded-lg shadow-lg bg-secondary-bg">
       <div className="text-center py-4 px-2 ">
         <p className="text-md font-semibold">{message}</p>
         <div className=" flex gap-5 justify-center item-center mt-5 ">
@@ -32,20 +30,21 @@ const RemoveModal = ({
             }}
             variant={"secondary"}
             size={"lg"}
+            className="w-full bg-neutral-700 hover:bg-card-bg2 text-white"
           >
             Cancel
           </Button>
-          {actionBtnName !== "" && (
-            <Button
-              onClick={() => {
-                onRemove();
-              }}
-              variant={"destructive"}
-              size={"lg"}
-            >
-              {actionBtnName}
-            </Button>
-          )}
+
+          <Button
+            onClick={() => {
+              onRemove();
+            }}
+            variant={"destructive"}
+            size={"lg"}
+            className="bg-[#b91c1c] hover:bg-red-800 w-full"
+          >
+            {actionBtnName}
+          </Button>
         </div>
       </div>
     </div>
