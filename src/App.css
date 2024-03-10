@@ -118,3 +118,20 @@ input[type="number"] {
     opacity: 1;
   }
 }
+
+.invalid__shake {
+  border: 2px solid #b91c1c;
+  animation: shake 0.25s 2;
+}
+
+@keyframes shake {
+  25% {
+    translate: 6px 0;
+  }
+  50% {
+    translate: -6px 0;
+  }
+  75% {
+    translate: 6px 0;
+  }
+}

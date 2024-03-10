@@ -12,21 +12,20 @@ import {
   generateAddressIcon,
   getShortDisplayString,
   getChainDetails,
+  log,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import {
-  AssetType,
-  NFT,
-  Token,
   TransferStateType,
   UIDSForAddingAndRemovingAssetsType,
 } from "../../constants/Types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
+import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -56,8 +55,6 @@ const AddTokens = () => {
 
   const [isRemoveTokenModalOpen, setIsRemoveTokenModalOpen] = useState(false);
 
-  const [enteredAmount, setEnteredAmount] = useState<number>(0);
-
   const openAssetSelectionDrawer = (
     _transactionUID: string,
     _assetUID: string,
@@ -72,73 +69,6 @@ const AddTokens = () => {
   const closeAssetSelectionDrawer = (uid: string) => {
     if (uid === uidsForAddingAsset.transactionUID)
       setIsAssetSelectionDrawerOpen(false);
-  };
-
-  const handelAmountChange = (
-    e: any,
-    _transactionUID: string,
-    _assetUID: string,
-  ) => {
-    const _enteredAmount = parseFloat(e.target.value);
-
-    const isAmountValid = transferData.some((transferDetails) => {
-      if (transferDetails.uid === _transactionUID && transferDetails.assets) {
-        const asset = transferDetails.assets.find(
-          (_asset) => _asset.assetUID === _assetUID,
-        );
-
-        if (asset && asset.assetType === ASSET_TYPE.TOKEN) {
-          const { tokenDetails } = asset;
-
-          if (tokenDetails && tokenDetails.balance) {
-            return tokenDetails.balance >= _enteredAmount;
-          }
-        }
-      }
-
-      return false;
-    });
-
-    if (isAmountValid) {
-      setEnteredAmount(_enteredAmount);
-    }
-  };
-
-  const updateAmount = (transactionUID: string, assetUID: string) => {
-    const updatedAmount = transferData.map(
-      (transferDetail: TransferStateType) => {
-        const data: TransferStateType = { ...transferDetail };
-
-        if (transferDetail.uid === transactionUID && data.assets) {
-          const updatedAssets = data.assets.map((asset) => {
-            if (
-              asset.assetUID === assetUID &&
-              asset.assetType === ASSET_TYPE.TOKEN
-            ) {
-              const { tokenDetails } = asset;
-
-              if (tokenDetails) {
-                return {
-                  ...asset,
-                  tokenDetails: {
-                    ...tokenDetails,
-                    amount: enteredAmount,
-                  },
-                };
-              }
-            }
-
-            return asset;
-          });
-
-          data.assets = updatedAssets;
-        }
-
-        return data;
-      },
-    );
-
-    setTransferData(updatedAmount);
   };
 
   const openRemoveAssetModal = (transactionUID: string, assetUID: string) => {
@@ -202,7 +132,7 @@ const AddTokens = () => {
     if (hasNFT && hasTOKEN) {
       return _transferData.every((transaction) => {
         const hasValidNFT =
-          transaction.assets.some(
+          transaction.assets.every(
             (asset) =>
               asset.assetType === ASSET_TYPE.NFT &&
               asset.nftDetails &&
@@ -211,7 +141,7 @@ const AddTokens = () => {
           ) || !hasNFT;
 
         const hasValidTOKEN =
-          transaction.assets.some(
+          transaction.assets.every(
             (asset) =>
               asset.assetType === ASSET_TYPE.TOKEN &&
               asset.tokenDetails &&
@@ -231,7 +161,7 @@ const AddTokens = () => {
 
     if (hasNFT) {
       return _transferData.every((transaction) =>
-        transaction.assets.some(
+        transaction.assets.every(
           (asset) =>
             asset.assetType === ASSET_TYPE.NFT &&
             asset.nftDetails &&
@@ -243,7 +173,7 @@ const AddTokens = () => {
 
     if (hasTOKEN) {
       return _transferData.every((transaction) => {
-        const isValid = transaction.assets.some(
+        const isValid = transaction.assets.every(
           (asset) =>
             asset.assetType === ASSET_TYPE.TOKEN &&
             asset.tokenDetails &&
@@ -264,152 +194,19 @@ const AddTokens = () => {
   };
 
   const handelProceedButton = () => {
-    if (validateTransferDetails(transferData) && transferData.length > 0) {
+    if (
+      validateTransferDetails(transferData) === true &&
+      transferData.length > 0
+    ) {
       navigate("/dashboard/transaction/approve-transactions");
     }
   };
 
   useEffect(() => {
     validateTransferDetails(transferData);
-  }, [transferData, enteredAmount]);
+  }, [transferData]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
-
-  const generateTokenCard = (
-    _token: Token,
-    _transactionUID: string,
-    _assetUID: string,
-  ) => (
-    <>
-      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2   h-12  justify-between  items-center z-20 ">
-          <div
-            onClick={() => {
-              openAssetSelectionDrawer(_transactionUID, _assetUID);
-            }}
-            className="flex justify-center items-center gap-2 hover:cursor-pointer"
-          >
-            <img
-              className="h-8  object-scale-down rounded-full  "
-              src={_token.logo}
-              alt="tokenIcon"
-            />
-
-            <div className="flex flex-col items-start z-10 ">
-              <div className=" flex flex-col ">
-                <div className="flex justify-start items-center gap-1">
-                  <p className="text-sm place-self-center text-center font-semibold">
-                    {_token.symbol}
-                  </p>
-                </div>
-                <p className="text-xs ">
-                  Balance: <span>{Number(_token?.balance).toFixed(5)}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-end text-sm  px-1">
-            <div className=" flex gap-2 ">
-              <input
-                className="bg-transparent  border-black outline-none max-w-[50px] text-right "
-                type="number"
-                min={0}
-                placeholder="0"
-                defaultValue={`${_token?.amount === 0 ? "" : _token?.amount}`}
-                onChange={(e: any) =>
-                  handelAmountChange(e, _transactionUID, _assetUID)
-                }
-                onBlurCapture={() => {
-                  updateAmount(_transactionUID, _assetUID);
-                  setEnteredAmount(0);
-                }}
-              />
-            </div>
-
-            {/* <p className="text-xs text-gray-200">$0.19 USD</p> */}
-          </div>
-        </div>
-
-        <button
-          onClick={() => {
-            openRemoveAssetModal(_transactionUID, _assetUID);
-          }}
-          className="absolute group top-[-0.15em] right-[-0.1em] bg-neutral-500 border border-black hover:bg-[#b91c1c] font-semibold text-sm -z-10 group-hover:z-20  rounded-full "
-        >
-          <X size={11} color="black" />
-        </button>
-
-        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
-      </div>
-    </>
-  );
-
-  const generateNFTCard = (
-    _nft: NFT,
-    _transactionUID: string,
-    _assetUID: string,
-  ) => (
-    <>
-      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2  h-12  justify-between  items-center z-20 ">
-          <div
-            onClick={() => {
-              openAssetSelectionDrawer(_transactionUID, _assetUID);
-            }}
-            className="flex justify-center items-center gap-2 hover:cursor-pointer"
-          >
-            <img
-              className="h-8  object-scale-down rounded-lg  "
-              src={_nft.imageUrl}
-              alt="tokenIcon"
-            />
-
-            <div className="flex flex-col items-start z-10 leading-4 ">
-              <p className="tracking-wide text-sm font-semibold ">
-                {_nft.collectionName} #{_nft.id}
-              </p>
-              <p className="text-xs">
-                <span className="mr-1">Token Address:</span>
-                {getShortDisplayString(_nft.address)}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={() => {
-            openRemoveAssetModal(_transactionUID, _assetUID);
-          }}
-          className="absolute group top-[-0.15em] right-[-0.1em] bg-neutral-500 border border-black hover:bg-[#b91c1c] font-semibold text-sm -z-10 group-hover:z-20  rounded-full "
-        >
-          <X size={11} color="black" />
-        </button>
-
-        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
-      </div>
-    </>
-  );
-
-  const generateAssetCard = (_asset: AssetType, _transactionUID: string) => {
-    if (_asset.assetType === ASSET_TYPE.TOKEN && _asset.tokenDetails) {
-      return generateTokenCard(
-        _asset.tokenDetails,
-        _transactionUID,
-        _asset.assetUID,
-      );
-    }
-
-    if (_asset.assetType === ASSET_TYPE.NFT && _asset.nftDetails) {
-      return generateNFTCard(
-        _asset.nftDetails,
-        _transactionUID,
-        _asset.assetUID,
-      );
-    }
-
-    return <></>;
-  };
 
   return (
     <>
@@ -504,7 +301,24 @@ const AddTokens = () => {
                   <>
                     <div>
                       {transaction.assets.map((asset) => (
-                        <> {generateAssetCard(asset, transaction.uid)}</>
+                        <>
+                          <AssetCard
+                            asset={asset}
+                            transactionUID={transaction.uid}
+                            openAssetSelectionDrawer={() =>
+                              openAssetSelectionDrawer(
+                                transaction.uid,
+                                asset.assetUID,
+                              )
+                            }
+                            openRemoveAssetModal={() =>
+                              openRemoveAssetModal(
+                                transaction.uid,
+                                asset.assetUID,
+                              )
+                            }
+                          />
+                        </>
                       ))}
                     </div>
 
@@ -573,7 +387,10 @@ const AddTokens = () => {
         <div className=" absolute bottom-2  flex justify-center items-center w-full z-40 ">
           <Button
             disabled={!validateTransferDetails(transferData)}
-            onClick={() => handelProceedButton()}
+            onClick={() => {
+              handelProceedButton();
+              log("this is transferData", transferData);
+            }}
             size={"tsx"}
             variant={"tsxButton"}
           >
