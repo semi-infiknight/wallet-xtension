@@ -51,7 +51,9 @@ export default function SignatureRequest() {
   const storeData: any = Store.getState();
 
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
-    chainId ? initialSelectedTokenForGas(chainId) : SelectedTokenForGasDefault,
+    chainId
+      ? initialSelectedTokenForGas(chainId)
+      : SelectedTokenForGasDefault(chainId),
   );
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
 
@@ -301,14 +303,16 @@ export default function SignatureRequest() {
         transactionInProcess={false}
         selectedTokenForGas={transactionGas}
         setSelectedTokenForGas={setTransactionGas}
-        isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
+        isTransactionGasless={(_isGasless) => {
+          setIsGasless(_isGasless);
+          log("Please remove this", setIsButtonLoading);
+        }}
         sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
         transferDataList={[transactionData]}
         isDappTransaction={true}
         statusOfAd={() => setIsGasless(true)}
         isAdModalOpen={false}
         nativeAssetGas={nativeAssetGas}
-        setIsButtonLoading={setIsButtonLoading}
       />
       <div className="flex pt-0 p-4 pb-2 gap-4">
         <button

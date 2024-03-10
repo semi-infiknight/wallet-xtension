@@ -6,33 +6,70 @@ import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
 import { copyToClipboard } from "../../utils/helper";
 
-type NumberWordSectionType = {
-  start: number;
-  end: number;
-};
-
 const RecoveryPhrase = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state;
   const mnemonic = locationState.split(" ");
 
-  const NumberWordSection = ({ start, end }: NumberWordSectionType) => {
-    const words = mnemonic.slice(start - 1, end);
+  const createArraysOfMnemonic = () => {
+    const array1: any = [];
+    const array2: any = [];
+    const array3: any = [];
+
+    mnemonic.map((word: any, index: any) => {
+      if (index % 3 === 0) {
+        array1.push(word);
+      } else if (index % 3 === 1) {
+        array2.push(word);
+      } else {
+        array3.push(word);
+      }
+
+      return null;
+    });
+
+    return { arr1: array1, arr2: array2, arr3: array3 };
+  };
+
+  const generateMnemonicView = () => {
+    const { arr1, arr2, arr3 } = createArraysOfMnemonic();
 
     return (
-      <div className="w-full text-xs flex flex-col gap-2 pl-3  ">
-        {words.map((word: any, index: any) => (
-          <div className=" flex  items-center gap-2" key={start + index}>
-            <span className="w-[15%] text-center text-neutral-400">
-              {start + index < 10 ? `0${start + index}` : start + index}
-            </span>
-            <span className="w-[85%] tracking-wide font-semibold text-neutral-300">
-              {word}
-            </span>
+      <>
+        <div className="flex gap-2 text-sm divide-x divide-opacity-30 divide-gray-200">
+          <div className="ml-2">
+            {arr1.map((word: string, index: any) => (
+              <div key={index} className="flex gap-2 w-24 ">
+                <span className="w-[20%] text-center text-neutral-400">
+                  {1 + index * 3}
+                </span>
+                <span>{word}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+          <div>
+            {arr2.map((word: string, index: any) => (
+              <div key={index} className="flex gap-2 w-24 ml-2">
+                <span className="w-[20%] text-center text-neutral-400">
+                  {2 + index * 3}
+                </span>
+                <span>{word}</span>
+              </div>
+            ))}
+          </div>
+          <div>
+            {arr3.map((word: string, index: any) => (
+              <div key={index} className="flex gap-2 w-24 ml-2 ">
+                <span className="w-[20%] text-center text-neutral-400">
+                  {3 + index * 3}
+                </span>
+                <span>{word}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
     );
   };
 
@@ -56,17 +93,15 @@ const RecoveryPhrase = () => {
           </p>
         </div>
 
-        <div className=" w-[95%] mx-auto mt-3 flex gap-3 justify-center items-center py-4 px-2 bg-card-bg rounded-xl divide-x divide-neutral-400 divide-opacity-50 ">
-          <NumberWordSection start={1} end={12} />
-          <NumberWordSection start={13} end={24} />
-          {/* <NumberWordSection start={17} end={24} /> */}
+        <div className="w-[95%] mx-auto flex gap-3 justify-center items-center py-4 px-2 bg-card-bg rounded-xl divide-x divide-neutral-400 divide-opacity-50 mt-10 ">
+          {generateMnemonicView()}
         </div>
 
         <button
           onClick={() => {
             copyToClipboard(locationState, "Copied to clipboard");
           }}
-          className="flex gap-2 text-sm mt-4 mx-auto justify-center items-center hover:scale-105 "
+          className="flex gap-2 text-sm mt-10 mx-auto justify-center items-center hover:scale-105 "
         >
           <Copy size={20} />
           <span>Copy To Clipboard</span>

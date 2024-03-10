@@ -96,8 +96,7 @@ const WarningPage = () => {
           <div className="flex gap-5 justify-center items-center ">
             <Aperture size={25} className="text-blue-500" />
             <p className="text-sm w-[90%]">
-              WalletX Support will never ask you for your Secret Recovery
-              Phrase.
+              WalletX team will never ask you for your Secret Recovery Phrase.
             </p>
           </div>
         </div>
