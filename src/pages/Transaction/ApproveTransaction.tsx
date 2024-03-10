@@ -30,7 +30,6 @@ import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
-  ASSET_TYPE,
   PAGE_TITLE_BUTTON_TYPE,
   TRANSACTION_ERROR,
 } from "../../constants/Enums";
@@ -47,13 +46,11 @@ import {
   TransactionData,
   AllPreviousTransactions,
   TransactionDrawerDetailsType,
-  Token,
-  NFT,
-  AssetType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 import PageTitle from "../../components/PageTitle";
+import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const ApproveTransaction = () => {
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
@@ -330,92 +327,6 @@ const ApproveTransaction = () => {
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
-  const generateTokenCard = (_token: Token) => (
-    <>
-      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2 h-12  justify-between  items-center z-20 ">
-          <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
-            <img
-              className="h-8  object-scale-down rounded-full  "
-              src={_token.logo}
-              alt="tokenIcon"
-            />
-
-            <div className="flex flex-col items-start z-10 ">
-              <div className=" flex flex-col ">
-                <div className="flex justify-start items-center gap-1">
-                  <p className="text-sm place-self-center text-center font-semibold">
-                    {_token.symbol}
-                  </p>
-                </div>
-                <p className="text-xs ">
-                  Balance: <span>{Number(_token?.balance).toFixed(5)}</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-end text-sm  px-1">
-            <div className=" flex gap-2 ">
-              <input
-                className="bg-transparent  border-black outline-none max-w-[50px] text-right "
-                type="number"
-                min={0}
-                placeholder="0"
-                defaultValue={`${_token?.amount === 0 ? "" : _token?.amount}`}
-                disabled={true}
-              />
-            </div>
-
-            {/* <p className="text-xs text-gray-200">$0.19 USD</p> */}
-          </div>
-        </div>
-
-        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
-      </div>
-    </>
-  );
-
-  const generateNFTCard = (_nft: NFT) => (
-    <>
-      <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1">
-        <div className="flex  w-[95%] place-self-end bg-card-bg2 border  border-black py-1  gap-2 rounded-lg px-2  h-12  justify-between  items-center z-20 ">
-          <div className="flex justify-center items-center gap-2 hover:cursor-pointer">
-            <img
-              className="h-8  object-scale-down rounded-lg  "
-              src={_nft.imageUrl}
-              alt="tokenIcon"
-            />
-
-            <div className="flex flex-col items-start z-10 leading-4">
-              <p className="tracking-wide text-sm font-semibold ">
-                {_nft.collectionName} #{_nft.id}
-              </p>
-              <p className="text-xs">
-                <span className="mr-1">Token Address:</span>
-                {getShortDisplayString(_nft.address)}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
-      </div>
-    </>
-  );
-
-  const generateAssetCard = (_asset: AssetType) => {
-    if (_asset.assetType === ASSET_TYPE.TOKEN && _asset.tokenDetails) {
-      return generateTokenCard(_asset.tokenDetails);
-    }
-
-    if (_asset.assetType === ASSET_TYPE.NFT && _asset.nftDetails) {
-      return generateNFTCard(_asset.nftDetails);
-    }
-
-    return <></>;
-  };
-
   return (
     <>
       <div
@@ -438,7 +349,7 @@ const ApproveTransaction = () => {
         />
 
         <div className=" max-w-[325px] mx-auto">
-          <div className=" overflow-y-scroll  max-h-[375px] px-2">
+          <div className=" overflow-y-scroll  max-h-[415px] px-2">
             {transferDataList.map((transaction) => (
               <div className="my-2" key={transaction.uid}>
                 <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
@@ -473,7 +384,12 @@ const ApproveTransaction = () => {
                     <>
                       <div>
                         {transaction.assets.map((asset) => (
-                          <> {generateAssetCard(asset)}</>
+                          <>
+                            <AssetCard
+                              asset={asset}
+                              transactionUID={transaction.uid}
+                            />
+                          </>
                         ))}
                       </div>
                     </>

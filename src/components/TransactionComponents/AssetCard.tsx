@@ -6,8 +6,8 @@ import TokenAssetCard from "./TokenAssetCard";
 type AssetCardType = {
   asset: AssetType;
   transactionUID: string;
-  openAssetSelectionDrawer: () => void;
-  openRemoveAssetModal: () => void;
+  openAssetSelectionDrawer?: () => void;
+  openRemoveAssetModal?: () => void;
 };
 
 const AssetCard = ({
@@ -22,8 +22,16 @@ const AssetCard = ({
         token={asset.tokenDetails}
         transactionUID={transactionUID}
         assetUID={asset.assetUID}
-        openAssetSelectionDrawer={openAssetSelectionDrawer}
-        openRemoveAssetModal={openRemoveAssetModal}
+        openAssetSelectionDrawer={() => {
+          if (openAssetSelectionDrawer) {
+            openAssetSelectionDrawer();
+          }
+        }}
+        openRemoveAssetModal={() => {
+          if (openRemoveAssetModal) {
+            openRemoveAssetModal();
+          }
+        }}
       />
     );
   }
@@ -34,8 +42,16 @@ const AssetCard = ({
         nft={asset.nftDetails}
         transactionUID={transactionUID}
         assetUID={asset.assetUID}
-        openAssetSelectionDrawer={openAssetSelectionDrawer}
-        openRemoveAssetModal={openRemoveAssetModal}
+        openAssetSelectionDrawer={() => {
+          if (openAssetSelectionDrawer) {
+            openAssetSelectionDrawer();
+          }
+        }}
+        openRemoveAssetModal={() => {
+          if (openRemoveAssetModal) {
+            openRemoveAssetModal();
+          }
+        }}
       />
     );
   }

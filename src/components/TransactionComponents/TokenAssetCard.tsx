@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { X } from "react-feather";
 import { Token, TransferStateType } from "../../constants/Types";
@@ -22,6 +23,8 @@ const TokenAssetCard = ({
 }: TokenAssetCardType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
   const [amountIsInvalid, setAmountIsInvalid] = useState<boolean>(false);
+  const location = useLocation();
+  const currentLocation = location.pathname;
 
   const updateAmount = (enteredAmount: number) => {
     const updatedAmount = transferData.map(
@@ -99,7 +102,12 @@ const TokenAssetCard = ({
         >
           <div
             onClick={() => {
-              openAssetSelectionDrawer();
+              if (
+                currentLocation !==
+                "/dashboard/transaction/approve-transactions"
+              ) {
+                openAssetSelectionDrawer();
+              }
             }}
             className="flex justify-center items-center gap-2 hover:cursor-pointer"
           >
@@ -126,6 +134,10 @@ const TokenAssetCard = ({
           <div className="flex flex-col items-end text-sm  px-1">
             <div className=" flex gap-2 ">
               <input
+                disabled={
+                  currentLocation ===
+                  "/dashboard/transaction/approve-transactions"
+                }
                 className="bg-transparent  border-black outline-none max-w-[50px] text-right "
                 type="number"
                 min={0}
@@ -141,14 +153,16 @@ const TokenAssetCard = ({
           </div>
         </div>
 
-        <button
-          onClick={() => {
-            openRemoveAssetModal();
-          }}
-          className="absolute group top-[-0.15em] right-[-0.1em] bg-neutral-500 border border-black hover:bg-[#b91c1c] font-semibold text-sm -z-10 group-hover:z-20  rounded-full "
-        >
-          <X size={11} color="black" />
-        </button>
+        {currentLocation !== "/dashboard/transaction/approve-transactions" && (
+          <button
+            onClick={() => {
+              openRemoveAssetModal();
+            }}
+            className="absolute group top-[-0.15em] right-[-0.1em] bg-neutral-500 border border-black hover:bg-[#b91c1c] font-semibold text-sm -z-10 group-hover:z-20  rounded-full "
+          >
+            <X size={11} color="black" />
+          </button>
+        )}
 
         <div className="absolute w-4 h-20 border-l-2 border-b rounded-bl-xl border-neutral-700 top-[-2.75em] left-[0.25em] z-10 "></div>
       </div>
