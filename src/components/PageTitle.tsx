@@ -89,7 +89,7 @@ const PageTitle = ({
   };
 
   return (
-    <header className="mb-2 w-[92.5%] mx-auto h-11">
+    <header className="mb-2 w-[92.5%] mx-auto h-14">
       <div className="relative h-full py-2 flex flex-row items-center text-white ">
         {leftButtonIcon !== PAGE_TITLE_BUTTON_TYPE.NONE && (
           <button

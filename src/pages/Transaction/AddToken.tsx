@@ -132,16 +132,19 @@ const AddTokens = () => {
     if (hasNFT && hasTOKEN) {
       return _transferData.every((transaction) => {
         const hasValidNFT =
-          transaction.assets.every(
+          transaction.assets.length > 0 &&
+          (transaction.assets.every(
             (asset) =>
               asset.assetType === ASSET_TYPE.NFT &&
               asset.nftDetails &&
               asset.nftDetails.address &&
               asset.nftDetails.id,
-          ) || !hasNFT;
+          ) ||
+            !hasNFT);
 
         const hasValidTOKEN =
-          transaction.assets.every(
+          transaction.assets.length > 0 &&
+          (transaction.assets.every(
             (asset) =>
               asset.assetType === ASSET_TYPE.TOKEN &&
               asset.tokenDetails &&
@@ -153,38 +156,43 @@ const AddTokens = () => {
               asset.tokenDetails.amount &&
               asset.tokenDetails.amount > 0 &&
               asset.tokenDetails.amount <= asset.tokenDetails.balance,
-          ) || !hasTOKEN;
+          ) ||
+            !hasTOKEN);
 
         return hasValidNFT && hasValidTOKEN;
       });
     }
 
     if (hasNFT) {
-      return _transferData.every((transaction) =>
-        transaction.assets.every(
-          (asset) =>
-            asset.assetType === ASSET_TYPE.NFT &&
-            asset.nftDetails &&
-            asset.nftDetails.address &&
-            asset.nftDetails.id,
-        ),
+      return _transferData.every(
+        (transaction) =>
+          transaction.assets.length > 0 &&
+          transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.NFT &&
+              asset.nftDetails &&
+              asset.nftDetails.address &&
+              asset.nftDetails.id,
+          ),
       );
     }
 
     if (hasTOKEN) {
       return _transferData.every((transaction) => {
-        const isValid = transaction.assets.every(
-          (asset) =>
-            asset.assetType === ASSET_TYPE.TOKEN &&
-            asset.tokenDetails &&
-            asset.tokenDetails.address &&
-            asset.tokenDetails.symbol &&
-            asset.tokenDetails.decimal &&
-            asset.tokenDetails.balance &&
-            asset.tokenDetails.balance > 0 &&
-            asset.tokenDetails.amount &&
-            asset.tokenDetails.amount <= asset.tokenDetails.balance,
-        );
+        const isValid =
+          transaction.assets.length > 0 &&
+          transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.TOKEN &&
+              asset.tokenDetails &&
+              asset.tokenDetails.address &&
+              asset.tokenDetails.symbol &&
+              asset.tokenDetails.decimal &&
+              asset.tokenDetails.balance &&
+              asset.tokenDetails.balance > 0 &&
+              asset.tokenDetails.amount &&
+              asset.tokenDetails.amount <= asset.tokenDetails.balance,
+          );
 
         return isValid;
       });

@@ -40,7 +40,7 @@ const RecoveryPhrase = () => {
         <div className="flex gap-2 text-sm divide-x divide-opacity-30 divide-gray-200">
           <div className="ml-2">
             {arr1.map((word: string, index: any) => (
-              <div key={index} className="flex gap-2 w-24 ">
+              <div key={index} className="flex gap-2 w-24 my-1 ">
                 <span className="w-[20%] text-center text-neutral-400">
                   {1 + index * 3}
                 </span>
@@ -50,7 +50,7 @@ const RecoveryPhrase = () => {
           </div>
           <div>
             {arr2.map((word: string, index: any) => (
-              <div key={index} className="flex gap-2 w-24 ml-2">
+              <div key={index} className="flex gap-2 w-24 ml-2 my-1">
                 <span className="w-[20%] text-center text-neutral-400">
                   {2 + index * 3}
                 </span>
@@ -60,7 +60,7 @@ const RecoveryPhrase = () => {
           </div>
           <div>
             {arr3.map((word: string, index: any) => (
-              <div key={index} className="flex gap-2 w-24 ml-2 ">
+              <div key={index} className="flex gap-2 w-24 ml-2 my-1">
                 <span className="w-[20%] text-center text-neutral-400">
                   {3 + index * 3}
                 </span>
