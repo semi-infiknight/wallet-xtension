@@ -15,7 +15,7 @@ type settingOptionsType = {
 export const settingOptions: settingOptionsType[] = [
   {
     logo: <Book />,
-    title: "Addressbook",
+    title: "Address Book",
     navigateTo: "/settings/addressbook",
     shouldNavigate: true,
     hasFunction: false,
