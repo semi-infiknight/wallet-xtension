@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { X } from "react-feather";
@@ -25,6 +25,10 @@ const TokenAssetCard = ({
   const [amountIsInvalid, setAmountIsInvalid] = useState<boolean>(false);
   const location = useLocation();
   const currentLocation = location.pathname;
+  const [tokenAmount, setTokenAmount] = useState<number | undefined>(
+    token.amount,
+  );
+  const [defaultKey, setDefaultKey] = useState(token.address);
 
   const updateAmount = (enteredAmount: number) => {
     const updatedAmount = transferData.map(
@@ -40,6 +44,7 @@ const TokenAssetCard = ({
               const { tokenDetails } = asset;
 
               if (tokenDetails) {
+                setTokenAmount(enteredAmount);
                 return {
                   ...asset,
                   tokenDetails: {
@@ -92,6 +97,14 @@ const TokenAssetCard = ({
     }
   };
 
+  useEffect(() => {
+    if (token.amount === 0) {
+      setTokenAmount(0);
+    }
+
+    setDefaultKey(token.address);
+  }, [token]);
+
   return (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
@@ -142,7 +155,8 @@ const TokenAssetCard = ({
                 type="number"
                 min={0}
                 placeholder="0"
-                defaultValue={`${token?.amount === 0 ? "" : token?.amount}`}
+                defaultValue={`${tokenAmount === 0 ? "" : tokenAmount}`}
+                key={defaultKey}
                 onChange={(e) => {
                   handleAmountChange(e);
                 }}
