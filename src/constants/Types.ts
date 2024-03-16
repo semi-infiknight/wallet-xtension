@@ -300,3 +300,19 @@ export type UIDSForAddingAndRemovingAssetsType = {
 };
 
 // ----- END
+
+// ----- TokenAssetCard  ----- //
+// ./src/components/TransactionComponents/TokenAssetCard.tsx
+export type AssetUidAndAmountType = {
+  assetUid: string;
+  amount: number;
+};
+
+export type AmountAndBalanceType = {
+  assetUidAndAmount: AssetUidAndAmountType[];
+  tokenAddress: string;
+  initialBalance: number;
+  remainingBalance: number;
+};
+
+// ----- END

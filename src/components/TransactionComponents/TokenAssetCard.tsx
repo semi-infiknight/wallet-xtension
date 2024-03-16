@@ -1,10 +1,19 @@
+/* eslint-disable no-console */
+/* eslint-disable security-node/detect-crlf */
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { X } from "react-feather";
-import { Token, TransferStateType } from "../../constants/Types";
+import {
+  AmountAndBalanceType,
+  AssetUidAndAmountType,
+  Token,
+  TransferStateType,
+} from "../../constants/Types";
 import { transferState } from "../../state/TransferState";
 import { ASSET_TYPE } from "../../constants/Enums";
+import { log } from "../../utils/helper";
+import amountAndBalanceState from "../../state/AmountAndBalanceState";
 
 type TokenAssetCardType = {
   token: Token;
@@ -22,6 +31,9 @@ const TokenAssetCard = ({
   openRemoveAssetModal,
 }: TokenAssetCardType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
+  const [amountAndBalanceData, setAmountAndBalanceData] = useRecoilState(
+    amountAndBalanceState,
+  );
   const [amountIsInvalid, setAmountIsInvalid] = useState<boolean>(false);
   const location = useLocation();
   const currentLocation = location.pathname;
@@ -30,6 +42,217 @@ const TokenAssetCard = ({
   );
   const [defaultKey, setDefaultKey] = useState(token.address);
 
+  // const updateAmountAndBalance = (_enteredAmount: number) => {
+  //   const experimentNewAmountAndBalance: AmountAndBalanceType[] =
+  //     amountAndBalanceData.map((_tokenData) => {
+  //       const arrayData: AmountAndBalanceType = { ..._tokenData };
+
+  //       return arrayData;
+  //     });
+
+  //   setAmountAndBalanceData(experimentNewAmountAndBalance);
+
+  //   /// THis is earlier adoptation
+  //   // if (newAmountAndBalance.length > 0) {
+  //   //   newAmountAndBalance.map((token) => {});
+  //   // }
+
+  //   const newAmountAndBalance: AmountAndBalanceType[] = [];
+
+  //   log("This is the amount and AmountAndBalanceState", amountAndBalanceData);
+
+  //   transferData.forEach((transaction) => {
+  //     transaction.assets.forEach((asset) => {
+  //       const { tokenDetails } = asset;
+
+  //       if (tokenDetails) {
+  //         const existingTokenDetail = newAmountAndBalance.find(
+  //           (_token) => _token.tokenAddress === tokenDetails.address,
+  //         );
+
+  //         if (existingTokenDetail) {
+  //           const existingAssetEntry =
+  //             existingTokenDetail.assetUidAndAmount.find(
+  //               (entry) => entry.assetUid === asset.assetUID,
+  //             );
+
+  //           if (existingAssetEntry) {
+  //             existingAssetEntry.amount = _enteredAmount;
+  //             log("This is if statemnet ", existingAssetEntry, "success");
+  //           } else {
+  //             const newAssetUidAndAmount: AssetUidAndAmountType = {
+  //               assetUid: asset.assetUID,
+  //               amount: _enteredAmount,
+  //             };
+
+  //             existingTokenDetail.assetUidAndAmount = [
+  //               ...existingTokenDetail.assetUidAndAmount,
+  //               newAssetUidAndAmount,
+  //             ];
+  //             log("This is else statement ", existingTokenDetail, "error");
+  //           }
+
+  //           let totalAmount = 0;
+
+  //           existingTokenDetail.assetUidAndAmount.forEach((_token: any) => {
+  //             totalAmount += _token.amount;
+  //           });
+
+  //           existingTokenDetail.remainingBalance -= totalAmount;
+  //         } else {
+  //           log("this is else statement ", amountAndBalanceData, "warning");
+  //           const newAssetUidAndAmount: AssetUidAndAmountType = {
+  //             assetUid: asset.assetUID,
+  //             amount: _enteredAmount,
+  //           };
+
+  //           const newTokenDetails: AmountAndBalanceType = {
+  //             assetUidAndAmount: [newAssetUidAndAmount],
+  //             tokenAddress: tokenDetails.address,
+  //             initialBalance: tokenDetails.balance,
+  //             remainingBalance: tokenDetails.balance - _enteredAmount,
+  //           };
+
+  //           newAmountAndBalance.push(newTokenDetails);
+  //         }
+  //       }
+  //     });
+  //   });
+
+  //   setAmountAndBalanceData(newAmountAndBalance);
+  // };
+  const updateAmountAndBalance = (_enteredAmount: number) => {
+    console.log({ _enteredAmount });
+    let tokenBalanceAndAmount: AmountAndBalanceType[] =
+      amountAndBalanceData || [];
+
+    transferData.forEach((transaction) => {
+      transaction.assets.forEach((asset) => {
+        if (asset.assetType === ASSET_TYPE.TOKEN && asset.tokenDetails) {
+          let existingTokenBalance = tokenBalanceAndAmount.find(
+            (balance) => balance.tokenAddress === asset.tokenDetails?.address,
+          );
+
+          console.log({ existingTokenBalance });
+          if (
+            existingTokenBalance &&
+            Object.keys(existingTokenBalance).length
+          ) {
+            console.log("This is IF STATEMENT");
+
+            const existingAssetEntry: AssetUidAndAmountType | undefined =
+              existingTokenBalance.assetUidAndAmount.find(
+                (entry) => entry.assetUid === asset.assetUID,
+              );
+            let assetObj: AssetUidAndAmountType;
+
+            if (existingAssetEntry && Object.keys(existingAssetEntry).length) {
+              console.log("this is if ", _enteredAmount);
+
+              assetObj = {
+                ...existingAssetEntry,
+                amount: _enteredAmount,
+              };
+              existingTokenBalance = {
+                ...existingTokenBalance,
+                assetUidAndAmount: [assetObj],
+              };
+            } else {
+              console.log("this is else ", _enteredAmount);
+              assetObj = {
+                assetUid: asset.assetUID,
+                amount: _enteredAmount,
+              };
+
+              console.log({ assetObj, existingTokenBalance });
+              existingTokenBalance = {
+                ...existingTokenBalance,
+                assetUidAndAmount: [
+                  ...existingTokenBalance.assetUidAndAmount,
+                  assetObj,
+                ],
+              };
+            }
+
+            let totalAmount = 0;
+
+            existingTokenBalance.assetUidAndAmount.forEach((_token) => {
+              totalAmount += _token.amount;
+            });
+
+            existingTokenBalance = {
+              ...existingTokenBalance,
+              remainingBalance:
+                existingTokenBalance.initialBalance - totalAmount,
+            };
+
+            console.log("tdadsfa", { existingTokenBalance });
+            setAmountAndBalanceData([
+              ...amountAndBalanceData,
+              existingTokenBalance,
+            ]);
+          } else {
+            // This is creating a new token.
+            console.log("This is ELSE STATEMENT");
+            const newTokenBalance: AmountAndBalanceType = {
+              assetUidAndAmount: [
+                {
+                  assetUid: asset.assetUID,
+                  amount: _enteredAmount,
+                },
+              ],
+              tokenAddress: asset.tokenDetails.address,
+              initialBalance: asset.tokenDetails.balance,
+              remainingBalance: asset.tokenDetails.balance - _enteredAmount,
+            };
+
+            tokenBalanceAndAmount = [...tokenBalanceAndAmount, newTokenBalance];
+            console.log("this is newTokenBalance", {
+              newTokenBalance,
+              tokenBalanceAndAmount,
+            });
+
+            setAmountAndBalanceData(tokenBalanceAndAmount);
+          }
+        }
+      });
+    });
+  };
+
+  const amountValidationCheck = (_enteredAmount: number) => {
+    updateAmountAndBalance(_enteredAmount);
+    const isAmountValid = transferData.some((transferDetails) => {
+      if (transferDetails.uid === transactionUID && transferDetails.assets) {
+        const asset = transferDetails.assets.find(
+          (_asset) => _asset.assetUID === assetUID,
+        );
+
+        if (asset && asset.assetType === ASSET_TYPE.TOKEN) {
+          const tokenFromAmountAndBalance = amountAndBalanceData.find(
+            (_token) => _token.tokenAddress === asset.tokenDetails?.address,
+          );
+
+          if (tokenFromAmountAndBalance) {
+            const { remainingBalance, initialBalance, assetUidAndAmount } =
+              tokenFromAmountAndBalance;
+
+            if (assetUidAndAmount.length === 1) {
+              return initialBalance >= _enteredAmount;
+              // eslint-disable-next-line no-else-return
+            } else {
+              return (
+                remainingBalance >= _enteredAmount && remainingBalance >= 0
+              );
+            }
+          }
+        }
+      }
+
+      return false;
+    });
+
+    return isAmountValid;
+  };
   const updateAmount = (enteredAmount: number) => {
     const updatedAmount = transferData.map(
       (transferDetail: TransferStateType) => {
@@ -71,25 +294,7 @@ const TokenAssetCard = ({
   const handleAmountChange = (e: any) => {
     const enteredAmount = parseFloat(e.target.value);
 
-    const isAmountValid = transferData.some((transferDetails) => {
-      if (transferDetails.uid === transactionUID && transferDetails.assets) {
-        const asset = transferDetails.assets.find(
-          (_asset) => _asset.assetUID === assetUID,
-        );
-
-        if (asset && asset.assetType === ASSET_TYPE.TOKEN) {
-          const { tokenDetails } = asset;
-
-          if (tokenDetails && tokenDetails.balance) {
-            return tokenDetails.balance >= enteredAmount;
-          }
-        }
-      }
-
-      return false;
-    });
-
-    if (isAmountValid) {
+    if (amountValidationCheck(enteredAmount)) {
       updateAmount(enteredAmount);
       setAmountIsInvalid(false);
     } else {
@@ -104,6 +309,8 @@ const TokenAssetCard = ({
 
     setDefaultKey(token.address);
   }, [token]);
+
+  log("this is the amountAndBalanceData", amountAndBalanceData, "warning");
 
   return (
     <>
