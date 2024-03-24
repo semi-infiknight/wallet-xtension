@@ -10,7 +10,6 @@ import {
 } from "../../constants/Types";
 import { transferState } from "../../state/TransferState";
 import { ASSET_TYPE } from "../../constants/Enums";
-import { log } from "../../utils/helper";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
 
 const TokenAssetCard = ({
@@ -42,7 +41,6 @@ const TokenAssetCard = ({
 
     const newTokenBalanceAmount: AmountAndBalanceType[] = [];
 
-    // already has some data in tokenBalanceAndAmount
     if (tokenBalanceAndAmount.length) {
       let tokenBalanceAndAmountData: AmountAndBalanceType | undefined;
 
@@ -56,7 +54,6 @@ const TokenAssetCard = ({
         }
       });
 
-      // if tokenAddress (same token) is available inside data
       if (
         tokenBalanceAndAmountData &&
         Object.keys(tokenBalanceAndAmountData).length
@@ -118,10 +115,7 @@ const TokenAssetCard = ({
 
         newTokenBalanceAmount.push(newTokenBalance);
       }
-    }
-    // no data in tokenBalanceAndAmount
-    // This is creating a completely new token entry.
-    else {
+    } else {
       const newTokenBalance: AmountAndBalanceType = {
         assetUidAndAmount: [
           {
@@ -216,8 +210,6 @@ const TokenAssetCard = ({
     setDefaultKey(token.address);
   }, [token]);
 
-  log("this is the amountAndBalanceData", amountAndBalanceData, "warning");
-
   return (
     <>
       <div className="group flex relative flex-col gap-2 justify-center items-center w-full py-1 ">
@@ -275,8 +267,6 @@ const TokenAssetCard = ({
                 }}
               />
             </div>
-
-            {/* <p className="text-xs text-gray-200">$0.19 USD</p> */}
           </div>
         </div>
 
