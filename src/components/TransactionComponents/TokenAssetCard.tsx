@@ -5,21 +5,13 @@ import { X } from "react-feather";
 import {
   AmountAndBalanceType,
   AssetUidAndAmountType,
-  Token,
   TransferStateType,
+  TokenAssetCardType,
 } from "../../constants/Types";
 import { transferState } from "../../state/TransferState";
 import { ASSET_TYPE } from "../../constants/Enums";
 import { log } from "../../utils/helper";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
-
-type TokenAssetCardType = {
-  token: Token;
-  transactionUID: string;
-  assetUID: string;
-  openAssetSelectionDrawer: () => void;
-  openRemoveAssetModal: () => void;
-};
 
 const TokenAssetCard = ({
   token,
@@ -27,6 +19,7 @@ const TokenAssetCard = ({
   assetUID,
   openAssetSelectionDrawer,
   openRemoveAssetModal,
+  isProceedEnable,
 }: TokenAssetCardType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
   const [amountAndBalanceData, setAmountAndBalanceData] = useRecoilState(
@@ -40,7 +33,10 @@ const TokenAssetCard = ({
   );
   const [defaultKey, setDefaultKey] = useState(token.address);
 
-  const updateAmountAndBalance = (_enteredAmount: number) => {
+  const updateAmountAndBalance = (
+    _enteredAmount: number,
+  ): AmountAndBalanceType[] => {
+    const enteredAmount = Number(_enteredAmount);
     const tokenBalanceAndAmount: AmountAndBalanceType[] =
       amountAndBalanceData || [];
 
@@ -72,7 +68,7 @@ const TokenAssetCard = ({
             if (assetData.assetUid.toLowerCase() === assetUID.toLowerCase()) {
               assetUidArray.push({
                 assetUid: assetUID,
-                amount: _enteredAmount,
+                amount: enteredAmount,
               });
             } else {
               assetUidArray.push(assetData);
@@ -88,7 +84,7 @@ const TokenAssetCard = ({
         ) {
           assetUidArray.push({
             assetUid: assetUID,
-            amount: _enteredAmount,
+            amount: enteredAmount,
           });
         }
 
@@ -112,12 +108,12 @@ const TokenAssetCard = ({
           assetUidAndAmount: [
             {
               assetUid: assetUID,
-              amount: _enteredAmount,
+              amount: enteredAmount,
             },
           ],
           tokenAddress: token.address,
           initialBalance: token.balance,
-          remainingBalance: token.balance - _enteredAmount,
+          remainingBalance: token.balance - enteredAmount,
         };
 
         newTokenBalanceAmount.push(newTokenBalance);
@@ -130,54 +126,37 @@ const TokenAssetCard = ({
         assetUidAndAmount: [
           {
             assetUid: assetUID,
-            amount: _enteredAmount,
+            amount: enteredAmount,
           },
         ],
         tokenAddress: token.address,
         initialBalance: token.balance,
-        remainingBalance: token.balance - _enteredAmount,
+        remainingBalance: token.balance - enteredAmount,
       };
 
       newTokenBalanceAmount.push(newTokenBalance);
     }
 
     setAmountAndBalanceData(newTokenBalanceAmount);
+    return newTokenBalanceAmount;
   };
 
-  const amountValidationCheck = (_enteredAmount: number) => {
-    updateAmountAndBalance(_enteredAmount);
-    const isAmountValid = transferData.some((transferDetails) => {
-      if (transferDetails.uid === transactionUID && transferDetails.assets) {
-        const asset = transferDetails.assets.find(
-          (_asset) => _asset.assetUID === assetUID,
-        );
+  const amountValidationCheck = (_enteredAmount: number): boolean => {
+    const data: AmountAndBalanceType[] = updateAmountAndBalance(_enteredAmount);
 
-        if (asset && asset.assetType === ASSET_TYPE.TOKEN) {
-          const tokenFromAmountAndBalance = amountAndBalanceData.find(
-            (_token) => _token.tokenAddress === asset.tokenDetails?.address,
-          );
+    const checkValid: boolean[] = [];
 
-          if (tokenFromAmountAndBalance) {
-            const { remainingBalance, initialBalance, assetUidAndAmount } =
-              tokenFromAmountAndBalance;
-
-            if (assetUidAndAmount.length === 1) {
-              return initialBalance >= _enteredAmount;
-              // eslint-disable-next-line no-else-return
-            } else {
-              return (
-                remainingBalance >= _enteredAmount && remainingBalance >= 0
-              );
-            }
-          }
-        }
+    data.forEach((d) => {
+      if (d.remainingBalance > 0) {
+        checkValid.push(true);
+      } else {
+        checkValid.push(false);
       }
-
-      return false;
     });
 
-    return isAmountValid;
+    return !checkValid.filter((isValid) => !isValid).length;
   };
+
   const updateAmount = (enteredAmount: number) => {
     const updatedAmount = transferData.map(
       (transferDetail: TransferStateType) => {
@@ -222,8 +201,10 @@ const TokenAssetCard = ({
     if (amountValidationCheck(enteredAmount)) {
       updateAmount(enteredAmount);
       setAmountIsInvalid(false);
+      isProceedEnable(true);
     } else {
       setAmountIsInvalid(true);
+      isProceedEnable(false);
     }
   };
 

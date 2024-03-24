@@ -12,6 +12,7 @@ import {
 import { useConfig } from "../../context/ConfigProvider";
 import Chains from "../../constants/chains";
 import copy from "../../assets/copy-blue.svg";
+import refresh from "../../assets/refresh.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
 import Loader from "../common/Loader";
 
@@ -120,6 +121,14 @@ const AccountCard = () => {
                     }
                     className="h-4 ml-1 m-auto cursor-pointer"
                     src={copy}
+                    alt="copy and paste"
+                  />
+                </span>
+                <span className=" m-auto">
+                  <img
+                    onClick={() => navigate("/dashboard")}
+                    className="h-4 ml-1 m-auto cursor-pointer"
+                    src={refresh}
                     alt="copy and paste"
                   />
                 </span>

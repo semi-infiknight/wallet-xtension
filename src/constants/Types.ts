@@ -303,6 +303,15 @@ export type UIDSForAddingAndRemovingAssetsType = {
 
 // ----- TokenAssetCard  ----- //
 // ./src/components/TransactionComponents/TokenAssetCard.tsx
+export type TokenAssetCardType = {
+  token: Token;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+  isProceedEnable: (proceed: boolean) => void;
+};
+
 export type AssetUidAndAmountType = {
   assetUid: string;
   amount: number;
@@ -313,6 +322,18 @@ export type AmountAndBalanceType = {
   tokenAddress: string;
   initialBalance: number;
   remainingBalance: number;
+};
+
+// ----- END
+
+// ----- AssetCard  ----- //
+// ./src/components/TransactionComponents/AssetCard.tsx
+export type AssetCardType = {
+  asset: AssetType;
+  transactionUID: string;
+  openAssetSelectionDrawer?: () => void;
+  openRemoveAssetModal?: () => void;
+  isProceedEnable: (proceed: boolean) => void;
 };
 
 // ----- END

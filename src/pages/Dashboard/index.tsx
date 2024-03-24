@@ -12,7 +12,6 @@ import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
 import TokenList from "../../components/DashboardComponents/TokenList";
-import PullToRefresh from "../../components/common/PullToRefresh";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -78,7 +77,6 @@ function Dashboard() {
 
   return (
     <>
-      <PullToRefresh />
       <Header />
       <AccountCard />
       <div>

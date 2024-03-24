@@ -388,6 +388,9 @@ const ApproveTransaction = () => {
                             <AssetCard
                               asset={asset}
                               transactionUID={transaction.uid}
+                              isProceedEnable={(bool: boolean) => {
+                                log(`Proceeding ${bool}`);
+                              }}
                             />
                           </>
                         ))}

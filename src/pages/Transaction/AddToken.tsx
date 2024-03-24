@@ -41,6 +41,8 @@ const AddTokens = () => {
   const [isRemoveAddressModalOpen, setIsRemoveAddressModalOpen] =
     useState(false);
 
+  const [isProceedEnable, setIsProceedEnable] = useState(false);
+
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
   const [uidsForAddingAsset, setUidsForAddingAsset] =
     useState<UIDSForAddingAndRemovingAssetsType>({
@@ -204,6 +206,7 @@ const AddTokens = () => {
   const handelProceedButton = () => {
     if (
       validateTransferDetails(transferData) === true &&
+      isProceedEnable &&
       transferData.length > 0
     ) {
       navigate("/dashboard/transaction/approve-transactions");
@@ -325,6 +328,7 @@ const AddTokens = () => {
                                 asset.assetUID,
                               )
                             }
+                            isProceedEnable={setIsProceedEnable}
                           />
                         </>
                       ))}
@@ -394,7 +398,9 @@ const AddTokens = () => {
 
         <div className=" absolute bottom-2  flex justify-center items-center w-full z-40 ">
           <Button
-            disabled={!validateTransferDetails(transferData)}
+            disabled={
+              !validateTransferDetails(transferData) && !isProceedEnable
+            }
             onClick={() => {
               handelProceedButton();
               log("this is transferData", transferData);

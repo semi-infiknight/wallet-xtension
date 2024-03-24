@@ -1,20 +1,14 @@
 import { ASSET_TYPE } from "../../constants/Enums";
-import { AssetType } from "../../constants/Types";
+import { AssetCardType } from "../../constants/Types";
 import NFTAssetCard from "./NFTAssetCard";
 import TokenAssetCard from "./TokenAssetCard";
-
-type AssetCardType = {
-  asset: AssetType;
-  transactionUID: string;
-  openAssetSelectionDrawer?: () => void;
-  openRemoveAssetModal?: () => void;
-};
 
 const AssetCard = ({
   asset,
   transactionUID,
   openAssetSelectionDrawer,
   openRemoveAssetModal,
+  isProceedEnable,
 }: AssetCardType) => {
   if (asset.assetType === ASSET_TYPE.TOKEN && asset.tokenDetails) {
     return (
@@ -32,6 +26,7 @@ const AssetCard = ({
             openRemoveAssetModal();
           }
         }}
+        isProceedEnable={isProceedEnable}
       />
     );
   }
