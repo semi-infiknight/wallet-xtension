@@ -8,8 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 
-import { BigNumber } from "ethers";
-import { ASSET_TYPE } from "./Enums";
+import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
 
@@ -32,13 +31,19 @@ export type NFT = {
   description: string;
 };
 
+export type AssetType = {
+  assetUID: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenDetails?: Token;
+  nftDetails?: NFT;
+};
+
 export type TransferStateType = {
   uid: string;
   name: string;
   address: string;
-  assetType?: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
-  token?: Token;
-  nft?: NFT;
+  assets: AssetType[];
+  usersDomainName: string;
 };
 
 export type GasStateType = {
@@ -153,7 +158,8 @@ export type TokenDataType = {
 // ./src/components/AssetSelectionComponents/Tabs/TabContent/*ForAssetSelection.tsx
 
 export type AssetSelectionType = {
-  uid: string;
+  transactionUID: string;
+  assetUID: string;
   onClose: () => any;
 };
 
@@ -188,15 +194,17 @@ export type GasManagementType = {
   statusOfAd: () => any;
   isAdModalOpen: boolean;
   nativeAssetGas: string;
-  setIsButtonLoading: (isLoading: boolean) => any;
 };
 
 export type RawTransactionObjectType = {
   to: string;
   args: string[];
-  value?: string | BigNumber;
+  value?: string;
   from: string;
   assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenSymbol?: string;
+  nftName?: string;
+  decimal?: number;
 };
 
 // ----- END
@@ -252,6 +260,160 @@ export type TransactionDrawerDetailsType = {
 export type TransactionDrawerType = {
   isOpen: boolean;
   transactionDetails: TransactionDrawerDetailsType;
+};
+
+// ----- END
+
+// ./src/components/.tsx
+export type PageTitleType = {
+  title: string;
+  leftButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  rightButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  leftDestinationRoute?: string;
+  rightDestinationRoute?: string;
+  leftButtonToolTip?: string;
+  rightButtonToolTip?: string;
+  leftButtonToolTipCss?: string;
+  rightButtonToolTipCss?: string;
+  isLeftButtonDisabled?: boolean;
+  isRightButtonDisabled?: boolean;
+  onLeftButtonClick?: () => void;
+  onRightButtonClick?: () => void;
+};
+
+// ----- END
+
+// ----- AddressBook ----- //
+// ./src/components/AddressBookModal.tsx
+export type AddressInAddressBookType = {
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- Add Token  ----- //
+// ./src/components/AddressBookModal.tsx
+export type UIDSForAddingAndRemovingAssetsType = {
+  transactionUID: string;
+  assetUID: string;
+};
+
+// ----- END
+
+// ----- AddressCard  ----- //
+
+export type AddressCardType = {
+  name: string;
+  address: string;
+  isSelected: boolean;
+  getClickedAddress: (addresses: any) => any;
+  onClick: () => void;
+  isAddAddressModalActive?: (_isActive: boolean) => void;
+  usersDomainName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AddAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+// ----- END
+
+// ----- ManageAddressModal  ----- //
+
+export type ManageAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- RenameAddressModal  ----- //
+
+export type RenameAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- NFTAssetCard  ----- //
+
+export type NFTAssetCardType = {
+  nft: NFT;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+};
+
+// ----- END
+
+// ----- RemoveModal  ----- //
+
+export type RemoveModalType = {
+  onCancel: () => void;
+  onRemove: () => void;
+  isOpen: boolean;
+  message: string;
+  actionBtnName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AssetSelectionDrawerType = {
+  isOpen: boolean;
+  onClose: (key: string) => any;
+  transactionUID: string;
+  assetUID: string;
+};
+
+// ----- END
+
+// ----- TokenAssetCard  ----- //
+// ./src/components/TransactionComponents/TokenAssetCard.tsx
+export type TokenAssetCardType = {
+  token: Token;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+  isProceedEnable: (proceed: boolean) => void;
+};
+
+export type AssetUidAndAmountType = {
+  assetUid: string;
+  amount: number;
+};
+
+export type AmountAndBalanceType = {
+  assetUidAndAmount: AssetUidAndAmountType[];
+  tokenAddress: string;
+  initialBalance: number;
+  remainingBalance: number;
+};
+
+// ----- END
+
+// ----- AssetCard  ----- //
+// ./src/components/TransactionComponents/AssetCard.tsx
+export type AssetCardType = {
+  asset: AssetType;
+  transactionUID: string;
+  openAssetSelectionDrawer?: () => void;
+  openRemoveAssetModal?: () => void;
+  isProceedEnable: (proceed: boolean) => void;
 };
 
 // ----- END

@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Copy } from "react-feather";
+import { Copy } from "react-feather";
 import { QRCode } from "react-qrcode-logo";
-import { useNavigate } from "react-router";
 import {
   getItemFromStorage,
   copyToClipboard,
   getChainDetails,
   getShortDisplayString,
   getAccentColor,
-} from "../../../utils/helper";
-import { useConfig } from "../../../context/ConfigProvider";
+} from "../../utils/helper";
+import { useConfig } from "../../context/ConfigProvider";
+import PageTitle from "../../components/PageTitle";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 
 const Receive = () => {
-  const navigate = useNavigate();
   const walletAddress = getItemFromStorage("smartAccount");
   const [chainLogo, setChainLogo] = useState("");
   const { chainId } = useConfig();
@@ -28,17 +28,12 @@ const Receive = () => {
 
   return (
     <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white">
-      <header className=" mb-4">
-        <div className="relative py-2 flex flex-row items-center">
-          <button
-            className="absolute left-0 "
-            onClick={() => navigate("/dashboard")}
-          >
-            <ArrowLeft color="white" className=" h-11 w-6 mx-3" />
-          </button>
-          <h1 className="text-lg font-semibold mx-auto">Receive</h1>
-        </div>
-      </header>
+      <PageTitle
+        title="Receive"
+        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+        leftDestinationRoute="/dashboard"
+      />
 
       <div className="flex flex-col gap-4 justify-center items-center mt-6 ">
         <div className="flex justify-center items-center bg-gray-50 p-2 rounded-3xl  shadow-white">

@@ -7,14 +7,13 @@
  * 4. Since types are constants, the variable name should always start with capital letters.
  * 5. Start and end type of a file with // -----
  */
-import maticLogo from "../assets/tokens/matic.png";
+import { getChainDetails } from "../utils/helper";
 import { NATIVE_ADDRESS } from "./Enums";
 import {
   TransferStateType,
   NFT,
   DeviceType,
   Token,
-  SelectedTokenForGasType,
   TransactionDrawerDetailsType,
 } from "./Types";
 
@@ -43,19 +42,21 @@ export const TransferStateDefault: TransferStateType = {
   name: "",
   uid: "",
   address: "",
+  assets: [],
+  usersDomainName: "",
 };
 
 // ----- END
 
 // ----- SelectedTokenForGas ----- //
 // ./src/pages/Transaction/ApproveTransaction.tsx
-export const SelectedTokenForGasDefault: SelectedTokenForGasType = {
-  icon: `${maticLogo}`,
-  tokenName: "PolygonMatic",
-  tokenSymbol: "MATIC",
+export const SelectedTokenForGasDefault = (chainId: number) => ({
+  icon: getChainDetails(chainId).coinUri,
+  tokenName: getChainDetails(chainId).name,
+  tokenSymbol: getChainDetails(chainId).nativeAsset,
   tokenAddress: NATIVE_ADDRESS,
   tokenGasValue: 0,
-};
+});
 
 // ----- END
 

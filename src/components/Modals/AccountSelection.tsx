@@ -13,7 +13,7 @@ const AccountSelection = ({ isOpen, onClose }: accountSelectionModalParams) => (
       }`}
     >
       <div className="fixed inset-0 bg-black opacity-50"></div>
-      <div className="bg-gray-800 h-full w-96  rounded-lg shadow-lg relative">
+      <div className="bg-secondary-bg h-full w-96  rounded-lg shadow-lg relative">
         <div className="flex justify-between mb-5 px-4 pt-3">
           <div className="text-md font-bold m-auto">Select an address</div>
           <button

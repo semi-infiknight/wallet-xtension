@@ -6,15 +6,18 @@ import PrivateLayout from "../pages/Layout/PrivateLayout";
 import AddAddresses from "../pages/Transaction/AddAddress";
 import AddTokens from "../pages/Transaction/AddToken";
 import ApproveTransaction from "../pages/Transaction/ApproveTransaction";
-import TransactionModal from "../components/TransactionDrawer";
 import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
-import Receive from "../pages/UpcomingFeatures/Receive";
+import Receive from "../pages/Receive";
 import { getDevicesFromStorage } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
-import { TransactionDrawerDetailsDefault } from "../constants/TypesDefaults";
+import AddressBook from "../pages/AddressBook";
+import UserSupport from "../pages/UserSupport";
+import AccountAndKeys from "../pages/AccountAndKeys ";
+import WarningPage from "../pages/AccountAndKeys /WarningPage";
+import RecoveryPhrase from "../pages/AccountAndKeys /RecoveryPhrase";
 
 import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
@@ -58,6 +61,14 @@ export default function PrivateRoutes() {
           path="/dashboard/transaction/approve-transactions"
           element={<ApproveTransaction />}
         />
+        <Route path="/settings/addressbook" element={<AddressBook />} />
+        <Route path="/settings/usersupport" element={<UserSupport />} />
+        <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
+        <Route path="/settings/warning-page" element={<WarningPage />} />
+        <Route
+          path="/settings/recoveryphrase-page"
+          element={<RecoveryPhrase />}
+        />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -72,16 +83,6 @@ export default function PrivateRoutes() {
       />
 
       <Route path="*" element={<Navigate to="/" replace />} />
-
-      <Route
-        path="transaction"
-        element={
-          <TransactionModal
-            isOpen={true}
-            transactionDetails={TransactionDrawerDetailsDefault}
-          />
-        }
-      />
     </Routes>
   );
 }

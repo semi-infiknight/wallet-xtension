@@ -2,13 +2,13 @@ import { useState } from "react";
 import TokenForAssetSelection from "./TabContent/TokenForAssetSelection";
 import NftsForAssetSelection from "./TabContent/NftsForAssetSelection";
 import { TAB_LIST } from "../../../constants/Enums";
+import { AssetSelectionType } from "~/src/constants/Types";
 
-type params = {
-  uid: string;
-  onClose: () => any;
-};
-
-const SelectAssets = ({ uid, onClose }: params) => {
+const SelectAssets = ({
+  transactionUID,
+  assetUID,
+  onClose,
+}: AssetSelectionType) => {
   // TODO: uncomment it in later release
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [activeTab, setActiveTab] = useState(TAB_LIST.TOKEN);
@@ -44,10 +44,18 @@ const SelectAssets = ({ uid, onClose }: params) => {
       </div>
       <div className="w-full">
         {activeTab === TAB_LIST.TOKEN && (
-          <TokenForAssetSelection onClose={onClose} uid={uid} />
+          <TokenForAssetSelection
+            onClose={onClose}
+            transactionUID={transactionUID}
+            assetUID={assetUID}
+          />
         )}
         {activeTab === TAB_LIST.NFT && (
-          <NftsForAssetSelection onClose={onClose} uid={uid} />
+          <NftsForAssetSelection
+            onClose={onClose}
+            transactionUID={transactionUID}
+            assetUID={assetUID}
+          />
         )}
       </div>
     </div>

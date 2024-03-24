@@ -1,20 +1,20 @@
 import { useEffect, useRef } from "react";
 import { Search } from "react-feather";
 import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
+import { AssetSelectionDrawerType } from "../constants/Types";
 
-type searchTokenPara = {
-  isOpen: boolean;
-  onClose: (key: string) => any;
-  uid: string;
-};
-
-const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
+const AssetSelectionDrawer = ({
+  isOpen,
+  onClose,
+  transactionUID,
+  assetUID,
+}: AssetSelectionDrawerType) => {
   const drawer = useRef(null);
 
   useEffect(() => {
     const closeDrawerOnOutsideClick = (e: any) => {
       if (!(drawer.current as any).contains(e.target)) {
-        onClose(uid);
+        onClose(transactionUID);
       }
     };
 
@@ -30,7 +30,7 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
       ref={drawer}
       className={`${
         isOpen ? "bottom-0" : " translate-y-full"
-      } ${uid}  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  py-5 transition duration-500  transform z-50 `}
+      } ${transactionUID}  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  py-5 transition duration-500  transform z-50 `}
     >
       <h1 className="text-center font-semibold text-md">Select Asset</h1>
 
@@ -50,7 +50,11 @@ const AssetSelectionDrawer = ({ isOpen, onClose, uid }: searchTokenPara) => {
       </div>
 
       {/* Tabs for token and nft selection  */}
-      <SelectAsset onClose={() => onClose(uid)} uid={uid} />
+      <SelectAsset
+        onClose={() => onClose(transactionUID)}
+        transactionUID={transactionUID}
+        assetUID={assetUID}
+      />
     </div>
   );
 };

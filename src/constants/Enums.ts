@@ -39,3 +39,18 @@ export enum REGISTER {
   IMPORT = "IMPORT",
   DEFAULT = "DEFAULT",
 }
+
+export enum PAGE_TITLE_BUTTON_TYPE {
+  ARROW_LEFT = "ArrowLeft",
+  ARROW_RIGHT = "ArrowRight",
+  NONE = "None",
+  HB = "Hamburger",
+  X = "X",
+}
+
+export enum INPUT_VALUE {
+  NAME = "Name",
+  ADDRESS = "Address",
+  VALUE = "Value",
+  MESSAGE = "Message",
+}

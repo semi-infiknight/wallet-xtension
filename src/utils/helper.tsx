@@ -23,6 +23,9 @@ import {
   TransactionData,
   AllPreviousTransactions,
   DeviceType,
+  TransferStateType,
+  RawTransactionObjectType,
+  AssetType,
 } from "../constants/Types";
 
 export const getItemFromStorage: any = (
@@ -506,4 +509,84 @@ export const generateMnemonicAndEoa = (
   }
 
   return { eoa: null, mnemonic: null };
+};
+
+export const getRawTransactionObject = (
+  transferData: TransferStateType,
+  smartAccountAddress: string,
+) => {
+  const rawTransactionObject: RawTransactionObjectType[] = [];
+
+  const assets = transferData.assets || [];
+
+  if (assets.length) {
+    assets.forEach((asset: AssetType) => {
+      if (asset?.tokenDetails && asset?.tokenDetails.amount) {
+        const obj: RawTransactionObjectType = {
+          to: "",
+          args: [],
+          from: "",
+          assetType: ASSET_TYPE.TOKEN,
+          tokenSymbol: "",
+        };
+
+        const isCoin = checkIsNativeToken(asset?.tokenDetails?.address);
+
+        obj.assetType = ASSET_TYPE.TOKEN;
+
+        obj.to = isCoin ? transferData.address : asset.tokenDetails.address;
+
+        obj.args = isCoin
+          ? []
+          : [
+              transferData.address,
+              ethers.utils
+                .parseUnits(
+                  asset.tokenDetails.amount.toString(),
+                  asset.tokenDetails.decimal,
+                )
+                .toString(),
+            ];
+
+        obj.value = isCoin
+          ? ethers.utils
+              .parseEther(asset.tokenDetails.amount.toString())
+              .toString()
+          : "0";
+
+        obj.from = smartAccountAddress;
+
+        obj.tokenSymbol = asset.tokenDetails.symbol;
+
+        obj.decimal = asset.tokenDetails.decimal;
+
+        rawTransactionObject.push(obj);
+      } else if (asset?.nftDetails && transferData.address) {
+        const obj: RawTransactionObjectType = {
+          to: "",
+          args: [],
+          from: "",
+          assetType: ASSET_TYPE.TOKEN,
+          nftName: "",
+        };
+
+        obj.assetType = ASSET_TYPE.NFT;
+        obj.to = asset.nftDetails.address;
+        obj.args = [
+          smartAccountAddress,
+          transferData.address,
+          asset.nftDetails.id,
+          "0x",
+        ];
+
+        obj.from = smartAccountAddress;
+
+        obj.nftName = asset.nftDetails.name;
+
+        rawTransactionObject.push(obj);
+      }
+    });
+  }
+
+  return rawTransactionObject;
 };

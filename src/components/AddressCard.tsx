@@ -1,57 +1,199 @@
-import { generateAddressIcon, getShortDisplayString } from "../utils/helper";
-
-type addressesProps = {
-  name: string;
-  addresses: string;
-  isSelected: boolean;
-  getClickedAddress: (addresses: any) => any;
-  onClick: () => void;
-};
+import { useEffect, useState } from "react";
+import localforage from "localforage";
+import { useLocation } from "react-router-dom";
+import { MoreVertical, UserPlus } from "react-feather";
+import {
+  generateAddressIcon,
+  getShortDisplayString,
+  log,
+} from "../utils/helper";
+import ManageAddressModal from "./Modals/ManageAddressModal";
+import RenameAddressModal from "./Modals/RenameAddressModal";
+import { AddressInAddressBookType, AddressCardType } from "../constants/Types";
+import { useConfig } from "../context/ConfigProvider";
 
 const AddressCard = ({
   name,
-  addresses,
+  address,
   getClickedAddress,
   isSelected,
   onClick,
-}: addressesProps) => {
+  isAddAddressModalActive,
+  usersDomainName: userHandle,
+}: AddressCardType) => {
+  const [isManageAddressModalOpen, setIsManageAddressModalOpen] =
+    useState<boolean>(false);
+  const [isRenameAddressModalOpen, setIsRenameAddressModalOpen] =
+    useState<boolean>(false);
+  const [isAddressPresentInAddressBook, setIsAddressPresentInAddressBook] =
+    useState<boolean>(false);
+  const [showButton, setShowButton] = useState<boolean>(false);
+  const [addressBookEntries, setAddressBookEntries] = useState<
+    AddressInAddressBookType[]
+  >([]);
+
+  const { smartAccountAddress } = useConfig();
+  const location = useLocation();
+  const currentPath = location.pathname;
+
   const sendAddress = () => {
-    const clickedAddress = addresses;
+    const clickedAddress = address;
 
     getClickedAddress(clickedAddress);
   };
+  const openManageAddressModal = (e: any) => {
+    e.stopPropagation();
+    setIsManageAddressModalOpen(true);
+  };
+
+  const closeManageAddressModal = () => {
+    setIsManageAddressModalOpen(false);
+  };
+
+  const openRenameAddressModal = (e: any) => {
+    e.stopPropagation();
+    setIsRenameAddressModalOpen(true);
+  };
+
+  const closeRenameAddressModal = () => {
+    setIsRenameAddressModalOpen(false);
+    if (isAddAddressModalActive) {
+      isAddAddressModalActive(false);
+    }
+  };
+
+  const checkAddressInAddressBook = async (
+    _address: string,
+    _smartAccountAddress: string,
+  ) => {
+    try {
+      const currentAddressBook: any =
+        (await localforage.getItem("AddressBook")) || {};
+
+      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
+
+      const addressExists = addressBookOfSWA.some(
+        (entry: AddressInAddressBookType) => entry.address === _address,
+      );
+
+      setIsAddressPresentInAddressBook(addressExists);
+    } catch (error) {
+      log("Error checking address in AddressBook:", error, "error");
+    }
+  };
+
+  const fetchAddressBookEntries = async () => {
+    try {
+      const currentAddressBook: any =
+        (await localforage.getItem("AddressBook")) || {};
+      const entries = currentAddressBook[smartAccountAddress] || [];
+
+      setAddressBookEntries(entries);
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAddressBookEntries();
+  }, [smartAccountAddress, addressBookEntries]);
+
+  useEffect(() => {
+    checkAddressInAddressBook(address, smartAccountAddress);
+  }, [address, smartAccountAddress, addressBookEntries]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowButton(true);
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <>
-      <div
-        onClick={() => {
-          sendAddress();
-          onClick();
-        }}
-        className="max-w-[92%] mx-auto m-3 "
-      >
+      <div className=" relative max-w-[92%] mx-auto m-3 ">
         <div
-          className={`flex flex-row gap-3 items-center bg-card-bg text-white rounded-xl shadow-md px-4 py-3 border-2 border-black hover:border-white ${
-            isSelected ? "border-2 border-solid border-white " : ""
+          onClick={() => {
+            sendAddress();
+            onClick();
+          }}
+          className={`flex flex-row gap-3 h-16 max-h-16 items-center bg-card-bg text-white rounded-xl shadow-md pl-3 pr-2 py-2 border-2 border-black hover:border-neutral-400 ${
+            isSelected ? "border-2 border-solid border-gray-300 " : ""
           }`}
         >
           <img
-            src={generateAddressIcon(addresses)}
+            src={generateAddressIcon(address)}
             alt="Address Logo"
-            className=" w-12 h-12 rounded-xl object-cover mr-4 border-2 border-gray-100 "
+            className=" h-10 rounded-xl object-cover  border-2 border-gray-100 "
           />
 
-          <div className="w-[80%]">
-            <p className="text-md font-semibold">{name} </p>
-            <p
-              className={` ${
-                name === "" ? "text-md" : "text-sm"
-              }  text-gray-200 font-semibold w-fit`}
-            >
-              {getShortDisplayString(addresses)}
-            </p>
+          <div className="w-full flex justify-between items-center leading-[1.2em]">
+            <div>
+              {name || userHandle ? (
+                <>
+                  {name !== "" ? (
+                    <>
+                      <p className="text-md font-semibold">{name}</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-md font-semibold">{userHandle}</p>
+                    </>
+                  )}
+                  <p className="text-gray-200 font-semibold w-fit text-sm">
+                    {getShortDisplayString(address)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-gray-200 font-semibold w-fit text-md">
+                    {getShortDisplayString(address)}
+                  </p>
+                </>
+              )}
+            </div>
+            {currentPath === "/dashboard/transaction/add-address" ? (
+              <>
+                {isAddressPresentInAddressBook !== true &&
+                showButton === true ? (
+                  <button
+                    className="transition"
+                    style={{ animation: "fadeIn 1s ease-in" }}
+                    onClick={(e) => {
+                      openRenameAddressModal(e);
+                      if (isAddAddressModalActive) {
+                        isAddAddressModalActive(true);
+                      }
+                    }}
+                  >
+                    <UserPlus size={20} className="text-neutral-300  " />
+                  </button>
+                ) : (
+                  <></>
+                )}
+              </>
+            ) : (
+              <>
+                <button onClick={(e) => openManageAddressModal(e)}>
+                  <MoreVertical className="text-neutral-300" />
+                </button>
+              </>
+            )}
           </div>
         </div>
+        <ManageAddressModal
+          isOpen={isManageAddressModalOpen}
+          onClose={() => closeManageAddressModal()}
+          address={address}
+          name={name}
+        />
+        <RenameAddressModal
+          isOpen={isRenameAddressModalOpen}
+          onClose={() => closeRenameAddressModal()}
+          address={address}
+          name={name}
+        />
       </div>
     </>
   );

@@ -1,16 +1,20 @@
+import PageTitle from "../../components/PageTitle";
 import ComingSoon from "../../components/common/ComingSoon";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 // TODO: this needs to be added later
 // import Nfts from "../../components/DashboardComponents/Tabs/DashboardTabs/TabContent/Nfts";
 
-const Collectibles = () => (
-  <div>
-    <header className="flex justify-center items-center  text-white">
-      <h1 className="text-lg font-semibold mx-auto mt-4 mb-1 ">Collectibles</h1>
-    </header>
+const Collectables = () => (
+  <div className="h-full">
+    <PageTitle
+      title="Collectibles"
+      leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+      rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+    />
 
-    <ComingSoon isNotFullHeight={true} customHeight="h-[480px]" />
+    <ComingSoon />
     {/* <Nfts /> */}
   </div>
 );
 
-export default Collectibles;
+export default Collectables;

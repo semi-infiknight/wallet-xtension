@@ -105,6 +105,7 @@
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@types/chrome": "^0.0.246",
+    "@types/crypto-js": "^4.2.2",
     "@types/mixpanel-browser": "^2.48.1",
     "@types/react": "^18.2.28",
     "@types/react-slick": "^0.23.10",

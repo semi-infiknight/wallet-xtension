@@ -19,7 +19,7 @@ const buttonVariants = cva(
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         tsxButton:
-          "w-11/12  bg-secondary-bg text-md  tracking-wide flex justify-center items-center text-gray-50 hover:bg-card-bg2 z-10 border-2 border-black rounded-lg ",
+          "w-11/12  bg-secondary-bg text-md  tracking-wide flex justify-center items-center hover:bg-card-bg2 z-10 border-2 border-black rounded-lg ",
       },
       size: {
         default: "h-10 px-4 py-2",
