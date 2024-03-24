@@ -1,20 +1,14 @@
 import { useEffect, useRef } from "react";
 import { Search } from "react-feather";
 import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
-
-type searchTokenPara = {
-  isOpen: boolean;
-  onClose: (key: string) => any;
-  transactionUID: string;
-  assetUID: string;
-};
+import { AssetSelectionDrawerType } from "../constants/Types";
 
 const AssetSelectionDrawer = ({
   isOpen,
   onClose,
   transactionUID,
   assetUID,
-}: searchTokenPara) => {
+}: AssetSelectionDrawerType) => {
   const drawer = useRef(null);
 
   useEffect(() => {

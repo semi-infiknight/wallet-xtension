@@ -1,15 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { X } from "react-feather";
-import { NFT } from "../../constants/Types";
+import { NFTAssetCardType } from "../../constants/Types";
 import { getShortDisplayString } from "../../utils/helper";
-
-type NFTAssetCardType = {
-  nft: NFT;
-  transactionUID: string;
-  assetUID: string;
-  openAssetSelectionDrawer: () => void;
-  openRemoveAssetModal: () => void;
-};
 
 const NFTAssetCard = ({
   nft,

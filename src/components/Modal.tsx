@@ -1,12 +1,5 @@
 import { Button } from "./ui/button";
-
-type removeModal = {
-  onCancel: () => void;
-  onRemove: () => void;
-  isOpen: boolean;
-  message: string;
-  actionBtnName: string;
-};
+import { RemoveModalType } from "../constants/Types";
 
 const RemoveModal = ({
   onCancel,
@@ -14,7 +7,7 @@ const RemoveModal = ({
   isOpen,
   message,
   actionBtnName,
-}: removeModal) => (
+}: RemoveModalType) => (
   <div
     className={`fixed top-0 left-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center  ${
       isOpen ? "" : "hidden"

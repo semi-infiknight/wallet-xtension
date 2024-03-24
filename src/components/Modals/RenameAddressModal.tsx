@@ -9,15 +9,12 @@ import {
   getShortDisplayString,
   log,
 } from "../../utils/helper";
-import { AddressInAddressBookType } from "../../constants/Types";
+import {
+  AddressInAddressBookType,
+  RenameAddressModalType,
+} from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 
-type RenameAddressModalType = {
-  isOpen: boolean;
-  onClose: () => void;
-  address: string;
-  name: string;
-};
 const RenameAddressModal = ({
   isOpen,
   onClose,

@@ -9,15 +9,11 @@ import {
 } from "../../utils/helper";
 import RenameAddressModal from "./RenameAddressModal";
 import Modal from "../Modal";
-import { AddressInAddressBookType } from "../../constants/Types";
+import {
+  AddressInAddressBookType,
+  ManageAddressModalType,
+} from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
-
-type ManageAddressModalType = {
-  isOpen: boolean;
-  onClose: () => void;
-  address: string;
-  name: string;
-};
 
 const ManageAddressModal = ({
   isOpen,

@@ -9,18 +9,8 @@ import {
 } from "../utils/helper";
 import ManageAddressModal from "./Modals/ManageAddressModal";
 import RenameAddressModal from "./Modals/RenameAddressModal";
-import { AddressInAddressBookType } from "../constants/Types";
+import { AddressInAddressBookType, AddressCardType } from "../constants/Types";
 import { useConfig } from "../context/ConfigProvider";
-
-type AddressCardType = {
-  name: string;
-  address: string;
-  isSelected: boolean;
-  getClickedAddress: (addresses: any) => any;
-  onClick: () => void;
-  isAddAddressModalActive?: (_isActive: boolean) => void;
-  usersDomainName: string;
-};
 
 const AddressCard = ({
   name,

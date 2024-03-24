@@ -301,6 +301,86 @@ export type UIDSForAddingAndRemovingAssetsType = {
 
 // ----- END
 
+// ----- AddressCard  ----- //
+
+export type AddressCardType = {
+  name: string;
+  address: string;
+  isSelected: boolean;
+  getClickedAddress: (addresses: any) => any;
+  onClick: () => void;
+  isAddAddressModalActive?: (_isActive: boolean) => void;
+  usersDomainName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AddAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+// ----- END
+
+// ----- ManageAddressModal  ----- //
+
+export type ManageAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- RenameAddressModal  ----- //
+
+export type RenameAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- NFTAssetCard  ----- //
+
+export type NFTAssetCardType = {
+  nft: NFT;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+};
+
+// ----- END
+
+// ----- RemoveModal  ----- //
+
+export type RemoveModalType = {
+  onCancel: () => void;
+  onRemove: () => void;
+  isOpen: boolean;
+  message: string;
+  actionBtnName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AssetSelectionDrawerType = {
+  isOpen: boolean;
+  onClose: (key: string) => any;
+  transactionUID: string;
+  assetUID: string;
+};
+
+// ----- END
+
 // ----- TokenAssetCard  ----- //
 // ./src/components/TransactionComponents/TokenAssetCard.tsx
 export type TokenAssetCardType = {

@@ -6,13 +6,11 @@ import localforage from "localforage";
 import { Button } from "../ui/button";
 import { INPUT_VALUE } from "../../constants/Enums";
 import { log } from "../../utils/helper";
-import { AddressInAddressBookType } from "../../constants/Types";
+import {
+  AddressInAddressBookType,
+  AddAddressModalType,
+} from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
-
-type AddAddressModalType = {
-  isOpen: boolean;
-  onClose: () => void;
-};
 
 const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
   const isModalOpen = isOpen;
