@@ -11,6 +11,8 @@ import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
+import amountAndBalanceState from "../../state/AmountAndBalanceState";
+import gasState from "../../state/GasState";
 import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
@@ -19,6 +21,8 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const setTransferData = useSetRecoilState(transferState);
+  const setAmountAndBalanceState = useSetRecoilState(amountAndBalanceState);
+  const setGasState = useSetRecoilState(gasState);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -58,6 +62,8 @@ function Dashboard() {
 
   useEffect(() => {
     setTransferData([]);
+    setAmountAndBalanceState([]);
+    setGasState([]);
   }, []);
 
   useEffect(() => {

@@ -147,7 +147,7 @@ const TokenAssetCard = ({
     const checkValid: boolean[] = [];
 
     data.forEach((d) => {
-      if (d.remainingBalance > 0) {
+      if (d.remainingBalance >= 0) {
         checkValid.push(true);
       } else {
         checkValid.push(false);
