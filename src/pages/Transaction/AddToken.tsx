@@ -12,7 +12,6 @@ import {
   generateAddressIcon,
   getShortDisplayString,
   getChainDetails,
-  log,
 } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
@@ -403,7 +402,6 @@ const AddTokens = () => {
             }
             onClick={() => {
               handelProceedButton();
-              log("this is transferData", transferData);
             }}
             size={"tsx"}
             variant={"tsxButton"}
