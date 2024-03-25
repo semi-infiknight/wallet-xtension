@@ -1,3 +1,4 @@
+/* eslint-disable */
 import { useState, useEffect } from "react";
 import { useSetRecoilState } from "recoil";
 import {
@@ -17,6 +18,10 @@ import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
+
+function findTab(tab: chrome.tabs.Tab) {
+  return tab.url === "js/index.html#opened";
+}
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -68,6 +73,31 @@ function Dashboard() {
 
   useEffect(() => {
     const tempData: any = Store.getTempState();
+
+    console.log({ tempData });
+
+    setTimeout(async () => {
+      const allChrome = await chrome.windows?.getAll({
+        windowTypes: ["popup"],
+      });
+
+      console.log("sdfasfa", { allChrome });
+
+      //   // find a window that has a tab with the url "popup.html"
+      //   let myWindow = allChrome.find((window) =>
+      //   window.tabs.some((tab) => findTab(tab)),
+      //   );
+
+      //   // find a tab that has the url "popup.html"
+      //   let myTab = myWindow?.tabs.find((tab) => findTab(tab));
+
+      //   console.log("sdfasfa", { allChrome, myWindow, myTab });
+      //   if (myWindow && myTab) {
+      //     // if such tab exists, focus the parent window and the tab
+      //     await chrome.windows.update(myWindow.id, {focused: true});
+      //     await chrome.tabs.update(myTab.id, {active: true});
+      // }
+    }, 2000);
 
     if (tempData?.shouldNotRedirect) {
       const data = {
