@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ethers } from "ethers";
 import { getAccentColor } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import arrow from "../../assets/diagonal-right-up-arrow.svg";
@@ -48,7 +49,13 @@ const TransactionHistory = ({
               </span>
             )}
           </p>
-          <p>{Number(transaction.amount).toFixed(5)}</p>
+          <p>
+            {transaction.label === "Received"
+              ? Number(
+                  ethers.utils.formatEther(transaction.amount.toString()),
+                ).toFixed(5)
+              : Number(transaction.amount).toFixed(5)}
+          </p>
         </div>
         <div className="flex justify-between">
           {transaction.status === "1" ? (

@@ -62,7 +62,7 @@ const supportedChains = [
   {
     name: "Polygon Mainnet",
     chainId: 137,
-    rpc: "https://polygon-mainnet.infura.io/v3/de9db908d55647368373fdb42546104e",
+    rpc: "https://polygon-rpc.com",
     wssRpc:
       "wss://polygon-mainnet.infura.io/ws/v3/de9db908d55647368373fdb42546104e",
     nativeAsset: "MATIC",
