@@ -105,24 +105,26 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             </div>
           </div>
 
-          <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
-            {activeTab === TAB_LIST.TESTNET &&
-              Chains.filter((chain) => !chain.isMainnet).map(
+          {activeTab === TAB_LIST.TESTNET ? (
+            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+              {Chains.filter((chain) => !chain.isMainnet).map(
                 (chain, index: number) =>
                   !chain.isEnabled ? null : renderChains(chain, index),
               )}
-
-            {activeTab === TAB_LIST.MAINNET &&
-            Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
-              .length <= 0 ? (
-              <ComingSoon />
-            ) : (
-              Chains.filter((chain) => chain.isMainnet).map(
-                (chain, index: number) =>
-                  !chain.isEnabled ? null : renderChains(chain, index),
-              )
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+              {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
+                .length <= 0 ? (
+                <ComingSoon />
+              ) : (
+                Chains.filter((chain) => chain.isMainnet).map(
+                  (chain, index: number) =>
+                    !chain.isEnabled ? null : renderChains(chain, index),
+                )
+              )}
+            </div>
+          )}
         </div>
       </div>
     </>

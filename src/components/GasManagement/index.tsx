@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
-import { X } from "react-feather";
-import { CountdownCircleTimer } from "react-countdown-circle-timer";
 import {
   constructTransactionData,
   getChainDetails,
@@ -41,6 +39,7 @@ const GasManagement = ({
   const [gasSupportedTokens, setGasSupportedTokens] = useState<
     GasStateType[] | null
   >([]);
+  const [timerRemainingTime, setTimerRemainingTime] = useState(10);
   const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
 
   const { isERC20GasPaymentSupported } = chains.filter(
@@ -163,6 +162,18 @@ const GasManagement = ({
   }, [transferDataList]);
 
   useEffect(() => {
+    let interval: any;
+
+    if (showIframe !== "" && timerRemainingTime > 0) {
+      interval = setInterval(() => {
+        setTimerRemainingTime(timerRemainingTime - 1);
+      }, 1000);
+    }
+
+    return () => clearInterval(interval);
+  }, [showIframe, timerRemainingTime]);
+
+  useEffect(() => {
     if (isGasless) supportedTokensForGas(transferDataList);
   }, [isGasless]);
 
@@ -172,31 +183,6 @@ const GasManagement = ({
       setShowIframe("https://getwalletx.com/dummy_advertisement.mp4");
     }
   }, [isAdModalOpen]);
-
-  const renderTime = ({ remainingTime }: any) => {
-    if (remainingTime === 0) {
-      return (
-        <div className="timer w-full h-full flex justify-center text-center  ">
-          <button
-            onClick={() => {
-              statusOfAd();
-              setIsAdCompleted(true);
-              MixPanel.track("Gasless:Video Finished");
-              setShowIframe("");
-            }}
-          >
-            <X />
-          </button>
-        </div>
-      );
-    }
-
-    return (
-      <div className="timer">
-        <div className="value text-md">{remainingTime}</div>
-      </div>
-    );
-  };
 
   return (
     <div className=" w-full h-full flex flex-col justify-center items-center  ">
@@ -237,16 +223,26 @@ const GasManagement = ({
         } fixed top-0 left-0 w-full h-full flex items-center justify-center bg-black z-50 bg-opacity-85 text-white`}
       >
         <div className="absolute top-1 right-1  flex justify-center items-center">
-          <CountdownCircleTimer
-            isPlaying={showIframe !== ""}
-            duration={30}
-            colors={"#2563eb"}
-            onComplete={() => ({ shouldRepeat: false, delay: 1 })}
-            size={37}
-            strokeWidth={2}
+          <button
+            disabled={!!timerRemainingTime}
+            className="border-2 px-4 py-2 rounded-lg hover:bg-accent hover:text-gray-900"
+            onClick={() => {
+              statusOfAd();
+              setIsAdCompleted(true);
+              MixPanel.track("Gasless:Video Finished");
+              setShowIframe("");
+            }}
           >
-            {renderTime}
-          </CountdownCircleTimer>
+            {timerRemainingTime ? (
+              <>
+                {" "}
+                Gasless in{" "}
+                <span className="font-bold">{timerRemainingTime}</span>
+              </>
+            ) : (
+              <span className="font-bold">Skip</span>
+            )}
+          </button>
         </div>
         <video
           className="max-w-[270px]"

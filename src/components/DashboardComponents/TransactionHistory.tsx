@@ -20,39 +20,43 @@ const TransactionHistory = ({
 
   return (
     <div
-      className="flex items-center gap-4 mt-5"
+      className="flex items-center gap-4 mt-2"
       onClick={toggleTransactionDetail}
     >
-      <div className="w-[10%]">
-        {transaction.label === "Received" ? (
-          <img
-            style={{ background: accentColor }}
-            src={arrow}
-            className="h-7 p-1 rounded-full  rotate-180"
-            alt="arrow"
-          />
-        ) : (
-          <img
-            style={{ background: accentColor }}
-            src={arrow}
-            className="h-7 p-1 rounded-full  "
-            alt="arrow"
-          />
-        )}
-      </div>
-      <div className="flex justify-between items-center  w-full  ">
-        <div className="w-full flex flex-col justify-center  leading-4 ">
-          <p className="capitalize ">{transaction.label}</p>
-
-          <div className="flex justify-between">
-            {transaction.status === "1" ? (
-              <p className="text-green-500 text-sm">Confirmed</p>
-            ) : (
-              <p className="text-red-500 text-sm">Rejected</p>
+      {transaction.label === "Received" ? (
+        <img
+          src={arrow}
+          className={`h-8 p-1 rounded-full rotate-180`}
+          style={{ background: accentColor }}
+          alt="arrow"
+        />
+      ) : (
+        <img
+          src={arrow}
+          className="h-8 p-1 rounded-full "
+          style={{ background: accentColor }}
+          alt="arrow"
+        />
+      )}
+      <div className="flex-grow">
+        <div className="flex justify-between ">
+          <p className="font-semibold capitalize flex align-center">
+            {transaction.label}{" "}
+            {transaction.isGasless && (
+              <span className=" text-green-800 text-xs bg-green-200 border-green-800 rounded-full  px-2 py-0.5 ml-2 mt-1 mb-auto">
+                Gasless
+              </span>
             )}
-          </div>
+          </p>
+          <p>{Number(transaction.amount).toFixed(5)}</p>
         </div>
-        <p>{(Number(transaction.amount) / 10 ** 18).toFixed(5)}</p>
+        <div className="flex justify-between">
+          {transaction.status === "1" ? (
+            <p className="text-green-500 text-sm">Confirmed</p>
+          ) : (
+            <p className="text-red-500 text-sm">Rejected</p>
+          )}
+        </div>
       </div>
 
       {showTransactionDetail && (
