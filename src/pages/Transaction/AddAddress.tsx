@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react";
-import backIcon from "../../assets/angle.svg";
-import AddressesCard from "../../components/AddressCard";
-import paste from "../../assets/paste.svg";
-import search from "../../assets/search.svg";
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useResolveAddress } from "@lens-protocol/react-web";
+import { BeatLoader } from "react-spinners";
+import { Users } from "react-feather";
+import localforage from "localforage";
+
+import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
-import { useNavigate } from "react-router-dom";
 import RemoveModal from "../../components/Modal";
-import { ArrowLeft, ArrowRight } from "react-feather";
+import { getAccentColor, log } from "../../utils/helper";
+import {
+  AddressInAddressBookType,
+  AssetType,
+  NFT,
+  TransferStateType,
+} from "../../constants/Types";
+import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import { ERROR_MESSAGES } from "../../constants/Messages";
+import { useConfig } from "../../context/ConfigProvider";
+import PageTitle from "../../components/PageTitle";
+import AddressBookEntries from "../../components/AddressBookEntries";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -17,14 +30,31 @@ const AddAddresses = () => {
   const [sendToAddresses, setSendToAddresses] = useState<string>("");
   const [isValid, setIsValid] = useState<boolean>(false);
   const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(
-    null
+    null,
   );
+  const [userHandle, setUserHandle] = useState<string>("");
   const [cardAddress, setCardAddress] = useState<string>("");
-  const [isCardSelected, setIsCardSelected] = useState<boolean>(false);
   const [isBackModalOpen, setIsBackModalOpen] = useState<boolean>(false);
-  const navigate = useNavigate();
+  const [userHandleAddressLoading, setUserHandleAddressLoading] =
+    useState(false);
 
-  // function to go back to the dashboard and forward to the add token page
+  const [loader, setLoader] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [isAddressBookButtonClicked, setIsAddressBookButtonClicked] =
+    useState<boolean>(false);
+
+  const [isAddAddressModalActive, setIsAddAddressModalActive] = useState(false);
+  const [addressBookEntries, setAddressBookEntries] = useState<
+    AddressInAddressBookType[]
+  >([]);
+
+  const { execute } = useResolveAddress();
+  const { chainId, provider, smartAccountAddress } = useConfig();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationState: NFT = location.state;
+  const accentColor = getAccentColor(chainId);
+
   const openBackModal = () => {
     if (transferData.length > 0) {
       setIsBackModalOpen(true);
@@ -46,214 +76,435 @@ const AddAddresses = () => {
     navigate("/dashboard");
   };
 
-  //function for opning the add Addresses modal
-  const [isAddAddressesModalVisible, setIsAddAddressesModalVisible] =
-    useState(false);
-
-  const openAddAddressesModal = () => {
-    setIsAddAddressesModalVisible(true);
-  };
-  const closeAddAddressesModal = () => {
-    setIsAddAddressesModalVisible(false);
-  };
-
-  //call back functions that receives the address and index form the addressesCard component
   const receivedAddress = (address: string) => {
     setSendToAddresses(address);
   };
 
-  const handleCardClick = (index: number | null) => {
+  const handleCardClick = (index: any) => {
     if (selectedCardIndex === index) {
       setSelectedCardIndex(null);
       setSendToAddresses("");
     } else {
       setSelectedCardIndex(index);
     }
+
     setEnteredAddresses("");
   };
 
-  // Search Box functions
-  const isEthereumAddress = (address: string) => {
+  const isEthereumAddress = (address: any) => {
+    if (ethers.utils.isAddress(address)) {
+      setLoader(false);
+      setErrorMessage("");
+
+      return true;
+    }
+
+    return false;
+  };
+
+  const resolveLensId = async (_lensId: string) => {
+    const lensId = _lensId.split(".");
+    const result = await execute({ handle: `lens/${lensId[0]}` });
+
+    if (result.isFailure()) {
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
+      return;
+    }
+
+    setUserHandle(_lensId);
+    if (result.value) {
+      setCardAddress(result.value);
+      setUserHandleAddressLoading(false);
+
+      setLoader(false);
+      setErrorMessage("");
+    }
+
+    setErrorMessage(ERROR_MESSAGES.LENS_NOT_FOUND);
+  };
+
+  const resolveENSId = async (_ensId: string) => {
     try {
-      const validAddress = ethers.utils.isAddress(address);
-      return validAddress;
-    } catch (error) {
-      return false;
+      const address = await provider.resolveName(_ensId);
+
+      if (address !== null) {
+        setUserHandle(_ensId);
+        setCardAddress(address);
+        setUserHandleAddressLoading(false);
+
+        setLoader(false);
+        setErrorMessage("");
+      } else {
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_FOUND);
+      }
+    } catch (e: any) {
+      if (e.message.includes("does not support ENS")) {
+        setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
+      }
     }
   };
 
-  // this function is not beign use cause of manifest v3 problem on build
-  const pasteAddresses = async () => {
-    try {
-      setSendToAddresses("");
-      handleCardClick(null);
-      const address: string = await navigator.clipboard.readText();
-      setEnteredAddresses(address);
-      setIsValid(isEthereumAddress(address));
-    } catch (error) {
-      console.log("Copy failed due to: ", error);
+  const validateHandle = (_userID: string) => {
+    const ensHandle = _userID.substring(_userID.length - 4);
+    const lensHandle = _userID.substring(_userID.length - 5);
+
+    setUserHandleAddressLoading(true);
+
+    if (
+      ensHandle === ".eth" &&
+      (chainId === 1 || chainId === 11155111 || chainId === 5)
+    ) {
+      resolveENSId(_userID);
+    } else if (
+      lensHandle === ".lens" &&
+      (chainId === 137 || chainId === 80001)
+    ) {
+      resolveLensId(_userID);
+    } else if (
+      ensHandle === ".eth" &&
+      (chainId !== 1 || chainId !== 11155111 || chainId !== 5)
+    ) {
+      setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
+    } else if (
+      lensHandle === ".lens" &&
+      (chainId !== 137 || chainId !== 80001)
+    ) {
+      setErrorMessage(ERROR_MESSAGES.LENS_NOT_SUPPORTED);
     }
   };
-  const generateAddressCard = (enteredAddresses: string) => {
+
+  const handleProceed = (
+    _address: string,
+    _name: string,
+    _userHandle: string,
+  ) => {
+    const uuid = crypto.randomUUID();
+    let address = "";
+
+    if (sendToAddresses === "") {
+      address = _address;
+    } else {
+      address = sendToAddresses;
+    }
+
+    if (locationState) {
+      const assets: AssetType = {
+        assetUID: crypto.randomUUID(),
+        assetType: ASSET_TYPE.NFT,
+        nftDetails: {
+          address: locationState.address,
+          collectionName: locationState.collectionName,
+          id: locationState.id,
+          imageUrl: locationState.imageUrl,
+          name: locationState.name,
+          description: locationState.description,
+        },
+      };
+
+      setTransferData((prevAddresses: TransferStateType[]) => [
+        ...prevAddresses,
+        {
+          uid: uuid,
+          name: _name || "",
+          address,
+          usersDomainName: _userHandle || "",
+          assets: [assets],
+        },
+      ]);
+    } else {
+      setTransferData((prevAddresses) => [
+        ...prevAddresses,
+        {
+          uid: uuid,
+          name: _name || "",
+          usersDomainName: _userHandle || "",
+          address,
+          assets: [],
+        },
+      ]);
+    }
+
+    setLoader(false);
+    setErrorMessage("");
+
+    log("Transfer Data : ", transferData, "info");
+    navigate("/dashboard/transaction/add-tokens");
+  };
+
+  const getUseNameFromAddressBookIfAvaliable = (_address: string) => {
+    let name = "";
+
+    try {
+      const addressBookOfSWA = addressBookEntries || [];
+
+      const existingAddressIndex = addressBookOfSWA.findIndex(
+        (entry: AddressInAddressBookType) => entry.address === _address,
+      );
+
+      if (existingAddressIndex !== -1) {
+        // Address already exists, update the name
+        const updatedAddressBookOfSWA = [...addressBookOfSWA];
+
+        name = updatedAddressBookOfSWA[existingAddressIndex].name;
+      } else {
+        return name;
+      }
+
+      return name;
+    } catch (error) {
+      log("this is the error ", error, "warning");
+    }
+
+    return name;
+  };
+
+  const generateAddressCard = (
+    _enteredAddresses: string,
+    _userHandle: string,
+  ) => {
+    const name = getUseNameFromAddressBookIfAvaliable(_enteredAddresses);
+
+    // if (_userHandle && _userHandle !== " ") {
+    //   if (name === "") {
+    //     name = _userHandle;
+    //   }
+    // }
+
     return (
-      <>
-        <AddressesCard
-          // key={1}
-          name="Shakti"
-          addresses={enteredAddresses}
-          isSelected={selectedCardIndex === 1}
-          getClickedAddress={receivedAddress}
-          onClick={() => {
-            handleCardClick(1);
-            setIsCardSelected(!isCardSelected);
-          }}
-        />
-      </>
+      <AddressesCard
+        name={name || ""}
+        usersDomainName={_userHandle || ""}
+        address={_enteredAddresses}
+        isSelected={selectedCardIndex === 1}
+        getClickedAddress={receivedAddress}
+        onClick={() => {
+          handleCardClick(1);
+
+          if (isEthereumAddress(_enteredAddresses)) {
+            setSendToAddresses(_enteredAddresses);
+          }
+
+          handleProceed(_enteredAddresses, name, _userHandle);
+          setErrorMessage(ERROR_MESSAGES.INVALID_LENS_ENS);
+        }}
+        isAddAddressModalActive={(_isActive) =>
+          setIsAddAddressModalActive(_isActive)
+        }
+      />
     );
   };
 
   const handleInputChange = (e: any) => {
     const inputValue = e.target.value;
+
+    setLoader(true);
+    setErrorMessage("");
+
+    setUserHandle("");
+    if (chainId === 137 || chainId === 1 || chainId === 80001) {
+      validateHandle(inputValue);
+    } else if (enteredAddresses.charAt(0) !== "0") {
+      setErrorMessage(ERROR_MESSAGES.LENS_ENS_NOT_SUPPORTED);
+    }
+
     setEnteredAddresses(inputValue);
     setCardAddress(inputValue);
   };
+
   const handleFocus = () => {
     setSendToAddresses("");
     handleCardClick(null);
   };
 
-  const handelProceed = () => {
-    const uuid = crypto.randomUUID();
-    setTransferData((prevAddresses) => [
-      ...prevAddresses,
-      {
-        uid: uuid,
-        address: sendToAddresses,
-        name: "",
-        tokenName: "",
-        tokenAddress: "",
-        tokenSymbol: "",
-        amount: 0,
-        tokenDecimal: 0,
-        tokenBalance: 0,
-        tokenLogo: "",
-      },
-    ]);
-    console.log('Transfer Data : ', transferData);
-    navigate("/dashboard/transaction/add-tokens");
+  const addressesAndHandles: any = [];
+  const uniqueAddresses = new Set();
+
+  transferData.forEach(({ address, name, usersDomainName }) => {
+    if (!uniqueAddresses.has(address)) {
+      uniqueAddresses.add(address);
+      addressesAndHandles.push({ address, name, usersDomainName });
+    }
+  });
+
+  const generateUniqueAddressCards = () =>
+    addressesAndHandles.map((addressAndHandles: any, index: number) => (
+      <AddressesCard
+        key={index}
+        name={addressAndHandles.name}
+        address={addressAndHandles.address}
+        usersDomainName={addressAndHandles.usersDomainName}
+        isSelected={selectedCardIndex === index}
+        getClickedAddress={receivedAddress}
+        onClick={() => {
+          log(
+            "this is addres and handles in generateUniqueAddressCards funciotn ",
+            addressAndHandles,
+            "error",
+          );
+          handleCardClick(index);
+          if (isEthereumAddress(addressAndHandles.address)) {
+            setSendToAddresses(addressAndHandles.address);
+          }
+
+          handleProceed(
+            addressAndHandles.address,
+            addressAndHandles.name,
+            addressAndHandles.usersDomainName,
+          );
+        }}
+      />
+    ));
+
+  const fetchAddressBookEntries = async () => {
+    try {
+      const currentAddressBook: any =
+        (await localforage.getItem("AddressBook")) || {};
+      const entries = currentAddressBook[smartAccountAddress] || [];
+
+      setAddressBookEntries(entries);
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
   };
 
   useEffect(() => {
-    setIsValid(isEthereumAddress(enteredAddresses));
-    setIsValid(isEthereumAddress(cardAddress));
+    if (isEthereumAddress(enteredAddresses) || isEthereumAddress(cardAddress))
+      setIsValid(true);
+    else {
+      setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+      setIsValid(false);
+    }
+  }, [
+    enteredAddresses,
+    cardAddress,
+    selectedCardIndex,
+    sendToAddresses,
+    userHandleAddressLoading,
+  ]);
+
+  useEffect(() => {
     if (isValid === true) {
       setSendToAddresses(cardAddress);
+      setLoader(false);
+      setErrorMessage("");
+    } else setErrorMessage(errorMessage || ERROR_MESSAGES.INVALID_USER_ADDRESS);
+  }, [isValid]);
+
+  useEffect(() => {
+    if (enteredAddresses === "") {
+      setErrorMessage("");
+      setLoader(false);
     }
-  }, [enteredAddresses, cardAddress, selectedCardIndex, sendToAddresses]);
+  }, [enteredAddresses]);
+
+  useEffect(() => {
+    fetchAddressBookEntries();
+  }, [smartAccountAddress, addressBookEntries.length]);
 
   return (
-    <div className=" max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-[#1f1f20] h-full text-white">
-      <header className="mb-4">
-        <div className="flex flex-row items-center">
-          <button onClick={() => openBackModal()}>
-            <ArrowLeft color="white" className="h-11 w-6 mx-3" />
-          </button>
-          <h1 className="text-xl font-semibold mx-auto">Select Address</h1>
-          {transferData.length > 0 ? (
-            <>
-              <button onClick={() => goToAddTokens()}>
-                <ArrowRight color="white" className="h-11 w-6 mx-3" />
-              </button>
-            </>
-          ) : (
-            <></>
-          )}
+    <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
+      <PageTitle
+        title="Select Address"
+        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+        onLeftButtonClick={() => openBackModal()}
+        rightButtonIcon={
+          transferData.length > 0
+            ? PAGE_TITLE_BUTTON_TYPE.ARROW_RIGHT
+            : PAGE_TITLE_BUTTON_TYPE.NONE
+        }
+        onRightButtonClick={() => goToAddTokens()}
+      />
 
-          {/* <button
-            onClick={openAddAddressesModal}
-            title="Add More Addresses"
-            className="mr-5"
-          >
-            <img className="h-8" src={add} alt="add addresses button" />
-          </button> */}
-        </div>
-      </header>
-
-      {/* ######################## SEARCH BOX ########################  */}
-      <div className="flex items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg my-4 p-2">
-        <button className="min-w-fit pb-1 pr-1 opacity-60 ">
-          <img className="h-6  mt-1" src={search} alt="searchIcon" />
-        </button>
+      <div
+        className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg my-4 p-2"
+        // style={{ border: `1px solid ${accentColor}` }}
+      >
         <input
           type="text"
-          placeholder="Paste or enter a address"
-          className="w-full focus:outline-none pl-1 bg-transparent pr-2"
+          placeholder={`Enter a public address or ${
+            chainId === 137 || chainId === 80001
+              ? "Lens ID"
+              : `${
+                  (chainId === 1 || chainId === 11155111 || chainId === 5) &&
+                  "ENS ID"
+                }`
+          } `}
+          className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
           value={enteredAddresses}
           onChange={handleInputChange}
           onFocus={handleFocus}
         />
-
-        <button onClick={pasteAddresses} className="min-w-fit">
-          <img className="h-6 opacity-70" src={paste} alt="pasteIcon" />
-        </button>
+        <Users
+          onClick={() =>
+            setIsAddressBookButtonClicked(!isAddressBookButtonClicked)
+          }
+          size={20}
+          color={isAddressBookButtonClicked === true ? accentColor : "gray"}
+          className={`ml-2   hover:scale-110`}
+        />
       </div>
 
-      {/* ######################## ADDRESSES CARD ########################  */}
-      {/* <AddressesCard
-        key={20}
-        name="Shakti"
-        addresses="0x6727b20B238d48B2258ACE33432857051"
-        isSelected={selectedCardIndex === 20}
-        getClickedAddress={receivedAddress}
-        onClick={() => {
-          handleCardClick(20);
-        }}
-      /> */}
-      {isValid ? <>{generateAddressCard(cardAddress)}</> : <></>}
-
-      {/* BELOW WE ARE TAKING THE AN ARRAY OF OBJECTS WHICH HAS THE ADDRESS FOR THE RECENT TRANSACTIONS.  */}
-      {/* <div className=" pb-16 ">
-        {recentAddresses.map((addresses, index) => {
-          return (
+      {!isAddressBookButtonClicked ? (
+        <div className="relative">
+          {loader === true || errorMessage !== "" ? (
+            <div className=" absolute w-full ">
+              {errorMessage !== "" ? (
+                <>
+                  <p className="text-red-500 text-center text-md w-[80%] mx-auto">
+                    {errorMessage}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <BeatLoader
+                    color="#2563eb"
+                    cssOverride={{ display: "flex", justifyContent: "center" }}
+                  />
+                </>
+              )}
+            </div>
+          ) : (
             <>
-              <AddressesCard
-                key={index}
-                pfp={pfp}
-                name={addresses.name}
-                addresses={addresses.addresses}
-                isSelected={selectedCardIndex === index}
-                getClickedAddress={receivedAddress}
-                onClick={() => {
-                  handleCardClick(index);
-                }}
-              />
+              {isValid === true && (
+                <div
+                  className={`fixed top-0 left-0 w-full  transform transition-opacity duration-1000 ease-in opacity-0 z-20  ${
+                    isValid && "opacity-100"
+                  } ${isAddAddressModalActive === true ? "h-full" : ""}  `}
+                >
+                  <div className="absolute top-28 w-full z-50">
+                    {generateAddressCard(cardAddress, userHandle)}
+                  </div>
+                </div>
+              )}
             </>
-          );
-        })}
-      </div> */}
-
-      {/* ######################## PROCEED SECTION ######################## */}
-
-      <button
-        onClick={handelProceed}
-        disabled={sendToAddresses && isCardSelected ? false : true}
-        className={` ${
-          isValid === false && enteredAddresses
-            ? " bg-red-500 border-red-700"
-            : " bg-gray-950 hover:bg-black"
-        }  
-        fixed left-1/2 translate-x-[-50%] bottom-2  flex justify-center items-center shadow-lg text-white    border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px]  ${
-          sendToAddresses && isCardSelected
-            ? "border-white text-white "
-            : " text-opacity-50 bg-gray-950 border-gray-500"
-        }`}
-      >
-        <h1 className="text-xl font-semibold tracking-wider">
-          {isValid === false && enteredAddresses
-            ? " Invalid Address"
-            : " Next "}
-        </h1>
-      </button>
+          )}
+          {transferData.length > 0 && (
+            <div
+              className={`  ${
+                enteredAddresses !== "" || userHandle !== "" || isValid === true
+                  ? " translate-y-16"
+                  : ""
+              } transition duration-[4000]  translate`}
+            >
+              <p className="text-md text-center font-semibold tracking-wide text-neutral-500 pt-2">
+                Selected Addresses
+              </p>
+              {generateUniqueAddressCards()}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="w-full h-full">
+          <p className="text-md text-center font-semibold tracking-wide text-neutral-500">
+            Address Book
+          </p>
+          <AddressBookEntries
+            onClickOfAddressCard={(_address: string, _name: string) => {
+              handleProceed(_address, _name, "");
+            }}
+          />
+        </div>
+      )}
 
       <RemoveModal
         isOpen={isBackModalOpen}

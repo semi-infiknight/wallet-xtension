@@ -1,26 +1,35 @@
 import { ethers } from "ethers";
-import { setItemInStorage, getCoinBalance } from "../../utils/helper";
+import {
+  setItemInStorage,
+  getCoinBalance,
+  generateMnemonicAndEoa,
+} from "../../utils/helper";
+import { DeviceType } from "~/src/constants/Types";
 
-export function initiateEOA(credentialId: any, setSigner: any, rpc: string, setProvider: any, setEOA: any, setBalance: any) {
+export default function initiateEOA(
+  device: DeviceType,
+  setSigner: any,
+  rpc: string,
+  setProvider: any,
+  setEOA: any,
+  setBalance: any,
+) {
   return () => {
-    if (!credentialId) {
+    if (!device || !device?.id) {
       return;
     }
 
-    const inputBytes = ethers.utils.toUtf8Bytes(credentialId);
-    const hash = ethers.utils.keccak256(inputBytes);
-
-    const mnemonic = ethers.utils.entropyToMnemonic(hash);
-    const eoa = ethers.Wallet.fromMnemonic(mnemonic);
+    const { eoa } = generateMnemonicAndEoa(device);
 
     setItemInStorage("signer", eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(rpc);
     const signer = eoa.connect(provider);
+
     setSigner(signer);
     setProvider(provider);
     setEOA(eoa.address);
 
     getCoinBalance(eoa.address, provider, setBalance);
-  }  
+  };
 }

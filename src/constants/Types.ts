@@ -1,0 +1,419 @@
+/**
+ * Description of how to add types.
+ * 1. Initiate a block with a comment.
+ * 2. Add complete path of the file where this type is used.
+ * 3. Name of the variable should be in the format: `${varName}Types`
+ *  for ex.: If the component is Dashboard, then type variable name would be DashboardType
+ * 4. Since types are constants, the variable name should always start with capital letters.
+ * 5. Start and end type of a file with // -----
+ */
+
+import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
+
+// ----- Transfer State ----- //
+
+export type Token = {
+  address: string;
+  decimal: number;
+  logo: string;
+  name: string;
+  symbol: string;
+  balance: number;
+  amount?: number;
+};
+
+export type NFT = {
+  address: string;
+  collectionName: string;
+  id: string;
+  imageUrl: string;
+  name: string;
+  description: string;
+};
+
+export type AssetType = {
+  assetUID: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenDetails?: Token;
+  nftDetails?: NFT;
+};
+
+export type TransferStateType = {
+  uid: string;
+  name: string;
+  address: string;
+  assets: AssetType[];
+  usersDomainName: string;
+};
+
+export type GasStateType = {
+  tokenUID: string; // it is for looping and other tasks
+  tokenLogo: string;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenBalance: number;
+  tokenGas: number;
+  tokenGasValue: number;
+};
+
+// ----- END
+
+// ----- DEVICE ----- //
+
+export type DeviceType = {
+  address: string;
+  hashCode: string;
+  id: string;
+  name: string;
+  signer: string;
+  mnemonic?: string;
+  index?: number;
+};
+
+// ----- END
+
+// ----- Collection.tsx ---- //
+// ./src/components/Collection.tsx
+export type CollectionType = {
+  name: string;
+  tokenAddress: string;
+  nftsData: NFT[];
+  canOpenNFTDetailsPage?: boolean;
+  onNFTClick?: any;
+};
+
+// ----- END
+
+// ----- SingleNftModal ----- //
+// ./src/components/SingleNftModal.tsx
+export type SingleNftModalType = {
+  collectionName: string;
+  imgSrc: string;
+  tokenId: string;
+  tokenAddress: string;
+  tokenName: string;
+  tokenDescription: string;
+  onClose: () => void;
+};
+
+// ----- Activity ----- //
+// ./src/component/DashboardComponents/Tabs/DashboardTabs/TabContent/Activity.tsx
+export type TransactionData = {
+  date: string;
+  time: string;
+  transaction_id: string;
+  from_address: string;
+  to_address: string;
+  nonce: string;
+  amount: string;
+  gas_limit?: string;
+  gas_price?: string;
+  gas_used?: string;
+  label: string;
+  status: string;
+  explorer: string;
+  isGasless: boolean;
+};
+
+export type TransactionsByDate = {
+  [date: string]: TransactionData[];
+};
+
+export type TransactionsByChainId = {
+  [chainId: string]: TransactionsByDate;
+};
+
+export type AllPreviousTransactions = {
+  [address: string]: TransactionsByChainId;
+};
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/pages/Transaction/ApproveTransaction.tsx
+export type SelectedTokenForGasType = {
+  icon: string;
+  tokenName: string;
+  tokenSymbol: string;
+  tokenAddress: string;
+  tokenGasValue: number;
+};
+
+// ----- END
+
+// ----- SelectedTokenForGas ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/TokenForAssetSelection.tsx
+
+export type TokenDataType = {
+  tokenAddress: string;
+  tokenSymbol: string;
+  tokenName: string;
+  tokenLogoUrl: string;
+  tokenDecimal: number;
+};
+
+// ----- END
+
+// ----- AssetSelection ----- //
+// ./src/components/AssetSelectionComponents/Tabs/TabContent/*ForAssetSelection.tsx
+
+export type AssetSelectionType = {
+  transactionUID: string;
+  assetUID: string;
+  onClose: () => any;
+};
+
+// ----- END
+
+// ----- GasManagement ----- //
+// ./src/components/GasManagement/*
+
+export type GaslessType = {
+  isGasless: boolean;
+  isAdCompleted: boolean;
+  toggleSwitch: () => any;
+};
+
+export type GasTokenType = {
+  transactionInProcess: boolean;
+  openGasSelectionDrawer: () => any;
+  isGasless: boolean;
+  selectedTokenForGas: SelectedTokenForGasType;
+  isERC20TokenGasSupported: boolean;
+  nativeAssetGas: string;
+};
+
+export type GasManagementType = {
+  transactionInProcess: boolean;
+  selectedTokenForGas: SelectedTokenForGasType;
+  setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
+  sendGaslessTransaction: (isGasless: boolean) => any;
+  isTransactionGasless: (_isGasless: boolean) => any;
+  transferDataList: TransferStateType[] | any[];
+  isDappTransaction: boolean;
+  statusOfAd: () => any;
+  isAdModalOpen: boolean;
+  nativeAssetGas: string;
+};
+
+export type RawTransactionObjectType = {
+  to: string;
+  args: string[];
+  value?: string;
+  from: string;
+  assetType: ASSET_TYPE.TOKEN | ASSET_TYPE.NFT;
+  tokenSymbol?: string;
+  nftName?: string;
+  decimal?: number;
+};
+
+// ----- END
+
+// ----- GasTokenSelectionDrawer ----- //
+// ./src/components/GasTokenSelectionDrawer.tsx
+
+export type GasTokenSelectionDrawerType = {
+  isOpen: boolean;
+  onClose: () => void;
+  updateGasToken: (tokenData: SelectedTokenForGasType) => any;
+  selectedTokenForGas: SelectedTokenForGasType;
+  gasSupportedTokens: GasStateType[] | null;
+  nativeAssetGas: string;
+};
+
+export type TokenCardTransactionType = {
+  tokenIcon?: string;
+  tokenName?: string;
+  tokenSymbol?: string;
+  tokenAddress?: string;
+  tokenDecimal?: number;
+  userAddress: string;
+  clickedTokenData: (data?: any) => any;
+};
+
+export type TokenListType = {
+  isImportTokenDrawerAvailable: boolean;
+};
+
+// ----- END
+
+// ----- GasTokenCard ----- //
+// ./src/components/GasTokenCard.tsx
+
+export type GasTokenCardType = GasStateType & {
+  tokenGasValue: number;
+  updateGasToken: (_tokenData: SelectedTokenForGasType) => void;
+  selectedTokenForGas: SelectedTokenForGasType;
+};
+
+// ----- END
+
+// ----- TransactionCompletionDrawer ----- //
+
+export type TransactionDrawerDetailsType = {
+  transactionHash: string;
+  isError: boolean;
+  data: any; // would be error object if isError = true, else transaction data if required
+};
+
+// ./src/components/TransactionDrawer.tsx
+export type TransactionDrawerType = {
+  isOpen: boolean;
+  transactionDetails: TransactionDrawerDetailsType;
+};
+
+// ----- END
+
+// ./src/components/.tsx
+export type PageTitleType = {
+  title: string;
+  leftButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  rightButtonIcon: PAGE_TITLE_BUTTON_TYPE;
+  leftDestinationRoute?: string;
+  rightDestinationRoute?: string;
+  leftButtonToolTip?: string;
+  rightButtonToolTip?: string;
+  leftButtonToolTipCss?: string;
+  rightButtonToolTipCss?: string;
+  isLeftButtonDisabled?: boolean;
+  isRightButtonDisabled?: boolean;
+  onLeftButtonClick?: () => void;
+  onRightButtonClick?: () => void;
+};
+
+// ----- END
+
+// ----- AddressBook ----- //
+// ./src/components/AddressBookModal.tsx
+export type AddressInAddressBookType = {
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- Add Token  ----- //
+// ./src/components/AddressBookModal.tsx
+export type UIDSForAddingAndRemovingAssetsType = {
+  transactionUID: string;
+  assetUID: string;
+};
+
+// ----- END
+
+// ----- AddressCard  ----- //
+
+export type AddressCardType = {
+  name: string;
+  address: string;
+  isSelected: boolean;
+  getClickedAddress: (addresses: any) => any;
+  onClick: () => void;
+  isAddAddressModalActive?: (_isActive: boolean) => void;
+  usersDomainName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AddAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+};
+
+// ----- END
+
+// ----- ManageAddressModal  ----- //
+
+export type ManageAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- RenameAddressModal  ----- //
+
+export type RenameAddressModalType = {
+  isOpen: boolean;
+  onClose: () => void;
+  address: string;
+  name: string;
+};
+
+// ----- END
+
+// ----- NFTAssetCard  ----- //
+
+export type NFTAssetCardType = {
+  nft: NFT;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+};
+
+// ----- END
+
+// ----- RemoveModal  ----- //
+
+export type RemoveModalType = {
+  onCancel: () => void;
+  onRemove: () => void;
+  isOpen: boolean;
+  message: string;
+  actionBtnName: string;
+};
+
+// ----- END
+
+// ----- AddAddressModal  ----- //
+
+export type AssetSelectionDrawerType = {
+  isOpen: boolean;
+  onClose: (key: string) => any;
+  transactionUID: string;
+  assetUID: string;
+};
+
+// ----- END
+
+// ----- TokenAssetCard  ----- //
+// ./src/components/TransactionComponents/TokenAssetCard.tsx
+export type TokenAssetCardType = {
+  token: Token;
+  transactionUID: string;
+  assetUID: string;
+  openAssetSelectionDrawer: () => void;
+  openRemoveAssetModal: () => void;
+  isProceedEnable: (proceed: boolean) => void;
+};
+
+export type AssetUidAndAmountType = {
+  assetUid: string;
+  amount: number;
+};
+
+export type AmountAndBalanceType = {
+  assetUidAndAmount: AssetUidAndAmountType[];
+  tokenAddress: string;
+  initialBalance: number;
+  remainingBalance: number;
+};
+
+// ----- END
+
+// ----- AssetCard  ----- //
+// ./src/components/TransactionComponents/AssetCard.tsx
+export type AssetCardType = {
+  asset: AssetType;
+  transactionUID: string;
+  openAssetSelectionDrawer?: () => void;
+  openRemoveAssetModal?: () => void;
+  isProceedEnable: (proceed: boolean) => void;
+};
+
+// ----- END

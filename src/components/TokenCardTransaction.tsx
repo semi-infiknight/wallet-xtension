@@ -1,96 +1,94 @@
 import { useEffect, useState } from "react";
+import { BeatLoader } from "react-spinners";
 
-import { getTokenBalance } from "../utils/helper";
+import {
+  checkIsNativeToken,
+  fixPrecisionToDigits,
+  getCoinBalance,
+  getItemFromStorage,
+  getTokenBalance,
+} from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
-
-type tokenCardParams = {
-  tokenIcon: string;
-  tokenName: string;
-  tokenSymbol: string;
-  tokenAddress: string;
-  tokenDecimal: string | number;
-
-  userAddress: string;
-
-  clickedTokenData: Function;
-  isSelected: boolean;
-  index: number;
-};
+import { TokenCardTransactionType } from "../constants/Types";
 
 const TokenCardTransaction = ({
   tokenIcon,
   tokenName,
   tokenSymbol,
   tokenAddress,
-  tokenDecimal,
-
   userAddress,
-
-  isSelected,
   clickedTokenData,
-  index,
-}: tokenCardParams) => {
-  const [balance, setBalance] = useState<any>(0);
-  const { provider } = useConfig();
+}: TokenCardTransactionType) => {
+  const item = getItemFromStorage("smartAccount");
+  const [SCW, setSCW] = useState(item || null);
+  const [balance, setBalance] = useState<any>(null);
+  const { provider, smartAccountAddress } = useConfig();
 
-  useEffect(() => {
-    async function getBalance() {
-      if (provider) {
-        const balance = await getTokenBalance(
-          tokenAddress,
-          provider,
-          userAddress
-        );
-        setBalance(balance);
+  function getBalance() {
+    if (provider && tokenAddress) {
+      if (checkIsNativeToken(tokenAddress)) {
+        getCoinBalance(userAddress, provider, setBalance);
+      } else {
+        getTokenBalance(tokenAddress, provider, userAddress, setBalance);
       }
     }
+  }
 
+  useEffect(() => {
     getBalance();
-  }, [provider]);
+  }, [provider, SCW, smartAccountAddress]);
 
-  return (
+  useEffect(() => {
+    setSCW(getItemFromStorage("smartAccount"));
+  }, [smartAccountAddress]);
+
+  const renderData = () => (
     <div
       onClick={() => {
-        clickedTokenData([
-          tokenName,
-          tokenSymbol,
-          tokenAddress,
-          tokenDecimal,
-          tokenIcon,
-          balance
-        ]);
+        if (balance === null) {
+          return;
+        }
+
+        clickedTokenData(balance);
       }}
-      className="max-w-[95%] mx-auto m-3"
+      className={` mx-auto`}
     >
       <div
-        className={`${
-          isSelected
-            ? ""
-            : "border-2 border-solid border-black border-opacity-80"
-        } flex gap-1 flex-row items-center bg-gray-800 rounded-xl shadow-md px-4 pt-2 pb-1 border `}
+        className={`flex gap-1 flex-row items-center ${
+          balance === null
+            ? "opacity-60"
+            : "hover:bg-gray-700  hover:bg-opacity-50"
+        }   px-4 pt-3 pb-4  `}
       >
-        <div className=" min-w-[20%]">
+        <div>
           <img
             src={tokenIcon}
             alt="token Logo"
-            className=" w-12 h-12 rounded-full object-cover mr-4 border-2"
+            className=" w-9 rounded-full object-cover mr-4 border-2"
           />
         </div>
         <div className="w-full flex justify-between items-center">
           <div>
-            <p className="text-lg font-semibold">{tokenSymbol}</p>
-            <p className="text-lg font-semibold overflow-hidden text-gray-600">
-              {tokenName}
+            <p className="text-sm ">{tokenName}</p>
+            <p className="text-xs font-semibold overflow-hidden text-gray-500">
+              {tokenSymbol}
             </p>
           </div>
-          <div className="items-end">
-            <p title="current Balance">{Number(balance).toFixed(5)}</p>
-            <p title="balance in dollars"></p>
+          <div className="items-end text-sm">
+            <p title="current Balance">
+              {balance === null ? (
+                <BeatLoader size={5} loading={true} color="#ffffff" />
+              ) : (
+                `${fixPrecisionToDigits(Number(balance), 5)}`
+              )}
+            </p>
           </div>
         </div>
       </div>
     </div>
   );
+
+  return renderData();
 };
 
 export default TokenCardTransaction;

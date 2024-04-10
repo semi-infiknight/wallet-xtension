@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Trash } from "react-feather";
-
-import SearchToken from "../../components/SearchToken";
+import { Plus, X } from "react-feather";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -12,7 +16,15 @@ import {
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
-import addMoreAddress from "../../assets/addUser.svg";
+import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
+import {
+  TransferStateType,
+  UIDSForAddingAndRemovingAssetsType,
+} from "../../constants/Types";
+import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import { Button } from "../../components/ui/button";
+import PageTitle from "../../components/PageTitle";
+import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -23,79 +35,45 @@ const AddTokens = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
 
   const navigate = useNavigate();
-  const [isTokenModalOpen, setTokenModalOpen] = useState<boolean>(false);
+  const [isAssetSelectionDrawerOpen, setIsAssetSelectionDrawerOpen] =
+    useState<boolean>(false);
   const [isRemoveAddressModalOpen, setIsRemoveAddressModalOpen] =
     useState(false);
 
-  const [isTokenAddedForAddresses, setIsTokenAddedForAddresses] =
-    useState(false);
-  const [isTokenAmountValidForAddresses, setIsTokenAmountValidForAddresses] =
-    useState<boolean>(false);
+  const [isProceedEnable, setIsProceedEnable] = useState(false);
+
   const [uidToRemoveAddress, setUidToRemoveAddress] = useState<string>("");
-  const [uidToAddTokenToAddress, setUidToAddTokenToAddress] =
-    useState<string>("");
+  const [uidsForAddingAsset, setUidsForAddingAsset] =
+    useState<UIDSForAddingAndRemovingAssetsType>({
+      transactionUID: "",
+      assetUID: "",
+    });
+  const [uidsToRemoveAsset, setUidsToRemoveAsset] =
+    useState<UIDSForAddingAndRemovingAssetsType>({
+      transactionUID: "",
+      assetUID: "",
+    });
+
   const [isRemoveTokenModalOpen, setIsRemoveTokenModalOpen] = useState(false);
 
-  const [uidToRemoveToken, setUidToRemoveToken] = useState<string>("");
-
-  const [enteredAmount, setEnteredAmount] = useState<any>();
-  const [isEnteredAmountValid, setIsEnteredAmountValid] = useState({
-    valid: false,
-    uid: "",
-  });
-
-  // ADD TOKEN FUNCTIONS
-  const openAddTokenModal = (uid: string) => {
-    setUidToAddTokenToAddress(uid);
-    setTokenModalOpen(true);
-  };
-
-  const closeAddTokenModal = () => {
-    setTokenModalOpen(false);
-  };
-
-  // Adding Amount
-
-  const handelAmountChange = (e: any, uid: string) => {
-    setIsEnteredAmountValid({
-      valid: true,
-      uid: uid,
+  const openAssetSelectionDrawer = (
+    _transactionUID: string,
+    _assetUID: string,
+  ) => {
+    setUidsForAddingAsset({
+      transactionUID: _transactionUID,
+      assetUID: _assetUID,
     });
-    const enteredAmount = e.target.value;
-
-    const isAmountValid = transferData.some(
-      (transferDetails) =>
-        transferDetails.uid === uid &&
-        transferDetails.tokenBalance &&
-        transferDetails.tokenBalance >= enteredAmount
-    );
-
-    if (isAmountValid) {
-      setEnteredAmount(enteredAmount);
-    } else {
-      setIsEnteredAmountValid({
-        valid: false,
-        uid: uid,
-      });
-    }
+    setIsAssetSelectionDrawerOpen(true);
   };
 
-  const updateAmount = (uid: string) => {
-    setTransferData((prevData) =>
-      prevData.map((transferDetails) =>
-        transferDetails.uid === uid
-          ? {
-              ...transferDetails,
-              amount: enteredAmount,
-            }
-          : transferDetails
-      )
-    );
+  const closeAssetSelectionDrawer = (uid: string) => {
+    if (uid === uidsForAddingAsset.transactionUID)
+      setIsAssetSelectionDrawerOpen(false);
   };
 
-  //  REMOVE TOKEN FUNCIOTNS
-  const openRemoveTokenModal = (uid: string) => {
-    setUidToRemoveToken(uid);
+  const openRemoveAssetModal = (transactionUID: string, assetUID: string) => {
+    setUidsToRemoveAsset({ transactionUID, assetUID });
     setIsRemoveTokenModalOpen(true);
   };
 
@@ -104,25 +82,24 @@ const AddTokens = () => {
   };
 
   const handelRemoveToken = () => {
-    setTransferData((prevData) =>
-      prevData.map((transferDetails) =>
-        transferDetails.uid === uidToRemoveToken
-          ? {
-              ...transferDetails,
-              tokenName: "",
-              tokenSymbol: "",
-              tokenAddress: "",
-              tokenBalance: 0,
-              tokenDecimal: 0,
-              amount: 0,
-            }
-          : transferDetails
-      )
-    );
+    const { transactionUID, assetUID } = uidsToRemoveAsset;
+
+    const updatedTransferData = transferData.map((transferDetail) => {
+      const data = { ...transferDetail };
+
+      if (transferDetail.uid === transactionUID && data.assets) {
+        data.assets = data.assets.filter(
+          (asset) => asset.assetUID !== assetUID,
+        );
+      }
+
+      return data;
+    });
+
+    setTransferData(updatedTransferData);
+
     setIsRemoveTokenModalOpen(false);
   };
-
-  // Reomve Address Functions
   const openRemoveAddressModal = (uid: string) => {
     setUidToRemoveAddress(uid);
     setIsRemoveAddressModalOpen(true);
@@ -135,238 +112,311 @@ const AddTokens = () => {
   const handleRemoveAddress = () => {
     setTransferData((prevAddresses) =>
       prevAddresses.filter(
-        (transferDetails) => transferDetails.uid !== uidToRemoveAddress
-      )
+        (transferDetails) => transferDetails.uid !== uidToRemoveAddress,
+      ),
     );
     setIsRemoveAddressModalOpen(false);
 
-    // Check this line and remove it
-    if (transferData.length == 0) {
+    if (transferData.length === 0) {
       navigate("/dashboard/transaction/add-address");
     }
   };
 
+  const validateTransferDetails = (_transferData: TransferStateType[]) => {
+    const uniqueAssetTypes = Array.from(
+      new Set(_transferData.flatMap((t) => t.assets.map((a) => a.assetType))),
+    );
+
+    const hasNFT = uniqueAssetTypes.includes(ASSET_TYPE.NFT);
+    const hasTOKEN = uniqueAssetTypes.includes(ASSET_TYPE.TOKEN);
+
+    if (hasNFT && hasTOKEN) {
+      return _transferData.every((transaction) => {
+        const hasValidNFT =
+          transaction.assets.length > 0 &&
+          (transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.NFT &&
+              asset.nftDetails &&
+              asset.nftDetails.address &&
+              asset.nftDetails.id,
+          ) ||
+            !hasNFT);
+
+        const hasValidTOKEN =
+          transaction.assets.length > 0 &&
+          (transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.TOKEN &&
+              asset.tokenDetails &&
+              asset.tokenDetails.address &&
+              asset.tokenDetails.symbol &&
+              asset.tokenDetails.decimal &&
+              asset.tokenDetails.balance &&
+              asset.tokenDetails.balance > 0 &&
+              asset.tokenDetails.amount &&
+              asset.tokenDetails.amount > 0 &&
+              asset.tokenDetails.amount <= asset.tokenDetails.balance,
+          ) ||
+            !hasTOKEN);
+
+        return hasValidNFT && hasValidTOKEN;
+      });
+    }
+
+    if (hasNFT) {
+      return _transferData.every(
+        (transaction) =>
+          transaction.assets.length > 0 &&
+          transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.NFT &&
+              asset.nftDetails &&
+              asset.nftDetails.address &&
+              asset.nftDetails.id,
+          ),
+      );
+    }
+
+    if (hasTOKEN) {
+      return _transferData.every((transaction) => {
+        const isValid =
+          transaction.assets.length > 0 &&
+          transaction.assets.every(
+            (asset) =>
+              asset.assetType === ASSET_TYPE.TOKEN &&
+              asset.tokenDetails &&
+              asset.tokenDetails.address &&
+              asset.tokenDetails.symbol &&
+              asset.tokenDetails.decimal &&
+              asset.tokenDetails.balance &&
+              asset.tokenDetails.balance > 0 &&
+              asset.tokenDetails.amount &&
+              asset.tokenDetails.amount <= asset.tokenDetails.balance,
+          );
+
+        return isValid;
+      });
+    }
+
+    return false;
+  };
+
   const handelProceedButton = () => {
     if (
-      transferData.length > 0 &&
-      isTokenAddedForAddresses &&
-      isTokenAmountValidForAddresses
+      validateTransferDetails(transferData) === true &&
+      isProceedEnable &&
+      transferData.length > 0
     ) {
       navigate("/dashboard/transaction/approve-transactions");
     }
   };
 
-  const validateTransferDetails = () => {
-    const propertyName = "tokenSymbol";
-    const property2Name = "amount";
-
-    const tokenIsAddedForAll = transferData.every(
-      (address) => !!address[propertyName]
-    );
-
-    const tokenAmountIsGreaterThanZero = transferData.every(
-      (address) => address[property2Name] > 0
-    );
-
-    setIsTokenAddedForAddresses(tokenIsAddedForAll);
-    setIsTokenAmountValidForAddresses(tokenAmountIsGreaterThanZero);
-  };
-
   useEffect(() => {
-    validateTransferDetails();
+    validateTransferDetails(transferData);
   }, [transferData]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
+
   return (
     <>
-      <div className=" max-w-[350px] mx-auto  bg-[#1f1f20]  ">
-        <header className="mb-4">
-          <div className="flex flex-row items-center text-white">
-            <button
-              onClick={() => navigate("/dashboard/transaction/add-address")}
-            >
-              <ArrowLeft className="h-11 w-6 mx-3" />
-            </button>
-            <h1 className="text-xl font-semibold mx-auto">Add Tokens</h1>
-          </div>
-        </header>
+      <div className="h-full w-full relative mx-auto  bg-primary-bg  ">
+        <PageTitle
+          title="Add Assets"
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          leftDestinationRoute="/dashboard/transaction/add-address"
+          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+        />
 
-        {/* Pass the address of our wallet  */}
-        <div className="flex justify-between items-start bg-gray-800  border border-gray-700  w-full max-w-[325px] mx-auto py-2 px-3 rounded-xl text-gray-200">
-          <div>
-            <h1 className="text-xl text-gray-300 font-semibold">From</h1>
-            <div className="flex gap-2 justify-center items-center">
+        <div className="text-md flex justify-between items-center bg-card-bg2 border border-black  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
+          <div className="flex gap-2">
+            <h1 className=" text-gray-300 font-semibold">From</h1>
+            <div className="flex gap-1 justify-center items-center">
               <img
                 className="h-6 rounded-lg border  border-white"
                 src={generateAddressIcon(smartAccountAddress)}
                 alt="address icon "
               />
-              <p className="text-base font-semibold tracking-wide ">
+              <p className="font-semibold tracking-wide text-sm">
                 {getShortDisplayString(smartAccountAddress)}
               </p>
+              {/* <ChevronDown size={20} /> */}
             </div>
           </div>
-          <div className="text-base text-gray-200 my-auto flex justify-center item-center gap-2 ">
-            <img
-              className="h-9 border rounded-full p-1 "
-              src={currentChainData.logo}
-              alt={currentChainData.name}
-            />
-            <p className="text-[15px] font-semibold w-[85px]">
+          <div className="text-gray-200 my-auto flex justify-center item-center gap-2 ">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <img
+                    className="h-9  rounded-full p-1 "
+                    src={currentChainData.logo}
+                    alt={currentChainData.name}
+                  />
+                </TooltipTrigger>
+                <TooltipContent className=" absolute w-fit text-nowrap right-0 top-10 bg-secondary-bg text-white border-black">
+                  <p>{currentChainData.name}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
+            {/* <p className="flex justify-center items-center text-sm font-semibold w-[85px] ">
               {currentChainData.name}{" "}
-            </p>
+            </p> */}
           </div>
         </div>
 
-        {/* CardSection  */}
-        <div className="overflow-y-scroll max-h-[450px]  mt-2">
-          {transferData.map((transferData) => {
-            return (
-              <>
-                <div className="flex flex-col gap-2 bg-gray-800 max-w-[325px] border rounded-xl py-2 px-2 border-gray-700 mx-auto mt-5 text-white shadow-md text-base">
-                  <div className=" flex  justify-between   bg-gray-700 border border-gray-700 py-2 px-2 rounded-lg">
-                    <div className="flex justify-center item-center gap-2">
-                      <img
-                        className="h-7 border rounded-lg my-auto"
-                        src={generateAddressIcon(transferData.address)}
-                        alt="generate it from the token"
-                      />
+        <p className=" mt-2 text-sm text-center">Recipients</p>
+        <div className="overflow-y-scroll max-h-[450px]  ">
+          {transferData.map((transaction) => (
+            <div key={transaction.uid}>
+              <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
+                <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
+                  <div className="flex justify-center item-center gap-2">
+                    <img
+                      className="h-7 border rounded-lg my-auto"
+                      src={generateAddressIcon(transaction.address)}
+                      alt="generate it from the token"
+                    />
+                    {transaction.name === "" &&
+                    transaction.usersDomainName === "" ? (
                       <p className="font-medium">
-                        {getShortDisplayString(transferData.address)}
+                        {getShortDisplayString(transaction.address)}
                       </p>
+                    ) : (
+                      <div className="flex  gap-3 font-medium">
+                        <p>
+                          {transaction.name !== ""
+                            ? transaction.name
+                            : transaction.usersDomainName}
+                        </p>
+                        <p className="text-sm my-auto">
+                          ({getShortDisplayString(transaction.address)})
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => {
+                      openRemoveAddressModal(transaction.uid);
+                    }}
+                  >
+                    <X
+                      size={20}
+                      className="hover:scale-110 hover:text-red-500"
+                    />
+                  </button>
+                </div>
+
+                {transaction.assets && transaction.assets.length > 0 ? (
+                  <>
+                    <div>
+                      {transaction.assets.map((asset) => (
+                        <>
+                          <AssetCard
+                            asset={asset}
+                            transactionUID={transaction.uid}
+                            openAssetSelectionDrawer={() =>
+                              openAssetSelectionDrawer(
+                                transaction.uid,
+                                asset.assetUID,
+                              )
+                            }
+                            openRemoveAssetModal={() =>
+                              openRemoveAssetModal(
+                                transaction.uid,
+                                asset.assetUID,
+                              )
+                            }
+                            isProceedEnable={setIsProceedEnable}
+                          />
+                        </>
+                      ))}
                     </div>
+
+                    {/* Add More assets  */}
+                    <div
+                      onClick={() => {
+                        openAssetSelectionDrawer(transaction.uid, "");
+                      }}
+                      className="text-xs flex place-self-end  gap-1 text-gray-100 hover:cursor-pointer group "
+                    >
+                      <Plus
+                        size={13}
+                        className="text-gray-100 group-hover:scale-125  "
+                      />
+                      <p>Add more assets</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
                     <button
                       onClick={() => {
-                        openRemoveAddressModal(transferData.uid);
+                        openAssetSelectionDrawer(transaction.uid, "");
                       }}
+                      className=" self-center  bg-card-bg2 border border-black  px-3 py-1 rounded-md mt-2 text-white  text-sm tracking-widest hover: hover:scale-105"
                     >
-                      <Trash className="h-6 w-6" />
+                      Select Asset
                     </button>
-                  </div>
-                  {/* Amount exceeds available balance. Please adjust 
-                  Balance too low for the requested amount.
-                  Insufficient balance. Please enter a valid amount.
-                  Your entered amount exceeds your available balance.
-                  */}
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+          <AssetSelectionDrawer
+            isOpen={isAssetSelectionDrawerOpen}
+            onClose={closeAssetSelectionDrawer}
+            transactionUID={uidsForAddingAsset.transactionUID}
+            assetUID={uidsForAddingAsset.assetUID}
+          />
 
-                  {isEnteredAmountValid.valid === false &&
-                  isEnteredAmountValid.uid == transferData.uid ? (
-                    <div>
-                      <h1 className="font-semibold text-sm text-red-500 px-2 tracking-wide  text-center">
-                        Amount exceeds available balance. Please adjust.
-                      </h1>
-                    </div>
-                  ) : (
-                    <></>
-                  )}
-
-                  {/* TOKEN CARD SECTION */}
-                  {transferData.tokenSymbol ? (
-                    <>
-                      <div className="flex bg-gray-700 border-gray-700 py-3  gap-2 rounded-lg px-2   justify-between w-full items-center   ">
-                        <div
-                          onClick={() => {
-                            openAddTokenModal(transferData.uid);
-                          }}
-                          className="flex justify-center items-center gap-2"
-                        >
-                          <img
-                            className="h-8 w-8 "
-                            src={transferData.tokenLogo}
-                            alt="tokenIcon"
-                          />
-
-                          <div className="flex flex-col items-start ">
-                            <p>{transferData.tokenSymbol}</p>
-                            <p className="text-sm">{transferData.tokenName}</p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col items-end ">
-                          <input
-                            className="bg-transparent  border-black outline-none max-w-[80px] text-right"
-                            type="number"
-                            min={0}
-                            placeholder="0"
-                            defaultValue={`${
-                              transferData.amount === 0
-                                ? ""
-                                : transferData.amount
-                            }`}
-                            onChange={(e: any) =>
-                              handelAmountChange(e, transferData.uid)
-                            }
-                            onBlurCapture={() => updateAmount(transferData.uid)}
-                          />
-                          <p className="text-sm ">$ 00.00</p>
-                        </div>
-                      </div>
-
-                      {/* balance and remove token  */}
-                      <div className="flex justify-between px-2 text-sm ">
-                        <p className="font-semibold">
-                          Balance <span>{transferData.tokenBalance}</span>
-                        </p>
-                        {/* Make a function to create the data of tokens added from the transferData  */}
-                        <button
-                          onClick={() => {
-                            openRemoveTokenModal(transferData.uid);
-                          }}
-                          className="text-red-500 font-semibold"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="self-center  bg-gray-900 border border-black  px-2 py-1 rounded-lg mt-2 text-white  ">
-                        <button
-                          onClick={() => {
-                            openAddTokenModal(transferData.uid);
-                          }}
-                          className="font-semibold tracking-widest "
-                        >
-                          Select Asset
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {/* MODAL FOR SELECTING THE TOKENS  */}
-                  <SearchToken
-                    isOpen={isTokenModalOpen}
-                    onClose={closeAddTokenModal}
-                    uid={uidToAddTokenToAddress}
-                  />
-                </div>
-              </>
-            );
-          })}
-          {/* Add more addresses  */}
           <div className="flex justify-center item-center mt-10 pb-28  ">
             <button
               onClick={() => {
                 navigate("/dashboard/transaction/add-address");
               }}
+              className="relative"
             >
-              <img
-                className="h-12 "
-                src={addMoreAddress}
-                alt="add more addresses"
-              />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <div className="flex flex-col justify-center items-center w-full ">
+                      <Plus
+                        className="opacity-75 hover:opacity-100"
+                        size={40}
+                      />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent className=" absolute  top-12 -right-24 bg-secondary-bg text-white border-black">
+                    <p className="whitespace-nowrap">Add more addresses</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </button>
           </div>
         </div>
 
-        {/* Modal to remove Address  */}
+        <div className=" absolute bottom-2  flex justify-center items-center w-full z-40 ">
+          <Button
+            disabled={
+              !validateTransferDetails(transferData) && !isProceedEnable
+            }
+            onClick={() => {
+              handelProceedButton();
+            }}
+            size={"tsx"}
+            variant={"tsxButton"}
+          >
+            Proceed
+          </Button>
+        </div>
+
         <RemoveModal
           onCancel={closeRemoveAddressModal}
           onRemove={handleRemoveAddress}
           isOpen={isRemoveAddressModalOpen}
-          message="Do you want to delete the address for the transaction"
+          message="Do you want to delete this transaction ? "
           actionBtnName="Delete"
         />
-        {/* Modal to remove token  */}
         <RemoveModal
           onCancel={closeRemoveTokenModal}
           onRemove={handelRemoveToken}
@@ -375,22 +425,6 @@ const AddTokens = () => {
           actionBtnName="Remove"
         />
       </div>
-      {/* ######################## PROCEED SECTION ######################## */}
-      <button
-        onClick={handelProceedButton}
-        disabled={
-          isTokenAddedForAddresses && isTokenAmountValidForAddresses
-            ? false
-            : true
-        }
-        className={`${
-          isTokenAddedForAddresses && isTokenAmountValidForAddresses
-            ? "border-white"
-            : "text-opacity-50 "
-        } bg-gray-950 border-gray-500 hover:bg-black fixed left-1/2 translate-x-[-50%] bottom-4  flex justify-center items-center shadow-lg  text-white  border-2    rounded-lg  py-2 min-w-[325px] max-w-[350px]  `}
-      >
-        <h1 className="text-xl font-semibold tracking-wider">Review</h1>
-      </button>
     </>
   );
 };

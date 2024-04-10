@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
@@ -6,12 +5,19 @@ import { client } from "@passwordless-id/webauthn";
 import { v4 } from "uuid";
 import { ethers } from "ethers";
 
-import Config from "../../config";
+import Config from "../../config/env";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
-import { getItemFromStorage, setItemInStorage, generateSHA256Hash } from "../../utils/helper";
+import {
+  getItemFromStorage,
+  setItemInStorage,
+  generateSHA256Hash,
+  getDevicesFromStorage,
+  generateEoaWithCredentialId,
+} from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
+import MixPanel from "../../utils/MixPanel";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -23,6 +29,12 @@ const Register = () => {
   const { login } = useAuth();
   const { init } = useConfig();
   const smartAccountAddress = getItemFromStorage("smartAccount");
+  const allDevicesData = getDevicesFromStorage();
+
+  async function getSmartWalletAddress() {
+    await init(defaultChainId, deviceName);
+  }
+
   useEffect(() => {
     if (signer) {
       getSmartWalletAddress();
@@ -33,31 +45,43 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
+      MixPanel.track("Registered Successfully", {
+        name: deviceName,
+      });
+      if (deviceName) {
+        MixPanel.register({
+          name: deviceName,
+          accountAddress: smartAccountAddress,
+        });
+      }
+
       toast.success("Account Created Successfully !", {
-        icon: "🚀", // Custom icon
-        duration: 3000, // Duration in milliseconds
+        icon: "🚀",
+        duration: 3000,
       });
       navigate(`/dashboard`);
     }
   }, [smartAccountAddress]);
 
-  function generateEOA(credentialId: any) {
+  function generateEOA(credentialId: any, data: any) {
     setButtonTitle("Registering...");
-    const inputBytes = ethers.utils.toUtf8Bytes(credentialId);
-    const hash = ethers.utils.keccak256(inputBytes);
+    const { eoa } = generateEoaWithCredentialId(credentialId);
 
-    const mnemonic = ethers.utils.entropyToMnemonic(hash);
-    const eoa = ethers.Wallet.fromMnemonic(mnemonic);
+    const newData = {
+      ...data,
+      signer: eoa.address,
+    };
 
-    setItemInStorage("signer", eoa.address);
+    if (allDevicesData) {
+      setItemInStorage("devices", [newData, ...allDevicesData]);
+    } else {
+      setItemInStorage("devices", [newData]);
+    }
 
     const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
-    const signer = eoa.connect(provider);
-    setSigner(signer);
-  }
+    const localSigner = eoa.connect(provider);
 
-  async function getSmartWalletAddress() {
-    init(defaultChainId);
+    setSigner(localSigner);
   }
 
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,39 +89,49 @@ const Register = () => {
   };
 
   async function registerDevice() {
-    const device = deviceName ? getItemFromStorage(generateSHA256Hash("device")) : null;
+    try {
+      if (deviceName && allDevicesData) {
+        const deviceExist = allDevicesData.find(
+          (dev: any) => dev.name === deviceName,
+        );
 
-    if (device?.name === deviceName) {
-      alert(`${deviceName} is already registered. Please choose another name`);
-      return;
-    }
+        if (deviceExist) {
+          toast.error(`An Username with ${deviceName} already exists.`);
+          return;
+        }
+      }
 
-    const challenge = v4();
+      const challenge = v4();
 
-    const registration = deviceName
-      ? await client.register(deviceName, challenge, {
-          authenticatorType: "both",
-          userVerification: "required",
-          timeout: 60000,
-          attestation: false,
-          debug: false,
-        })
-      : null;
+      const registration = deviceName
+        ? await client.register(deviceName, challenge, {
+            authenticatorType: "both",
+            userVerification: "required",
+            timeout: 60000,
+            attestation: false,
+            debug: false,
+          })
+        : null;
 
-    if (deviceName && registration) {
-      setItemInStorage(generateSHA256Hash("device"), {
-        name: deviceName?.toString(),
-        id: registration?.credential.id,
-      });
-      setItemInStorage("isLoggedIn", true);
-      generateEOA(registration?.credential.id);
+      if (deviceName && registration) {
+        const deviceData = {
+          hashCode: generateSHA256Hash(deviceName?.toString()),
+          name: deviceName?.toString(),
+          id: registration?.credential.id,
+        };
+
+        setItemInStorage("isLoggedIn", true);
+        generateEOA(registration?.credential.id, deviceData);
+      }
+    } catch (error) {
+      toast.error("The operation either timed out or was not allowed.");
     }
   }
 
   return (
     <>
       <div className="min-h-screen flex flex-col items-center justify-top gap-10">
-        <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center text-lg mt-[60px]">
+        <div className="h-1/2 min-w-[75%]  flex flex-col items-center justify-center mt-[60px]">
           <Input
             className="min-w-[300px] placeholder:text-sm placeholder:italic placeholder:text-slate-400 max-w-xs text-center rounded-lg mb-4 outline-none"
             type="text"
@@ -107,24 +141,19 @@ const Register = () => {
             onChange={(e) => handleInputChange(e)}
           />
           <Button
-            className="min-w-[300px] mt-[70px] text-white bg-gray-900 border hover:bg-gray-950 rounded-lg flex justify-center m-auto
+            className="min-w-[300px] mt-[70px] text-white bg-gray-900 hover:bg-neutral-600 rounded-lg flex justify-center m-auto
         transition duration-500 hover:scale-110 p-2 "
             onClick={registerDevice}
           >
             {buttonTitle}
           </Button>
-          <Link
-            className={`mt-3 text-sm ${
-              smartAccountAddress ? "" : "cursor-not-allowed opacity-50"
-            }`}
-            to={"/login"}
-          >
+          <Link className={`mt-3 text-sm `} to={"/login"}>
             Already Have an account ? Login
           </Link>
         </div>
 
         <div className="absolute bottom-2 underline underline-offset-4 decoration-sky-600/30">
-          <p>Non-custodial biometric wallet</p>
+          <p className="mb-2">Non-custodial biometric wallet</p>
         </div>
       </div>
     </>

@@ -1,0 +1,173 @@
+import { useState, useEffect } from "react";
+import Moralis from "moralis";
+import localforage from "localforage";
+import { useConfig } from "../../../../../context/ConfigProvider";
+import TransactionHistory from "../../../TransactionHistory";
+import { log, formatDateToWords } from "../../../../../utils/helper";
+import Loader from "../../../../common/Loader";
+import supportedChains from "../../../../../constants/chains";
+import {
+  AllPreviousTransactions,
+  TransactionData,
+} from "../../../../../constants/Types";
+import activity from "../../../../../assets/activity.svg";
+
+const Activity = () => {
+  const [isLoading, setIsLoading] = useState(true);
+  const [allPreviousTransactions, setAllPreviousTransactions] =
+    useState<AllPreviousTransactions>({});
+  const { smartAccountAddress, chainId } = useConfig();
+
+  function formatTimestamp(timestamp: string) {
+    const date = new Date(timestamp);
+    const hours = String(date.getUTCHours()).padStart(2, "0");
+    const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+    const seconds = String(date.getUTCSeconds()).padStart(2, "0");
+
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
+  const previousTransactionsHistory = async () => {
+    const previousTransactions: AllPreviousTransactions =
+      (await localforage.getItem("previousTransactions")) || {};
+
+    try {
+      previousTransactions[smartAccountAddress] =
+        previousTransactions[smartAccountAddress] || {};
+      previousTransactions[smartAccountAddress][chainId] =
+        previousTransactions[smartAccountAddress][chainId] || {};
+
+      const lastDate =
+        Object.keys(previousTransactions[smartAccountAddress][chainId])[0] ||
+        "";
+
+      const explorerUrl: string = (
+        supportedChains.find((chain) => chain.chainId === chainId)
+          ?.explorerUrl || ""
+      ).concat("/tx/");
+
+      const response =
+        await Moralis.EvmApi.transaction.getWalletTransactionsVerbose({
+          chain: chainId,
+          fromDate: lastDate && lastDate,
+          address: smartAccountAddress,
+        });
+
+      const resultArray = response.raw.result;
+
+      resultArray.reverse().forEach((transaction) => {
+        const dateOnly = transaction.block_timestamp.substring(0, 10);
+        const transactionData: TransactionData = {
+          date: dateOnly,
+          time: formatTimestamp(transaction.block_timestamp),
+          transaction_id: transaction.hash,
+          from_address: transaction.from_address,
+          to_address: transaction.to_address,
+          nonce: transaction.nonce,
+          amount: transaction.value,
+          gas_limit: transaction.gas || "",
+          gas_price: transaction.gas_price,
+          label: transaction.decoded_call?.label
+            ? transaction.decoded_call?.label.replace("Send ", "Sent")
+            : "Received",
+          status: transaction.receipt_status,
+          explorer: explorerUrl,
+          isGasless: false,
+        };
+
+        previousTransactions[smartAccountAddress][chainId][dateOnly] =
+          previousTransactions[smartAccountAddress][chainId][dateOnly] || [];
+
+        const existingTransaction = previousTransactions[smartAccountAddress][
+          chainId
+        ][dateOnly].find(
+          (existingTransactionInLocal: TransactionData) =>
+            existingTransactionInLocal.transaction_id ===
+            transactionData.transaction_id,
+        );
+
+        if (!existingTransaction) {
+          const sortedTransactions = [
+            transactionData,
+            ...previousTransactions[smartAccountAddress][chainId][dateOnly],
+          ].sort((a, b) => {
+            const [aHour, aMinute, aSecond] = a.time.split(":").map(Number);
+            const [bHour, bMinute, bSecond] = b.time.split(":").map(Number);
+
+            if (aHour === bHour) {
+              if (aMinute === bMinute) {
+                return bSecond - aSecond;
+              }
+
+              return bMinute - aMinute;
+            }
+
+            return bHour - aHour;
+          });
+
+          previousTransactions[smartAccountAddress][chainId][dateOnly] =
+            sortedTransactions;
+        }
+      });
+
+      await localforage.setItem("previousTransactions", previousTransactions);
+      setAllPreviousTransactions(previousTransactions);
+    } catch (e) {
+      log("Couldn't get previous transactions", e, "error");
+      setAllPreviousTransactions(previousTransactions);
+    }
+    setIsLoading(false);
+  };
+
+  useEffect(() => {
+    previousTransactionsHistory();
+  }, []);
+
+  return (
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div className="pt-0 px-3 pb-20 h-[530px] flex flex-col overflow-y-scroll bg-primary-bg">
+          {allPreviousTransactions[smartAccountAddress] &&
+          allPreviousTransactions[smartAccountAddress][chainId] &&
+          Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+            .length > 0 ? (
+            Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+              .reverse()
+              .map((transactionDate, index) => (
+                <div key={index}>
+                  <p className="my-3 border-b border-slate-500">
+                    {formatDateToWords(transactionDate)}
+                  </p>
+                  {allPreviousTransactions[smartAccountAddress][chainId][
+                    transactionDate
+                  ].map((transaction, transactionIndex) => (
+                    <TransactionHistory
+                      key={transactionIndex}
+                      transaction={transaction}
+                    />
+                  ))}
+                </div>
+              ))
+          ) : (
+            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl">
+              <img
+                className="h-14 rounded-xl"
+                src={activity}
+                alt="no nfts found"
+              />
+              <p className="text-lg text-gray-200 "> No Recent Activity</p>
+              <p className="text-sm text-gray-400 font-medium text-center ">
+                Your transactions and app activity will show up here when you
+                start using WalletX
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Activity;

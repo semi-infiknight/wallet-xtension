@@ -1,18 +1,17 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from "react";
 
-import { initiateSmartWallet } from "./initiateSmartWallet";
-import { initiateEOA } from "./initiateEOA";
-import { getItemFromStorage, generateSHA256Hash } from "../../utils/helper";
+import initiateSmartWallet from "./initiateSmartWallet";
+import initiateEOA from "./initiateEOA";
+import { getChainDetails, getDevicesFromStorage } from "../../utils/helper";
 import { useAuth } from "./useAuth";
-import { getChainDetails } from "../../utils/helper";
+import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
 
 export default function useInit() {
   const [signer, setSigner] = useState(null);
   const [smartAccountProvider, setSmartAccountProvider] = useState(null);
   const [smartAccountAddress, setSmartAccountAddress] = useState(null);
   const [provider, setProvider] = useState(null);
-  const [deviceId, setDeviceId] = useState(null);
+  const [device, setDevice] = useState(null);
   const [rpcUrl, setRpcUrl] = useState(null);
   const [bundlerUrl, setBundlerUrl] = useState(null);
   const [chainId, setChainId] = useState(null);
@@ -21,45 +20,72 @@ export default function useInit() {
   const [EOABalance, setEOABalance] = useState(null);
   const [SCWBalance, setSCWBalance] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
-  const [isInitialised, setIsInitialised] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
 
   const auth = useAuth();
 
-  const isLoggedIn = auth.isLoggedIn;
-  
-  useEffect(() => {
-    if (deviceId || chainId) {
-      getEOA();
-    }
-  }, [deviceId, chainId]);
+  const { isLoggedIn } = auth;
 
-  useEffect(() => {
-    if (provider) {
-      setIsInitialised(true)
-      getSmartWalletHandler();
-    }
-  }, [provider]);
+  function init(_chainId, _deviceName, _deviceIndex) {
+    setIsConnected(false);
+    const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
-  function init(chainId) {
-    setIsConnected(false)
-    const chainData = getChainDetails(chainId);
+    setRpcUrl(_chainData.rpc);
+    setBundlerUrl(_chainData.bundlerUrl);
+    setChainId(_chainData.chainId);
+    setPaymasterUrl(_chainData.paymasterUrl);
+    setChainData(_chainData);
 
-    setRpcUrl(chainData.rpc);
-    setBundlerUrl(chainData.bundlerUrl);
-    setChainId(chainData.chainId);
-    setPaymasterUrl(chainData.paymasterUrl);
-    setChainData(chainData);
+    const devices = getDevicesFromStorage();
+    const filter = devices.filter(
+      (d) =>
+        d.name === _deviceName &&
+        (_deviceIndex ? d.index === Number(_deviceIndex) : true),
+    )?.[0];
 
-    const device = getItemFromStorage(generateSHA256Hash('device'));
-
-    if (device?.id) {
-      setDeviceId(device.id);
+    if (filter?.id) {
+      setDevice(filter);
     }
   }
 
-  const getEOA = initiateEOA(deviceId, setSigner, rpcUrl, setProvider, setEOA, setEOABalance);
-  const getSmartWalletHandler = initiateSmartWallet(rpcUrl, bundlerUrl, chainId, paymasterUrl, signer, auth.login, setSmartAccountProvider, setSmartAccountAddress, provider, setSCWBalance, setIsConnected,isInitialised);
+  const getEOA = initiateEOA(
+    device,
+    setSigner,
+    rpcUrl,
+    setProvider,
+    setEOA,
+    setEOABalance,
+  );
+  const getSmartWalletHandler = initiateSmartWallet(
+    rpcUrl,
+    bundlerUrl,
+    chainId,
+    paymasterUrl,
+    signer,
+    auth.login,
+    setSmartAccountProvider,
+    setSmartAccountAddress,
+    provider,
+    setSCWBalance,
+    setIsConnected,
+    isInitialized,
+    device,
+    false,
+  );
+
+  useEffect(() => {
+    if ((device && device?.id) || chainId) {
+      getEOA();
+    }
+  }, [device, device?.id, chainId]);
+
+  useEffect(() => {
+    if (provider) {
+      setIsInitialized(true);
+      getSmartWalletHandler();
+    }
+  }, [provider]);
 
   return {
     isLoggedIn,
@@ -74,7 +100,9 @@ export default function useInit() {
     EOABalance,
     SCWBalance,
     isConnected,
-    isInitialised,
+    isInitialized,
     chainData,
+    signer,
+    setSigner,
   };
 }
