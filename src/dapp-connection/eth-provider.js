@@ -7,21 +7,17 @@ import { connection } from "../manifest/connection/connection.json";
 //     log(Number(new Date()), 'Please uninstall other wallets in order to use WalletX.');
 // } else {
 (function () {
-  const provider = new Web3Provider();
-
-  function announceProvider() {
-    const info = connection;
-
-    window.dispatchEvent(
-      new CustomEvent("eip6963:announceProvider", {
-        detail: Object.freeze({ info, provider }),
-      }),
-    );
-  }
-
-  window.addEventListener("eip6963:requestProvider", (event) => {
-    announceProvider();
-  });
-
-  announceProvider();
+  // const provider = new Web3Provider();
+  // function announceProvider() {
+  //   const info = connection;
+  //   window.dispatchEvent(
+  //     new CustomEvent("eip6963:announceProvider", {
+  //       detail: Object.freeze({ info, provider }),
+  //     }),
+  //   );
+  // }
+  // window.addEventListener("eip6963:requestProvider", (event) => {
+  //   announceProvider();
+  // });
+  // announceProvider();
 })();
