@@ -105,7 +105,7 @@ const AddressCard = ({
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowButton(true);
-    }, 1000);
+    }, 1);
 
     return () => clearTimeout(timer);
   }, []);
@@ -159,7 +159,7 @@ const AddressCard = ({
                 showButton === true ? (
                   <button
                     className="transition"
-                    style={{ animation: "fadeIn 1s ease-in" }}
+                    style={{ animation: "fadeIn ease-in" }}
                     onClick={(e) => {
                       openRenameAddressModal(e);
                       if (isAddAddressModalActive) {

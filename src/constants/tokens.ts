@@ -41,6 +41,14 @@ const tokens: Tokens = {
   ],
   137: [
     {
+      name: "MATIC",
+      symbol: "MATIC",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
+      balance: 0,
+    },
+    {
       name: "Tether USD",
       symbol: "USDT",
       address: "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
