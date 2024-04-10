@@ -10,7 +10,7 @@ import { settingOptions } from "./settingOptionsData";
 import angle from "../../assets/angle-right.svg";
 import twitterLogo from "../../assets/twitter-logo.svg";
 import websiteLogo from "../../assets/website.svg";
-import manifest from "../../manifest.json";
+import manifest from "../../manifest/manifest.json";
 
 const SettingOptions = () => {
   const { logout } = useAuth();

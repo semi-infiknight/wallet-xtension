@@ -23,5 +23,5 @@
   "paths": {
     "stream": ["./node_modules/readable-stream"]
   },
-  "include": ["src"]
+  "include": ["src", "webpack"]
 }

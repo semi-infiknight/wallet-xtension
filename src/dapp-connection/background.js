@@ -6,6 +6,10 @@
 
 import Web3 from "web3";
 
+function findTab(tab) {
+  return tab.url === "js/index.html#opened";
+}
+
 function updateBlockDetails(data) {
   const blockDetails = data;
 
@@ -338,6 +342,7 @@ function handleMessage(ev, sender) {
       "prepare to open popup for ",
       ev.payload.method,
     );
+
     // self.chrome.windows.getCurrent().then((curr) => {
     chrome.windows.getCurrent().then((curr) => {
       if (curr.type === "popup") {
@@ -352,40 +357,100 @@ function handleMessage(ev, sender) {
       const lpos = Number(_w - 341);
       // console.log(Number(new Date()), 'active win', w, lpos );
 
-      // launch confirmation
-      if (!State.popup_visible) {
-        chrome.windows.create(
-          {
-            url: "js/index.html#opened",
-            type: "popup",
-            width: 357,
-            height: 600,
-          },
-          // { url: "js/index.html#opened", type: "popup", state: "maximized" },
-          async (w) => {
-            // win = chrome.windows.get( w.id );
+      setTimeout(() => {
+        // launch confirmation
 
-            console.log(Number(new Date()), w);
-            // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
-            console.log(Number(new Date()), "created", w);
-            // win = await self.chrome.windows.getCurrent();
-            win = await chrome.windows.getCurrent();
+        if (!State.popup_visible) {
+          chrome.windows.create(
+            {
+              url: "js/index.html#opened",
+              type: "popup",
+              width: 360,
+              height: 600,
+            },
+            // { url: "js/index.html#opened", type: "popup", state: "maximized" },
+            async (w) => {
+              // win = chrome.windows.get( w.id );
 
-            // State.isAuthorizing = true;
-            setTimeout(() => {
-              console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
-              chrome.runtime.sendMessage({
-                type: "FROM_BG",
-                payload: ev.payload,
-                from: { title: sender?.tab?.title, origin: sender?.origin },
-                id: ev.id,
-              });
-            }, 1500);
-          },
-        );
-        // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
-      }
+              console.log(Number(new Date()), w);
+              // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
+              console.log(Number(new Date()), "created", w);
+              // win = await self.chrome.windows.getCurrent();
+              win = await chrome.windows.getCurrent();
+
+              // State.isAuthorizing = true;
+              setTimeout(() => {
+                console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
+                chrome.runtime.sendMessage({
+                  type: "FROM_BG",
+                  payload: ev.payload,
+                  from: { title: sender?.tab?.title, origin: sender?.origin },
+                  id: ev.id,
+                });
+              }, 1500);
+            },
+          );
+          // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
+        }
+      }, 3000);
     });
+
+    // chrome.windows
+    //   .getAll({ populate: true, windowTypes: ["popup", "normal"] })
+    //   .then((windCurrs) => {
+    //     console.log("check all windows current", { windCurrs });
+
+    //     const myWindow = windCurrs.find((window) =>
+    //       window.tabs.some((tab) => findTab(tab)),
+    //     );
+
+    //     const myTab = myWindow?.tabs.find((tab) => findTab(tab));
+
+    //     if (myWindow && myTab) {
+    //       // if such tab exists, focus the parent window and the tab
+    //       chrome.windows.update(myWindow.id, { focused: true });
+    //       chrome.tabs.update(myTab.id, { active: true });
+    //       return;
+    //     }
+
+    //     const _w = parseInt(curr.width, 10);
+    //     const lpos = Number(_w - 341);
+    //     // console.log(Number(new Date()), 'active win', w, lpos );
+
+    //     // launch confirmation
+    //     if (!State.popup_visible) {
+    //       chrome.windows.create(
+    //         {
+    //           url: "js/index.html#opened",
+    //           type: "popup",
+    //           width: 357,
+    //           height: 600,
+    //         },
+    //         // { url: "js/index.html#opened", type: "popup", state: "maximized" },
+    //         async (w) => {
+    //           // win = chrome.windows.get( w.id );
+
+    //           console.log(Number(new Date()), w);
+    //           // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
+    //           console.log(Number(new Date()), "created", w);
+    //           // win = await self.chrome.windows.getCurrent();
+    //           win = await chrome.windows.getCurrent();
+
+    //           // State.isAuthorizing = true;
+    //           setTimeout(() => {
+    //             console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
+    //             chrome.runtime.sendMessage({
+    //               type: "FROM_BG",
+    //               payload: ev.payload,
+    //               from: { title: sender?.tab?.title, origin: sender?.origin },
+    //               id: ev.id,
+    //             });
+    //           }, 1500);
+    //         },
+    //       );
+    //       // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
+    //     }
+    //   });
   }
 }
 
