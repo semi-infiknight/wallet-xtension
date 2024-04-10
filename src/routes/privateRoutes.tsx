@@ -69,18 +69,22 @@ export default function PrivateRoutes() {
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
         />
+
+        {/* DAPP connection routes  */}
+        <Route
+          path="/dashboard/dapp/signature"
+          element={<SignatureRequest />}
+        />
+        <Route
+          path="/dashboard/dapp/transaction"
+          element={<DappTransaction />}
+        />
+        <Route path="/dashboard/dapp/connect" element={<DappConnect />} />
+        <Route
+          path="/dashboard/dapp/switch-network"
+          element={<SwitchNetwork />}
+        />
       </Route>
-
-      <Route path="*" element={<Navigate to="/" replace />} />
-
-      {/* DAPP connection routes  */}
-      <Route path="/dashboard/dapp/signature" element={<SignatureRequest />} />
-      <Route path="/dashboard/dapp/transaction" element={<DappTransaction />} />
-      <Route path="/dashboard/dapp/connect" element={<DappConnect />} />
-      <Route
-        path="/dashboard/dapp/switch-network"
-        element={<SwitchNetwork />}
-      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

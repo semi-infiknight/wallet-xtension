@@ -2,6 +2,8 @@
   "version": "2.0.4",
   "manifest_version": 3,
   "name": "WalletX | A Gasless Smart Wallet",
+  "rdns": "com.walletx.wallet",
+  "uuid": "d4d83f04-c30c-471f-bb02-a4e36ae1f4ab",
   "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
   "icons": {
     "16": "icons/icon16.png",
