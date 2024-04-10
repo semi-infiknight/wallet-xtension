@@ -344,35 +344,7 @@ function handleMessage(ev, sender) {
     );
 
     // self.chrome.windows.getCurrent().then((curr) => {
-    chrome.windows.getCurrent().then(async (curr) => {
-      console.log("check current", { curr });
-
-      try {
-        // const all = await browser.windows.getAll();
-        // console.log({all})
-        const allChrome = await chrome.windows.getAll();
-
-        console.log({ allChrome });
-      } catch (e) {
-        console.log({ e });
-      }
-
-      // first get all open chrome windows
-      const windows = await chrome.windows.getAll({
-        populate: true,
-        windowTypes: ["popup"],
-      });
-
-      // find a window that has a tab with the url "popup.html"
-      const myWindow = windows.find((window) =>
-        window.tabs.some((tab) => findTab(tab)),
-      );
-
-      // find a tab that has the url "popup.html"
-      const myTab = myWindow?.tabs.find((tab) => findTab(tab));
-
-      console.log({ windows, myWindow, myTab });
-
+    chrome.windows.getCurrent().then((curr) => {
       if (curr.type === "popup") {
         console.log(
           Number(new Date()),
