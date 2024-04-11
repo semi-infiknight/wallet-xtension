@@ -91,15 +91,12 @@ export const generateAddressIcon = (address: string) => {
 let Chains: any[] = [];
 
 export const setChains = async (chains: any) => {
-  console.log("!!! ,");
   if (chains && chains.length) Chains = chains;
   else Chains = await getChains();
 };
 
 export const getChainDetails: any = (chainId: number) => {
   let chainData;
-
-  console.log({ Chains });
 
   Chains.forEach((chain: any) => {
     if (chain.chainId === chainId) {

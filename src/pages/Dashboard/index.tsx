@@ -72,18 +72,22 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    const tempData: any = Store.getTempState();
+    async function dappConnect() {
+      await setChains([]);
+      const tempData: any = Store.getTempState();
 
-    if (tempData?.shouldNotRedirect) {
-      const data = {
-        chainId,
-        addresses: [SCW || smartAccountAddress],
-        nodeUri: chainDetails.rpc,
-        method: tempData?.method,
-      };
+      if (tempData?.shouldNotRedirect) {
+        const data = {
+          chainId,
+          addresses: [SCW || smartAccountAddress],
+          nodeUri: chainDetails.rpc,
+          method: tempData?.method,
+        };
 
-      EthProvider.extensionResponse(data);
+        EthProvider.extensionResponse(data);
+      }
     }
+    dappConnect();
   }, [chainId, SCW, smartAccountAddress]);
 
   useEffect(() => {
