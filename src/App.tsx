@@ -10,6 +10,7 @@ import AppRoutes from "./routes";
 import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
 import { SERVICES_ENV } from "./config/env";
+import { setChains } from "./utils/helper";
 
 const lensConfig: LensConfig = {
   bindings: bindings(),
@@ -18,6 +19,8 @@ const lensConfig: LensConfig = {
 
 function App() {
   const isMoralisInitialized = useRef(false);
+
+  setChains([]);
 
   useEffect(() => {
     if (!isMoralisInitialized.current) {

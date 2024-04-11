@@ -2,7 +2,11 @@ import { useState, useEffect } from "react";
 
 import initiateSmartWallet from "./initiateSmartWallet";
 import initiateEOA from "./initiateEOA";
-import { getChainDetails, getDevicesFromStorage } from "../../utils/helper";
+import {
+  getChainDetails,
+  getDevicesFromStorage,
+  setChains,
+} from "../../utils/helper";
 import { useAuth } from "./useAuth";
 import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
 
@@ -27,8 +31,9 @@ export default function useInit() {
 
   const { isLoggedIn } = auth;
 
-  function init(_chainId, _deviceName, _deviceIndex) {
+  async function init(_chainId, _deviceName, _deviceIndex) {
     setIsConnected(false);
+    await setChains([]);
     const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
     setRpcUrl(_chainData.rpc);

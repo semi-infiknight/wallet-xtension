@@ -4,9 +4,9 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
 import localforage from "localforage";
-import supportedChains from "../../constants/chains";
 
 import { transferState } from "../../state/TransferState";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   generateAddressIcon,
   getShortDisplayString,
@@ -53,6 +53,7 @@ import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const ApproveTransaction = () => {
+  const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
