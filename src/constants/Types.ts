@@ -57,6 +57,25 @@ export type GasStateType = {
   tokenGasValue: number;
 };
 
+export type SupportedChainType = {
+  name: string;
+  chainId: number;
+  rpc: string;
+  wssRpc: string;
+  nativeAsset: string;
+  chainUri: string;
+  coinUri: string;
+  bundlerUrl: string;
+  paymasterUrl: string;
+  isMainnet: boolean;
+  isL2: boolean;
+  isERC20GasPaymentSupported: boolean;
+  isEnabled: boolean;
+  isGaslessEnabled: boolean;
+  explorerUrl: string;
+  accentColor: string;
+};
+
 // ----- END
 
 // ----- DEVICE ----- //

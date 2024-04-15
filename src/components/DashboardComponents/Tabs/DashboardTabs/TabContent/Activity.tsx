@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
+import { useRecoilState } from "recoil";
 import Moralis from "moralis";
 import localforage from "localforage";
+import { supportedChainsState } from "../../../../../state/SupportedChainsState";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import TransactionHistory from "../../../TransactionHistory";
 import { log, formatDateToWords } from "../../../../../utils/helper";
 import Loader from "../../../../common/Loader";
-import supportedChains from "../../../../../constants/chains";
 import {
   AllPreviousTransactions,
   TransactionData,
@@ -14,6 +15,7 @@ import activity from "../../../../../assets/activity.svg";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
+  const [supportedChains] = useRecoilState(supportedChainsState);
   const [allPreviousTransactions, setAllPreviousTransactions] =
     useState<AllPreviousTransactions>({});
   const { smartAccountAddress, chainId } = useConfig();

@@ -4,25 +4,30 @@ import {
   getChainDetails,
   getDevicesFromStorage,
   getItemFromStorage,
+  setChains,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 
+import { SupportedChainType } from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
+import { getChains } from "../../utils/api";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const setTransferData = useSetRecoilState(transferState);
   const setAmountAndBalanceState = useSetRecoilState(amountAndBalanceState);
   const setGasState = useSetRecoilState(gasState);
+  const setSupportedChains = useSetRecoilState(supportedChainsState);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -67,19 +72,33 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    const tempData: any = Store.getTempState();
+    async function dappConnect() {
+      await setChains([]);
+      const tempData: any = Store.getTempState();
 
-    if (tempData?.shouldNotRedirect) {
-      const data = {
-        chainId,
-        addresses: [SCW || smartAccountAddress],
-        nodeUri: chainDetails.rpc,
-        method: tempData?.method,
-      };
+      if (tempData?.shouldNotRedirect) {
+        const data = {
+          chainId,
+          addresses: [SCW || smartAccountAddress],
+          nodeUri: chainDetails.rpc,
+          method: tempData?.method,
+        };
 
-      EthProvider.extensionResponse(data);
+        EthProvider.extensionResponse(data);
+      }
     }
+    dappConnect();
   }, [chainId, SCW, smartAccountAddress]);
+
+  useEffect(() => {
+    async function getSupportedChains() {
+      const chainsData: [SupportedChainType] = await getChains();
+
+      setSupportedChains(chainsData);
+      await setChains(chainsData);
+    }
+    getSupportedChains();
+  }, []);
 
   return (
     <>
