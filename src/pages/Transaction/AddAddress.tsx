@@ -157,7 +157,7 @@ const AddAddresses = () => {
       resolveENSId(_userID);
     } else if (
       lensHandle === ".lens" &&
-      (chainId === 137 || chainId === 80001)
+      (chainId === 137 || chainId === 80002)
     ) {
       resolveLensId(_userID);
     } else if (
@@ -167,7 +167,7 @@ const AddAddresses = () => {
       setErrorMessage(ERROR_MESSAGES.ENS_NOT_SUPPORTED);
     } else if (
       lensHandle === ".lens" &&
-      (chainId !== 137 || chainId !== 80001)
+      (chainId !== 137 || chainId !== 80002)
     ) {
       setErrorMessage(ERROR_MESSAGES.LENS_NOT_SUPPORTED);
     }
@@ -301,7 +301,7 @@ const AddAddresses = () => {
     setErrorMessage("");
 
     setUserHandle("");
-    if (chainId === 137 || chainId === 1 || chainId === 80001) {
+    if (chainId === 137 || chainId === 1 || chainId === 80002) {
       validateHandle(inputValue);
     } else if (enteredAddresses.charAt(0) !== "0") {
       setErrorMessage(ERROR_MESSAGES.LENS_ENS_NOT_SUPPORTED);
@@ -422,7 +422,7 @@ const AddAddresses = () => {
         <input
           type="text"
           placeholder={`Enter a public address or ${
-            chainId === 137 || chainId === 80001
+            chainId === 137 || chainId === 80002
               ? "Lens ID"
               : `${
                   (chainId === 1 || chainId === 11155111 || chainId === 5) &&

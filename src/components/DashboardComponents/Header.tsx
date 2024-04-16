@@ -31,7 +31,7 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
-  const [defaultChainId] = useState<number>(80001);
+  const [defaultChainId] = useState<number>(80002);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
