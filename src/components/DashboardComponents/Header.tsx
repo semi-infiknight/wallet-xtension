@@ -24,6 +24,7 @@ import { getChains } from "../../utils/api";
 import { SupportedChainType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
+import Config from "../../config/env";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -31,7 +32,7 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
-  const [defaultChainId] = useState<number>(80002);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =

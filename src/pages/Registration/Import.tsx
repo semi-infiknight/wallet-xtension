@@ -32,7 +32,7 @@ const Import = () => {
   const [mnemonic, setMnemonic] = useState<string>("");
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Import");
-  const [defaultChainId] = useState<number>(80002);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
 
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -79,7 +79,9 @@ const Import = () => {
       setItemInStorage("devices", [newData]);
     }
 
-    const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
+    const provider = new ethers.providers.JsonRpcProvider(
+      Config.DEFAULT_NETWORK.RPC,
+    );
     const localSigner = eoa.connect(provider);
     // if device entered in storage
 
