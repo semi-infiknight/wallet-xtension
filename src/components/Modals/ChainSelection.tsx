@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Search, X } from "react-feather";
-import Chains from "../../../src/constants/chains";
+import { useRecoilState } from "recoil";
 
 import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
 import { TAB_LIST } from "../../constants/Enums";
@@ -12,6 +13,7 @@ type chainSelectionModalParams = {
   onClose: () => any;
 };
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
+  const [Chains] = useRecoilState(supportedChainsState);
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
   const storageChainId = getItemFromStorage("network");
   const { init } = useConfig();

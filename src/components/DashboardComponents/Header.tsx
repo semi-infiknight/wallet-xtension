@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
-import supportIcon from "../../assets/customer.svg";
+// import { useNavigate } from "react-router";
+import { useRecoilState } from "recoil";
+// import supportIcon from "../../assets/customer.svg";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import {
   Tooltip,
@@ -16,8 +18,10 @@ import {
   generateAddressIcon,
   getDevicesFromStorage,
   getItemFromStorage,
+  setChains,
 } from "../../utils/helper";
-import Chains from "../../constants/chains";
+import { getChains } from "../../utils/api";
+import { SupportedChainType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 
@@ -26,7 +30,8 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
-  const [defaultChainId] = useState<number>(80001);
+  const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
+  const [defaultChainId] = useState<number>(80002);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
@@ -36,7 +41,7 @@ export default function Header() {
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
 
   const item = getItemFromStorage("smartAccount");
   const storageChainId = getItemFromStorage("network");
@@ -85,6 +90,16 @@ export default function Header() {
   useEffect(() => {
     getCurrentChainName();
   }, [storageChainId]);
+
+  useEffect(() => {
+    async function getSupportedChains() {
+      const chainsData: [SupportedChainType] = await getChains();
+
+      setSupportedChains(chainsData);
+      await setChains(chainsData);
+    }
+    getSupportedChains();
+  }, [Chains.length]);
 
   useEffect(() => {
     if (storageChainId) {
@@ -141,7 +156,7 @@ export default function Header() {
           >
             <img
               className="h-5 rounded-full "
-              src={currentChainLogo}
+              src={currentChainLogo || worldIcon}
               alt={`${currentCoinName} logo`}
             />
             {/* <ChevronDown size={23} className="ml-2" /> */}
@@ -186,9 +201,9 @@ export default function Header() {
           </div>
 
           <div className="justify-end fixed right-3 flex gap-3 items-center ">
-            <button onClick={() => navigate("/dashboard/settings")}>
+            {/* <button onClick={() => navigate("/dashboard/settings")}>
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
-            </button>
+            </button> */}
 
             <img
               onClick={disconnectDapp}

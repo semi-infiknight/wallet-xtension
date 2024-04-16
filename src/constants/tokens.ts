@@ -115,7 +115,7 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  80001: [
+  80002: [
     {
       name: "MATIC",
       symbol: "MATIC",

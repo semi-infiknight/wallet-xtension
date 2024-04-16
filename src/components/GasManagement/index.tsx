@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useRecoilState } from "recoil";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
 import {
@@ -10,6 +11,7 @@ import {
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   SelectedTokenForGasType,
   GasManagementType,
@@ -19,7 +21,6 @@ import {
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
-import chains from "../../constants/chains";
 
 const GasManagement = ({
   transactionInProcess,
@@ -32,6 +33,7 @@ const GasManagement = ({
   isAdModalOpen,
   nativeAssetGas,
 }: GasManagementType) => {
+  const [chains] = useRecoilState(supportedChainsState);
   const [isGasless, setIsGasless] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
   const [showIframe, setShowIframe] = useState<string>("");

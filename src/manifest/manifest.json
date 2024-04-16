@@ -1,0 +1,18 @@
+{
+  "version": "2.0.6",
+  "manifest_version": 3,
+  "name": "WalletX | A Gasless Smart Wallet",
+  "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
+  "permissions": ["clipboardRead", "storage"],
+
+  "web_accessible_resources": [
+    {
+      "resources": ["js/images/*"],
+      "matches": ["*://*/*"]
+    },
+    {
+      "resources": ["*.ttf"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

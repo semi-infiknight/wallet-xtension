@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useRecoilState } from "recoil";
 import { Check, Copy, ExternalLink } from "react-feather";
+import { supportedChainsState } from "../state/SupportedChainsState";
 
 import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import approved from "../assets/approve-txn.svg";
 import failed from "../assets/failed-txn.svg";
-import supportedChains from "../constants/chains";
 import MixPanel from "../utils/MixPanel";
 import { TransactionDrawerType } from "../constants/Types";
 import { TRANSACTION_STATUS } from "../constants/Enums";
@@ -20,6 +21,7 @@ const TransactionDrawer = ({
   const { chainId } = useConfig();
   const [explorer, setExplorer] = useState<string>();
   const [isTransactionHashCopied, setIsTransactionHashCopied] = useState(false);
+  const [supportedChains] = useRecoilState(supportedChainsState);
 
   useEffect(() => {
     const fetchExplorer = () => {

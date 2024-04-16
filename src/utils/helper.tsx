@@ -10,7 +10,6 @@ import toast from "react-hot-toast";
 import localforage from "localforage";
 import CryptoJs from "crypto-js";
 
-import Chains from "../constants/chains";
 import erc20ABI from "../constants/erc20ABI";
 import {
   ASSET_TYPE,
@@ -27,6 +26,11 @@ import {
   RawTransactionObjectType,
   AssetType,
 } from "../constants/Types";
+import { getChains } from "./api";
+
+export const sleep = (ms: number) =>
+  // eslint-disable-next-line no-promise-executor-return
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 export const getItemFromStorage: any = (
   key: string,
@@ -82,6 +86,13 @@ export const generateAddressIcon = (address: string) => {
   const url = URL.createObjectURL(svg);
 
   return url;
+};
+
+let Chains: any[] = [];
+
+export const setChains = async (chains: any) => {
+  if (chains && chains.length) Chains = chains;
+  else Chains = await getChains();
 };
 
 export const getChainDetails: any = (chainId: number) => {

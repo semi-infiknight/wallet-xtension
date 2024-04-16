@@ -32,7 +32,7 @@ export enum TRANSACTION_STATUS {
   TRANSACTION_CONFIRMED = "Confirmed",
 }
 
-export const DEFAULT_CHAIN_ID = "80001";
+export const DEFAULT_CHAIN_ID = "80002";
 
 export enum REGISTER {
   REGISTER_NEW = "REGISTER_NEW",

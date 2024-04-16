@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useRecoilState } from "recoil";
 
 import {
   getItemFromStorage,
@@ -9,8 +10,8 @@ import {
   getCoinBalance,
   getAccentColor,
 } from "../../utils/helper";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
-import Chains from "../../constants/chains";
 import copy from "../../assets/copy-blue.svg";
 import refresh from "../../assets/refresh.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
@@ -25,6 +26,7 @@ const AccountCard = () => {
     chainId: chainIdFromConfig,
   } = useConfig();
 
+  const [Chains] = useRecoilState(supportedChainsState);
   const [balance, setBalance] = useState<string>("");
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");

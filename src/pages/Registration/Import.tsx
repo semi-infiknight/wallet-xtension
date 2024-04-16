@@ -32,7 +32,7 @@ const Import = () => {
   const [mnemonic, setMnemonic] = useState<string>("");
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Import");
-  const [defaultChainId] = useState<number>(80001);
+  const [defaultChainId] = useState<number>(80002);
 
   const navigate = useNavigate();
   const { login } = useAuth();

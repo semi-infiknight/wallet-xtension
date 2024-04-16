@@ -1,0 +1,14 @@
+{
+  "icons": {
+    "16": "icons/dev/icon16.png",
+    "32": "icons/dev/icon32.png",
+    "48": "icons/dev/icon48.png",
+    "128": "icons/dev/icon128.png"
+  },
+
+  "action": {
+    "default_popup": "js/index.html",
+    "default_title": "WalletX | Smart Wallet",
+    "default_icon": "icons/dev/icon16.png"
+  }
+}
