@@ -1,4 +1,4 @@
-const supportedChains = [
+const supportedChains: any = [
   {
     name: "Ethereum Mainnet",
     chainId: 1,

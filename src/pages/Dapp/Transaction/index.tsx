@@ -15,9 +15,13 @@ import {
   log,
   getNativeAssetGas,
   getDevicesFromStorage,
+  getActiveDevice,
 } from "../../../utils/helper";
-import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
-import { SelectedTokenForGasType } from "../../../constants/Types";
+import {
+  SelectedTokenForGasDefault,
+  DeviceDefault,
+} from "../../../constants/TypesDefaults";
+import { SelectedTokenForGasType, DeviceType } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
@@ -34,7 +38,7 @@ export default function SignatureRequest() {
 
   const biometricAuth = validateBiometric();
   const devices = getDevicesFromStorage();
-  const dName = devices[0];
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const {
     smartAccountProvider,
@@ -56,6 +60,12 @@ export default function SignatureRequest() {
       : SelectedTokenForGasDefault(chainId),
   );
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -104,7 +114,7 @@ export default function SignatureRequest() {
         return;
       }
 
-      const isValid = await biometricAuth(dName.id);
+      const isValid = await biometricAuth(activeDevice.id);
 
       if (!isValid) {
         handleReject("Authentication Failed");

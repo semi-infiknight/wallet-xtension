@@ -9,11 +9,15 @@ import {
   getItemFromStorage,
   getShortDisplayString,
   log,
+  getActiveDevice,
+  isAddressSame,
 } from "../../../utils/helper";
 import {
   useCoinBalance,
   validateBiometric,
 } from "../../../hooks/functional-hooks";
+import { DeviceDefault } from "../../../constants/TypesDefaults";
+import { DeviceType } from "../../../constants/Types";
 
 type SignatureRequestDataType = {
   address: string;
@@ -30,9 +34,10 @@ export default function SignatureRequest() {
     connect_title: null,
     connect_origin: null,
   });
+  const [actualMessage, setActualMessage] = useState("");
   const biometricAuth = validateBiometric();
   const devices = getDevicesFromStorage();
-  const dName = devices[0];
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const {
     smartAccountProvider,
@@ -58,19 +63,32 @@ export default function SignatureRequest() {
     const data: any = Store.getTempState();
 
     log("SignatureRequest useEffect", { data });
-    if (data)
+    if (data) {
       setDappData({
         address: data.address,
         message: data.message,
         connect_title: data.connect_title,
         connect_origin: data.connect_origin,
       });
+      const msg = Buffer.from(
+        data.message.split("0x").join(""),
+        "hex",
+      ).toString();
+
+      setActualMessage(msg || data.message);
+    }
   }, [
     dappData.address,
     dappData.message,
     dappData.connect_title,
     dappData.connect_origin,
   ]);
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
 
   const rejectSignRequest = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
@@ -92,12 +110,12 @@ export default function SignatureRequest() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const userSignMessage = async () => {
-    if (dappData.address !== (SCW || smartAccountAddress)) {
+    if (!isAddressSame(dappData.address, SCW || smartAccountAddress)) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
 
-    const isValid = await biometricAuth(dName.id);
+    const isValid = await biometricAuth(activeDevice.id);
 
     if (!isValid) {
       rejectSignRequest("Authentication Failed");
@@ -105,7 +123,7 @@ export default function SignatureRequest() {
     }
 
     const signMessageResponse = await smartAccountProvider.signMessage(
-      dappData?.message,
+      actualMessage,
     );
 
     EthProvider.onAccept(signMessageResponse);
@@ -155,7 +173,7 @@ export default function SignatureRequest() {
       </p>
       <div className="p-4 border-y border-slate-400 text-slate-400">
         <p className="mb-2 text-[17px]">Message:</p>
-        <p className="text-wrap text-[14px]">{dappData?.message}</p>
+        <p className="text-wrap text-[14px]">{actualMessage}</p>
       </div>
       <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
         <button

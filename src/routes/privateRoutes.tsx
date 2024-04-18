@@ -15,9 +15,9 @@ import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
 import AddressBook from "../pages/AddressBook";
 import UserSupport from "../pages/UserSupport";
-import AccountAndKeys from "../pages/AccountAndKeys ";
-import WarningPage from "../pages/AccountAndKeys /WarningPage";
-import RecoveryPhrase from "../pages/AccountAndKeys /RecoveryPhrase";
+import AccountAndKeys from "../pages/AccountAndKeys";
+import WarningPage from "../pages/AccountAndKeys/WarningPage";
+import RecoveryPhrase from "../pages/AccountAndKeys/RecoveryPhrase";
 
 import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";

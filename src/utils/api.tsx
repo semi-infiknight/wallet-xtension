@@ -8,5 +8,3 @@ export const getChains = async (): Promise<[SupportedChainType]> => {
 
   return data?.data?.supportedChains || supportedChains;
 };
-
-// export const supportedChains = getChains();

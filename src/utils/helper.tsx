@@ -358,6 +358,9 @@ export const formatDateToWords = (inputDate: string): string => {
   return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };
 
+export const isAddressSame = (address1: string, address2: string): boolean =>
+  address1.toLowerCase() === address2.toLowerCase();
+
 export const checkIsNativeToken = (tokenAddress: string): boolean =>
   tokenAddress.toString().toLowerCase() === NATIVE_ADDRESS.toLowerCase() ||
   tokenAddress.toString().toLowerCase() === NATIVE_MATIC_ADDRESS.toLowerCase();
