@@ -72,7 +72,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                           onClick={() => {
                             navigate(item.navigateTo);
                           }}
-                          className="w-full flex justify-center items-center gap-3 w-[64px] h-[64px] bg-[#323232] rounded-xl "
+                          className="flex justify-center items-center gap-3 w-[64px] h-[64px] bg-[#323232] rounded-xl "
                           style={{
                             background:
                               item.navigateTo !== "" ? accentColor : "",

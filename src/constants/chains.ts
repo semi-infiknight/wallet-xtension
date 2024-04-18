@@ -61,24 +61,24 @@ const supportedChains: any = [
     accentColor: "#7342dc",
   },
   {
-    name: "Polygon Mumbai",
-    chainId: 80001,
-    rpc: "https://polygon-mumbai.infura.io/v3/513aa168689a498fb1a502b99b8793ae",
+    name: "Polygon Amoy Testnet",
+    chainId: 80002,
+    rpc: "https://polygon-amoy.infura.io/v3/cb2d379f86e54f5f923eae4b837290ef",
     wssRpc:
-      "wss://polygon-mumbai.infura.io/ws/v3/de9db908d55647368373fdb42546104e",
+      "wss://polygon-amoy.infura.io/ws/v3/cb2d379f86e54f5f923eae4b837290ef",
     nativeAsset: "MATIC",
     chainUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
     coinUri: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
     bundlerUrl:
-      "https://bundler.biconomy.io/api/v2/80001/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
+      "https://bundler.biconomy.io/api/v2/80002/nJPK7B3ru.dd7f7861-190d-41bd-af80-6877f74b8f44",
     paymasterUrl:
-      "https://paymaster.biconomy.io/api/v1/80001/UYATlrlJ9.d1efbad1-1158-4156-ae07-324726431f69",
+      "https://paymaster.biconomy.io/api/v1/80002/zEkQWuXsX.4a01fe37-c3db-4700-9ab3-fa9659fc2b31",
     isMainnet: false,
     isL2: false,
     isERC20GasPaymentSupported: true,
     isEnabled: true,
     isGaslessEnabled: true,
-    explorerUrl: "https://mumbai.polygonscan.com",
+    explorerUrl: "https://www.oklink.com/amoy",
     accentColor: "#7342dc",
   },
 ];

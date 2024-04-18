@@ -23,7 +23,7 @@ const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Register");
-  const [defaultChainId] = useState<number>(80001);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
 
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -78,7 +78,9 @@ const Register = () => {
       setItemInStorage("devices", [newData]);
     }
 
-    const provider = new ethers.providers.JsonRpcProvider(Config.RPC_MUMBAI);
+    const provider = new ethers.providers.JsonRpcProvider(
+      Config.DEFAULT_NETWORK.RPC,
+    );
     const localSigner = eoa.connect(provider);
 
     setSigner(localSigner);
