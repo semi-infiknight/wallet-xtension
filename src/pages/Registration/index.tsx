@@ -36,7 +36,7 @@ function Registration() {
               <Link to="/login">
                 <a
                   href="_#"
-                  className="inline-block px-12 py-3 mx-auto text-white rounded-full hover:bg-black md:mx-0 border-2"
+                  className="inline-block px-12 py-3 mx-auto text-white rounded-full hover:bg-black transition duration-500 hover:scale-110 md:mx-0 border-2"
                 >
                   Login to Wallet
                 </a>
