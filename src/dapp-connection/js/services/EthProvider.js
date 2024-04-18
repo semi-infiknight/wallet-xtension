@@ -158,7 +158,12 @@ class EthProvider {
                   (resp) => {
                     Store.clearTempState();
                     log(" send transaction hash info ", resp);
-                    ref.respond(ev.data.id, resp.receipt);
+                    ref.respond(
+                      ev.data.id,
+                      { ...resp.receipt, payload: resp.receipt },
+                      "sendTransaction",
+                      true,
+                    );
                     // ref.respond(ev.data.id, resp.receipt.transactionHash);
                     // ref.respond(ev.data.id, resp.transactionHash);
                   },
@@ -187,40 +192,51 @@ class EthProvider {
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                     requestedChainId: chainId,
+                    params: ev.data.payload?.params,
                   });
                 } else {
                   Store.saveTempState({
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                     requestedChainId: null,
+                    params: ev.data.payload?.params,
                   });
                 }
+
+                // AppController.start("send_transaction_external");
+                this.navigateFunc("/dashboard/dapp/switch-network");
 
                 log(Number(new Date()), "got switch chain info", ev);
                 // user router to open required screen
                 // App.showPage("switch-chain-screen");
 
                 ref.onInteraction(
-                  () => {
+                  (resp) => {
                     Store.clearTempState();
-                    ref.handle_request(
+                    ref.respond(
                       ev.data.id,
-                      ev.data.payload,
-                      ev.data.from,
+                      {
+                        ...resp,
+                        payload: {
+                          param: resp.chainId,
+                          authoritative: true,
+                        },
+                      },
+                      "chainChanged",
+                      true,
                     );
                   },
-                  () => {
+                  (reason) => {
                     Store.clearTempState();
                     Store.saveTempState({
                       connect_title: false,
                       connect_origin: false,
                     });
-
                     ref.respond(ev.data.id, {
                       error: {
                         message: "User Rejected Request",
                         code: 4001,
-                        data: "The user rejected the request.",
+                        data: reason || "The user rejected the request.",
                       },
                     });
                   },
@@ -341,7 +357,7 @@ class EthProvider {
             }
           }
         },
-        1000,
+        100,
         { data: val },
       );
     });
@@ -458,9 +474,9 @@ class EthProvider {
         this.respond(id, data);
         break;
 
-      case "eth_sendTransaction":
-        this.respond(id, data);
-        break;
+      // case "eth_sendTransaction":
+      //   this.respond(id, data);
+      //   break;
 
       case "wallet_addEthereumChain":
         chains = ""; // await WalletProxi.getChains();
@@ -543,48 +559,50 @@ class EthProvider {
 
         break;
 
-      case "wallet_switchEthereumChain":
-        chains = ""; // await WalletProxi.getChains();
-        log(Number(new Date()), "chain params", data);
-        chainID = chains.reduce((acc, el, idx) => {
-          if (
-            parseInt(el.chainId, 10) === parseInt(data.params[0].chainId, 10)
-          ) {
-            acc = idx;
-          }
+      // case "wallet_switchEthereumChain":
+      //   this.respond(id, data);
 
-          return acc;
-        }, null);
-        chainRequested = chains[chainID];
-        if (chainID !== null) {
-          // WalletProxi.setActiveChain(chainID, false, false);
-          const activeNodeUri = ""; // await WalletProxi.getNodeURI();
-          const activeWallet = ""; // WalletProxi.getActiveWallet();
-          const walletBalance = "";
-          // await WalletProxi.getWalletBalance(
-          //   activeWallet.address,
-          // );
+      //   // chains = ""; // await WalletProxi.getChains();
+      //   // log(Number(new Date()), "chain params", data);
+      //   // chainID = chains.reduce((acc, el, idx) => {
+      //   //   if (
+      //   //     parseInt(el.chainId, 10) === parseInt(data.params[0].chainId, 10)
+      //   //   ) {
+      //   //     acc = idx;
+      //   //   }
 
-          setTimeout(() => {
-            this.respond(id, {
-              method: "wallet_switchEthereumChain",
-              chainId: chainRequested.chainId,
-              node_uri: activeNodeUri,
-              addresses: [activeWallet.address],
-              balance: walletBalance,
-            });
-          }, 100);
-        } else {
-          this.respond(id, {
-            error: {
-              message: "Unsupported Chain",
-              code: 4200,
-              data: "The Provider does not support the requested chain.",
-            },
-          });
-        }
+      //   //   return acc;
+      //   // }, null);
+      //   // chainRequested = chains[chainID];
+      //   // if (chainID !== null) {
+      //   //   // WalletProxi.setActiveChain(chainID, false, false);
+      //   //   const activeNodeUri = ""; // await WalletProxi.getNodeURI();
+      //   //   const activeWallet = ""; // WalletProxi.getActiveWallet();
+      //   //   const walletBalance = "";
+      //   //   // await WalletProxi.getWalletBalance(
+      //   //   //   activeWallet.address,
+      //   //   // );
 
-        break;
+      //   //   setTimeout(() => {
+      //   //     this.respond(id, {
+      //   //       method: "wallet_switchEthereumChain",
+      //   //       chainId: chainRequested.chainId,
+      //   //       node_uri: activeNodeUri,
+      //   //       addresses: [activeWallet.address],
+      //   //       balance: walletBalance,
+      //   //     });
+      //   // }, 100);
+      //   // } else {
+      //   //   this.respond(id, {
+      //   //     error: {
+      //   //       message: "Unsupported Chain",
+      //   //       code: 4200,
+      //   //       data: "The Provider does not support the requested chain.",
+      //   //     },
+      //   //   });
+      //   // }
+
+      //   break;
 
       default:
         this.respond(id, {

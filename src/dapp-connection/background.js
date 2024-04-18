@@ -357,42 +357,40 @@ function handleMessage(ev, sender) {
       const lpos = Number(_w - 341);
       // console.log(Number(new Date()), 'active win', w, lpos );
 
-      setTimeout(() => {
-        // launch confirmation
+      // launch confirmation
 
-        if (!State.popup_visible) {
-          chrome.windows.create(
-            {
-              url: "js/index.html#opened",
-              type: "popup",
-              width: 360,
-              height: 600,
-            },
-            // { url: "js/index.html#opened", type: "popup", state: "maximized" },
-            async (w) => {
-              // win = chrome.windows.get( w.id );
+      if (!State.popup_visible) {
+        chrome.windows.create(
+          {
+            url: "js/index.html#opened",
+            type: "popup",
+            width: 360,
+            height: 600,
+          },
+          // { url: "js/index.html#opened", type: "popup", state: "maximized" },
+          async (w) => {
+            // win = chrome.windows.get( w.id );
 
-              console.log(Number(new Date()), w);
-              // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
-              console.log(Number(new Date()), "created", w);
-              // win = await self.chrome.windows.getCurrent();
-              win = await chrome.windows.getCurrent();
+            console.log(Number(new Date()), w);
+            // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
+            console.log(Number(new Date()), "created", w);
+            // win = await self.chrome.windows.getCurrent();
+            win = await chrome.windows.getCurrent();
 
-              // State.isAuthorizing = true;
-              setTimeout(() => {
-                console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
-                chrome.runtime.sendMessage({
-                  type: "FROM_BG",
-                  payload: ev.payload,
-                  from: { title: sender?.tab?.title, origin: sender?.origin },
-                  id: ev.id,
-                });
-              }, 1500);
-            },
-          );
-          // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
-        }
-      }, 3000);
+            // State.isAuthorizing = true;
+            setTimeout(() => {
+              console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
+              chrome.runtime.sendMessage({
+                type: "FROM_BG",
+                payload: ev.payload,
+                from: { title: sender?.tab?.title, origin: sender?.origin },
+                id: ev.id,
+              });
+            }, 1500);
+          },
+        );
+        // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
+      }
     });
 
     // chrome.windows
@@ -455,7 +453,7 @@ function handleMessage(ev, sender) {
 }
 
 function handleResponse(ev, sender) {
-  console.log(Number(new Date()), "send back response from popup", ev);
+  console.log(Number(new Date()), "send back response from popup : :458", ev);
 
   console.log(
     Number(new Date()),
@@ -506,15 +504,30 @@ function handleResponse(ev, sender) {
     });
   }
 
-  if (ev.payload.method === "wallet_switchEthereumChain") {
-    console.log(Number(new Date()), "received switch acceptance", ev);
-    rebuildNode(ev.payload);
-    chrome.tabs.sendMessage(contentTabId, {
-      type: "FROM_BG",
-      payload: { param: ev.payload.chainId, authoritative: true },
-      event: "chainChanged",
-    });
-  }
+  // if (ev.payload.method === "wallet_switchEthereumChain") {
+  //   console.log(
+  //     `IN BG: handleResponse wallet_switchEthereumChain: :510 , `,
+  //     ev,
+  //   );
+
+  //   console.log(Number(new Date()), "received switch acceptance", ev);
+  //   rebuildNode(ev.payload);
+  //   State.chainId = ev.payload.chainId;
+
+  //   State.addresses = ev.payload.addresses
+  //     ? [...State.addresses, ...ev.payload.addresses]
+  //     : State.addresses;
+  //   State.balance = ev.payload.balance || State.balance;
+  //   if (ev.payload.block) State.blockNumber = ev.payload.block;
+
+  //   chrome.tabs.sendMessage(contentTabId, {
+  //     type: "FROM_BG",
+  //     payload: { param: ev.payload.chainId, authoritative: true },
+  //     event: "chainChanged",
+  //   });
+  //   hidePopup();
+  //   return;
+  // }
 
   if (ev.payload.method === "wallet_addEthereumChain") {
     console.log(Number(new Date()), "received addition acceptance", ev);
@@ -540,21 +553,26 @@ function handleResponse(ev, sender) {
     ev.hasOwnProperty("authoritative") &&
     !ev.payload.hasOwnProperty("error")
   ) {
+    console.log(`IN BG: handleResponse: :543 ,`, ev);
     if (State.authorized_domains.indexOf(ev.payload.origin) === -1) {
       State.authorized_domains.push(ev.payload.origin);
     }
 
-    let sendEvent = null;
+    const sendEvent = null;
 
     console.log(Number(new Date()), "payload", State.addreses);
-    if (State.addresses.length !== ev.payload.addresses.length) {
-      console.log(Number(new Date()), "addreses changed");
-      sendEvent = { event: "accountsChanged", data: ev.payload.addresses };
-    }
+    console.log("ENV FOR SWITCH CHAIN ", ev, ev.payload);
+    // if (State.addresses.length !== ev.payload.addresses.length) {
+    //   console.log(Number(new Date()), "addreses changed");
+    //   sendEvent = { event: "accountsChanged", data: ev.payload.addresses };
+    // }
 
-    State.chainId = ev.payload.chainId;
-    State.addresses = ev.payload.addresses;
-    State.balance = ev.payload.balance;
+    if (ev.payload.chainId) State.chainId = ev.payload.chainId;
+
+    if (ev.payload.addresses) State.addresses = ev.payload.addresses;
+
+    if (ev.payload.balance) State.balance = ev.payload.balance;
+
     if (ev.payload.block) State.blockNumber = ev.payload.block;
 
     console.log(Number(new Date()), "saved state", State);
@@ -566,11 +584,10 @@ function handleResponse(ev, sender) {
       id: ev.id,
     });
 
-    setTimeout(() => {
-      console.log(Number(new Date()), "closing 1", win);
-      hidePopup();
-    }, 800);
+    console.log(Number(new Date()), "closing 1", win);
+    hidePopup();
   } else {
+    console.log(`IN BG: handleResponse: :575 , `, ev);
     if (ev.payload.hasOwnProperty("error")) {
       State.requestTypes = {};
     }

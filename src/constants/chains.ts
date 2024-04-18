@@ -1,4 +1,4 @@
-const supportedChains = [
+const supportedChains: any = [
   {
     name: "Ethereum Mainnet",
     chainId: 1,
@@ -17,7 +17,7 @@ const supportedChains = [
     isEnabled: false,
     isGaslessEnabled: false,
     explorerUrl: "https://etherscan.io",
-    accentColor: "",
+    accentColor: "#828384",
   },
   {
     name: "Ethereum Sepolia",
@@ -37,7 +37,7 @@ const supportedChains = [
     isEnabled: false,
     isGaslessEnabled: false,
     explorerUrl: "https://sepolia.etherscan.io",
-    accentColor: "",
+    accentColor: "#828384",
   },
   {
     name: "Polygon Mainnet",

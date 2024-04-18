@@ -99,15 +99,16 @@ class Web3Provider extends EventEmitter {
     return (resp) => {
       if (
         resp.data.hasOwnProperty("payload") &&
-        resp.data.payload.method !== "wallet_switchEthereumChain" &&
+        // resp.data.payload.method !== "wallet_switchEthereumChain" &&
         resp.data.type === "FROM_CS" &&
         resp.data.id === uniqid
       ) {
         // console.log("IN HERE ", resp, response)
 
         if (
-          (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
-            resp?.data?.payload?.method !== "wallet_addEthereumChain") &&
+          // (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
+          //   resp?.data?.payload?.method !== "wallet_addEthereumChain") &&
+          resp?.data?.payload?.method !== "wallet_addEthereumChain" &&
           resp?.data?.payload?.chainId &&
           resp?.data?.payload?.addresses
         ) {

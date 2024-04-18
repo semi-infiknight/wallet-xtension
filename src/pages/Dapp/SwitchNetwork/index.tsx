@@ -1,9 +1,81 @@
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import EthProvider from "../../../dapp-connection/js/services/EthProvider";
+import Store from "../../../dapp-connection/js/components/StoreComponent";
+import { useConfig } from "../../../context/ConfigProvider";
 import logo from "../../../assets/tokens/eth.png";
 import angleRight from "../../../assets/angle-right.svg";
+import {
+  useCoinBalance,
+  validateBiometric,
+} from "../../../hooks/functional-hooks";
+import {
+  getChainDetails,
+  getDevicesFromStorage,
+  getItemFromStorage,
+  setItemInStorage,
+  getActiveDevice,
+} from "../../../utils/helper";
+import { DeviceDefault } from "../../../constants/TypesDefaults";
+import { DeviceType } from "../../../constants/Types";
 
-const index = () => {
-  const navigate = useNavigate();
+const SwitchNetwork = () => {
+  const biometricAuth = validateBiometric();
+  const devices = getDevicesFromStorage();
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+
+  const { smartAccountAddress, init } = useConfig();
+  const item = getItemFromStorage("smartAccount");
+  const chainIDFromStorage = getItemFromStorage("network");
+  const chainDetails = getChainDetails(chainIDFromStorage);
+  const storeData: any = Store.getTempState();
+
+  const [SCW] = useState(item || null);
+
+  const { balance } = useCoinBalance(
+    SCW || smartAccountAddress,
+    true,
+    chainDetails.wssRpc,
+  );
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
+
+  const rejectConnectionRequest = (reason: string | null = null) => {
+    EthProvider.onCancel(reason);
+  };
+
+  useEffect(() => {
+    const chain = getChainDetails(Number(storeData?.requestedChainId));
+
+    if (!chain.isEnabled) {
+      rejectConnectionRequest("Chain not supported yet!");
+    }
+  });
+
+  const handleNetworkSwitch = async () => {
+    const isValid = await biometricAuth(activeDevice.id);
+
+    if (!isValid) {
+      rejectConnectionRequest("Authentication Failed");
+      return;
+    }
+
+    init(Number(storeData?.requestedChainId));
+    await setItemInStorage("network", Number(storeData?.requestedChainId));
+
+    setTimeout(() => {
+      EthProvider.onAccept({
+        address: SCW || smartAccountAddress,
+        chainId: Number(storeData?.requestedChainId),
+        isConnected: true,
+        balance,
+        chainDetails: getChainDetails(Number(storeData?.requestedChainId)),
+      });
+    }, 500);
+  };
 
   return (
     <div className="p-2 mx-auto w-[357px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
@@ -33,16 +105,16 @@ const index = () => {
         <img src={logo} alt="logo" className="h-20 rounded-full" />
       </div>
 
-      <div
-        className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2"
-        onClick={() => navigate("/connect-screen")}
-      >
-        <button className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg">
+      <div className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2">
+        <button
+          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
+          onClick={() => rejectConnectionRequest()}
+        >
           Cancel
         </button>
         <button
           className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
-          onClick={() => navigate("/web-injection")}
+          onClick={() => handleNetworkSwitch()}
         >
           Switch Network
         </button>
@@ -51,4 +123,4 @@ const index = () => {
   );
 };
 
-export default index;
+export default SwitchNetwork;

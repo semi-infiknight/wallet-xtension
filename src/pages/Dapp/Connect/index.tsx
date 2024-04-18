@@ -7,6 +7,7 @@ import {
   getShortDisplayString,
   getChainDetails,
   getDevicesFromStorage,
+  getActiveDevice,
 } from "../../../utils/helper";
 import {
   validateBiometric,
@@ -14,6 +15,8 @@ import {
 } from "../../../hooks/functional-hooks";
 import angle from "../../../assets/angle-right.svg";
 import eye from "../../../assets/eye.svg";
+import { DeviceDefault } from "../../../constants/TypesDefaults";
+import { DeviceType } from "../../../constants/Types";
 
 type ConnectRequestDataType = {
   connect_title: string | null;
@@ -28,7 +31,7 @@ export default function DappConnect() {
   });
   const biometricAuth = validateBiometric();
   const devices = getDevicesFromStorage();
-  const dName = devices[0];
+  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const { getSmartWalletHandler, smartAccountAddress, init } = useConfig();
   const item = getItemFromStorage("smartAccount");
@@ -44,6 +47,12 @@ export default function DappConnect() {
     true,
     chainDetails.wssRpc,
   );
+
+  useEffect(() => {
+    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+
+    setActiveDevice(device);
+  }, [SCW, smartAccountAddress]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -76,7 +85,7 @@ export default function DappConnect() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const connectWallet = async () => {
-    const isValid = await biometricAuth(dName.id);
+    const isValid = await biometricAuth(activeDevice.id);
 
     if (!isValid) {
       rejectConnectionRequest("Authentication Failed");
