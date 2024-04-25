@@ -18,10 +18,12 @@ import {
 } from "../../../hooks/functional-hooks";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
+import { DAPP_SIGNATURE_REQUEST_METHODS } from "../../../constants/Enums";
 
 type SignatureRequestDataType = {
   address: string;
   message: string;
+  method: string;
   connect_title: string | null;
   connect_origin: string | null;
 };
@@ -31,6 +33,7 @@ export default function SignatureRequest() {
   const [dappData, setDappData] = useState<SignatureRequestDataType>({
     address: "",
     message: "",
+    method: "",
     connect_title: null,
     connect_origin: null,
   });
@@ -67,19 +70,22 @@ export default function SignatureRequest() {
       setDappData({
         address: data.address,
         message: data.message,
+        method: data.method,
         connect_title: data.connect_title,
         connect_origin: data.connect_origin,
       });
-      const msg = Buffer.from(
-        data.message.split("0x").join(""),
-        "hex",
-      ).toString();
+      if (data.method === DAPP_SIGNATURE_REQUEST_METHODS.PERSONAL_SIGN) {
+        const msg = Buffer.from(data.message.substring(2), "hex").toString();
 
-      setActualMessage(msg || data.message);
+        setActualMessage(msg || data.message);
+      } else {
+        setActualMessage(data.message);
+      }
     }
   }, [
     dappData.address,
     dappData.message,
+    dappData.method,
     dappData.connect_title,
     dappData.connect_origin,
   ]);

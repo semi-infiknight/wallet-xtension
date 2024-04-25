@@ -1,19 +1,7 @@
-import {
-  BiconomySmartAccountV2,
-  DEFAULT_ENTRYPOINT_ADDRESS,
-} from "@biconomy/account";
-import {
-  ECDSAOwnershipValidationModule,
-  DEFAULT_ECDSA_OWNERSHIP_MODULE,
-} from "@biconomy/modules";
-import { Bundler } from "@biconomy/bundler";
-import { BiconomyPaymaster } from "@biconomy/paymaster";
-import localforage from "localforage";
-
+import { createSmartAccountClient } from "@biconomy/account";
 import {
   setItemInStorage,
   getItemFromStorage,
-  generateSHA256Hash,
   getCoinBalance,
   log,
   getDevicesFromStorage,
@@ -24,7 +12,7 @@ export default function initiateSmartWallet(
   rpcUrl: string,
   bundlerUrl: string,
   chainId: number,
-  paymasterUrl: string,
+  paymasterApiKey: string,
   signer: any,
   login: any,
   setSmartAccountProvider: any,
@@ -43,22 +31,45 @@ export default function initiateSmartWallet(
       return;
     }
 
-    const SCWProvider: any = await localforage.getItem(
-      generateSHA256Hash("smartAccountProvider"),
+    let devices = getDevicesFromStorage();
+
+    // TODO: CONNECT WITH BICONOMY AND CHECK IF THIS MODULE IS REQUIRED OR NOT
+    // const module = await MultiChainValidationModule.create({
+    //   signer,
+    //   moduleAddress: DEFAULT_MULTICHAIN_MODULE,
+    // });
+
+    const biconomySmartAccountConfig: any = {
+      signer,
+      bundlerUrl,
+      biconomyPaymasterApiKey: paymasterApiKey,
+      rpcUrl,
+      // defaultValidationModule: module,
+      // activeValidationModule: module,
+    };
+
+    if (device.index) biconomySmartAccountConfig.index = device.index;
+
+    const smartAccount = await createSmartAccountClient(
+      biconomySmartAccountConfig,
     );
+
+    setSmartAccountProvider(smartAccount);
+
+    const smartAccountAddress = await smartAccount.getAccountAddress();
+
     const storageChainId: any = getItemFromStorage("network");
     const smartAccountAdd: any = getItemFromStorage("smartAccount");
 
     if (
       isInitialized === false &&
-      SCWProvider &&
       storageChainId &&
       storageChainId === chainId &&
       smartAccountAdd
     ) {
       setItemInStorage("network", chainId);
       setItemInStorage("isLoggedIn", true);
-      setSmartAccountProvider(JSON.parse(SCWProvider));
+
       setSmartAccountAddress(smartAccountAdd);
 
       getCoinBalance(smartAccountAdd, provider, setBalance);
@@ -67,36 +78,6 @@ export default function initiateSmartWallet(
 
       return;
     }
-
-    let devices = getDevicesFromStorage();
-
-    const bundler = new Bundler({
-      bundlerUrl,
-      chainId,
-      entryPointAddress: DEFAULT_ENTRYPOINT_ADDRESS,
-    });
-    const paymaster = new BiconomyPaymaster({ paymasterUrl });
-    const smartAccountConfig: any = {
-      signer,
-      chainId,
-      rpcUrl,
-      bundler,
-      paymaster,
-    };
-
-    if (device.index) smartAccountConfig.index = device.index;
-
-    const module = await ECDSAOwnershipValidationModule.create({
-      signer,
-      moduleAddress: DEFAULT_ECDSA_OWNERSHIP_MODULE,
-    });
-    const smartAccount = await BiconomySmartAccountV2.create({
-      ...smartAccountConfig,
-      defaultValidationModule: module,
-      activeValidationModule: module,
-    });
-
-    const smartAccountAddress = await smartAccount.getAccountAddress();
 
     log("[Hooks] Smart Account Address: ", smartAccountAddress, "info");
 
@@ -122,10 +103,6 @@ export default function initiateSmartWallet(
     setItemInStorage("isLoggedIn", true);
     setSmartAccountProvider(smartAccount);
     setSmartAccountAddress(smartAccountAddress);
-    await localforage.setItem(
-      generateSHA256Hash("smartAccountProvider"),
-      JSON.stringify(smartAccount),
-    );
     await getCoinBalance(smartAccountAddress, provider, setBalance);
 
     setIsConnected(true);

@@ -56,3 +56,8 @@ export enum INPUT_VALUE {
   VALUE = "Value",
   MESSAGE = "Message",
 }
+
+export enum DAPP_SIGNATURE_REQUEST_METHODS {
+  ETH_SIGN = "eth_sign",
+  PERSONAL_SIGN = "personal_sign",
+}

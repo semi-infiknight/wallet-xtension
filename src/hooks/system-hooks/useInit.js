@@ -19,7 +19,7 @@ export default function useInit() {
   const [rpcUrl, setRpcUrl] = useState(null);
   const [bundlerUrl, setBundlerUrl] = useState(null);
   const [chainId, setChainId] = useState(null);
-  const [paymasterUrl, setPaymasterUrl] = useState(null);
+  const [paymasterApiKey, setPaymasterApiKey] = useState(null);
   const [EOA, setEOA] = useState(null);
   const [EOABalance, setEOABalance] = useState(null);
   const [SCWBalance, setSCWBalance] = useState(null);
@@ -39,7 +39,7 @@ export default function useInit() {
     setRpcUrl(_chainData.rpc);
     setBundlerUrl(_chainData.bundlerUrl);
     setChainId(_chainData.chainId);
-    setPaymasterUrl(_chainData.paymasterUrl);
+    setPaymasterApiKey(_chainData.paymasterApiKey);
     setChainData(_chainData);
 
     const devices = getDevicesFromStorage();
@@ -66,7 +66,7 @@ export default function useInit() {
     rpcUrl,
     bundlerUrl,
     chainId,
-    paymasterUrl,
+    paymasterApiKey,
     signer,
     auth.login,
     setSmartAccountProvider,

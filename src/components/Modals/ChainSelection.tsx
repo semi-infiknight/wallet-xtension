@@ -31,12 +31,14 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     <div key={index}>
       <div
         className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
-          chain.chainId === storageChainId
+          Number(chain.chainId) === Number(storageChainId)
             ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
             : ""
         } `}
         onClick={() => {
-          handleNetworkSwitch(chain.chainId);
+          if (Number(chain.chainId) !== Number(storageChainId))
+            handleNetworkSwitch(chain.chainId);
+
           onClose();
         }}
       >

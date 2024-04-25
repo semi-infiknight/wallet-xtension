@@ -311,25 +311,24 @@ const AddTokens = () => {
                   <>
                     <div>
                       {transaction.assets.map((asset) => (
-                        <>
-                          <AssetCard
-                            asset={asset}
-                            transactionUID={transaction.uid}
-                            openAssetSelectionDrawer={() =>
-                              openAssetSelectionDrawer(
-                                transaction.uid,
-                                asset.assetUID,
-                              )
-                            }
-                            openRemoveAssetModal={() =>
-                              openRemoveAssetModal(
-                                transaction.uid,
-                                asset.assetUID,
-                              )
-                            }
-                            isProceedEnable={setIsProceedEnable}
-                          />
-                        </>
+                        <AssetCard
+                          key={asset.assetUID}
+                          asset={asset}
+                          transactionUID={transaction.uid}
+                          openAssetSelectionDrawer={() =>
+                            openAssetSelectionDrawer(
+                              transaction.uid,
+                              asset.assetUID,
+                            )
+                          }
+                          openRemoveAssetModal={() =>
+                            openRemoveAssetModal(
+                              transaction.uid,
+                              asset.assetUID,
+                            )
+                          }
+                          isProceedEnable={setIsProceedEnable}
+                        />
                       ))}
                     </div>
 
