@@ -54,6 +54,14 @@ const GasManagement = ({
     if (chainDetails.isGaslessEnabled) {
       setIsGasless(!isGasless);
       isTransactionGasless(!isGasless);
+    } else if (chainDetails.chainId === 1 && Number(nativeAssetGas) > 0.00032) {
+      toast.success(
+        `Gasless Transaction not available at the moment for ${chainDetails.name} !`,
+        {
+          icon: "🔥",
+          duration: 3000,
+        },
+      );
     } else {
       toast.success(`Coming super soon on\n${chainDetails.name} !`, {
         icon: "🔥",
