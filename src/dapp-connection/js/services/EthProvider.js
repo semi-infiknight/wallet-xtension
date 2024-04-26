@@ -105,6 +105,7 @@ class EthProvider {
                   Store.saveTempState({
                     address: ev.data.payload.params[1],
                     message: ev.data.payload.params[0],
+                    method: ev.data.payload.method,
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                   });
@@ -112,6 +113,7 @@ class EthProvider {
                   Store.saveTempState({
                     address: ev.data.payload.params[0],
                     message: ev.data.payload.params[1],
+                    method: ev.data.payload.method,
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                   });

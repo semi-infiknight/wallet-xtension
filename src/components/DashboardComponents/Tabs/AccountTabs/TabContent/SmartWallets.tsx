@@ -61,7 +61,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
       chainData.rpc,
       chainData.bundlerUrl,
       chainData.chainId,
-      chainData.paymasterUrl,
+      chainData.paymasterApiKey,
       signer,
       newData,
     );
@@ -70,11 +70,12 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
   };
 
   useEffect(() => {
-    const listOfDevices = devices.filter(
-      (d: DeviceType) => d.id === activeDevice.id,
-    );
+    const listOfDevices =
+      devices && devices.length
+        ? devices?.filter((d: DeviceType) => d?.id === activeDevice.id)
+        : [];
 
-    setListOfAccounts(listOfDevices);
+    setListOfAccounts(listOfDevices.length ? listOfDevices : [DeviceDefault]);
 
     async function getBalances() {
       const listOfBalances = [];
