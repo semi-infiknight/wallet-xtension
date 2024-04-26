@@ -7,6 +7,22 @@ type Tokens = {
 const tokens: Tokens = {
   1: [
     {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+    {
+      name: "Wrapped Ether",
+      symbol: "WETH",
+      address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
+      balance: 0,
+    },
+    {
       name: "Tether USD",
       symbol: "USDT",
       address: "0xdAC17F958D2ee523a2206206994597C13D831ec7",
@@ -38,14 +54,6 @@ const tokens: Tokens = {
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/4943.png",
       balance: 0,
     },
-    {
-      name: "Wrapped Ether",
-      symbol: "WETH",
-      address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
-      balance: 0,
-    },
   ],
   137: [
     {
@@ -54,6 +62,14 @@ const tokens: Tokens = {
       address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
+      balance: 0,
+    },
+    {
+      name: "Wrapped Matic",
+      symbol: "WMATIC",
+      address: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
       balance: 0,
     },
     {
@@ -80,16 +96,16 @@ const tokens: Tokens = {
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/4943.png",
       balance: 0,
     },
+  ],
+  42161: [
     {
-      name: "Wrapped Matic",
-      symbol: "WMATIC",
-      address: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
       balance: 0,
     },
-  ],
-  42161: [
     {
       name: "Arbitrum",
       symbol: "ARB",
@@ -123,8 +139,25 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  42170: [],
+  42170: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
+      balance: 0,
+    },
+  ],
   1101: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
+      balance: 0,
+    },
     {
       name: "MATIC",
       symbol: "MATIC",
@@ -168,6 +201,14 @@ const tokens: Tokens = {
   ],
   56: [
     {
+      name: "BNB",
+      symbol: "BNB",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7192.png",
+      balance: 0,
+    },
+    {
       name: "Wrapped BNB",
       symbol: "WBNB",
       address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
@@ -202,19 +243,19 @@ const tokens: Tokens = {
   ],
   10: [
     {
-      name: "Optimism",
-      symbol: "OP",
-      address: "0x4200000000000000000000000000000000000042",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/11840.png",
-      balance: 0,
-    },
-    {
       name: "Ethereum",
       symbol: "ETH",
       address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+    {
+      name: "Optimism",
+      symbol: "OP",
+      address: "0x4200000000000000000000000000000000000042",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/11840.png",
       balance: 0,
     },
     {
@@ -252,19 +293,19 @@ const tokens: Tokens = {
       balance: 0,
     },
     {
-      name: "Wrapped Ether",
-      symbol: "WETH",
-      address: "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
-      balance: 0,
-    },
-    {
       name: "Wrapped AVAX",
       symbol: "WAVAX",
       address: "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/9462.png",
+      balance: 0,
+    },
+    {
+      name: "Wrapped Ether",
+      symbol: "WETH",
+      address: "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/2396.png",
       balance: 0,
     },
     {
@@ -285,6 +326,14 @@ const tokens: Tokens = {
     },
   ],
   8453: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
     {
       name: "Coinbase Wrapped Staked ETH",
       symbol: "cbETH",
@@ -318,35 +367,43 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  1284: [
+  59144: [
     {
-      name: "Tether",
-      symbol: "USDT",
-      address: "0xefaeee334f0fd1712f9a8cc375f427d9cdd40d73",
-      decimal: 6,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
-      balance: 0,
-    },
-    {
-      name: "USDC",
-      symbol: "USDC",
-      address: "0x818ec0a7fe18ff94269904fced6ae3dae6d6dc0b",
-      decimal: 6,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png",
-      balance: 0,
-    },
-    {
-      name: "Dai Stablecoin",
-      symbol: "DAI",
-      address: "0x765277eebeca2e31912c9946eae1021199b39c61",
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/4943.png",
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
       balance: 0,
     },
   ],
-  59144: [],
-  5000: [],
+  5000: [
+    {
+      name: "MNT",
+      symbol: "MNT",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/27075.png",
+      balance: 0,
+    },
+  ],
   204: [
+    {
+      name: "BNB",
+      symbol: "BNB",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7192.png",
+      balance: 0,
+    },
+    {
+      name: "Wrapped BNB",
+      symbol: "WBNB",
+      address: "0xb97fe5f3e5bf1ddac8ea1d2fa77f0a45cdb1dcec",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7192.png",
+      balance: 0,
+    },
     {
       name: "Tether",
       symbol: "USDT",
@@ -371,16 +428,16 @@ const tokens: Tokens = {
       logo: "https://opbnb.bscscan.com/token/images/cubiswap_32.png",
       balance: 0,
     },
-    {
-      name: "Wrapped BNB",
-      symbol: "WBNB",
-      address: "0xb97fe5f3e5bf1ddac8ea1d2fa77f0a45cdb1dcec",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7192.png",
-      balance: 0,
-    },
   ],
   81457: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
     {
       name: "USD Bancor",
       symbol: "USDB",
@@ -392,6 +449,14 @@ const tokens: Tokens = {
   ],
   534352: [
     {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+    {
       name: "USDC",
       symbol: "USDC",
       address: "0x06eFdBFf2a14a7c8E15944D1F4A48F9F95F663A4",
@@ -402,8 +467,25 @@ const tokens: Tokens = {
   ],
 
   // TESTNETS
-  11155111: [],
+  11155111: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
   80002: [
+    {
+      name: "MATIC",
+      symbol: "MATIC",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
+      balance: 0,
+    },
     {
       name: "Tether USD",
       symbol: "USDT",
@@ -431,6 +513,14 @@ const tokens: Tokens = {
   ],
   97: [
     {
+      name: "BNB",
+      symbol: "BNB",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/7192.png",
+      balance: 0,
+    },
+    {
       name: "Tether USD",
       symbol: "USDT",
       address: "0x03bbb5660b8687c2aa453a0e42dcb6e0732b1266",
@@ -455,8 +545,25 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  1442: [],
+  1442: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
   420: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
     {
       name: "USDC",
       symbol: "USDC",
@@ -476,55 +583,19 @@ const tokens: Tokens = {
   ],
   43113: [
     {
+      name: "Avalanche",
+      symbol: "AVAX",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/5805.png",
+      balance: 0,
+    },
+    {
       name: "Tether USD",
       symbol: "USDT",
       address: "0xa7b3002ec739077057689a389460a0e7c0367369",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
-      balance: 0,
-    },
-  ],
-  421613: [
-    {
-      name: "Tether USD",
-      symbol: "USDT",
-      address: "0x466cd6f70015e11dc53e5757b4bcfeccd7c31139",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
-      balance: 0,
-    },
-    {
-      name: "USDC",
-      symbol: "USDC",
-      address: "0x9ff2a6b0cdc4ab06bbe231327edfe493f130a994",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png",
-      balance: 0,
-    },
-  ],
-  84531: [
-    {
-      name: "Tether USD",
-      symbol: "USDT",
-      address: "0xe01435b1767aed7c25c943facbdb582b6278650f",
-      decimal: 6,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
-      balance: 0,
-    },
-    {
-      name: "USDC",
-      symbol: "USDC",
-      address: "0xd6a8c1eee4d4e4ef998b911b03d52bc301d9b332",
-      decimal: 6,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png",
-      balance: 0,
-    },
-    {
-      name: "Dai Stablecoin",
-      symbol: "DAI",
-      address: "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/4943.png",
       balance: 0,
     },
   ],
