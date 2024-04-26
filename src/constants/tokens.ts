@@ -617,6 +617,36 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
+  421614: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
+  11155420: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
+  84532: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
 };
 
 export default tokens;
