@@ -1,5 +1,5 @@
 {
-  "version": "2.0.9",
+  "version": "2.10.0",
   "manifest_version": 3,
   "name": "WalletX | A Gasless Smart Wallet",
   "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
