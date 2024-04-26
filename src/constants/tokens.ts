@@ -103,7 +103,7 @@ const tokens: Tokens = {
       symbol: "ETH",
       address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
       balance: 0,
     },
     {
