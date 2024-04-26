@@ -110,14 +110,14 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           </div>
 
           {activeTab === TAB_LIST.TESTNET ? (
-            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+            <div className=" flex flex-col w-full  h-[380px] overflow-y-scroll">
               {Chains.filter((chain) => !chain.isMainnet).map(
                 (chain, index: number) =>
                   !chain.isEnabled ? null : renderChains(chain, index),
               )}
             </div>
           ) : (
-            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+            <div className=" flex flex-col w-full  h-[380px] overflow-y-scroll">
               {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
                 .length <= 0 ? (
                 <ComingSoon />
