@@ -3,18 +3,20 @@ import localforage from "localforage";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import TokenCardTransaction from "../../../TokenCardTransaction";
-import Tokens from "../../../../constants/tokens";
 import { useConfig } from "../../../../context/ConfigProvider";
 import {
   generateSHA256Hash,
   getItemFromStorage,
   log,
 } from "../../../../utils/helper";
+import { getTokens } from "../../../../utils/api";
 import { transferState } from "../../../../state/TransferState";
+import { tokensState } from "../../../../state/TokensState";
 import {
   Token,
   TransferStateType,
   AssetSelectionType,
+  Tokens as TokensType,
 } from "../../../../constants/Types";
 import { ASSET_TYPE } from "../../../../constants/Enums";
 
@@ -23,6 +25,7 @@ const TokenForAssetSelection = ({
   assetUID,
   onClose,
 }: AssetSelectionType) => {
+  const [tokens, setTokens] = useRecoilState(tokensState);
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage("smartAccount");
@@ -141,13 +144,23 @@ const TokenForAssetSelection = ({
 
       setTokenListFromIndexedDB(retrievedData);
     }
+
     if (!tokenListFromIndexedDB.length) fetchData();
   }, [chainId, tokenListFromIndexedDB.length]);
+
+  useEffect(() => {
+    async function fetchTokens() {
+      const Tokens: TokensType = await getTokens();
+
+      setTokens(Tokens);
+    }
+    fetchTokens();
+  }, [Object.keys(tokens).length]);
 
   return (
     <>
       <div className="overflow-y-scroll max-h-[315px]">
-        {Tokens[chainId].map((token: Token, index: number) => (
+        {tokens[chainId]?.map((token: Token, index: number) => (
           <TokenCardTransaction
             tokenIcon={token.logo}
             tokenName={token.name}

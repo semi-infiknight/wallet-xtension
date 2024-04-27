@@ -1,19 +1,25 @@
 import { useEffect, useState } from "react";
 import localforage from "localforage";
 import { Plus } from "react-feather";
+import { useRecoilState } from "recoil";
 import TokenCardTransaction from "../TokenCardTransaction";
-import Tokens from "../../constants/tokens";
 import {
   generateSHA256Hash,
   getItemFromStorage,
   log,
 } from "../../utils/helper";
+import { getTokens } from "../../utils/api";
 import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
-import { Token, TokenListType } from "../../constants/Types";
+import {
+  Token,
+  TokenListType,
+  Tokens as TokensType,
+} from "../../constants/Types";
+import { tokensState } from "../../state/TokensState";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
-  const [tokens, setTokens] = useState<Token[] | null>(null);
+  const [tokens, setTokens] = useRecoilState(tokensState);
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
     [],
   );
@@ -47,10 +53,6 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   };
 
   useEffect(() => {
-    const tokenList = Tokens[chainId];
-
-    setTokens(tokenList);
-
     async function fetchData() {
       const retrievedData: Token[] = await getTokenDataForKey(chainId);
 
@@ -60,11 +62,20 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     if (!tokenListFromIndexedDB.length) fetchData();
   }, [chainId]);
 
+  useEffect(() => {
+    async function fetchTokens() {
+      const Tokens: TokensType = await getTokens();
+
+      setTokens(Tokens);
+    }
+    fetchTokens();
+  }, [Object.keys(tokens).length]);
+
   return (
     <>
       <div className="max-h-[250px] overflow-y-scroll">
-        {tokens &&
-          tokens.map((token: Token, index: number) => (
+        {tokens[chainId] &&
+          tokens[chainId]?.map((token: Token, index: number) => (
             <TokenCardTransaction
               tokenIcon={token.logo}
               tokenName={token.name}

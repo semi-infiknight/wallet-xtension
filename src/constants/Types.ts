@@ -22,6 +22,10 @@ export type Token = {
   amount?: number;
 };
 
+export type Tokens = {
+  [key: number]: Token[];
+};
+
 export type NFT = {
   address: string;
   collectionName: string;

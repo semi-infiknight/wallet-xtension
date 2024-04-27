@@ -1,8 +1,4 @@
-import { Token } from "./Types";
-
-type Tokens = {
-  [key: number]: Token[];
-};
+import { Tokens } from "./Types";
 
 const tokens: Tokens = {
   1: [
@@ -367,6 +363,16 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
+  1284: [
+    {
+      name: "ETH",
+      symbol: "ETH",
+      address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/8925.png",
+      balance: 0,
+    },
+  ],
   59144: [
     {
       name: "ETH",
@@ -555,37 +561,21 @@ const tokens: Tokens = {
   ],
   1442: [
     {
-      name: "Ethereum",
-      symbol: "ETH",
+      name: "Matic",
+      symbol: "MATIC",
       address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3890.png",
       balance: 0,
     },
   ],
-  420: [
+  11155420: [
     {
       name: "Ethereum",
       symbol: "ETH",
       address: "0x0000000000000000000000000000000000001010",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
-      balance: 0,
-    },
-    {
-      name: "USDC",
-      symbol: "USDC",
-      address: "0xe01435b1767aed7c25c943facbdb582b6278650f",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/3408.png",
-      balance: 0,
-    },
-    {
-      name: "Dai Stablecoin",
-      symbol: "DAI",
-      address: "0x7c81b296d84802ec2d5e63846912011f2cd3c31c",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/4943.png",
       balance: 0,
     },
   ],
@@ -607,16 +597,6 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  168587773: [
-    {
-      name: "Ethereum",
-      symbol: "ETH",
-      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
-      balance: 0,
-    },
-  ],
   421614: [
     {
       name: "ETH",
@@ -627,21 +607,21 @@ const tokens: Tokens = {
       balance: 0,
     },
   ],
-  11155420: [
-    {
-      name: "Ethereum",
-      symbol: "ETH",
-      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      decimal: 18,
-      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
-      balance: 0,
-    },
-  ],
   84532: [
     {
       name: "ETH",
       symbol: "ETH",
       address: "0x0000000000000000000000000000000000001010",
+      decimal: 18,
+      logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+      balance: 0,
+    },
+  ],
+  168587773: [
+    {
+      name: "Ethereum",
+      symbol: "ETH",
+      address: "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       decimal: 18,
       logo: "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
       balance: 0,
