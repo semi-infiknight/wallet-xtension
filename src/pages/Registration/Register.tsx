@@ -45,13 +45,13 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
-      MixPanel.track("Registered Successfully", {
+      MixPanel.track("Successful Register", {
         name: deviceName,
       });
       if (deviceName) {
         MixPanel.register({
           name: deviceName,
-          accountAddress: smartAccountAddress,
+          walletAddress: smartAccountAddress,
         });
       }
 

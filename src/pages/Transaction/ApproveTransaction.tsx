@@ -199,11 +199,16 @@ const ApproveTransaction = () => {
   ) {
     try {
       MixPanel.track(
-        `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-          transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
-        }:Transaction started`,
+        `${
+          _isGasless ? "Gasless Send :: " : "Send :: "
+        } :Transaction Initiated`,
         {
-          transactionDetails: transferDataList,
+          isGasless: !!_isGasless,
+          transactionType: transferData.length > 1 ? "Batch" : "Single",
+          transactions: transferDataList.map((txn) => ({
+            toAddress: txn?.address,
+            asset: txn?.assets,
+          })),
         },
       );
       const isValid = await biometricAuth(activeDevice.id);
@@ -296,11 +301,17 @@ const ApproveTransaction = () => {
         setTimeout(() => setIsTransactionModalOpen(true), 500);
       } catch (e) {
         MixPanel.track(
-          `${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-            transferData.length > 1 ? "Batch Transaction" : "Single Transaction"
-          }:Transaction started`,
+          `${
+            _isGasless ? "Gasless Send :: " : "Send :: "
+          } :Transaction Initiated`,
           {
-            transactionDetails: transferDataList,
+            isGasless: !!_isGasless,
+            transactionType: transferData.length > 1 ? "Batch" : "Single",
+
+            transactions: transferDataList.map((txn) => ({
+              toAddress: txn?.address,
+              asset: txn?.assets,
+            })),
           },
         );
         log("Error while sending batch txn : ", e, "error");
@@ -428,7 +439,6 @@ const ApproveTransaction = () => {
               <Button
                 disabled={transactionInProcess}
                 onClick={() => {
-                  MixPanel.track("Gasless:Watch Ads");
                   setOpenAdModal(true);
                 }}
                 variant={"tsxButton"}

@@ -96,7 +96,8 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
         generateSHA256Hash(key.toString()),
         newTokenData,
       );
-      MixPanel.track("Import Token", {
+      MixPanel.track("Successful Import:Token", {
+        walletAddress: SCW,
         chainId: key,
         tokenData: data,
       });

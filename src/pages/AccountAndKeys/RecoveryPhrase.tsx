@@ -1,16 +1,36 @@
 import { Copy, FileText } from "react-feather";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { useEffect } from "react";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
-import { copyToClipboard } from "../../utils/helper";
+import {
+  copyToClipboard,
+  getDevicesFromStorage,
+  getItemFromStorage,
+} from "../../utils/helper";
+import MixPanel from "../../utils/MixPanel";
 
 const RecoveryPhrase = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state;
   const mnemonic = locationState.split(" ");
+
+  const walletAddress = getItemFromStorage("smartAccount");
+  const allDevices = getDevicesFromStorage();
+
+  useEffect(() => {
+    const filteredDevice = allDevices.filter(
+      (d: any) => d.address === walletAddress,
+    )?.[0];
+
+    MixPanel.track("Successful Export Mnemonic", {
+      name: filteredDevice?.name,
+      walletAddress,
+    });
+  }, []);
 
   const createArraysOfMnemonic = () => {
     const array1: any = [];

@@ -189,7 +189,12 @@ const GasManagement = ({
 
   useEffect(() => {
     if (isAdModalOpen === true) {
-      MixPanel.track("Gasless:Video start");
+      MixPanel.track("Advertisement Started", {
+        transactions: transferDataList.map((txn) => ({
+          toAddress: txn?.address,
+          asset: txn?.assets,
+        })),
+      });
       setShowIframe("https://getwalletx.com/dummy_advertisement.mp4");
     }
   }, [isAdModalOpen]);
@@ -239,7 +244,12 @@ const GasManagement = ({
             onClick={() => {
               statusOfAd();
               setIsAdCompleted(true);
-              MixPanel.track("Gasless:Video Finished");
+              MixPanel.track("Advertisement Served", {
+                transactions: transferDataList.map((txn) => ({
+                  toAddress: txn?.address,
+                  asset: txn?.assets,
+                })),
+              });
               setShowIframe("");
             }}
           >

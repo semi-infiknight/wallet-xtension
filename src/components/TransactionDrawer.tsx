@@ -47,7 +47,7 @@ const TransactionDrawer = ({
       });
     else
       MixPanel.track(
-        `Transaction status:: ${
+        `Transaction Initiated:: ${
           transactionDetails.isError
             ? TRANSACTION_STATUS.TRANSACTION_FAILED
             : TRANSACTION_STATUS.TRANSACTION_CONFIRMED

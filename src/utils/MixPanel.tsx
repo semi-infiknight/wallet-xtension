@@ -11,14 +11,14 @@ const envCheck = NODE_ENV === "production";
 
 type registerTypes = {
   name: string;
-  accountAddress: string;
+  walletAddress: string;
 };
 const MixPanel = {
   identify: (id: string) => {
     if (envCheck) mixpanel.identify(id);
   },
-  register: ({ name, accountAddress }: registerTypes) => {
-    if (envCheck) mixpanel.register({ name, accountAddress });
+  register: ({ name, walletAddress }: registerTypes) => {
+    if (envCheck) mixpanel.register({ name, walletAddress });
   },
   alias: (id: string) => {
     if (envCheck) mixpanel.alias(id);

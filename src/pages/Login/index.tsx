@@ -72,15 +72,10 @@ function Login() {
         if (authentication.credentialId) {
           login();
           setItemInStorage("isLoggedIn", true);
-          MixPanel.track("Login Successfully", {
+          MixPanel.track("Successful Login", {
             name: deviceName,
+            walletAddress: filterDevice?.address,
           });
-          if (deviceName) {
-            MixPanel.register({
-              name: deviceName,
-              accountAddress: filterDevice?.address,
-            });
-          }
 
           toast.success("Login Successful !", {
             icon: "🚀",
