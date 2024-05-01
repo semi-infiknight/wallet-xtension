@@ -53,6 +53,11 @@ const Register = () => {
           name: deviceName,
           walletAddress: smartAccountAddress,
         });
+        MixPanel.identify(deviceName);
+        MixPanel.people.set({
+          name: deviceName,
+          walletAddress: smartAccountAddress,
+        });
       }
 
       toast.success("Account Created Successfully !", {

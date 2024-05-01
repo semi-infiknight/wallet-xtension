@@ -76,6 +76,11 @@ function Login() {
             name: deviceName,
             walletAddress: filterDevice?.address,
           });
+          MixPanel.identify(deviceName);
+          MixPanel.people.set({
+            name: deviceName,
+            walletAddress: filterDevice?.address,
+          });
 
           toast.success("Login Successful !", {
             icon: "🚀",
@@ -87,6 +92,11 @@ function Login() {
           name: deviceName,
           error: err,
         });
+        MixPanel.people.set({
+          name: deviceName,
+          error: err,
+        });
+
         toast.error("Something went wrong!", {
           duration: 3000,
         });
