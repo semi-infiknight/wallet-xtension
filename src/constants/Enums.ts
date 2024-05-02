@@ -1,4 +1,4 @@
-import Config from "../config/env";
+import * as Config from "../config/env";
 
 /* eslint-disable no-shadow */
 export enum ASSET_TYPE {

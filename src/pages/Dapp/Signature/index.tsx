@@ -129,7 +129,7 @@ export default function SignatureRequest() {
     }
 
     const signMessageResponse = await smartAccountProvider.signMessage(
-      actualMessage,
+      dappData.message,
     );
 
     EthProvider.onAccept(signMessageResponse);

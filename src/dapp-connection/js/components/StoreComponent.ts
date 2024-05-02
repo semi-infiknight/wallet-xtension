@@ -6,7 +6,28 @@ import { log } from "../../../utils/helper";
 
 const CryptoJS = require("crypto-js");
 
-const Store = {
+type StoreType = {
+  key: string;
+  tempKey: string;
+  state: any;
+  tempState: any;
+
+  INITIAL_STATE: object;
+
+  getState: any;
+  saveToInitialState: any;
+  saveState: any;
+  getTempState: any;
+  saveTempState: any;
+  clearTempState: any;
+  clearStateKeys: any;
+  commit: any;
+  load: any;
+};
+
+const Store: StoreType = {
+  INITIAL_STATE: {},
+
   key: "state_extension_Storage",
   tempKey: "tempState_extension_Storage",
   state: null,
@@ -31,7 +52,7 @@ const Store = {
     this.commit("state", Store.state);
   },
 
-  saveState(data) {
+  saveState(data: any) {
     Store.state = { ...Store.state, ...data };
     // let cont = JSON.stringify( Store.state );
     // localStorage.setItem( Store.key, cont );
@@ -49,7 +70,7 @@ const Store = {
     return Store.tempState;
   },
 
-  saveTempState(state) {
+  saveTempState(state: any) {
     Store.tempState = { ...Store.tempState, ...state };
     log("TEMPSTATE", Store.tempState);
 
@@ -61,33 +82,32 @@ const Store = {
     this.commit("temp", Store.tempState);
   },
 
-  clearStateKeys(keyPrefixes) {
+  clearStateKeys(keyPrefixes: any) {
     const keys = Object.keys(Store.state);
-    const newState = Object.values(Store.state).reduce((acc, curr, key) => {
-      let shouldSkip = false;
+    const newState = Object.values(Store.state).reduce(
+      (acc: any, curr, key) => {
+        let shouldSkip = false;
 
-      // eslint-disable-next-line no-restricted-syntax
-      for (const i in keyPrefixes) {
-        if (keys[key].indexOf(keyPrefixes[i]) !== -1) {
-          shouldSkip = true;
+        // eslint-disable-next-line no-restricted-syntax
+        for (const i in keyPrefixes) {
+          if (keys[key].indexOf(keyPrefixes[i]) !== -1) {
+            shouldSkip = true;
+          }
         }
-      }
-      if (!shouldSkip) {
-        acc[keys[key]] = curr;
-      } else {
-        log(Number(new Date()), "delete key ", keys[key]);
-      }
+        if (!shouldSkip) {
+          acc[keys[key]] = curr;
+        }
 
-      return acc;
-    }, {});
+        return acc;
+      },
+      {},
+    );
 
     // log(Number(new Date()),  'new state', remaining );
     this.commit("temp", newState);
   },
 
-  INITIAL_STATE: {},
-
-  commit(place, obj) {
+  commit(place: string, obj: any) {
     const sol = DAPP_CONNECTION_ENV.WALLET_WORD_SPLIT;
     // const sol = process.env.REACT_APP_WALLET_WORD_SPLIT;
     const k = place === "temp" ? Store.tempKey : Store.key;
@@ -95,9 +115,8 @@ const Store = {
     const buff = CryptoJS.AES.encrypt(JSON.stringify(obj), sol).toString();
 
     localStorage.setItem(k, buff);
-    log(Number(new Date()), "saved state");
   },
-  load(place) {
+  load(place: string) {
     const k = place === "temp" ? Store.tempKey : Store.key;
 
     const sol = DAPP_CONNECTION_ENV.WALLET_WORD_SPLIT;
@@ -113,7 +132,6 @@ const Store = {
     try {
       dec = CryptoJS.AES.decrypt(buff, sol).toString(CryptoJS.enc.Utf8);
     } catch (e) {
-      log(Number(new Date()), "error", e);
       dec = false;
     }
     return JSON.parse(dec);
