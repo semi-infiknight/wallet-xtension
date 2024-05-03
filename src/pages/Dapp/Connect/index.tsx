@@ -13,7 +13,6 @@ import {
   validateBiometric,
   useCoinBalance,
 } from "../../../hooks/functional-hooks";
-import angle from "../../../assets/angle-right.svg";
 import eye from "../../../assets/eye.svg";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
@@ -103,10 +102,7 @@ export default function DappConnect() {
 
   return (
     <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
-      <div className="flex items-center">
-        <img src={angle} alt="back" className="rotate-180 h-4" />
-        <p className="text-sm font-semibold">Back</p>
-      </div>
+      <div className="flex items-center py-2"></div>
       <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
         {dappData.connect_origin}
       </p>
@@ -134,7 +130,7 @@ export default function DappConnect() {
         </p>
         <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
           <button
-            className="w-[46%] p-2 px-4 bg-red-600  hover:bg-red-800 shadow-lg rounded-lg"
+            className="w-[46%] p-2 px-4 shadow-lg rounded-lg border hover:border-gray-500"
             onClick={() => rejectConnectionRequest()}
           >
             Cancel

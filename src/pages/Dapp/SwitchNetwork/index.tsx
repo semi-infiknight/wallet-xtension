@@ -50,7 +50,7 @@ const SwitchNetwork = () => {
   useEffect(() => {
     const chain = getChainDetails(Number(storeData?.requestedChainId));
 
-    if (!chain.isEnabled) {
+    if (!chain?.isEnabled) {
       rejectConnectionRequest("Chain not supported yet!");
     }
   });
@@ -79,9 +79,9 @@ const SwitchNetwork = () => {
 
   return (
     <div className="p-2 mx-auto w-[341px] h-[600px] text-white relative top-1/2 translate-y-[-50%]">
-      <div className="p-2 px-6 mx-auto mt-2 flex justify-center items-center gap-2 border w-min rounded-full">
+      <div className="w-[70%] p-2 px-6 mx-auto mt-2 flex justify-center items-center gap-2 border rounded-full">
         <span className="p-[2px] h-[2px] rounded-full bg-slate-300"></span>
-        <p>Mumbai</p>
+        <p>{chainDetails?.name}</p>
       </div>
       <p className=" mt-8 text-center text-lg font-semibold">
         Allow this site to switch the network?
@@ -92,7 +92,11 @@ const SwitchNetwork = () => {
       </p>
 
       <div className="mx-auto  mt-[5rem]  w-[70%] flex justify-between items-center this-one-gpt">
-        <img src={logo} alt="logo" className="rounded-full h-16" />
+        <img
+          src={chainDetails?.chainUri || logo}
+          alt="logo"
+          className="rounded-full h-16"
+        />
         <div className="w-full flex items-center">
           <span className="w-full border border-gray-500"></span>
           <img
@@ -102,21 +106,28 @@ const SwitchNetwork = () => {
           />
           <span className="w-full border border-gray-500"></span>
         </div>
-        <img src={logo} alt="logo" className="h-16 rounded-full" />
+        <img
+          src={
+            getChainDetails(Number(storeData?.requestedChainId))?.chainUri ||
+            logo
+          }
+          alt="logo"
+          className="h-16 rounded-full"
+        />
       </div>
 
       <div className="py-4 absolute left-0 bottom-0 w-full  border-t border-gray-500  flex justify-around gap-2">
         <button
-          className="w-full p-2 px-4 bg-red-600 hover:bg-red-800 shadow-lg rounded-lg"
+          className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
           onClick={() => rejectConnectionRequest()}
         >
           Cancel
         </button>
         <button
-          className="w-full p-2 bg-gray-300 hover:bg-gray-500 shadow-lg text-black whitespace-nowrap rounded-lg"
+          className="w-[46%] p-2 bg-gray-300 hover:bg-gray-500 shadow-lg text-black whitespace-nowrap rounded-lg"
           onClick={() => handleNetworkSwitch()}
         >
-          Switch Network
+          Confirm
         </button>
       </div>
     </div>

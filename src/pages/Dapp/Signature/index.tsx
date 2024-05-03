@@ -183,7 +183,7 @@ export default function SignatureRequest() {
       </div>
       <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
         <button
-          className="w-[46%] p-2 px-4 bg-red-600 hover:bg-red-800 shadow-lg rounded-lg"
+          className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
           onClick={() => rejectSignRequest(null)}
         >
           Reject

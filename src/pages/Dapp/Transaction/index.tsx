@@ -29,7 +29,7 @@ import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 
-export default function SignatureRequest() {
+export default function Transaction() {
   const navigate = useNavigate();
   const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
   const [partialTransaction, setPartialTransaction] = useState<
@@ -74,7 +74,7 @@ export default function SignatureRequest() {
   useEffect(() => {
     const data: any = Store.getTempState();
 
-    log("SignatureRequest useEffect", { data, transactionData });
+    log("Transaction useEffect", { data, transactionData });
     if (data)
       setTransactionData({
         ...data.transactionData,
@@ -264,14 +264,14 @@ export default function SignatureRequest() {
 
       <hr className="border border-dashed border-slate-800 my-2" />
 
-      <div className="px-2 mt-4">
+      <div className="px-2 mt-4 overflow-y-scroll max-h-[238px]">
         <div className="flex items-center justify-between gap-4">
           <p>Data</p>
-          <input
-            className="px-2 py-1 rounded"
-            type="text"
+          <textarea
+            className="px-2 py-1 rounded text-left border-[0.5px] bg-transparent"
             disabled
             placeholder="0x"
+            value={transactionData?.data}
           />
         </div>
 
@@ -305,14 +305,14 @@ export default function SignatureRequest() {
         <div className="flex p-4 py-2 gap-4">
           <button
             onClick={() => handleReject(null)}
-            className="flex-grow bg-red-600 hover:bg-red-800 p-2 rounded"
+            className="w-[46%] flex-grow  border hover:border-gray-500 p-2 rounded"
           >
             Reject
           </button>
           <button
             disabled={isButtonLoading}
             onClick={() => handleConfirm(false)}
-            className="flex-grow bg-gray-300 hover:bg-gray-500 text-black p-2 rounded"
+            className="w-[46%] flex-grow bg-gray-300 hover:bg-gray-500 text-black p-2 rounded"
           >
             Confirm
           </button>
