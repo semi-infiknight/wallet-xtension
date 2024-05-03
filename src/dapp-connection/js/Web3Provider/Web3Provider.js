@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-this-alias */
 /* eslint-disable no-undef */
 /* eslint-disable no-prototype-builtins */
-
+// import { EIP1193Provider } from "./types";
 import EventEmitter from "./EventEmitter";
 import RPCError from "./RPCError";
 // import WalletProxi from "../services/WalletProxi";
@@ -14,6 +14,7 @@ function customConsoleLog(lineNumber, data) {
 class Web3Provider extends EventEmitter {
   constructor() {
     super();
+    this.activeMethod = [];
     this.uniqid = 0;
     this.events = {};
     this.chainId = 0;
@@ -43,21 +44,36 @@ class Web3Provider extends EventEmitter {
     window.postMessage(conf);
   }
 
-  send_request(method, params) {
+  send_request(method, params, addMethod, id) {
     customConsoleLog(41, { method, params });
     const that = this;
 
     const _emitEvent = this.emit_event;
 
     return new Promise((res, rej) => {
+      let currentId;
       // const uniqid = ~~(Math.random() * 10000).toFixed(2);
-      this.uniqid += 1;
 
-      this._send_message({
-        type: "FROM_PAGE",
-        payload: { method, params },
-        id: this.uniqid,
-      });
+      this.uniqid += 1;
+      if (id) {
+        currentId = id;
+      } else {
+        currentId = this.uniqid;
+      }
+
+      if (addMethod)
+        this.activeMethod.push({
+          id: this.uniqid,
+          method,
+          params,
+        });
+
+      if (this.activeMethod.length <= 1)
+        this._send_message({
+          type: "FROM_PAGE",
+          payload: { method, params },
+          id: currentId,
+        });
 
       const fn = this.handle_message(
         (resp) => {
@@ -85,7 +101,7 @@ class Web3Provider extends EventEmitter {
         () => {
           window.removeEventListener("message", fn);
         },
-        this.uniqid,
+        currentId,
       );
 
       window.addEventListener("message", fn);
@@ -103,6 +119,9 @@ class Web3Provider extends EventEmitter {
         resp.data.type === "FROM_CS" &&
         resp.data.id === uniqid
       ) {
+        this.activeMethod = this.activeMethod.filter(
+          (m) => m.id !== resp.data.id,
+        );
         // console.log("IN HERE ", resp, response)
 
         if (
@@ -116,6 +135,15 @@ class Web3Provider extends EventEmitter {
           that.selectedAddress = resp?.data?.payload?.addresses[0];
           that.account = resp?.data?.payload?.addresses[0];
           that._state.accounts = resp?.data?.payload?.addresses;
+        }
+
+        if (this.activeMethod.length) {
+          this.send_request(
+            this.activeMethod[0].method,
+            this.activeMethod[0].params,
+            false,
+            this.activeMethod[0].id,
+          );
         }
 
         if (resp.data.payload.hasOwnProperty("error")) {
@@ -140,6 +168,12 @@ class Web3Provider extends EventEmitter {
   handle_auth_message(that, resp) {
     const _emitEvent = that.emit_event;
 
+    this.activeMethod = this.activeMethod.filter((m) => m.id !== resp.data.id);
+
+    this.activeMethod = this.activeMethod.filter(
+      (m) => m.method !== resp?.data?.payload?.method,
+    );
+
     if (
       (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
         resp?.data?.payload?.method !== "wallet_addEthereumChain") &&
@@ -150,6 +184,15 @@ class Web3Provider extends EventEmitter {
       that.selectedAddress = resp?.data?.payload?.addresses[0];
       that.account = resp?.data?.payload?.addresses[0];
       that._state.accounts = resp?.data?.payload?.addresses;
+    }
+
+    if (this.activeMethod.length && resp.data.type === "FROM_CS") {
+      this.send_request(
+        this.activeMethod[0].method,
+        this.activeMethod[0].params,
+        false,
+        this.activeMethod[0].id,
+      );
     }
 
     if (resp.data.type === "FROM_CS" && resp.data.authoritative === true) {
@@ -168,20 +211,22 @@ class Web3Provider extends EventEmitter {
       return new RPCError("Method not described");
     }
 
-    // if (!this.keyless.isConnected()) {
-    //     return new RPCError('Provider not connected');
-    // }
-    return this.send_request(e.method, e.params);
+    return this.send_request(e.method, e.params, true);
   }
 
   async on(eventName, callback) {
-    customConsoleLog(177, { eventName, callback, t: this });
-    // // cis
-    // eventEmitter.on(eventName, callback());
+    // customConsoleLog(177, { eventName, callback, t: this });
     super.on(this, eventName, callback);
   }
 
-  // async emit
+  async removeListener(eventName, callback) {
+    // customConsoleLog(177, { eventName, callback, t: this });
+    super.on(this, eventName, callback);
+  }
+
+  async enable() {
+    return this.request({ method: "eth_requestAccounts", params: [] });
+  }
 }
 
 export default Web3Provider;

@@ -5,7 +5,7 @@ import { client } from "@passwordless-id/webauthn";
 import { v4 } from "uuid";
 import { ethers } from "ethers";
 
-import Config from "../../config/env";
+import * as Config from "../../config/env";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
 import {

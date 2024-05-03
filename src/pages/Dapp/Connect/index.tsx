@@ -13,7 +13,6 @@ import {
   validateBiometric,
   useCoinBalance,
 } from "../../../hooks/functional-hooks";
-import angle from "../../../assets/angle-right.svg";
 import eye from "../../../assets/eye.svg";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
@@ -102,19 +101,16 @@ export default function DappConnect() {
   };
 
   return (
-    <div className="p-2 mx-auto w-[357px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
-      <div className="flex items-center">
-        <img src={angle} alt="back" className="rotate-180 h-4" />
-        <p className="text-[14px] font-semibold">Back</p>
-      </div>
+    <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
+      <div className="flex items-center py-2"></div>
       <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
         {dappData.connect_origin}
       </p>
-      <p className="text-center text-xl font-bold mt-4">Connect to</p>
-      <p className="text-center text-xl font-bold">
+      <p className="text-center text-lg font-bold mt-4">Connect to</p>
+      <p className="text-center ">
         {getShortDisplayString(SCW || smartWalletAddress)}
       </p>
-      <p className="text-center text-[17px] font-semibold mt-6">
+      <p className="text-center text-md font-semibold mt-6">
         Allow this site to:
       </p>
       <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
@@ -129,18 +125,18 @@ export default function DappConnect() {
         </p>
       </div>
       <div className=" absolute left-0 bottom-0 w-full  ">
-        <p className=" mb-2 text-center text-[14px] text-slate-300">
+        <p className=" mb-2 text-center text-sm text-slate-300">
           Only connect with sites you trust.
         </p>
         <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
           <button
-            className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
+            className="w-[46%] p-2 px-4 shadow-lg rounded-lg border hover:border-gray-500"
             onClick={() => rejectConnectionRequest()}
           >
             Cancel
           </button>
           <button
-            className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
+            className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 text-black shadow-lg rounded-lg"
             onClick={connectWallet}
           >
             Connect

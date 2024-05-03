@@ -13,15 +13,15 @@ function findTab(tab) {
 function updateBlockDetails(data) {
   const blockDetails = data;
 
-  blockDetails.baseFeePerGas = parseInt(data.baseFeePerGas, 10);
-  blockDetails.difficulty = parseInt(data.difficulty, 10);
-  blockDetails.gasLimit = parseInt(data.gasLimit, 10);
-  blockDetails.gasUsed = parseInt(data.gasUsed, 10);
-  blockDetails.nonce = parseInt(data.nonce, 10);
-  blockDetails.number = parseInt(data.number, 10);
-  blockDetails.size = parseInt(data.size, 10);
-  blockDetails.timestamp = parseInt(data.timestamp, 10);
-  blockDetails.totalDifficulty = parseInt(data.totalDifficulty, 10);
+  blockDetails.baseFeePerGas = `${parseInt(data.baseFeePerGas, 10)}`;
+  blockDetails.difficulty = `${parseInt(data.difficulty, 10)}`;
+  blockDetails.gasLimit = `${parseInt(data.gasLimit, 10)}`;
+  blockDetails.gasUsed = `${parseInt(data.gasUsed, 10)}`;
+  blockDetails.nonce = `${parseInt(data.nonce, 10)}`;
+  blockDetails.number = `${parseInt(data.number, 10)}`;
+  blockDetails.size = `${parseInt(data.size, 10)}`;
+  blockDetails.timestamp = `${parseInt(data.timestamp, 10)}`;
+  blockDetails.totalDifficulty = `${parseInt(data.totalDifficulty, 10)}`;
 
   return blockDetails;
 }
@@ -161,9 +161,43 @@ async function respond(ev) {
   console.log(Number(new Date()), "responding", ev.id);
   const w3 = await getWeb3();
   let resp;
+  let idx;
+  let hasParams;
+  let addressIdx;
   // removeEventType( ev.payload.method );
 
   switch (ev.payload.method) {
+    case "disconnect":
+      idx = State.authorized_domains.indexOf(ev.sender.origin);
+      hasParams = ev.payload.params.length;
+
+      if (hasParams) {
+        addressIdx = State.addresses.indexOf(ev.payload.params[0]);
+      }
+
+      if (idx >= 0) {
+        State.authorized_domains[idx] =
+          State.authorized_domains[State.authorized_domains.length - 1];
+        State.authorized_domains.pop();
+      }
+
+      if (addressIdx >= 0) {
+        State.addresses[addressIdx] =
+          State.addresses[State.addresses.length - 1];
+        State.addresses.pop();
+      } else {
+        State.addresses = [];
+      }
+
+      sendMessage(
+        { method: "disconnect", data: State.addresses, authoritative: true },
+        ev.id,
+        {
+          event: { event: "disconnect", data: State.addreses },
+        },
+      );
+      break;
+
     case "eth_accounts":
       sendMessage(State.addresses, ev.id, {
         event: { event: "accountsChanged", data: State.addreses },
@@ -270,6 +304,12 @@ async function respond(ev) {
       resp = await w3.eth.getBlock(ev.payload.params[0], ev.payload.params[1]);
       console.log(Number(new Date()), "in eth_getBlockByNumber", { resp });
       resp = updateBlockDetails(resp);
+
+      resp = JSON.stringify(
+        resp,
+        (key, value) => (typeof value === "bigint" ? value.toString() : value), // return everything else unchanged
+      );
+
       sendMessage(resp, ev.id);
       break;
 
@@ -308,7 +348,9 @@ function handleMessage(ev, sender) {
 
   // State.requestTypes[ ev.payload.method ] = 'true';
 
-  if (
+  if (ev.payload.method === "disconnect") {
+    respond({ ...ev, sender });
+  } else if (
     checkAuthorized(sender.origin) &&
     ev.payload.method !== "eth_sendTransaction" &&
     ev.payload.method !== "wallet_switchEthereumChain" &&
@@ -319,24 +361,7 @@ function handleMessage(ev, sender) {
     console.log(Number(new Date()), "is this automated?", ev.payload.method);
 
     respond(ev);
-  }
-
-  // if (
-  //   [
-  //     "eth_chainId", // done from METAMASK TEST DAPP
-  //     "net_version", // done from METAMASK TEST DAPP
-  //     "eth_getBlockByNumber", // done from METAMASK TEST DAPP
-  //     "eth_call",
-  //     "eth_blockNumber",
-  //     "eth_estimateGas",
-  //     "eth_getTransactionByHash",
-  //     "eth_getTransactionReceipt",
-  //   ].indexOf(ev.payload.method) !== -1
-  // ) {
-  //   console.log("INSIDE CHIANID");
-  //   respond(ev);
-  // }
-  else {
+  } else {
     console.log(
       Number(new Date()),
       "prepare to open popup for ",
@@ -362,7 +387,7 @@ function handleMessage(ev, sender) {
       if (!State.popup_visible) {
         chrome.windows.create(
           {
-            url: "js/index.html#opened",
+            url: `js/index.html#opened`,
             type: "popup",
             width: 360,
             height: 600,
@@ -392,63 +417,6 @@ function handleMessage(ev, sender) {
         // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
       }
     });
-
-    // chrome.windows
-    //   .getAll({ populate: true, windowTypes: ["popup", "normal"] })
-    //   .then((windCurrs) => {
-    //     console.log("check all windows current", { windCurrs });
-
-    //     const myWindow = windCurrs.find((window) =>
-    //       window.tabs.some((tab) => findTab(tab)),
-    //     );
-
-    //     const myTab = myWindow?.tabs.find((tab) => findTab(tab));
-
-    //     if (myWindow && myTab) {
-    //       // if such tab exists, focus the parent window and the tab
-    //       chrome.windows.update(myWindow.id, { focused: true });
-    //       chrome.tabs.update(myTab.id, { active: true });
-    //       return;
-    //     }
-
-    //     const _w = parseInt(curr.width, 10);
-    //     const lpos = Number(_w - 341);
-    //     // console.log(Number(new Date()), 'active win', w, lpos );
-
-    //     // launch confirmation
-    //     if (!State.popup_visible) {
-    //       chrome.windows.create(
-    //         {
-    //           url: "js/index.html#opened",
-    //           type: "popup",
-    //           width: 357,
-    //           height: 600,
-    //         },
-    //         // { url: "js/index.html#opened", type: "popup", state: "maximized" },
-    //         async (w) => {
-    //           // win = chrome.windows.get( w.id );
-
-    //           console.log(Number(new Date()), w);
-    //           // await chrome.windows.update(w.id, { left: _w + 5 - w.width, top: 5 });
-    //           console.log(Number(new Date()), "created", w);
-    //           // win = await self.chrome.windows.getCurrent();
-    //           win = await chrome.windows.getCurrent();
-
-    //           // State.isAuthorizing = true;
-    //           setTimeout(() => {
-    //             console.log(Number(new Date()), "INSIDE TIMEOUT ", ev.payload);
-    //             chrome.runtime.sendMessage({
-    //               type: "FROM_BG",
-    //               payload: ev.payload,
-    //               from: { title: sender?.tab?.title, origin: sender?.origin },
-    //               id: ev.id,
-    //             });
-    //           }, 1500);
-    //         },
-    //       );
-    //       // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
-    //     }
-    //   });
   }
 }
 
@@ -495,39 +463,39 @@ function handleResponse(ev, sender) {
   }
 
   if (ev.payload.method === "disconnect") {
-    State.authorized_domains = [];
-    State.addresses = [];
+    const idx = State.authorized_domains.indexOf(sender.origin);
+    const hasParams = ev.payload.params.length;
+
+    if (hasParams) {
+      addressIdx = State.addresses.indexOf(ev.payload.params[0]);
+    }
+
+    if (idx >= 0) {
+      State.authorized_domains[idx] =
+        State.authorized_domains[State.authorized_domains.length - 1];
+      State.authorized_domains.pop();
+    } else {
+      State.authorized_domains = [];
+    }
+
+    if (addressIdx >= 0) {
+      State.addresses[addressIdx] = State.addresses[State.addresses.length - 1];
+      State.addresses.pop();
+    } else {
+      State.addresses = [];
+    }
+
     chrome.tabs.sendMessage(contentTabId, {
       type: "FROM_BG",
-      payload: { param: { error: "User disconnected" }, authoritative: true },
+      payload: {
+        method: "disconnect",
+        data: State.addresses,
+        authoritative: true,
+      },
       event: "disconnect",
+      id: ev.id,
     });
   }
-
-  // if (ev.payload.method === "wallet_switchEthereumChain") {
-  //   console.log(
-  //     `IN BG: handleResponse wallet_switchEthereumChain: :510 , `,
-  //     ev,
-  //   );
-
-  //   console.log(Number(new Date()), "received switch acceptance", ev);
-  //   rebuildNode(ev.payload);
-  //   State.chainId = ev.payload.chainId;
-
-  //   State.addresses = ev.payload.addresses
-  //     ? [...State.addresses, ...ev.payload.addresses]
-  //     : State.addresses;
-  //   State.balance = ev.payload.balance || State.balance;
-  //   if (ev.payload.block) State.blockNumber = ev.payload.block;
-
-  //   chrome.tabs.sendMessage(contentTabId, {
-  //     type: "FROM_BG",
-  //     payload: { param: ev.payload.chainId, authoritative: true },
-  //     event: "chainChanged",
-  //   });
-  //   hidePopup();
-  //   return;
-  // }
 
   if (ev.payload.method === "wallet_addEthereumChain") {
     console.log(Number(new Date()), "received addition acceptance", ev);
