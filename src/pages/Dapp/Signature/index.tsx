@@ -136,7 +136,7 @@ export default function SignatureRequest() {
   };
 
   return (
-    <div className="p-2 mx-auto w-[357px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
+    <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
       <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
         <div className="relative w-fit">
           <img
@@ -179,17 +179,17 @@ export default function SignatureRequest() {
       </p>
       <div className="p-4 border-y border-slate-400 text-slate-400">
         <p className="mb-2 text-[17px]">Message:</p>
-        <p className="text-wrap text-[14px]">{actualMessage}</p>
+        <p className="text-wrap text-sm">{actualMessage}</p>
       </div>
       <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
         <button
-          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
+          className="w-[46%] p-2 px-4 bg-red-600 hover:bg-red-800 shadow-lg rounded-lg"
           onClick={() => rejectSignRequest(null)}
         >
           Reject
         </button>
         <button
-          className="w-[46%] p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-white border-2 rounded-lg"
+          className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 shadow-lg text-black rounded-lg"
           onClick={userSignMessage}
         >
           Sign
