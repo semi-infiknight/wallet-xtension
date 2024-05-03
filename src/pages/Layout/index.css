@@ -1,8 +1,16 @@
 .landing_wrapper {
   /*  */
 
-    background: linear-gradient(to bottom, #000000, #010007, #020108, #3016B2, #4722CC, #A954FD);
-  
+  background: linear-gradient(
+    to bottom,
+    #000000,
+    #010007,
+    #020108,
+    #3016b2,
+    #4722cc,
+    #a954fd
+  );
+
   .content {
     /* background: transparent; */
     /* background: url("../../assets/icons/bgImage.jpeg")  no-repeat; */

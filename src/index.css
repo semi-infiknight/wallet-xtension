@@ -76,10 +76,16 @@
 }
 
 .root {
-    background: linear-gradient(to bottom, #000000, #010007, #020108, #3016B2, #4722CC, #A954FD);
+  background: linear-gradient(
+    to bottom,
+    #000000,
+    #010007,
+    #020108,
+    #3016b2,
+    #4722cc,
+    #a954fd
+  );
 }
-
-
 
 body {
   margin: 0;
