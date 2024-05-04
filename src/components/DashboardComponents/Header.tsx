@@ -24,7 +24,7 @@ import { getChains } from "../../utils/api";
 import { SupportedChainType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
-import Config from "../../config/env";
+import * as Config from "../../config/env";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -139,6 +139,7 @@ export default function Header() {
         1,
         {
           method: "disconnect",
+          params: [SCW || smartAccountAddress],
         },
         "disconnect",
       );

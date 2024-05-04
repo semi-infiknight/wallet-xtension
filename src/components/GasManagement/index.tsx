@@ -200,7 +200,7 @@ const GasManagement = ({
   }, [isAdModalOpen]);
 
   return (
-    <div className=" w-full h-full flex flex-col justify-center items-center  ">
+    <div className=" w-full h-fit flex flex-col justify-center items-center  ">
       <div
         className={` ${
           isGasless === true ? " translate-y-10 " : ""

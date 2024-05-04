@@ -76,7 +76,15 @@
 }
 
 .root {
-  background-color: #dcfce7;
+  background: linear-gradient(
+    to bottom,
+    #000000,
+    #010007,
+    #020108,
+    #3016b2,
+    #4722cc,
+    #a954fd
+  );
 }
 
 body {
