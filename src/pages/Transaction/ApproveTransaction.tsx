@@ -88,6 +88,12 @@ const ApproveTransaction = () => {
   const [fillStarted, setFillStarted] = useState<boolean>(false);
 
   useEffect(() => {
+    MixPanel.track(`Transaction Initiated`, {
+      transactions: transferDataList,
+    });
+  }, []);
+
+  useEffect(() => {
     if (fillStarted) {
       const startTime = Date.now();
 
@@ -198,19 +204,6 @@ const ApproveTransaction = () => {
     _isGasless: boolean,
   ) {
     try {
-      MixPanel.track(
-        `${
-          _isGasless ? "Gasless Send :: " : "Send :: "
-        } :Transaction Initiated`,
-        {
-          isGasless: !!_isGasless,
-          transactionType: transferData.length > 1 ? "Batch" : "Single",
-          transactions: transferDataList.map((txn) => ({
-            toAddress: txn?.address,
-            asset: txn?.assets,
-          })),
-        },
-      );
       const isValid = await biometricAuth(activeDevice.id);
 
       if (!isValid) {
@@ -297,23 +290,29 @@ const ApproveTransaction = () => {
         });
         setProgress(100);
         setFillStarted(false);
-
+        MixPanel.track(`Transaction Completed`, {
+          isGasless: !!_isGasless,
+          transactionType: transferData.length > 1 ? "Batch" : "Single",
+          transactionHash: transactionDetails.receipt.transactionHash,
+          transactionDetails,
+          status: "Success",
+          transactions: transferDataList.map((txn) => ({
+            toAddress: txn?.address,
+            asset: txn?.assets,
+          })),
+        });
         setTimeout(() => setIsTransactionModalOpen(true), 500);
       } catch (e) {
-        MixPanel.track(
-          `${
-            _isGasless ? "Gasless Send :: " : "Send :: "
-          } :Transaction Initiated`,
-          {
-            isGasless: !!_isGasless,
-            transactionType: transferData.length > 1 ? "Batch" : "Single",
-
-            transactions: transferDataList.map((txn) => ({
-              toAddress: txn?.address,
-              asset: txn?.assets,
-            })),
-          },
-        );
+        MixPanel.track(`Transaction Completed`, {
+          status: "Failed",
+          error: e,
+          isGasless: !!_isGasless,
+          transactionType: transferData.length > 1 ? "Batch" : "Single",
+          transactions: transferDataList.map((txn) => ({
+            toAddress: txn?.address,
+            asset: txn?.assets,
+          })),
+        });
         log("Error while sending batch txn : ", e, "error");
         setTransactionDrawerDetails({
           transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
@@ -326,6 +325,17 @@ const ApproveTransaction = () => {
       }
     } catch (e) {
       toast.error("Transaction was cancelled.");
+      MixPanel.track(`Transaction Completed`, {
+        status: "Failed",
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
+        error: e,
+        isGasless: !!_isGasless,
+        transactionType: transferData.length > 1 ? "Batch" : "Single",
+        transactions: transferDataList.map((txn) => ({
+          toAddress: txn?.address,
+          asset: txn?.assets,
+        })),
+      });
       setTransactionDrawerDetails({
         transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
         isError: true,

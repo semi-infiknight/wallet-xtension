@@ -76,7 +76,7 @@ function Login() {
             name: deviceName,
             walletAddress: filterDevice?.address,
           });
-          MixPanel.identify(deviceName);
+          MixPanel.identify(filterDevice?.address);
           MixPanel.people.set({
             name: deviceName,
             walletAddress: filterDevice?.address,

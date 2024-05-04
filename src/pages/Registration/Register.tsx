@@ -53,7 +53,7 @@ const Register = () => {
           name: deviceName,
           walletAddress: smartAccountAddress,
         });
-        MixPanel.identify(deviceName);
+        MixPanel.identify(smartAccountAddress);
         MixPanel.people.set({
           name: deviceName,
           walletAddress: smartAccountAddress,

@@ -4,7 +4,7 @@ import { MIXPANEL_TOKEN, NODE_ENV } from "../config/env";
 mixpanel.init(MIXPANEL_TOKEN, {
   debug: true,
   ignore_dnt: true,
-  track_pageview: true,
+  // track_pageview: true,
 });
 
 const envCheck = NODE_ENV === "production";

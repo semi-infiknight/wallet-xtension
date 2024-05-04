@@ -8,7 +8,6 @@ import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import approved from "../assets/approve-txn.svg";
 import failed from "../assets/failed-txn.svg";
-import MixPanel from "../utils/MixPanel";
 import { TransactionDrawerType } from "../constants/Types";
 import { TRANSACTION_STATUS } from "../constants/Enums";
 import { Button } from "./ui/button";
@@ -36,30 +35,6 @@ const TransactionDrawer = ({
 
     fetchExplorer();
   }, [explorer]);
-
-  useEffect(() => {
-    if (transactionDetails.isError)
-      MixPanel.track("Transaction status:: Failed", {
-        chainId,
-        transactionHash: transactionDetails.transactionHash,
-        explorer,
-        data: transactionDetails.data,
-      });
-    else
-      MixPanel.track(
-        `Transaction Initiated:: ${
-          transactionDetails.isError
-            ? TRANSACTION_STATUS.TRANSACTION_FAILED
-            : TRANSACTION_STATUS.TRANSACTION_CONFIRMED
-        }`,
-        {
-          chainId,
-          transactionHash: transactionDetails.transactionHash,
-          explorer,
-          data: transactionDetails.data,
-        },
-      );
-  }, []);
 
   return (
     <div
