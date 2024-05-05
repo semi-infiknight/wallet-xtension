@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import localforage from "localforage";
+import { useRecoilState } from "recoil";
 import { UserOperation } from "@biconomy/core-types";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
@@ -9,7 +11,6 @@ import {
   constructFinalUserOp,
   constructFinalUserOpForGasless,
   generateAddressIcon,
-  getChainDetails,
   getItemFromStorage,
   getShortDisplayString,
   initialSelectedTokenForGas,
@@ -28,9 +29,12 @@ import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import { supportedChainsState } from "../../../state/SupportedChainsState";
+import * as Config from "../../../config/env";
 
 export default function Transaction() {
   const navigate = useNavigate();
+  const [supportedChains] = useRecoilState(supportedChainsState);
   const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
@@ -55,7 +59,14 @@ export default function Transaction() {
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
-  const chainDetails = getChainDetails(chainIDFromStorage);
+  const chainDetails = supportedChains.find(
+    (chain) => chain.chainId === chainId,
+  )
+    ? supportedChains.find((chain) => chain.chainId === chainId)
+    : supportedChains.find(
+        (chain) => chain.chainId === Config.DEFAULT_NETWORK.CHAINID,
+      );
+
   const storeData: any = Store.getState();
 
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
@@ -64,6 +75,18 @@ export default function Transaction() {
       : SelectedTokenForGasDefault(chainId),
   );
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+
+  const [developerMode, setDeveloperMode] = useState(false);
+
+  useEffect(() => {
+    async function getDeveloperOptions() {
+      const isActive: boolean =
+        (await localforage.getItem("DeveloperMode")) || false;
+
+      setDeveloperMode(isActive);
+    }
+    getDeveloperOptions();
+  });
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
@@ -177,6 +200,14 @@ export default function Transaction() {
     getNativeAssetGas(partialUserOp, setNativeAssetGas);
   };
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const shouldShowAd = () => {
+    if (chainDetails && !chainDetails?.isMainnet)
+      if (developerMode) return false;
+
+    return true;
+  };
+
   useEffect(() => {
     async function buildAndSetPartialData() {
       if (
@@ -256,7 +287,7 @@ export default function Transaction() {
         <div className="flex flex-grow items-center justify-center">
           <img
             className="h-10 w-10 "
-            src={chainDetails.coinUri}
+            src={chainDetails?.coinUri}
             alt="profile"
           />
         </div>
@@ -280,7 +311,7 @@ export default function Transaction() {
           <div className="flex gap-2 flex-col">
             <p>{transactionData.value || 0}</p>
             <p>
-              {transactionData.value || 0} {chainDetails.nativeAsset}
+              {transactionData.value || 0} {chainDetails?.nativeAsset}
             </p>
           </div>
         </div>

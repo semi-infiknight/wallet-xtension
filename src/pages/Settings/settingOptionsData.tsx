@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { Book, LogOut, Lock } from "react-feather";
+import { Book, LogOut, Lock, Tool } from "react-feather";
 import customerSupportIcon from "../../assets/customer.svg";
 
 type settingOptionsType = {
@@ -32,6 +32,13 @@ export const settingOptions: settingOptionsType[] = [
     logo: `${customerSupportIcon}`,
     title: "User Support",
     navigateTo: "/settings/usersupport",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Tool />,
+    title: "Developer Options",
+    navigateTo: "/settings/developeroptions",
     shouldNavigate: true,
     hasFunction: false,
   },

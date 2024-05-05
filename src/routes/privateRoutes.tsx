@@ -23,6 +23,7 @@ import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
 import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
+import DeveloperOptions from "../pages/DeveloperOptions";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -64,6 +65,10 @@ export default function PrivateRoutes() {
         <Route path="/settings/addressbook" element={<AddressBook />} />
         <Route path="/settings/usersupport" element={<UserSupport />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
+        <Route
+          path="/settings/developeroptions"
+          element={<DeveloperOptions />}
+        />
         <Route path="/settings/warning-page" element={<WarningPage />} />
         <Route
           path="/settings/recoveryphrase-page"
