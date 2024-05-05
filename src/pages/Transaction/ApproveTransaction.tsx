@@ -70,6 +70,18 @@ const ApproveTransaction = () => {
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
   const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
 
+  const [developerMode, setDeveloperMode] = useState(false);
+
+  useEffect(() => {
+    async function getDeveloperOptions() {
+      const isActive: boolean =
+        (await localforage.getItem("DeveloperMode")) || false;
+
+      setDeveloperMode(isActive);
+    }
+    getDeveloperOptions();
+  });
+
   const item = getItemFromStorage("smartAccount");
   const [SCW] = useState(item || null);
 
@@ -191,6 +203,16 @@ const ApproveTransaction = () => {
 
   const closeCancelAllTransactionsModal = () => {
     setIsCancelAllTransactionModalOpen(false);
+  };
+
+  const shouldShowAd = () => {
+    if (
+      supportedChains.find((chain) => chain.chainId === chainId) &&
+      !supportedChains.find((chain) => chain.chainId === chainId)?.isMainnet
+    )
+      if (developerMode) return false;
+
+    return true;
   };
 
   async function sendBatchTransaction(
@@ -423,7 +445,9 @@ const ApproveTransaction = () => {
             isAdModalOpen={openAdModal}
             nativeAssetGas={nativeAssetgas}
           />
-          {isGasless === true && isAdCompleted === false ? (
+          {isGasless === true && // true
+          isAdCompleted === false &&
+          shouldShowAd() ? (
             <>
               <Button
                 disabled={transactionInProcess}
@@ -467,7 +491,7 @@ const ApproveTransaction = () => {
                 <Button
                   disabled={transactionInProcess}
                   onClick={() => {
-                    if (isAdCompleted === true) {
+                    if (isAdCompleted === true || !shouldShowAd()) {
                       sendBatchTransaction(transferDataList, true);
                     } else {
                       sendBatchTransaction(transferDataList, false);

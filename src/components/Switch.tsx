@@ -16,7 +16,7 @@ const Switch = ({ value, onChange }: switchParam) => {
       >
         <div
           className={` ${
-            value === true ? "bg-blue-600" : "bg-gray-300"
+            value === true ? "bg-[#7e3ee7]" : "bg-gray-300"
           }  h-5 w-5 rounded-full shadow-md transition transform duration-500  ${
             value ? toggleClass : null
           }`}

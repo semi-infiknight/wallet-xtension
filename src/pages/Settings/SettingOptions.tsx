@@ -37,7 +37,7 @@ const SettingOptions = () => {
     <div className="px-5">
       <div
         className={` ${
-          settingOptions.length === 4 ? "mb-9" : "mb-32"
+          settingOptions.length === 5 ? "mb-9" : "mb-32"
         } w-full mx-auto mt-2  mb-24  flex  flex-col  gap-3  `}
       >
         {settingOptions.map((options, index: number) => (
