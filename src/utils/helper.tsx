@@ -67,6 +67,16 @@ export const removeItemFromStorage: any = (
   _window[storage].removeItem(name);
 };
 
+export const getDevelopModeData: any = async () =>
+  (await localforage.getItem("DeveloperMode")) ||
+  getItemFromStorage("DeveloperMode") ||
+  false;
+
+export const setDevelopModeData: any = async (status: boolean) => {
+  await localforage.setItem("DeveloperMode", status);
+  setItemInStorage("DeveloperMode", status);
+};
+
 export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
 
 export const getShortDisplayString: any = (address: string) => {

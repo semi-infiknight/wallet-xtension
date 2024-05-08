@@ -130,7 +130,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="pt-0 px-3 pb-20 h-[530px] flex flex-col overflow-y-scroll bg-primary-bg">
+        <div className="pt-0 px-3 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])

@@ -8,6 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 
+import { UserOperation } from "@biconomy/core-types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
@@ -192,15 +193,16 @@ export type AssetSelectionType = {
 // ./src/components/GasManagement/*
 
 export type GaslessType = {
-  isGasless: boolean;
-  isAdCompleted: boolean;
-  toggleSwitch: () => any;
+  partialTransaction: Partial<UserOperation>;
+  sendGaslessTransaction: (txn: Partial<UserOperation>) => any; // txn: import { UserOperation } from "@biconomy/core-types";
+  isGaslessInactive: boolean;
+  tracker: any | null;
+  shouldShowAd: () => boolean | null;
 };
 
 export type GasTokenType = {
   transactionInProcess: boolean;
   openGasSelectionDrawer: () => any;
-  isGasless: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   isERC20TokenGasSupported: boolean;
   nativeAssetGas: string;
@@ -210,13 +212,12 @@ export type GasManagementType = {
   transactionInProcess: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
-  sendGaslessTransaction: (isGasless: boolean) => any;
-  isTransactionGasless: (_isGasless: boolean) => any;
-  transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
-  statusOfAd: () => any;
-  isAdModalOpen: boolean;
+  transferDataList: TransferStateType[] | any[];
+  partialTransaction: Partial<UserOperation>; // import { UserOperation } from "@biconomy/core-types";
+  sendGaslessTransaction: (txn: Partial<UserOperation>) => any;
   nativeAssetGas: string;
+  shouldShowAd: () => boolean;
 };
 
 export type RawTransactionObjectType = {

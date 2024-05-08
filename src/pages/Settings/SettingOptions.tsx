@@ -11,6 +11,7 @@ import angle from "../../assets/angle-right.svg";
 import twitterLogo from "../../assets/twitter-logo.svg";
 import websiteLogo from "../../assets/website.svg";
 import manifest from "../../manifest/manifest.json";
+import * as config from "../../config/env";
 
 const SettingOptions = () => {
   const { logout } = useAuth();
@@ -79,7 +80,7 @@ const SettingOptions = () => {
       </div>
       <div className="flex flex-col gap-3 justify-center item-center   mb-32  ">
         <div className="flex gap-10 justify-center items-center">
-          <a href="https://getwalletx.com/" target="_blank" rel="noreferrer">
+          <a href={`${config.BASE_URL}`} target="_blank" rel="noreferrer">
             <img className="h-6 mr-1" src={websiteLogo} alt="twitter logo" />
           </a>
           <a

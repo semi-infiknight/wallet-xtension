@@ -151,7 +151,12 @@ class Web3Provider extends EventEmitter {
           after();
         }
 
-        response(resp.data.payload);
+        if (resp.data.payload?.transactionHash) {
+          response(resp.data.payload.transactionHash);
+        } else {
+          response(resp.data.payload);
+        }
+
         after();
         // emit events
         if (resp.data.hasOwnProperty("event")) {

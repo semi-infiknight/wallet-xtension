@@ -389,8 +389,8 @@ function handleMessage(ev, sender) {
           {
             url: `js/index.html#opened`,
             type: "popup",
-            width: 360,
-            height: 600,
+            width: 400,
+            height: 650,
           },
           // { url: "js/index.html#opened", type: "popup", state: "maximized" },
           async (w) => {
