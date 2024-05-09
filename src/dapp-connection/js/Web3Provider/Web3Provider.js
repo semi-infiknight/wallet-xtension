@@ -4,12 +4,8 @@
 // import { EIP1193Provider } from "./types";
 import EventEmitter from "./EventEmitter";
 import RPCError from "./RPCError";
+import { log } from "../helpers";
 // import WalletProxi from "../services/WalletProxi";
-
-function customConsoleLog(lineNumber, data) {
-  // eslint-disable-next-line no-console, security-node/detect-crlf
-  console.log(`Inside Web3Provider.js :${lineNumber} `, data);
-}
 
 class Web3Provider extends EventEmitter {
   constructor() {
@@ -40,12 +36,13 @@ class Web3Provider extends EventEmitter {
   }
 
   _send_message(conf) {
-    customConsoleLog(35, conf);
+    log("In Web3Provider:_sendMessage()", { conf, line: 44 });
     window.postMessage(conf);
   }
 
   send_request(method, params, addMethod, id) {
-    customConsoleLog(41, { method, params });
+    log("In Web3Provider:send_request()", { method, params, id, line: 49 });
+
     const that = this;
 
     const _emitEvent = this.emit_event;
@@ -122,7 +119,6 @@ class Web3Provider extends EventEmitter {
         this.activeMethod = this.activeMethod.filter(
           (m) => m.id !== resp.data.id,
         );
-        // console.log("IN HERE ", resp, response)
 
         if (
           // (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
@@ -150,6 +146,8 @@ class Web3Provider extends EventEmitter {
           error(resp.data.payload);
           after();
         }
+
+        log("In Web3Provider:handle_message()", { resp, line: 151 });
 
         if (resp.data.payload?.transactionHash) {
           response(resp.data.payload.transactionHash);
@@ -220,12 +218,10 @@ class Web3Provider extends EventEmitter {
   }
 
   async on(eventName, callback) {
-    // customConsoleLog(177, { eventName, callback, t: this });
     super.on(this, eventName, callback);
   }
 
   async removeListener(eventName, callback) {
-    // customConsoleLog(177, { eventName, callback, t: this });
     super.on(this, eventName, callback);
   }
 
