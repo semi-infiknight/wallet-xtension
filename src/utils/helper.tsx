@@ -27,6 +27,7 @@ import {
   AssetType,
 } from "../constants/Types";
 import { getChains } from "./api";
+import { NODE_ENV } from "../config/env";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -321,6 +322,8 @@ export const decryptData = (data: string, encryptionString: string) =>
   CryptoJs.AES.decrypt(data, encryptionString).toString(CryptoJs.enc.Utf8);
 
 export const log = (message: string, data: any = {}, type = "info") => {
+  if (NODE_ENV !== "development") return;
+
   if (type === "info") {
     console.log(chalk.blue(message), data);
   } else if (type === "error") {

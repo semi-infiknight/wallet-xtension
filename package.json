@@ -70,10 +70,10 @@
     "webpack-merge": "^5.10.0"
   },
   "scripts": {
-    "start": "cp src/manifest/manifest.dev.json src/manifest.json && cp src/manifest/connection/connection.dev.json src/manifest/connection/connection.json && react-app-rewired start",
-    "build:dev": "cp src/manifest/connection/connection.dev.json src/manifest/connection/connection.json && rm -rf dist && webpack --config webpack/webpack.dev.js",
-    "build:qa": "cp src/manifest/connection/connection.qa.json src/manifest/connection/connection.json && rm -rf dist && webpack --config webpack/webpack.qa.js",
-    "build:prod": "cp src/manifest/connection/connection.prod.json src/manifest/connection/connection.json && rm -rf dist && webpack --config webpack/webpack.prod.js",
+    "start": "npm run copy:manifest:dev && npm run copy:connection:dev && react-app-rewired start",
+    "build:dev": "npm run copy:connection:dev && npm run webpack:dev",
+    "build:qa": "npm run copy:connection:qa && npm run webpack:qa",
+    "build:prod": "npm run copy:connection:prod && npm run webpack:prod",
     "watch": "webpack -w --config webpack/webpack.dev.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
@@ -83,7 +83,14 @@
     "prettier-fix": "prettier . --write",
     "pre-commit": "lint-staged",
     "pre-push": "npm run lint",
-    "post-commit": "npm audit"
+    "post-commit": "npm audit",
+    "copy:manifest:dev": "cp src/manifest/manifest.dev.json src/manifest.json",
+    "copy:connection:dev": "cp src/manifest/connection/connection.dev.json src/manifest/connection/connection.json",
+    "copy:connection:qa": "cp src/manifest/connection/connection.qa.json src/manifest/connection/connection.json",
+    "copy:connection:prod": "cp src/manifest/connection/connection.prod.json src/manifest/connection/connection.json",
+    "webpack:dev": "rm -rf dist && webpack --config webpack/webpack.dev.js --mode=development --devtool cheap-module-source-map",
+    "webpack:qa": "rm -rf dist && webpack --config webpack/webpack.qa.js --mode=production",
+    "webpack:prod": "rm -rf dist && webpack --config webpack/webpack.prod.js --mode=production"
   },
   "browserslist": {
     "production": [

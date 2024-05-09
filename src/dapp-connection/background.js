@@ -725,3 +725,7 @@ chrome.runtime.onMessage.addListener((ev, sender, sendResponse) => {
   // sendResponse({received: true});
   return true;
 });
+
+chrome.commands.onCommand.addListener((command) => {
+  log(`Listening keyboard command: ${command}`, { line: 730 });
+});
