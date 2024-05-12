@@ -4,21 +4,21 @@ import { MIXPANEL_TOKEN, NODE_ENV } from "../config/env";
 mixpanel.init(MIXPANEL_TOKEN, {
   debug: true,
   ignore_dnt: true,
-  track_pageview: true,
+  // track_pageview: true,
 });
 
 const envCheck = NODE_ENV === "production";
 
 type registerTypes = {
   name: string;
-  accountAddress: string;
+  walletAddress: string;
 };
 const MixPanel = {
   identify: (id: string) => {
     if (envCheck) mixpanel.identify(id);
   },
-  register: ({ name, accountAddress }: registerTypes) => {
-    if (envCheck) mixpanel.register({ name, accountAddress });
+  register: ({ name, walletAddress }: registerTypes) => {
+    if (envCheck) mixpanel.register({ name, walletAddress });
   },
   alias: (id: string) => {
     if (envCheck) mixpanel.alias(id);
@@ -26,10 +26,8 @@ const MixPanel = {
   track: (name: string, props?: { [key: string]: any }) => {
     if (envCheck) mixpanel.track(name, props);
   },
-  people: {
-    set: (props: any) => {
-      if (envCheck) mixpanel.people.set(props);
-    },
+  reset: () => {
+    if (envCheck) mixpanel.reset();
   },
 };
 

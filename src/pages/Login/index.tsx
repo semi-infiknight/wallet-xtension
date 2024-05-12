@@ -72,15 +72,18 @@ function Login() {
         if (authentication.credentialId) {
           login();
           setItemInStorage("isLoggedIn", true);
-          MixPanel.track("Login Successfully", {
+
+          MixPanel.identify(filterDevice?.address);
+
+          MixPanel.register({
             name: deviceName,
+            walletAddress: filterDevice.address,
           });
-          if (deviceName) {
-            MixPanel.register({
-              name: deviceName,
-              accountAddress: filterDevice?.address,
-            });
-          }
+
+          MixPanel.track("Login_Successful", {
+            name: deviceName,
+            walletAddress: filterDevice?.address,
+          });
 
           toast.success("Login Successful !", {
             icon: "🚀",
@@ -88,10 +91,11 @@ function Login() {
           });
         }
       } catch (err) {
-        MixPanel.track("Error:: Login", {
+        MixPanel.track("Login_Error", {
           name: deviceName,
           error: err,
         });
+
         toast.error("Something went wrong!", {
           duration: 3000,
         });

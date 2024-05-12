@@ -21,6 +21,7 @@ import TokenList from "../../components/DashboardComponents/TokenList";
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { getChains } from "../../utils/api";
+import MixPanel from "../../utils/MixPanel";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -48,6 +49,12 @@ function Dashboard() {
   const chainDetails = getChainDetails(chain);
 
   useEffect(() => {
+    MixPanel.register({
+      name: allDevices?.filter((d: any) => d.address === smartAddress)?.[0]
+        .name,
+      walletAddress: smartAccountAddress,
+    });
+
     async function initializeSmartWallet() {
       if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
         const myDevice = allDevices?.filter(

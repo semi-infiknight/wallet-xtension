@@ -96,14 +96,15 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
         generateSHA256Hash(key.toString()),
         newTokenData,
       );
-      MixPanel.track("Import Token", {
+
+      MixPanel.track("Import_Token_Successful", {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
       });
     } catch (error) {
-      MixPanel.track("Error:: Import Token", {
+      MixPanel.track("Import_Token_Error", {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
         error,
       });
       log("Error setting token data:", error, "error");

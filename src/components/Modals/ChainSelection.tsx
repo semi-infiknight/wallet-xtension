@@ -7,6 +7,7 @@ import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
 import { TAB_LIST } from "../../constants/Enums";
+import MixPanel from "../../utils/MixPanel";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
@@ -18,8 +19,14 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const storageChainId = getItemFromStorage("network");
   const { init } = useConfig();
 
-  const handleNetworkSwitch = async (chainId: number) => {
+  const handleNetworkSwitch = async (chainId: number, chainName: string) => {
     init(chainId);
+
+    MixPanel.track("Chains_Switched", {
+      chainId,
+      chainName,
+    });
+
     await setItemInStorage("network", chainId);
   };
 
@@ -37,7 +44,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         } `}
         onClick={() => {
           if (Number(chain.chainId) !== Number(storageChainId))
-            handleNetworkSwitch(chain.chainId);
+            handleNetworkSwitch(chain.chainId, chain.name);
 
           onClose();
         }}
