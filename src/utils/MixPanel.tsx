@@ -26,10 +26,8 @@ const MixPanel = {
   track: (name: string, props?: { [key: string]: any }) => {
     if (envCheck) mixpanel.track(name, props);
   },
-  people: {
-    set: (props: any) => {
-      if (envCheck) mixpanel.people.set(props);
-    },
+  reset: () => {
+    if (envCheck) mixpanel.reset();
   },
 };
 

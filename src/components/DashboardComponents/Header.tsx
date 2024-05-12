@@ -220,7 +220,6 @@ export default function Header() {
       <ChainSelection
         isOpen={isChainSelectionModalOpen}
         onClose={closeChainSelectionModal}
-        walletAddress={smartWalletAddress}
       />
       <AccountSelection
         isOpen={isAccountSelectionModalOpen}

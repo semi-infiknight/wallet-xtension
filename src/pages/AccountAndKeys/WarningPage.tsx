@@ -18,7 +18,6 @@ import {
 import PageTitle from "../../components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
-import MixPanel from "../../utils/MixPanel";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import { DeviceType } from "../../constants/Types";
 import { DeviceDefault } from "../../constants/TypesDefaults";
@@ -33,7 +32,6 @@ const WarningPage = () => {
 
   const verifyAndNevigate = async () => {
     try {
-      MixPanel.track(`Exporting Mnemonic`);
       const isValid = await biometricAuth(activeDevice.id);
 
       if (!isValid) {

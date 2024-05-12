@@ -6,6 +6,7 @@ import Modal from "../../components/Modal";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
+import MixPanel from "../../utils/MixPanel";
 
 import angle from "../../assets/angle-right.svg";
 import twitterLogo from "../../assets/twitter-logo.svg";
@@ -28,9 +29,12 @@ const SettingOptions = () => {
 
   const logOut = async () => {
     logout();
+
     setItemInStorage("isLoggedIn", false);
     await removeItemFromStorage("smartAccount");
     navigate("/login");
+
+    MixPanel.reset();
   };
 
   return (

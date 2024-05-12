@@ -1,9 +1,11 @@
+/* eslint-disable no-nested-ternary */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
 import localforage from "localforage";
+import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
@@ -69,6 +71,7 @@ const ApproveTransaction = () => {
   const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [openAdModal, setOpenAdModal] = useState<boolean>(false);
   const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
+  const [transactionId, setTransactionId] = useState<string | null>(null);
 
   const [developerMode, setDeveloperMode] = useState(false);
 
@@ -79,6 +82,7 @@ const ApproveTransaction = () => {
 
       setDeveloperMode(isActive);
     }
+
     getDeveloperOptions();
   });
 
@@ -100,7 +104,13 @@ const ApproveTransaction = () => {
   const [fillStarted, setFillStarted] = useState<boolean>(false);
 
   useEffect(() => {
-    MixPanel.track(`Transaction Initiated`, {
+    const id = uuidv4();
+
+    setTransactionId(id);
+
+    MixPanel.track("Transaction_Initiated", {
+      transactionId: id,
+      chainId,
       transactions: transferDataList,
     });
   }, []);
@@ -263,10 +273,29 @@ const ApproveTransaction = () => {
         );
       }
 
+      MixPanel.track("Transaction_Broadcasted", {
+        transactionId,
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        transactions: transferDataList,
+      });
+
       try {
         const userOpResponse = await smartAccountProvider.sendUserOp(
           finalUserOp,
         );
+
         const transactionDetails = await userOpResponse.wait();
         const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
@@ -310,31 +339,52 @@ const ApproveTransaction = () => {
           isError: false,
           data: transactionDetails,
         });
+
         setProgress(100);
         setFillStarted(false);
-        MixPanel.track(`Transaction Completed`, {
-          isGasless: !!_isGasless,
-          transactionType: transferData.length > 1 ? "Batch" : "Single",
+
+        MixPanel.track("Transaction_Completed", {
+          transactionId,
+          gasFeeType: _isGasless
+            ? "Gasless"
+            : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+            ? "Coin"
+            : "Erc20",
+          gasFeeAsset: _isGasless
+            ? null
+            : {
+                name: selectedTokenForGas.tokenName,
+                contractAddress: selectedTokenForGas.tokenAddress,
+                value: selectedTokenForGas.tokenGasValue,
+              },
+          chainId,
+          status: "SUCCESS",
           transactionHash: transactionDetails.receipt.transactionHash,
-          transactionDetails,
-          status: "Success",
-          transactions: transferDataList.map((txn) => ({
-            toAddress: txn?.address,
-            asset: txn?.assets,
-          })),
+          transactionReceipt: transactionDetails,
+          transactions: transferDataList,
         });
+
         setTimeout(() => setIsTransactionModalOpen(true), 500);
       } catch (e) {
-        MixPanel.track(`Transaction Completed`, {
-          status: "Failed",
-          error: e,
-          isGasless: !!_isGasless,
-          transactionType: transferData.length > 1 ? "Batch" : "Single",
-          transactions: transferDataList.map((txn) => ({
-            toAddress: txn?.address,
-            asset: txn?.assets,
-          })),
+        MixPanel.track("Transaction_Completed", {
+          transactionId,
+          gasFeeType: _isGasless
+            ? "Gasless"
+            : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+            ? "Coin"
+            : "Erc20",
+          gasFeeAsset: _isGasless
+            ? null
+            : {
+                name: selectedTokenForGas.tokenName,
+                contractAddress: selectedTokenForGas.tokenAddress,
+                value: selectedTokenForGas.tokenGasValue,
+              },
+          chainId,
+          status: "FAILED",
+          transactions: transferDataList,
         });
+
         log("Error while sending batch txn : ", e, "error");
         setTransactionDrawerDetails({
           transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
@@ -347,17 +397,26 @@ const ApproveTransaction = () => {
       }
     } catch (e) {
       toast.error("Transaction was cancelled.");
-      MixPanel.track(`Transaction Completed`, {
-        status: "Failed",
-        transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
-        error: e,
-        isGasless: !!_isGasless,
-        transactionType: transferData.length > 1 ? "Batch" : "Single",
-        transactions: transferDataList.map((txn) => ({
-          toAddress: txn?.address,
-          asset: txn?.assets,
-        })),
+
+      MixPanel.track("Transaction_Completed", {
+        transactionId,
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: "CANCELLED",
+        transactions: transferDataList,
       });
+
       setTransactionDrawerDetails({
         transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
         isError: true,
@@ -451,6 +510,7 @@ const ApproveTransaction = () => {
           className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
         >
           <GasManagement
+            transactionId={transactionId}
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}

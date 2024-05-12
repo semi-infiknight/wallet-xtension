@@ -207,6 +207,7 @@ export type GasTokenType = {
 };
 
 export type GasManagementType = {
+  transactionId: string | null;
   transactionInProcess: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;

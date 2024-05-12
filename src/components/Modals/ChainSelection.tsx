@@ -12,13 +12,8 @@ import MixPanel from "../../utils/MixPanel";
 type chainSelectionModalParams = {
   isOpen: boolean;
   onClose: () => any;
-  walletAddress: string;
 };
-const ChainSelection = ({
-  isOpen,
-  onClose,
-  walletAddress,
-}: chainSelectionModalParams) => {
+const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [Chains] = useRecoilState(supportedChainsState);
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
   const storageChainId = getItemFromStorage("network");
@@ -27,11 +22,11 @@ const ChainSelection = ({
   const handleNetworkSwitch = async (chainId: number, chainName: string) => {
     init(chainId);
 
-    MixPanel.track("Switch Chains", {
-      walletAddress,
+    MixPanel.track("Chains_Switched", {
       chainId,
       chainName,
     });
+
     await setItemInStorage("network", chainId);
   };
 

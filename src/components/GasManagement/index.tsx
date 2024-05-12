@@ -23,6 +23,7 @@ import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
 
 const GasManagement = ({
+  transactionId,
   transactionInProcess,
   selectedTokenForGas,
   setSelectedTokenForGas,
@@ -189,12 +190,13 @@ const GasManagement = ({
 
   useEffect(() => {
     if (isAdModalOpen === true) {
-      MixPanel.track("Advertisement Started", {
-        transactions: transferDataList.map((txn) => ({
-          toAddress: txn?.address,
-          asset: txn?.assets,
-        })),
+      MixPanel.track("Advertisement_Started", {
+        transactionId,
+        adCompany: "Coinbase",
+        chainId,
+        transactions: transferDataList,
       });
+
       setShowIframe("https://getwalletx.com/dummy_advertisement.mp4");
     }
   }, [isAdModalOpen]);
@@ -244,12 +246,14 @@ const GasManagement = ({
             onClick={() => {
               statusOfAd();
               setIsAdCompleted(true);
-              MixPanel.track("Advertisement Served", {
-                transactions: transferDataList.map((txn) => ({
-                  toAddress: txn?.address,
-                  asset: txn?.assets,
-                })),
+
+              MixPanel.track("Advertisement_Served", {
+                transactionId,
+                adCompany: "Coinbase",
+                chainId,
+                transactions: transferDataList,
               });
+
               setShowIframe("");
             }}
           >
