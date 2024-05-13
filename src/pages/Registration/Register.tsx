@@ -63,7 +63,7 @@ const Register = () => {
         icon: "🚀",
         duration: 3000,
       });
-      navigate(`/dashboard`);
+      navigate(`/save-seedphrase-page`);
     }
   }, [smartAccountAddress]);
 

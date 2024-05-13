@@ -24,6 +24,7 @@ import DappTransaction from "../pages/Dapp/Transaction";
 import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
 import DeveloperOptions from "../pages/DeveloperOptions";
+import SaveSeedPhrase from "../components/SaveSeedPhrase";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -74,6 +75,7 @@ export default function PrivateRoutes() {
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
         />
+        <Route path="/save-seedphrase-page" element={<SaveSeedPhrase />} />
 
         {/* DAPP connection routes  */}
         <Route

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   AlertTriangle,
@@ -30,6 +30,9 @@ const WarningPage = () => {
   const navigate = useNavigate();
   const biometricAuth = validateBiometric();
 
+  const location = useLocation();
+  const fromRoute = location.state?.from;
+
   const verifyAndNevigate = async () => {
     try {
       const isValid = await biometricAuth(activeDevice.id);
@@ -57,7 +60,9 @@ const WarningPage = () => {
     <>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute="/dashboard/settings"
+        leftDestinationRoute={
+          fromRoute ? "/dashboard/settings" : "/save-seedphrase-page"
+        }
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />
