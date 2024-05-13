@@ -75,7 +75,7 @@ class EthProvider {
                 [
                   "eth_sign",
                   "personal_sign",
-                  "eth_signTypedData_v4",
+                  // "eth_signTypedData_v4", // TODO: uncomment it later
                   "eth_sendTransaction",
                   "wallet_switchEthereumChain",
                   "wallet_addEthereumChain",
@@ -87,7 +87,7 @@ class EthProvider {
                 ref.handle_request(ev.data.id, ev.data.payload, ev.data.from);
               } else if (
                 ev.data.payload.method === "eth_sign" ||
-                ev.data.payload.method === "eth_signTypedData_v4" ||
+                // ev.data.payload.method === "eth_signTypedData_v4" || // TODO: uncomment it later
                 ev.data.payload.method === "personal_sign"
               ) {
                 log(

@@ -386,7 +386,7 @@ function handleMessage(ev, sender) {
     ev.payload.method !== "wallet_switchEthereumChain" &&
     ev.payload.method !== "wallet_addEthereumChain" &&
     ev.payload.method !== "eth_sign" &&
-    ev.payload.method !== "eth_signTypedData_v4" &&
+    // ev.payload.method !== "eth_signTypedData_v4" && // TODO: uncomment it later
     ev.payload.method !== "personal_sign"
   ) {
     log("In background:handleMessage():else if{}", {

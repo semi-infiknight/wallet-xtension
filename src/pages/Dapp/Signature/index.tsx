@@ -78,6 +78,11 @@ export default function SignatureRequest() {
         const msg = Buffer.from(data.message.substring(2), "hex").toString();
 
         setActualMessage(msg || data.message);
+      } else if (
+        data.method === DAPP_SIGNATURE_REQUEST_METHODS.ETH_SIGN_TYPED_DATA_V4
+      ) {
+        // TODO: add support
+        EthProvider.onCancel("Method not supported");
       } else {
         setActualMessage(data.message);
       }
