@@ -278,23 +278,12 @@ async function respond(ev) {
           ev.payload?.params[0],
         );
 
-        await new Promise((res, rej) => {
-          w3.eth.getTransactionReceipt(
-            ev.payload?.params[0],
-            (err, receipt) => {
-              if (err) {
-                rej(err);
-              }
-
-              res(resp);
-            },
-          );
-        });
-
         if (
           transReceipt.status === true ||
           transReceipt.status === "1" ||
-          transReceipt.status === 1
+          transReceipt.status === 1 ||
+          (typeof transReceipt.status === "bigint" &&
+            Number(transReceipt.status) === 1)
         ) {
           transReceipt.status = true;
         } else {
@@ -307,6 +296,11 @@ async function respond(ev) {
             typeof value === "bigint" ? value.toString() : value, // return everything else unchanged
         );
 
+        log("background:respond():case:eth_getTransactionReceipt", {
+          transReceipt,
+          ev,
+          line: 310,
+        });
         // sendMessage(transReceipt, ev.id);
         sendMessage(transReceipt, ev.id, {
           event: { event: "eth_getTransactionReceipt", data: transReceipt },
@@ -392,6 +386,7 @@ function handleMessage(ev, sender) {
     ev.payload.method !== "wallet_switchEthereumChain" &&
     ev.payload.method !== "wallet_addEthereumChain" &&
     ev.payload.method !== "eth_sign" &&
+    ev.payload.method !== "eth_signTypedData_v4" &&
     ev.payload.method !== "personal_sign"
   ) {
     log("In background:handleMessage():else if{}", {

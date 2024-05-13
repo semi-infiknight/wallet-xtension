@@ -7,6 +7,56 @@ import RPCError from "./RPCError";
 import { log } from "../helpers";
 // import WalletProxi from "../services/WalletProxi";
 
+function formatData(method, data) {
+  if (method === "eth_getTransactionReceipt") {
+    const d = {
+      status: data.status,
+      blockHash: data.blockHash,
+      blockNumber: `0x${Number(data.blockNumber).toString(16)}`,
+      transactionHash: data.transactionHash,
+      transactionIndex: Number(data.transactionIndex),
+      from: data.from,
+      to: data.to,
+      cumulativeGasUsed: `0x${Number(data.cumulativeGasUsed).toString(16)}`,
+      gasUsed: `0x${Number(data.gasUsed).toString(16)}`,
+      logs: data.logs,
+    };
+
+    if (data.logs && data.logs?.length) {
+      const l = [];
+
+      data.logs.forEach((dataLog) => {
+        const logData = { ...dataLog };
+
+        if (logData.blockNumber)
+          logData.blockNumber = `0x${Number(logData.blockNumber).toString(16)}`;
+
+        if (logData.logIndex) logData.logIndex = Number(logData.logIndex);
+
+        if (logData.transactionIndex)
+          logData.transactionIndex = Number(logData.transactionIndex);
+
+        l.push(logData);
+      });
+
+      d.logs = l;
+    }
+
+    if (data.type) d.type = data.type;
+
+    if (data.contractAddress) d.contractAddress = data.contractAddress;
+
+    if (data.logsBloom) d.logsBloom = data.logsBloom;
+
+    if (data.effectiveGasPrice)
+      d.effectiveGasPrice = `0x${Number(data.effectiveGasPrice).toString(16)}`;
+
+    return d;
+  }
+
+  return null;
+}
+
 class Web3Provider extends EventEmitter {
   constructor() {
     super();
@@ -133,26 +183,50 @@ class Web3Provider extends EventEmitter {
           that._state.accounts = resp?.data?.payload?.addresses;
         }
 
-        if (this.activeMethod.length) {
+        let setIsSent = false;
+
+        if (resp.data.payload.hasOwnProperty("error")) {
+          error(resp.data.payload);
+
+          if (this.activeMethod.length) {
+            this.send_request(
+              this.activeMethod[0].method,
+              this.activeMethod[0].params,
+              false,
+              this.activeMethod[0].id,
+            );
+            setIsSent = true;
+          }
+
+          after();
+        }
+
+        log("In Web3Provider:handle_message()", { resp, line: 151 });
+
+        if (resp.data?.event?.event?.event === "eth_getTransactionReceipt") {
+          const data = formatData(
+            "eth_getTransactionReceipt",
+            resp.data.payload,
+          );
+
+          if (data.status) {
+            log("Successful transaction in Web3Provider ", { line: 213 });
+          }
+
+          response({ ...data });
+        } else if (resp.data.payload?.transactionHash) {
+          response(resp.data.payload.transactionHash);
+        } else {
+          response(resp.data.payload);
+        }
+
+        if (!setIsSent && this.activeMethod.length) {
           this.send_request(
             this.activeMethod[0].method,
             this.activeMethod[0].params,
             false,
             this.activeMethod[0].id,
           );
-        }
-
-        if (resp.data.payload.hasOwnProperty("error")) {
-          error(resp.data.payload);
-          after();
-        }
-
-        log("In Web3Provider:handle_message()", { resp, line: 151 });
-
-        if (resp.data.payload?.transactionHash) {
-          response(resp.data.payload.transactionHash);
-        } else {
-          response(resp.data.payload);
         }
 
         after();

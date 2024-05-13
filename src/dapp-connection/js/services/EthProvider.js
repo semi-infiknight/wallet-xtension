@@ -75,6 +75,7 @@ class EthProvider {
                 [
                   "eth_sign",
                   "personal_sign",
+                  "eth_signTypedData_v4",
                   "eth_sendTransaction",
                   "wallet_switchEthereumChain",
                   "wallet_addEthereumChain",
@@ -86,10 +87,11 @@ class EthProvider {
                 ref.handle_request(ev.data.id, ev.data.payload, ev.data.from);
               } else if (
                 ev.data.payload.method === "eth_sign" ||
+                ev.data.payload.method === "eth_signTypedData_v4" ||
                 ev.data.payload.method === "personal_sign"
               ) {
                 log(
-                  "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{eth_sign || personal_sign} ",
+                  "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{eth_sign || personal_sign || eth_signTypedData_v4} ",
                   {
                     ev,
                     state,
@@ -434,10 +436,6 @@ class EthProvider {
         const balance = ""; // await WalletProxi.getWalletBalance(address, true);
 
         this.respond(id, balance);
-        break;
-
-      case "eth_sign":
-        this.respond(id, data);
         break;
 
       // case "eth_sendTransaction":
