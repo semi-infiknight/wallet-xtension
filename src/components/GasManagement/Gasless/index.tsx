@@ -10,15 +10,16 @@ import Ad from "./Ad";
 import { constructFinalUserOpForGasless } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import * as config from "../../../config/env";
+import { MIXPANEL_KEY } from "../../../constants/Enums";
 
 const Gasless = ({
   partialTransaction,
   sendGaslessTransaction,
   isGaslessInactive,
-  tracker,
+  track,
   shouldShowAd,
 }: GaslessType) => {
-  const { smartAccountProvider } = useConfig();
+  const { smartAccountProvider, chainId } = useConfig();
 
   const [showAd, setShowAd] = useState("");
 
@@ -34,7 +35,16 @@ const Gasless = ({
   const startAd = async () => {
     if (!isGaslessInactive)
       if (!shouldShowAd || (shouldShowAd && shouldShowAd())) {
-        if (tracker) tracker.track("Gasless:Video start");
+        if (track && track.tracker) {
+          const { tracker, transactionId, transferDataList } = track;
+
+          tracker.track(MIXPANEL_KEY.Advertisement_Started, {
+            transactionId,
+            adCompany: "Coinbase",
+            chainId,
+            transactions: transferDataList,
+          });
+        }
 
         setShowAd(`${config.DUMMY_AD_URL}`);
       } else {
@@ -76,7 +86,12 @@ const Gasless = ({
         showAd={showAd}
         setShowAd={setShowAd}
         processGaslessTransaction={processGaslessTransaction}
-        tracker={tracker}
+        track={{
+          tracker: track?.tracker,
+          transactionId: track?.transactionId || "",
+          transferDataList: track?.transferDataList || [""],
+          chainId: Number(chainId),
+        }}
       />
     </>
   );

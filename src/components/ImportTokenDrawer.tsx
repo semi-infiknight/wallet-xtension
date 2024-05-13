@@ -16,6 +16,7 @@ import {
 import MixPanel from "../utils/MixPanel";
 import { Token } from "../constants/Types";
 import { TokenDefault } from "../constants/TypesDefaults";
+import { MIXPANEL_KEY } from "../constants/Enums";
 
 type importTokenParam = {
   onClose: () => void;
@@ -96,14 +97,15 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
         generateSHA256Hash(key.toString()),
         newTokenData,
       );
-      MixPanel.track("Import Token", {
+
+      MixPanel.track(MIXPANEL_KEY.Import_Token_Successful, {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
       });
     } catch (error) {
-      MixPanel.track("Error:: Import Token", {
+      MixPanel.track(MIXPANEL_KEY.Import_Token_Error, {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
         error,
       });
       log("Error setting token data:", error, "error");

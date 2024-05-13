@@ -22,6 +22,7 @@ import MixPanel from "../../utils/MixPanel";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 const GasManagement = ({
+  transactionId,
   transactionInProcess,
   selectedTokenForGas,
   setSelectedTokenForGas,
@@ -158,7 +159,11 @@ const GasManagement = ({
           partialTransaction={partialTransaction}
           sendGaslessTransaction={sendGaslessTransaction}
           isGaslessInactive={isGaslessInactive}
-          tracker={MixPanel}
+          track={{
+            tracker: MixPanel,
+            transactionId,
+            transferDataList,
+          }}
           shouldShowAd={shouldShowAd}
         />
         <GasToken

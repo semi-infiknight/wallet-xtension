@@ -192,11 +192,27 @@ export type AssetSelectionType = {
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 
+export type AdType = {
+  showAd: string;
+  setShowAd: (s: string) => any;
+  processGaslessTransaction: () => any;
+  track: {
+    tracker: any;
+    transactionId: string;
+    transferDataList: TransferStateType[] | any[];
+    chainId: string | number;
+  } | null;
+};
+
 export type GaslessType = {
   partialTransaction: Partial<UserOperation>;
   sendGaslessTransaction: (txn: Partial<UserOperation>) => any; // txn: import { UserOperation } from "@biconomy/core-types";
   isGaslessInactive: boolean;
-  tracker: any | null;
+  track: {
+    tracker: any;
+    transactionId: string;
+    transferDataList: TransferStateType[] | any[];
+  } | null;
   shouldShowAd: () => boolean | null;
 };
 
@@ -209,6 +225,7 @@ export type GasTokenType = {
 };
 
 export type GasManagementType = {
+  transactionId: string;
   transactionInProcess: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { UserOperation } from "@biconomy/core-types";
+import { v4 as uuidv4 } from "uuid";
 import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
@@ -38,12 +39,17 @@ import arrowRight from "../../../assets/arrow-right-white.svg";
 import { Button } from "../../../components/ui/button";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import {
+  MIXPANEL_KEY,
+  PAGE_TITLE_BUTTON_TYPE,
+  TRANSACTION_STATUS,
+} from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
 
 export default function Transaction() {
   const [supportedChains] = useRecoilState(supportedChainsState);
+  const [transactionId, setTransactionId] = useState<string>("");
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
   >({ sender: "" });
@@ -198,6 +204,28 @@ export default function Transaction() {
 
     setProgress(100);
     setFillStarted(false);
+
+    MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+      transactionId,
+      // eslint-disable-next-line no-nested-ternary
+      gasFeeType: _isGasless
+        ? "Gasless"
+        : checkIsNativeToken(transactionGas.tokenAddress)
+        ? "Coin"
+        : "Erc20",
+      gasFeeAsset: _isGasless
+        ? null
+        : {
+            name: transactionGas.tokenName,
+            contractAddress: transactionGas.tokenAddress,
+            value: transactionGas.tokenGasValue,
+          },
+      chainId,
+      status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+      transactionHash: transactionDetails.receipt.transactionHash,
+      transactionReceipt: transactionDetails,
+      transactions: transactionData,
+    });
     EthProvider.onAccept(transactionDetails);
   };
 
@@ -205,12 +233,13 @@ export default function Transaction() {
     gaslessTransactionOp: Partial<UserOperation>,
   ) => {
     try {
-      MixPanel.track(
-        `${"Dapp Interaction :: Gasless Send :: Single Transaction"}: Transaction started`,
-        {
-          transactionDetails: transactionData,
-        },
-      );
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        transactions: transactionData,
+      });
 
       const isValid = await biometricAuth(activeDevice.id);
 
@@ -224,13 +253,14 @@ export default function Transaction() {
 
       await sendTransaction(gaslessTransactionOp, true);
     } catch (e: any) {
-      MixPanel.track(
-        `Error:: ${"Dapp Interaction :: Gasless Send :: Single Transaction"}`,
-        {
-          transactionDetails: transactionData,
-          error: e,
-        },
-      );
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transactionData,
+      });
 
       log("Error while sending gasless txn in Dapp Interaction : ", e, "error");
       setProgress(0);
@@ -241,12 +271,20 @@ export default function Transaction() {
 
   const sendBatchTransaction = async () => {
     try {
-      MixPanel.track(
-        `${"Dapp Interaction :: Send :: Single Transaction"}: Transaction started`,
-        {
-          transactionDetails: transactionData,
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(transactionGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: transactionGas.tokenName,
+          contractAddress: transactionGas.tokenAddress,
+          value: transactionGas.tokenGasValue,
         },
-      );
+        chainId,
+        transactions: transactionData,
+      });
+
       const isValid = await biometricAuth(activeDevice.id);
 
       if (!isValid) {
@@ -269,13 +307,20 @@ export default function Transaction() {
 
       await sendTransaction(finalUserOp, false);
     } catch (e: any) {
-      MixPanel.track(
-        `Error:: ${"Dapp Interaction :: Send :: Single Transaction"}`,
-        {
-          transactionDetails: transactionData,
-          error: e,
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(transactionGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: transactionGas.tokenName,
+          contractAddress: transactionGas.tokenAddress,
+          value: transactionGas.tokenGasValue,
         },
-      );
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transactionData,
+      });
 
       log("Error while sending txn in Dapp Interaction : ", e, "error");
       setProgress(0);
@@ -316,6 +361,10 @@ export default function Transaction() {
   };
 
   useEffect(() => {
+    const id = uuidv4();
+
+    setTransactionId(id);
+
     async function buildAndSetPartialData() {
       if (
         transactionData &&
@@ -348,6 +397,12 @@ export default function Transaction() {
       clearInterval(timer);
       if (partialTransaction.sender === "") buildAndSetPartialData();
     }
+
+    MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Initiated, {
+      transactionId: id,
+      chainId,
+      transactions: transactionData,
+    });
 
     return () => clearInterval(timer);
   }, [
@@ -482,6 +537,7 @@ export default function Transaction() {
       </div> */}
       <div className="absolute bottom-0 w-full left-0 mb-2">
         <GasManagement
+          transactionId={transactionId}
           transactionInProcess={transactionInProcess}
           selectedTokenForGas={transactionGas}
           setSelectedTokenForGas={setTransactionGas}

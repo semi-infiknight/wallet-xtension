@@ -32,6 +32,7 @@ export enum TRANSACTION_STATUS {
   TRANSACTION_CANCELLED = "Cancelled",
   TRANSACTION_FAILED = "Failed",
   TRANSACTION_CONFIRMED = "Confirmed",
+  TRANSACTION_SUCCESS = "Success",
 }
 
 export const DEFAULT_CHAIN_ID = Config.DEFAULT_NETWORK.CHAINID;
@@ -61,4 +62,40 @@ export enum DAPP_SIGNATURE_REQUEST_METHODS {
   ETH_SIGN = "eth_sign",
   PERSONAL_SIGN = "personal_sign",
   ETH_SIGN_TYPED_DATA_V4 = "eth_signTypedData_v4",
+}
+
+export enum MIXPANEL_KEY {
+  // LOGIN
+  Login_Successful = "Login_Successful",
+  Login_Error = "Login_Error",
+
+  // IMPORT
+  Successful_Import = "Successful_Import",
+
+  // REGISTER
+  Register_Successful = "Register_Successful",
+
+  // IMPORT TOKENS
+  Import_Token_Successful = "Import_Token_Successful",
+  Import_Token_Error = "Import_Token_Error",
+
+  // ADVERTISEMENT
+  Advertisement_Started = "Advertisement_Started",
+  Advertisement_Served = "Advertisement_Served",
+
+  // CHAIN
+  Chains_Switched = "Chains_Switched",
+
+  // MNEMONIC
+  Export_Mnemonic_Successful = "Export_Mnemonic_Successful",
+
+  // TRANSACTIONS
+  Transaction_Initiated = "Transaction_Initiated",
+  Transaction_Broadcasted = "Transaction_Broadcasted",
+  Transaction_Completed = "Transaction_Completed",
+
+  // DAPP TRANSACTIONS
+  Dapp_Transaction_Initiated = "Dapp_Transaction_Initiated",
+  Dapp_Transaction_Broadcasted = "Dapp_Transaction_Broadcasted",
+  Dapp_Transaction_Completed = "Dapp_Transaction_Completed",
 }

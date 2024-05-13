@@ -11,6 +11,7 @@ import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 import MixPanel from "../../utils/MixPanel";
 import { DeviceType } from "../../constants/Types";
+import { MIXPANEL_KEY } from "../../constants/Enums";
 
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -72,15 +73,18 @@ function Login() {
         if (authentication.credentialId) {
           login();
           setItemInStorage("isLoggedIn", true);
-          MixPanel.track("Login Successfully", {
+
+          MixPanel.identify(filterDevice?.address);
+
+          MixPanel.register({
             name: deviceName,
+            walletAddress: filterDevice.address,
           });
-          if (deviceName) {
-            MixPanel.register({
-              name: deviceName,
-              accountAddress: filterDevice?.address,
-            });
-          }
+
+          MixPanel.track(MIXPANEL_KEY.Login_Successful, {
+            name: deviceName,
+            walletAddress: filterDevice?.address,
+          });
 
           toast.success("Login Successful !", {
             icon: "🚀",
@@ -88,10 +92,11 @@ function Login() {
           });
         }
       } catch (err) {
-        MixPanel.track("Error:: Login", {
+        MixPanel.track(MIXPANEL_KEY.Login_Error, {
           name: deviceName,
           error: err,
         });
+
         toast.error("Something went wrong!", {
           duration: 3000,
         });

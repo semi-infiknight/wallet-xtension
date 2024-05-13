@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
+import { AdType } from "../../../constants/Types";
+import { MIXPANEL_KEY } from "../../../constants/Enums";
 
-const Ad = ({ showAd, setShowAd, processGaslessTransaction, tracker }: any) => {
+const Ad = ({
+  showAd,
+  setShowAd,
+  processGaslessTransaction,
+  track,
+}: AdType) => {
   const [timerRemainingTime, setTimerRemainingTime] = useState(10);
 
   useEffect(() => {
@@ -26,7 +33,17 @@ const Ad = ({ showAd, setShowAd, processGaslessTransaction, tracker }: any) => {
           disabled={!!timerRemainingTime}
           className="border-2 px-4 py-2 rounded-lg hover:bg-accent hover:text-gray-900"
           onClick={() => {
-            if (tracker) tracker.track("Gasless:Video Finished");
+            if (track && track.tracker) {
+              const { tracker, transactionId, transferDataList, chainId } =
+                track;
+
+              tracker.track(MIXPANEL_KEY.Advertisement_Served, {
+                transactionId,
+                adCompany: "Coinbase",
+                chainId,
+                transactions: transferDataList,
+              });
+            }
 
             setShowAd("");
             processGaslessTransaction();

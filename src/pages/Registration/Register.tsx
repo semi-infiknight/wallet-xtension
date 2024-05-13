@@ -18,6 +18,7 @@ import {
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
+import { MIXPANEL_KEY } from "../../constants/Enums";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -45,13 +46,17 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
-      MixPanel.track("Registered Successfully", {
-        name: deviceName,
-      });
+
       if (deviceName) {
+        MixPanel.identify(smartAccountAddress);
+
         MixPanel.register({
           name: deviceName,
-          accountAddress: smartAccountAddress,
+          walletAddress: smartAccountAddress,
+        });
+
+        MixPanel.track(MIXPANEL_KEY.Register_Successful, {
+          name: deviceName,
         });
       }
 

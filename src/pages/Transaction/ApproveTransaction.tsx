@@ -4,6 +4,7 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
 import { UserOperation } from "@biconomy/core-types";
+import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
@@ -34,8 +35,10 @@ import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
+  MIXPANEL_KEY,
   PAGE_TITLE_BUTTON_TYPE,
   TRANSACTION_ERROR,
+  TRANSACTION_STATUS,
 } from "../../constants/Enums";
 import {
   DeviceDefault,
@@ -71,6 +74,7 @@ const ApproveTransaction = () => {
   const [transactionDrawerDetails, setTransactionDrawerDetails] =
     useState<TransactionDrawerDetailsType>(TransactionDrawerDetailsDefault);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [transactionId, setTransactionId] = useState<string>("");
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
 
   const [developerMode, setDeveloperMode] = useState(false);
@@ -81,6 +85,7 @@ const ApproveTransaction = () => {
 
       setDeveloperMode(isActive);
     }
+
     getDeveloperOptions();
   });
 
@@ -100,6 +105,18 @@ const ApproveTransaction = () => {
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
+
+  useEffect(() => {
+    const id = uuidv4();
+
+    setTransactionId(id);
+
+    MixPanel.track(MIXPANEL_KEY.Transaction_Initiated, {
+      transactionId: id,
+      chainId,
+      transactions: transferDataList,
+    });
+  }, [transactionId, transferDataList, transferDataList.length]);
 
   useEffect(() => {
     if (fillStarted) {
@@ -213,25 +230,57 @@ const ApproveTransaction = () => {
       }
 
       setProgress(100);
+      setFillStarted(false);
+
       setTransactionDrawerDetails({
         transactionHash: transactionDetails.receipt.transactionHash,
         isError: false,
         data: transactionDetails,
       });
-      setFillStarted(false);
-      setIsTransactionModalOpen(true);
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+        transactionHash: transactionDetails.receipt.transactionHash,
+        transactionReceipt: transactionDetails,
+        transactions: transferDataList,
+      });
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
     } catch (e) {
-      MixPanel.track(
-        `Error:: ${_isGasless ? "Gasless Send :: " : "Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }`,
-        {
-          transactionDetails: transferDataList,
-          error: e,
-        },
-      );
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transferDataList,
+      });
 
       log("Error while sending batch txn : ", e, "error");
       setTransactionDrawerDetails({
@@ -247,16 +296,20 @@ const ApproveTransaction = () => {
 
   const sendBatchTransaction = async () => {
     try {
-      MixPanel.track(
-        `${"Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }: Transaction started`,
-        {
-          transactionDetails: transferDataList,
+      MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: selectedTokenForGas.tokenName,
+          contractAddress: selectedTokenForGas.tokenAddress,
+          value: selectedTokenForGas.tokenGasValue,
         },
-      );
+        chainId,
+        transactions: transferDataList,
+      });
+
       const isValid = await biometricAuth(activeDevice.id);
 
       if (!isValid) {
@@ -280,17 +333,21 @@ const ApproveTransaction = () => {
       await sendTransaction(finalUserOp, false);
     } catch (e) {
       toast.error("Transaction was cancelled.");
-      MixPanel.track(
-        `Error:: ${"Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }`,
-        {
-          transactionDetails: transferDataList,
-          error: e,
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: selectedTokenForGas.tokenName,
+          contractAddress: selectedTokenForGas.tokenAddress,
+          value: selectedTokenForGas.tokenGasValue,
         },
-      );
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
+        transactions: transferDataList,
+      });
 
       log("Error while making txn : ", e, "error");
       setTransactionDrawerDetails({
@@ -308,16 +365,13 @@ const ApproveTransaction = () => {
     gaslessTransactionOp: Partial<UserOperation>,
   ) => {
     try {
-      MixPanel.track(
-        `${"Gasless Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }: Transaction started`,
-        {
-          transactionDetails: transferDataList,
-        },
-      );
+      MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        transactions: transferDataList,
+      });
 
       const isValid = await biometricAuth(activeDevice.id);
 
@@ -332,17 +386,15 @@ const ApproveTransaction = () => {
       await sendTransaction(gaslessTransactionOp, true);
     } catch (e) {
       toast.error("Gasless Transaction was cancelled.");
-      MixPanel.track(
-        `Error:: ${"Gasless Send :: "} ${
-          transferDataList.length > 1
-            ? "Batch Transaction"
-            : "Single Transaction"
-        }`,
-        {
-          transactionDetails: transferDataList,
-          error: e,
-        },
-      );
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
+        transactions: transferDataList,
+      });
 
       log("Error while making gasless txn : ", e, "error");
       setTransactionDrawerDetails({
@@ -391,7 +443,7 @@ const ApproveTransaction = () => {
       }
     }
     buildAndSetPartialData();
-  }, [transferDataList]);
+  }, [transferDataList, transferDataList.length]);
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
@@ -475,6 +527,7 @@ const ApproveTransaction = () => {
           className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
         >
           <GasManagement
+            transactionId={transactionId}
             transactionInProcess={transactionInProcess}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}
