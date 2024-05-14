@@ -27,6 +27,7 @@ import {
   AssetType,
 } from "../constants/Types";
 import { getChains } from "./api";
+import { NODE_ENV } from "../config/env";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -65,6 +66,16 @@ export const removeItemFromStorage: any = (
   const _window = window as any;
 
   _window[storage].removeItem(name);
+};
+
+export const getDevelopModeData: any = async () =>
+  (await localforage.getItem("DeveloperMode")) ||
+  getItemFromStorage("DeveloperMode") ||
+  false;
+
+export const setDevelopModeData: any = async (status: boolean) => {
+  await localforage.setItem("DeveloperMode", status);
+  setItemInStorage("DeveloperMode", status);
 };
 
 export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
@@ -311,6 +322,8 @@ export const decryptData = (data: string, encryptionString: string) =>
   CryptoJs.AES.decrypt(data, encryptionString).toString(CryptoJs.enc.Utf8);
 
 export const log = (message: string, data: any = {}, type = "info") => {
+  if (NODE_ENV !== "development") return;
+
   if (type === "info") {
     console.log(chalk.blue(message), data);
   } else if (type === "error") {

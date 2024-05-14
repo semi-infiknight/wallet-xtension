@@ -21,6 +21,7 @@ import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
 import { DeviceType } from "../../constants/Types";
 import MixPanel from "../../utils/MixPanel";
+import { MIXPANEL_KEY } from "../../constants/Enums";
 
 const KEY = {
   DEVICE: "DEVICE",
@@ -142,7 +143,7 @@ const Import = () => {
       };
 
       log("Import wallet and register deviceData", { deviceData });
-      MixPanel.track("Successful Import", {
+      MixPanel.track(MIXPANEL_KEY.Successful_Import, {
         name: deviceName.toString(),
       });
       setItemInStorage("isLoggedIn", true);

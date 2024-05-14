@@ -19,10 +19,6 @@ try {
   window.addEventListener(
     "message",
     (ev) => {
-      // console.log(
-      //   "IN CONTENT_SCRIPT window.addEventListener('message', :15",
-      //   ev,
-      // );
       if (ev.data.type === "FROM_PAGE") {
         if (
           chrome &&
@@ -42,23 +38,16 @@ try {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    // console.log(
-    //   "IN CONTENT_SCRIPT chrome.runtime.onMessage.addListener: :26",
-    //   request,
-    // );
-
     if (request.type === "FROM_BG") {
       const payload =
         typeof request.payload === "string" && request.payload.indexOf(":") > -1
           ? JSON.parse(request.payload)
           : request.payload;
 
-      console.log("in BG", { payload });
       const auth = payload.hasOwnProperty("authoritative")
         ? { authoritative: true }
         : {};
 
-      console.log("POSTING FROM EXTENSION");
       window.postMessage({
         ...auth,
         type: "FROM_CS",
@@ -69,5 +58,8 @@ try {
     }
   });
 } catch (e) {
-  console.log(Number(new Date()), "error in content script", e.message);
+  console.log("Error in content-script ", {
+    e,
+    line: 68,
+  });
 }

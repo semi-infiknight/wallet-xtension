@@ -11,6 +11,7 @@ import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 import MixPanel from "../../utils/MixPanel";
 import { DeviceType } from "../../constants/Types";
+import { MIXPANEL_KEY } from "../../constants/Enums";
 
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -80,7 +81,7 @@ function Login() {
             walletAddress: filterDevice.address,
           });
 
-          MixPanel.track("Login_Successful", {
+          MixPanel.track(MIXPANEL_KEY.Login_Successful, {
             name: deviceName,
             walletAddress: filterDevice?.address,
           });
@@ -91,7 +92,7 @@ function Login() {
           });
         }
       } catch (err) {
-        MixPanel.track("Login_Error", {
+        MixPanel.track(MIXPANEL_KEY.Login_Error, {
           name: deviceName,
           error: err,
         });

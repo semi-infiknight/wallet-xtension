@@ -78,6 +78,11 @@ export default function SignatureRequest() {
         const msg = Buffer.from(data.message.substring(2), "hex").toString();
 
         setActualMessage(msg || data.message);
+      } else if (
+        data.method === DAPP_SIGNATURE_REQUEST_METHODS.ETH_SIGN_TYPED_DATA_V4
+      ) {
+        // TODO: add support
+        EthProvider.onCancel("Method not supported");
       } else {
         setActualMessage(data.message);
       }
@@ -161,7 +166,7 @@ export default function SignatureRequest() {
               {getShortDisplayString(SCW || smartWalletAddress)}
             </p>
             <p className="font-semibold">
-              {Number(balance)} {chainDetails.nativeAsset}
+              {Number(balance).toFixed(5)} {chainDetails.nativeAsset}
             </p>
           </div>
         </div>
@@ -177,9 +182,9 @@ export default function SignatureRequest() {
       <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
         You are signing:
       </p>
-      <div className="p-4 border-y border-slate-400 text-slate-400">
+      <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
         <p className="mb-2 text-[17px]">Message:</p>
-        <p className="text-wrap text-sm">{actualMessage}</p>
+        <p className="text-wrap text-sm break-words">{actualMessage}</p>
       </div>
       <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
         <button

@@ -6,7 +6,7 @@ import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
-import { TAB_LIST } from "../../constants/Enums";
+import { MIXPANEL_KEY, TAB_LIST } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
 
 type chainSelectionModalParams = {
@@ -22,7 +22,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const handleNetworkSwitch = async (chainId: number, chainName: string) => {
     init(chainId);
 
-    MixPanel.track("Chains_Switched", {
+    MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
       chainId,
       chainName,
     });
