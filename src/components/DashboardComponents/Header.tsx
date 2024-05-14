@@ -175,7 +175,7 @@ export default function Header() {
               alt="profile icon"
             />
             <p
-              className="flex justify-center items-center"
+              className="text-center w-fit max-w-[200px] truncate"
               onClick={openAccountSelectionModal}
             >
               {deviceName?.[0]?.name}
