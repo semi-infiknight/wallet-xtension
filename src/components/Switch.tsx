@@ -1,10 +1,19 @@
 type switchParam = {
   value: boolean;
   onChange: () => void;
+  isDisable?: boolean;
 };
 
-const Switch = ({ value, onChange }: switchParam) => {
+const Switch = ({ value, onChange, isDisable }: switchParam) => {
   const toggleClass = "transform  translate-x-6";
+
+  const colorClass = () => {
+    if (isDisable) return " bg-[#7e3ee755] ";
+
+    if (value) return " bg-[#7e3ee7] ";
+
+    return " bg-gray-300 ";
+  };
 
   return (
     <>
@@ -15,9 +24,7 @@ const Switch = ({ value, onChange }: switchParam) => {
         } rounded-full pl-1  cursor-pointer `}
       >
         <div
-          className={` ${
-            value === true ? "bg-[#7e3ee7]" : "bg-gray-300"
-          }  h-5 w-5 rounded-full shadow-md transition transform duration-500  ${
+          className={` ${colorClass()}  h-5 w-5 rounded-full shadow-md transition transform duration-500  ${
             value ? toggleClass : null
           }`}
         ></div>

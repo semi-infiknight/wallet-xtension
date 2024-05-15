@@ -28,9 +28,6 @@ import {
 } from "../../utils/helper";
 
 import RemoveModal from "../../components/Modal";
-import fingerPrint from "../../assets/biometric-identification.svg";
-import { Button } from "../../../src/components/ui/button";
-
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
@@ -527,56 +524,22 @@ const ApproveTransaction = () => {
           className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
         >
           <GasManagement
-            transactionId={transactionId}
-            transactionInProcess={transactionInProcess}
+            transaction={{
+              transactionId,
+              transactionInProcess,
+              progressBar: progress,
+            }}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}
             isDappTransaction={false}
             transferDataList={transferDataList}
             partialTransaction={partialTransaction}
             sendGaslessTransaction={sendGaslessTransaction}
+            sendBatchTransaction={sendBatchTransaction}
             nativeAssetGas={nativeAssetGas}
             shouldShowAd={shouldShowAd}
+            authError={authError}
           />
-
-          <>
-            {transactionInProcess === true ? (
-              <div
-                style={{
-                  width: "315px",
-                  margin: "15px 0px",
-                  border: "1px solid grey",
-                  borderRadius: "8px",
-                }}
-              >
-                <div
-                  style={{
-                    top: 0,
-                    left: 0,
-                    width: `${progress}%`,
-                    height: "20px",
-                    backgroundColor: "green",
-                    transition: "width 0.1s ease-in-out",
-                    borderRadius: "8px",
-
-                    opacity: "0.7",
-                  }}
-                />
-              </div>
-            ) : (
-              <Button
-                disabled={transactionInProcess}
-                onClick={sendBatchTransaction}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {authError || "Approve Transaction "}
-
-                <img className="h-7" src={fingerPrint} alt="fingerPrint" />
-              </Button>
-            )}
-          </>
         </div>
       </div>
       <RemoveModal
