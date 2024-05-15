@@ -36,7 +36,6 @@ import {
 } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import arrowRight from "../../../assets/arrow-right-white.svg";
-import { Button } from "../../../components/ui/button";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
 import {
@@ -269,7 +268,12 @@ export default function Transaction() {
     }
   };
 
-  const sendBatchTransaction = async () => {
+  const sendBatchTransaction = async (isReject?: boolean) => {
+    if (isReject) {
+      handleReject(null);
+      return;
+    }
+
     try {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
         transactionId,
@@ -537,66 +541,21 @@ export default function Transaction() {
       </div> */}
       <div className="absolute bottom-0 w-full left-0 mb-2">
         <GasManagement
-          transactionId={transactionId}
-          transactionInProcess={transactionInProcess}
+          transaction={{
+            transactionId,
+            transactionInProcess,
+            progressBar: progress,
+          }}
           selectedTokenForGas={transactionGas}
           setSelectedTokenForGas={setTransactionGas}
           isDappTransaction={true}
           transferDataList={[transactionData]}
           partialTransaction={partialTransaction}
           sendGaslessTransaction={sendGaslessTransaction}
+          sendBatchTransaction={sendBatchTransaction}
           nativeAssetGas={nativeAssetGas}
           shouldShowAd={shouldShowAd}
         />
-
-        <>
-          {transactionInProcess === true ? (
-            <div
-              style={{
-                width: "315px",
-                margin: "15px auto",
-                border: "1px solid grey",
-                borderRadius: "8px",
-              }}
-            >
-              <div
-                style={{
-                  top: 0,
-                  left: 0,
-                  width: `${progress}%`,
-                  height: "20px",
-                  backgroundColor: "green",
-                  transition: "width 0.1s ease-in-out",
-                  borderRadius: "8px",
-
-                  opacity: "0.7",
-                }}
-              />
-            </div>
-          ) : (
-            <div className="flex pt-0 p-4 pb-2 gap-4">
-              <Button
-                disabled={transactionInProcess}
-                onClick={() => handleReject(null)}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {"Reject "}
-              </Button>
-
-              <Button
-                disabled={transactionInProcess}
-                onClick={sendBatchTransaction}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {"Confirm "}
-              </Button>
-            </div>
-          )}
-        </>
       </div>
     </div>
   );
