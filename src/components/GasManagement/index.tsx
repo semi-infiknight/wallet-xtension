@@ -322,7 +322,7 @@ const GasManagement = ({
           className={` flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
         >
           <Gasless
-            isGaslessDisabled={true}
+            isGaslessDisabled={isGaslessDisabled}
             isGaslessActive={isGaslessActive}
             toggleGaslessSwitch={toggleGaslessSwitch}
             adModal={adModal}

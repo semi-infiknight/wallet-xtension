@@ -15,7 +15,7 @@ type chainSelectionModalParams = {
 };
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [Chains] = useRecoilState(supportedChainsState);
-  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
+  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.MAINNET);
   const storageChainId = getItemFromStorage("network");
   const { init } = useConfig();
 
@@ -95,16 +95,6 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
 
           <div className="flex space-x-4 w-full justify-between items-center pb-2 px-8 gap-6 text-md tracking-wide ">
             <div
-              className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
-                activeTab === TAB_LIST.TESTNET
-                  ? "text-blue-500 border-b-2 border-blue-500"
-                  : ""
-              }`}
-              onClick={() => handleTabClick(TAB_LIST.TESTNET)}
-            >
-              Testnets
-            </div>
-            <div
               className={`cursor-pointer px-4 py-2 w-full text-center ${
                 activeTab === TAB_LIST.MAINNET
                   ? "text-blue-500 border-b-2 border-blue-500"
@@ -113,6 +103,16 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               onClick={() => handleTabClick(TAB_LIST.MAINNET)}
             >
               Mainnets
+            </div>
+            <div
+              className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
+                activeTab === TAB_LIST.TESTNET
+                  ? "text-blue-500 border-b-2 border-blue-500"
+                  : ""
+              }`}
+              onClick={() => handleTabClick(TAB_LIST.TESTNET)}
+            >
+              Testnets
             </div>
           </div>
 
