@@ -383,6 +383,14 @@ export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
 
   const decimalIndex = numString.indexOf(".");
 
+  let i = precisionDigit;
+
+  while (i < 19) {
+    if (numString.indexOf(`e-${i.toString()}`) >= 0) return "~0";
+
+    i += 1;
+  }
+
   if (
     decimalIndex !== -1 &&
     numString.length - decimalIndex - 1 > precisionDigit
