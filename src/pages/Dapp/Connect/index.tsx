@@ -8,6 +8,7 @@ import {
   getChainDetails,
   getDevicesFromStorage,
   getActiveDevice,
+  extractDomainWithProtocol,
 } from "../../../utils/helper";
 import {
   validateBiometric,
@@ -103,8 +104,10 @@ export default function DappConnect() {
   return (
     <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
       <div className="flex items-center py-2"></div>
-      <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
-        {dappData.connect_origin}
+      <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-slate-200 truncate border border-slate-500 rounded-full ">
+        {dappData.connect_origin
+          ? extractDomainWithProtocol(dappData?.connect_origin)
+          : ""}
       </p>
       <p className="text-center text-lg font-bold mt-4">Connect to</p>
       <p className="text-center ">

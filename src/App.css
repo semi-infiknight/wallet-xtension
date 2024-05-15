@@ -136,3 +136,12 @@ input[type="number"] {
     translate: 6px 0;
   }
 }
+
+.btn-gradient {
+  background: linear-gradient(
+    93.55deg,
+    #eb42f9 0%,
+    #2e49d4 48.58%,
+    #2059ee 100.17%
+  );
+}

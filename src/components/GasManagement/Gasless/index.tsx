@@ -11,6 +11,7 @@ import { constructFinalUserOpForGasless } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import * as config from "../../../config/env";
 import { MIXPANEL_KEY } from "../../../constants/Enums";
+import { Button } from "../../ui/button";
 
 const Gasless = ({
   partialTransaction,
@@ -53,19 +54,21 @@ const Gasless = ({
   };
 
   const goGaslessButton = () => (
-    <button
-      className="p-2 px-4 bg-gray-950 border-gray-200 hover:bg-black shadow-lg text-sm text-white border-2 rounded-lg"
-      onClick={startAd}
+    <Button
       disabled={isGaslessInactive}
+      onClick={startAd}
+      variant={"tsxButton"}
+      size={"tsx"}
+      className="w-full mx-auto text-[1em]  btn-gradient"
     >
-      Proceed to gasless transaction
-    </button>
+      Approve Gasless Transaction
+    </Button>
   );
 
   return (
     <>
       <div
-        className={`flex items-center justify-center w-[85%] pr-1 text-white text-base  `}
+        className={`flex items-center justify-center text-white text-base mx-4 mb-2 `}
       >
         {isGaslessInactive ? (
           <TooltipProvider>

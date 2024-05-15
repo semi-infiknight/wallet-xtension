@@ -24,6 +24,7 @@ import {
   formatUnixTimestamp,
   setTransactionDataInLocal,
   getDevelopModeData,
+  extractDomainWithProtocol,
 } from "../../../utils/helper";
 import {
   SelectedTokenForGasDefault,
@@ -46,6 +47,7 @@ import {
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
+import fingerPrint from "../../../assets/biometric-identification.svg";
 
 export default function Transaction() {
   const [supportedChains] = useRecoilState(supportedChainsState);
@@ -454,7 +456,11 @@ export default function Transaction() {
 
       <div className="flex items-center justify-between mt-2 px-2">
         <div className="w-fit py-2">
-          <p className="text-sm">{storeData?.connect_origin}</p>
+          <p className="text-sm">
+            {storeData.connect_origin
+              ? extractDomainWithProtocol(storeData?.connect_origin)
+              : ""}
+          </p>
           <p className="px-3 py-1 mt-2 border text-slate-400 border-slate-400 rounded text-sm">
             CONTRACT INTERACTION
           </p>
@@ -574,27 +580,16 @@ export default function Transaction() {
               />
             </div>
           ) : (
-            <div className="flex pt-0 p-4 pb-2 gap-4">
-              <Button
-                disabled={transactionInProcess}
-                onClick={() => handleReject(null)}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {"Reject "}
-              </Button>
-
-              <Button
-                disabled={transactionInProcess}
-                onClick={sendBatchTransaction}
-                variant={"tsxButton"}
-                size={"tsx"}
-                style={{ position: "relative" }}
-              >
-                {"Confirm "}
-              </Button>
-            </div>
+            <Button
+              disabled={transactionInProcess}
+              onClick={sendBatchTransaction}
+              variant={"tsxButton"}
+              size={"tsx"}
+              className="relative mx-auto"
+            >
+              Approve Transaction
+              <img className="h-7" src={fingerPrint} alt="fingerPrint" />
+            </Button>
           )}
         </>
       </div>

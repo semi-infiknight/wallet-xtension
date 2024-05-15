@@ -617,3 +617,9 @@ export const getRawTransactionObject = (
 
   return rawTransactionObject;
 };
+
+export const extractDomainWithProtocol = (url: string): string => {
+  const parsedUrl = new URL(url);
+
+  return `${parsedUrl.protocol}//${parsedUrl.hostname}`;
+};

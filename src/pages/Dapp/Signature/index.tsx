@@ -11,6 +11,7 @@ import {
   log,
   getActiveDevice,
   isAddressSame,
+  extractDomainWithProtocol,
 } from "../../../utils/helper";
 import {
   useCoinBalance,
@@ -171,8 +172,10 @@ export default function SignatureRequest() {
           </div>
         </div>
       </div>
-      <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min">
-        {storeData?.connect_origin}
+      <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min whitespace-nowrap max-w-[340px] truncate">
+        {storeData.connect_origin
+          ? extractDomainWithProtocol(storeData?.connect_origin)
+          : ""}
       </p>
       <p className="mt-4 text-center text-3xl font-bold">Signature request</p>
       <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">

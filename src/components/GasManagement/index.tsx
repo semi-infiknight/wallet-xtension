@@ -151,21 +151,10 @@ const GasManagement = ({
   }, [transferDataList.length]);
 
   return (
-    <div className=" w-full h-full flex flex-col justify-center items-center  ">
+    <div className="w-full h-full flex flex-col justify-center">
       <div
-        className={` flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
+        className={` flex  flex-col w-full h-full justify-end items-center  transition duration-500`}
       >
-        <Gasless
-          partialTransaction={partialTransaction}
-          sendGaslessTransaction={sendGaslessTransaction}
-          isGaslessInactive={isGaslessInactive}
-          track={{
-            tracker: MixPanel,
-            transactionId,
-            transferDataList,
-          }}
-          shouldShowAd={shouldShowAd}
-        />
         <GasToken
           transactionInProcess={transactionInProcess}
           openGasSelectionDrawer={openGasSelectionDrawer}
@@ -184,6 +173,17 @@ const GasManagement = ({
           nativeAssetGas={nativeAssetGas}
         />
       )}
+      <Gasless
+        partialTransaction={partialTransaction}
+        sendGaslessTransaction={sendGaslessTransaction}
+        isGaslessInactive={isGaslessInactive}
+        track={{
+          tracker: MixPanel,
+          transactionId,
+          transferDataList,
+        }}
+        shouldShowAd={shouldShowAd}
+      />
     </div>
   );
 };
