@@ -226,6 +226,13 @@ async function respond(ev) {
       );
       break;
 
+    case "wallet_switchEthereumChain":
+      sendMessage(
+        State.chainId,
+        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
+      );
+      break;
+
     case "eth_blockNumber":
       sendMessage(
         State.blockNumber,
@@ -383,7 +390,6 @@ function handleMessage(ev, sender) {
   } else if (
     checkAuthorized(sender.origin) &&
     ev.payload.method !== "eth_sendTransaction" &&
-    ev.payload.method !== "wallet_switchEthereumChain" &&
     ev.payload.method !== "wallet_addEthereumChain" &&
     ev.payload.method !== "eth_sign" &&
     // ev.payload.method !== "eth_signTypedData_v4" && // TODO: uncomment it later
@@ -394,6 +400,18 @@ function handleMessage(ev, sender) {
       sender,
       ev,
       line: 374,
+    });
+
+    respond(ev);
+  } else if (
+    ev.payload.method === "wallet_switchEthereumChain" &&
+    Number(ev.payload?.params[0]) === Number(State.chainId)
+  ) {
+    log("In background:handleMessage():else if{wallet_switchEthereumChain}", {
+      isAuthorized: checkAuthorized(sender.origin),
+      sender,
+      ev,
+      line: 403,
     });
 
     respond(ev);
