@@ -534,6 +534,10 @@ class EthProvider {
     }
   }
 
+  clearStorageState() {
+    Store.saveToInitialState();
+  }
+
   respond(evId, data) {
     // eslint-disable-next-line prefer-rest-params
     const events = arguments[2] ? { event: arguments[2] } : {};
@@ -549,6 +553,10 @@ class EthProvider {
     });
 
     const storageState = Store.getState();
+
+    if (data.method === "disconnect") {
+      this.clearStorageState();
+    }
 
     if (
       chrome &&
@@ -574,19 +582,27 @@ class EthProvider {
 
     const storageState = Store.getState();
 
-    Store.clearTempState();
     if (
-      chrome &&
-      chrome.hasOwnProperty("runtime") &&
-      chrome.runtime.hasOwnProperty("sendMessage")
+      data.method === "changeAddress" &&
+      data.newAddress &&
+      storageState.address?.toLowerCase() !== data.newAddress?.toLowerCase()
     ) {
-      chrome.runtime.sendMessage({
-        store: storageState,
-        type: "FROM_POPUP",
-        // id: evId,
-        payload: data,
-        isInternal: true,
-      });
+      this.clearStorageState();
+
+      Store.clearTempState();
+      if (
+        chrome &&
+        chrome.hasOwnProperty("runtime") &&
+        chrome.runtime.hasOwnProperty("sendMessage")
+      ) {
+        chrome.runtime.sendMessage({
+          store: storageState,
+          type: "FROM_POPUP",
+          id: 1,
+          payload: data,
+          isInternal: true,
+        });
+      }
     }
   }
 

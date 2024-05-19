@@ -34,6 +34,7 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import {
   MIXPANEL_KEY,
   PAGE_TITLE_BUTTON_TYPE,
+  STORAGE_KEYS,
   TRANSACTION_ERROR,
   TRANSACTION_STATUS,
 } from "../../constants/Enums";
@@ -86,7 +87,7 @@ const ApproveTransaction = () => {
     getDeveloperOptions();
   });
 
-  const item = getItemFromStorage("smartAccount");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
   const biometricAuth = validateBiometric();

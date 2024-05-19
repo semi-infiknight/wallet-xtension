@@ -84,7 +84,7 @@ let contentTabId = false;
 let web3 = false;
 
 function hidePopup() {
-  chrome.windows.remove(win.id, () => {
+  chrome.windows.remove(win?.id || 1, () => {
     log("In background:hidePopup() - removing popup window", { line: 90 });
   });
 }
@@ -105,7 +105,7 @@ function rebuildNode(payload) {
 
   localStorage.setItem("nodeUri", payload.nodeUri);
   State.balance = payload.balance;
-  State.addresses = payload.addresses;
+  State.addresses = payload.addresses || [];
   web3 = new Web3(new Web3.providers.HttpProvider(payload.nodeUri));
 
   web3.eth.getChainId().then((chainId) => {
@@ -189,14 +189,14 @@ async function respond(ev) {
         { method: "disconnect", data: State.addresses, authoritative: true },
         ev.id,
         {
-          event: { event: "disconnect", data: State.addreses },
+          event: { event: "disconnect", data: State.addresses },
         },
       );
       break;
 
     case "eth_accounts":
       sendMessage(State.addresses, ev.id, {
-        event: { event: "accountsChanged", data: State.addreses },
+        event: { event: "accountsChanged", data: State.addresses },
       });
       break;
 
@@ -215,28 +215,28 @@ async function respond(ev) {
     case "eth_requestAccounts":
       sendMessage(
         State.addresses,
-        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
+        ev.id /* { event: { event: 'accountsChanged', data: State.addresses } } */,
       );
       break;
 
     case "eth_getBalance":
       sendMessage(
         State.balance,
-        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
+        ev.id /* { event: { event: 'accountsChanged', data: State.addresses } } */,
       );
       break;
 
     case "wallet_switchEthereumChain":
       sendMessage(
         State.chainId,
-        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
+        ev.id /* { event: { event: 'accountsChanged', data: State.addresses } } */,
       );
       break;
 
     case "eth_blockNumber":
       sendMessage(
         State.blockNumber,
-        ev.id /* { event: { event: 'accountsChanged', data: State.addreses } } */,
+        ev.id /* { event: { event: 'accountsChanged', data: State.addresses } } */,
       );
       break;
 
@@ -379,7 +379,7 @@ function handleMessage(ev, sender) {
       ev,
       line: 374,
     });
-    State.addreses = [];
+    State.addresses = [];
   }
 
   if (
@@ -469,10 +469,27 @@ function handleMessage(ev, sender) {
 
 function handleResponse(ev, sender) {
   log("In background:handleResponse()", {
+    State,
     ev,
     sender,
     line: 457,
   });
+
+  // START OF STATE UPDATE METHODS
+
+  if (ev.payload.method === "changeAddress") {
+    if (
+      !State.addresses ||
+      !State.addresses?.indexOf(ev.payload.newAddress) > -1
+    ) {
+      State.addresses = [];
+      State.authorized_domains = [];
+    }
+
+    return;
+  }
+
+  // END OF STATE UPDATE METHODS
 
   if (ev.payload.message === "closing") {
     hidePopup();
@@ -508,6 +525,8 @@ function handleResponse(ev, sender) {
   if (ev.payload.method === "disconnect") {
     const idx = State.authorized_domains.indexOf(sender.origin);
     const hasParams = ev.payload.params.length;
+
+    let addressIdx = -1;
 
     if (hasParams) {
       addressIdx = State.addresses.indexOf(ev.payload.params[0]);
@@ -557,10 +576,10 @@ function handleResponse(ev, sender) {
       },
     );
 
-    State.addresses = ev.payload.addresses;
-    chrome.tabs.sendMessage(contentTabId, {
+    State.addresses = ev.payload.addresses || [];
+    chrome.tabs.sendMessage(contentTabId || 1, {
       type: "FROM_BG",
-      payload: { param: ev.payload.addresses, authoritative: true },
+      payload: { param: State.addresses, authoritative: true },
       event: "accountsChanged",
     });
   }

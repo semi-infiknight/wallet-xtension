@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 // import { useNavigate } from "react-router";
 import { useRecoilState } from "recoil";
 // import supportIcon from "../../assets/customer.svg";
@@ -19,6 +20,7 @@ import {
   getDevicesFromStorage,
   getItemFromStorage,
   setChains,
+  setItemInStorage,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
 import { SupportedChainType } from "../../constants/Types";
@@ -28,11 +30,18 @@ import * as Config from "../../config/env";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
+import {
+  STORAGE_KEYS,
+  ERROR_TOAST_MESSAGES,
+  ERROR_EVENTS,
+  CUSTOM_EVENTS,
+  DAPP_INTERACTION_METHODS,
+} from "../../constants/Enums";
 
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
@@ -42,15 +51,42 @@ export default function Header() {
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
-  // const navigate = useNavigate();
-
-  const item = getItemFromStorage("smartAccount");
-  const storageChainId = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { init } = useConfig();
-  const smartAccountAddress = getItemFromStorage("smartAccount");
+  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+  const handleAccountChange = (data: any) => {
+    EthProvider.extensionResponse({
+      method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
+      newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
+    });
+  };
+
+  const handleError = async () => {
+    const previousChainId = getItemFromStorage(STORAGE_KEYS.OLD_NETWORK);
+    const newChain = previousChainId || Config.DEFAULT_NETWORK.CHAIN_ID;
+
+    await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
+    init(newChain);
+
+    toast.error(ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST);
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    window.addEventListener(CUSTOM_EVENTS.ACCOUNT_CHANGE, handleAccountChange);
+    return () => {
+      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+      window.addEventListener(
+        CUSTOM_EVENTS.ACCOUNT_CHANGE,
+        handleAccountChange,
+      );
+    };
+  });
 
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
@@ -60,7 +96,11 @@ export default function Header() {
     setIsChainSelectionModalOpen(false);
   };
 
-  const closeAccountSelectionModal = () => {
+  const closeAccountSelectionModal = (addressChanged?: boolean) => {
+    if (addressChanged) {
+      handleAccountChange({ detail: SCW || smartAccountAddress });
+    }
+
     setIsAccountSelectionModalOpen(false);
   };
 
@@ -125,11 +165,6 @@ export default function Header() {
 
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
-  useEffect(() => {
-    const data = Store.getState();
-
-    setStoreData(data);
-  }, [storeData.connect_origin, storeData.connect_title]);
 
   const disconnectDapp = () => {
     if (storeData?.connect_origin) {
@@ -138,13 +173,24 @@ export default function Header() {
       EthProvider.respond(
         1,
         {
-          method: "disconnect",
+          method: DAPP_INTERACTION_METHODS.DISCONNECT,
           params: [SCW || smartAccountAddress],
         },
-        "disconnect",
+        DAPP_INTERACTION_METHODS.DISCONNECT,
       );
     }
   };
+
+  useEffect(() => {
+    const data = Store.getState();
+
+    setStoreData(data);
+  }, [
+    Store.getState().connect_origin,
+    Store.getState().connect_title,
+    storeData.connect_origin,
+    storeData.connect_title,
+  ]);
 
   return (
     <>
@@ -209,7 +255,7 @@ export default function Header() {
 
             <img
               onClick={disconnectDapp}
-              className="h-[18px]"
+              className="h-[18px] cursor-pointer"
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />

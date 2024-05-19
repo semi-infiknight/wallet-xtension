@@ -13,6 +13,7 @@ import {
   generateSHA256Hash,
   log,
 } from "../../../../../utils/helper";
+import { STORAGE_KEYS } from "../../../../../constants/Enums";
 
 type tokenDataT = {
   tokenAddress: string;
@@ -29,7 +30,7 @@ const CustomToken = () => {
   const [isValidTokenContract, setIsValidTokenContract] = useState<any>(null);
 
   const { chainId, provider, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage("smartAccount");
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   const [tokenData, setTokenData] = useState<tokenDataT>({
     tokenAddress: "",

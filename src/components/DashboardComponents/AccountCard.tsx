@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-
 import {
   getItemFromStorage,
   getShortDisplayString,
@@ -16,6 +15,7 @@ import copy from "../../assets/copy-blue.svg";
 import refresh from "../../assets/refresh.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
 import Loader from "../common/Loader";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const AccountCard = () => {
   const {
@@ -35,8 +35,8 @@ const AccountCard = () => {
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const accentColor = getAccentColor(chainIdFromConfig);
 
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW, setSCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
@@ -53,7 +53,7 @@ const AccountCard = () => {
   ]);
 
   useEffect(() => {
-    setSCW(getItemFromStorage("smartAccount"));
+    setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
 
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {

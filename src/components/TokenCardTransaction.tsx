@@ -10,6 +10,7 @@ import {
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import { TokenCardTransactionType } from "../constants/Types";
+import { STORAGE_KEYS } from "../constants/Enums";
 
 const TokenCardTransaction = ({
   tokenIcon,
@@ -19,7 +20,7 @@ const TokenCardTransaction = ({
   userAddress,
   clickedTokenData,
 }: TokenCardTransactionType) => {
-  const item = getItemFromStorage("smartAccount");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW, setSCW] = useState(item || null);
   const [balance, setBalance] = useState<any>(null);
   const { provider, smartAccountAddress } = useConfig();
@@ -39,7 +40,7 @@ const TokenCardTransaction = ({
   }, [provider, SCW, smartAccountAddress]);
 
   useEffect(() => {
-    setSCW(getItemFromStorage("smartAccount"));
+    setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
   }, [smartAccountAddress]);
 
   const renderData = () => (

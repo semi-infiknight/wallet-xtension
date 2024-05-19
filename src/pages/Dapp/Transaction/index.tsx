@@ -39,8 +39,11 @@ import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
 import {
+  ERROR_EVENTS,
+  ERROR_MESSAGE,
   MIXPANEL_KEY,
   PAGE_TITLE_BUTTON_TYPE,
+  STORAGE_KEYS,
   TRANSACTION_STATUS,
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
@@ -66,8 +69,8 @@ export default function Transaction() {
     smartAccountAddress,
     init,
   } = useConfig();
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
@@ -76,7 +79,7 @@ export default function Transaction() {
   )
     ? supportedChains.find((chain) => chain.chainId === chainId)
     : supportedChains.find(
-        (chain) => chain.chainId === Config.DEFAULT_NETWORK.CHAINID,
+        (chain) => chain.chainId === Config.DEFAULT_NETWORK.CHAIN_ID,
       );
 
   const storeData: any = Store.getState();
@@ -147,6 +150,17 @@ export default function Transaction() {
   const handleReject = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
   };
+
+  const handleError = () => {
+    handleReject(ERROR_MESSAGE.DAPP_NETWORK_ERROR);
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    return () => {
+      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    };
+  });
 
   useEffect(() => {
     async function initializeSmartWallet() {

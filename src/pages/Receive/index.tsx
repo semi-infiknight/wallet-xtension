@@ -10,10 +10,10 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import PageTitle from "../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../../constants/Enums";
 
 const Receive = () => {
-  const walletAddress = getItemFromStorage("smartAccount");
+  const walletAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [chainLogo, setChainLogo] = useState("");
   const { chainId } = useConfig();
   const accentColor = getAccentColor(chainId);

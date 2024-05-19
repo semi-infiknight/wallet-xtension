@@ -13,8 +13,11 @@ import CryptoJs from "crypto-js";
 import erc20ABI from "../constants/erc20ABI";
 import {
   ASSET_TYPE,
+  ERROR_EVENTS,
+  CUSTOM_EVENTS,
   NATIVE_ADDRESS,
   NATIVE_MATIC_ADDRESS,
+  STORAGE_KEYS,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 import {
@@ -69,16 +72,17 @@ export const removeItemFromStorage: any = (
 };
 
 export const getDevelopModeData: any = async () =>
-  (await localforage.getItem("DeveloperMode")) ||
-  getItemFromStorage("DeveloperMode") ||
+  (await localforage.getItem(STORAGE_KEYS.DEVELOPER_MODE)) ||
+  getItemFromStorage(STORAGE_KEYS.DEVELOPER_MODE) ||
   false;
 
 export const setDevelopModeData: any = async (status: boolean) => {
-  await localforage.setItem("DeveloperMode", status);
-  setItemInStorage("DeveloperMode", status);
+  await localforage.setItem(STORAGE_KEYS.DEVELOPER_MODE, status);
+  setItemInStorage(STORAGE_KEYS.DEVELOPER_MODE, status);
 };
 
-export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
+export const getDevicesFromStorage = () =>
+  getItemFromStorage(STORAGE_KEYS.DEVICES) || [];
 
 export const getShortDisplayString: any = (address: string) => {
   const firstFourDigit = address?.slice(0, 4);
@@ -624,4 +628,12 @@ export const getRawTransactionObject = (
   }
 
   return rawTransactionObject;
+};
+
+export const errorHandler = (e: any, type: ERROR_EVENTS) => {
+  window.dispatchEvent(new CustomEvent(type, { detail: e }));
+};
+
+export const customEventHandler = (data: any, type: CUSTOM_EVENTS) => {
+  window.dispatchEvent(new CustomEvent(type, { detail: data }));
 };

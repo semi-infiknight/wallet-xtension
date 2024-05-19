@@ -4,7 +4,7 @@ import icon128 from "../../assets/icons/main-logo.png";
 import Register from "./Register";
 import Import from "./Import";
 import { removeItemFromStorage } from "../../utils/helper";
-import { REGISTER } from "../../constants/Enums";
+import { REGISTER, STORAGE_KEYS } from "../../constants/Enums";
 
 function Registration() {
   const [showRegister, setShowRegister] = useState<string>(REGISTER.DEFAULT);
@@ -26,7 +26,7 @@ function Registration() {
                 className="inline-block px-8 py-3 mx-auto text-black hover:text-white bg-white hover:bg-black rounded-full md:mx-0 border-2"
                 onClick={() => {
                   setShowRegister(REGISTER.REGISTER_NEW);
-                  removeItemFromStorage("smartAccount");
+                  removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
                 }}
               >
                 Create new Wallet
@@ -46,7 +46,7 @@ function Registration() {
               className={`m-auto mt-5 flex text-[15px]`}
               onClick={() => {
                 setShowRegister(REGISTER.IMPORT);
-                removeItemFromStorage("smartAccount");
+                removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
               }}
             >
               Want to recover your wallet ?

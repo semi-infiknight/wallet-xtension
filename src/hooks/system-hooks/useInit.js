@@ -6,6 +6,7 @@ import {
   getChainDetails,
   getDevicesFromStorage,
   setChains,
+  log,
 } from "../../utils/helper";
 import { useAuth } from "./useAuth";
 import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
@@ -32,25 +33,33 @@ export default function useInit() {
   const { isLoggedIn } = auth;
 
   async function init(_chainId, _deviceName, _deviceIndex) {
-    setIsConnected(false);
-    await setChains([]);
-    const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
+    try {
+      setIsConnected(false);
+      await setChains([]);
+      const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
-    setRpcUrl(_chainData.rpc);
-    setBundlerUrl(_chainData.bundlerUrl);
-    setChainId(_chainData.chainId);
-    setPaymasterApiKey(_chainData.paymasterApiKey);
-    setChainData(_chainData);
+      setRpcUrl(_chainData.rpc);
+      setBundlerUrl(_chainData.bundlerUrl);
+      setChainId(_chainData.chainId);
+      setPaymasterApiKey(_chainData.paymasterApiKey);
+      setChainData(_chainData);
 
-    const devices = getDevicesFromStorage();
-    const filter = devices.filter(
-      (d) =>
-        d.name === _deviceName &&
-        (_deviceIndex ? d.index === Number(_deviceIndex) : true),
-    )?.[0];
+      const devices = getDevicesFromStorage();
+      const filter = devices.filter(
+        (d) =>
+          d.name === _deviceName &&
+          (_deviceIndex ? d.index === Number(_deviceIndex) : true),
+      )?.[0];
 
-    if (filter?.id) {
-      setDevice(filter);
+      if (filter?.id) {
+        setDevice(filter);
+      }
+    } catch (e) {
+      log(
+        "Error while initializing",
+        { _chainId, _deviceName, _deviceIndex, e },
+        "error",
+      );
     }
   }
 
@@ -62,6 +71,7 @@ export default function useInit() {
     setEOA,
     setEOABalance,
   );
+
   const getSmartWalletHandler = initiateSmartWallet(
     rpcUrl,
     bundlerUrl,
@@ -76,7 +86,6 @@ export default function useInit() {
     setIsConnected,
     isInitialized,
     device,
-    false,
   );
 
   useEffect(() => {
