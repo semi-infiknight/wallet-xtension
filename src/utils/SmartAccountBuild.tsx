@@ -2,6 +2,7 @@ import { createSmartAccountClient } from "@biconomy/account";
 
 import { setItemInStorage, log, getDevicesFromStorage } from "./helper";
 import { DeviceType } from "../constants/Types";
+import { STORAGE_KEYS } from "../constants/Enums";
 
 // eslint-disable-next-line import/prefer-default-export
 export const buildNewSmartAccount = async (
@@ -51,6 +52,6 @@ export const buildNewSmartAccount = async (
   };
 
   devices = [...devices, newDevice];
-  setItemInStorage("devices", devices);
-  setItemInStorage("network", chainId);
+  setItemInStorage(STORAGE_KEYS.DEVICES, devices);
+  setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
 };

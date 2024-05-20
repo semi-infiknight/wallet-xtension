@@ -5,8 +5,10 @@ import {
   getCoinBalance,
   log,
   getDevicesFromStorage,
+  errorHandler,
 } from "../../utils/helper";
 import { DeviceType } from "../../constants/Types";
+import { ERROR_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateSmartWallet(
   rpcUrl: string,
@@ -24,7 +26,7 @@ export default function initiateSmartWallet(
   device: DeviceType,
 ) {
   return async () => {
-    const isLoggedIn = getItemFromStorage("isLoggedIn");
+    const isLoggedIn = getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN);
 
     if (!signer || !isLoggedIn) {
       // log("[Hooks] No signer", null, "error");
@@ -50,16 +52,21 @@ export default function initiateSmartWallet(
 
     if (device.index) biconomySmartAccountConfig.index = device.index;
 
-    const smartAccount = await createSmartAccountClient(
-      biconomySmartAccountConfig,
-    );
+    let smartAccount;
+
+    try {
+      smartAccount = await createSmartAccountClient(biconomySmartAccountConfig);
+    } catch (e) {
+      errorHandler(e, ERROR_EVENTS.SMART_WALLET_ERROR);
+      return;
+    }
 
     setSmartAccountProvider(smartAccount);
 
     const smartAccountAddress = await smartAccount.getAccountAddress();
 
-    const storageChainId: any = getItemFromStorage("network");
-    const smartAccountAdd: any = getItemFromStorage("smartAccount");
+    const storageChainId: any = getItemFromStorage(STORAGE_KEYS.NETWORK);
+    const smartAccountAdd: any = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
     if (
       isInitialized === false &&
@@ -67,8 +74,8 @@ export default function initiateSmartWallet(
       storageChainId === chainId &&
       smartAccountAdd
     ) {
-      setItemInStorage("network", chainId);
-      setItemInStorage("isLoggedIn", true);
+      setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
+      setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
 
       setSmartAccountAddress(smartAccountAdd);
 
@@ -95,12 +102,12 @@ export default function initiateSmartWallet(
         address: smartAccountAddress,
       };
       devices = [...devices, newModified];
-      setItemInStorage("devices", devices);
+      setItemInStorage(STORAGE_KEYS.DEVICES, devices);
     }
 
-    setItemInStorage("smartAccount", smartAccountAddress);
-    setItemInStorage("network", chainId);
-    setItemInStorage("isLoggedIn", true);
+    setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
+    setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
+    setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
     setSmartAccountProvider(smartAccount);
     setSmartAccountAddress(smartAccountAddress);
     await getCoinBalance(smartAccountAddress, provider, setBalance);

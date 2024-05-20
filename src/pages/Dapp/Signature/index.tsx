@@ -18,7 +18,12 @@ import {
 } from "../../../hooks/functional-hooks";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
-import { DAPP_SIGNATURE_REQUEST_METHODS } from "../../../constants/Enums";
+import {
+  DAPP_INTERACTION_METHODS,
+  ERROR_EVENTS,
+  ERROR_MESSAGE,
+  STORAGE_KEYS,
+} from "../../../constants/Enums";
 
 type SignatureRequestDataType = {
   address: string;
@@ -48,8 +53,8 @@ export default function SignatureRequest() {
     smartAccountAddress,
     init,
   } = useConfig();
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const chainDetails = getChainDetails(chainIDFromStorage);
   const storeData: any = Store.getState();
 
@@ -74,12 +79,12 @@ export default function SignatureRequest() {
         connect_title: data.connect_title,
         connect_origin: data.connect_origin,
       });
-      if (data.method === DAPP_SIGNATURE_REQUEST_METHODS.PERSONAL_SIGN) {
+      if (data.method === DAPP_INTERACTION_METHODS.PERSONAL_SIGN) {
         const msg = Buffer.from(data.message.substring(2), "hex").toString();
 
         setActualMessage(msg || data.message);
       } else if (
-        data.method === DAPP_SIGNATURE_REQUEST_METHODS.ETH_SIGN_TYPED_DATA_V4
+        data.method === DAPP_INTERACTION_METHODS.ETH_SIGN_TYPED_DATA_V4
       ) {
         // TODO: add support
         EthProvider.onCancel("Method not supported");
@@ -104,6 +109,17 @@ export default function SignatureRequest() {
   const rejectSignRequest = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
   };
+
+  const handleError = () => {
+    rejectSignRequest(ERROR_MESSAGE.DAPP_NETWORK_ERROR);
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    return () => {
+      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    };
+  });
 
   useEffect(() => {
     async function initializeSmartWallet() {

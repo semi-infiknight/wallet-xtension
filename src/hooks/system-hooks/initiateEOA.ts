@@ -4,7 +4,8 @@ import {
   getCoinBalance,
   generateMnemonicAndEoa,
 } from "../../utils/helper";
-import { DeviceType } from "~/src/constants/Types";
+import { DeviceType } from "../../constants/Types";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateEOA(
   device: DeviceType,
@@ -21,7 +22,7 @@ export default function initiateEOA(
 
     const { eoa } = generateMnemonicAndEoa(device);
 
-    setItemInStorage("signer", eoa.address);
+    setItemInStorage(STORAGE_KEYS.SIGNER, eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(rpc);
     const signer = eoa.connect(provider);

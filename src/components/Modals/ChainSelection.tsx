@@ -1,12 +1,20 @@
 import { useState } from "react";
+import toast from "react-hot-toast";
 import { Search, X } from "react-feather";
 import { useRecoilState } from "recoil";
+import { ethers } from "ethers";
 
 import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
-import { MIXPANEL_KEY, TAB_LIST } from "../../constants/Enums";
+import {
+  ERROR_MESSAGE,
+  ERROR_TOAST_MESSAGES,
+  MIXPANEL_KEY,
+  STORAGE_KEYS,
+  TAB_LIST,
+} from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
 
 type chainSelectionModalParams = {
@@ -16,10 +24,27 @@ type chainSelectionModalParams = {
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [Chains] = useRecoilState(supportedChainsState);
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.MAINNET);
-  const storageChainId = getItemFromStorage("network");
+  const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const { init } = useConfig();
 
-  const handleNetworkSwitch = async (chainId: number, chainName: string) => {
+  const handleNetworkSwitch = async (
+    chainId: number,
+    chainName: string,
+    rpcUrl: string,
+  ) => {
+    try {
+      const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+
+      const { chainId: network } = await provider.getNetwork();
+
+      if (Number(network) !== Number(chainId))
+        throw new Error(ERROR_MESSAGE.INCORRECT_RPC);
+    } catch (e) {
+      toast.error(ERROR_TOAST_MESSAGES.NETWORK_ERROR_TOAST);
+      return;
+    }
+
+    await setItemInStorage(STORAGE_KEYS.OLD_NETWORK, storageChainId);
     init(chainId);
 
     MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
@@ -27,7 +52,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
       chainName,
     });
 
-    await setItemInStorage("network", chainId);
+    await setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
   };
 
   const handleTabClick = async (tab: TAB_LIST) => {
@@ -42,9 +67,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
             : ""
         } `}
-        onClick={() => {
+        onClick={async () => {
           if (Number(chain.chainId) !== Number(storageChainId))
-            handleNetworkSwitch(chain.chainId, chain.name);
+            await handleNetworkSwitch(chain.chainId, chain.name, chain.rpc);
 
           onClose();
         }}

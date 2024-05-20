@@ -17,6 +17,7 @@ import {
   Tokens as TokensType,
 } from "../../constants/Types";
 import { tokensState } from "../../state/TokensState";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [tokens, setTokens] = useRecoilState(tokensState);
@@ -25,11 +26,11 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   );
   const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] =
     useState<boolean>(false);
-  const chain = getItemFromStorage("network");
+  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const chainId = chain?.toString();
 
   const { smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage("smartAccount");
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   const openImportTokenModal = () => {
     setIsImportTokenDrawerOpen(true);

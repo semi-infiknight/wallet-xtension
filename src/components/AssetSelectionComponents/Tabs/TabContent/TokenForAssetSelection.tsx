@@ -18,7 +18,7 @@ import {
   AssetSelectionType,
   Tokens as TokensType,
 } from "../../../../constants/Types";
-import { ASSET_TYPE } from "../../../../constants/Enums";
+import { ASSET_TYPE, STORAGE_KEYS } from "../../../../constants/Enums";
 
 const TokenForAssetSelection = ({
   transactionUID,
@@ -28,7 +28,7 @@ const TokenForAssetSelection = ({
   const [tokens, setTokens] = useRecoilState(tokensState);
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage("smartAccount");
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
     [],
   );

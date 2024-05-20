@@ -16,7 +16,7 @@ import {
 import MixPanel from "../utils/MixPanel";
 import { Token } from "../constants/Types";
 import { TokenDefault } from "../constants/TypesDefaults";
-import { MIXPANEL_KEY } from "../constants/Enums";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../constants/Enums";
 
 type importTokenParam = {
   onClose: () => void;
@@ -29,7 +29,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   const [isValidTokenContract, setIsValidTokenContract] = useState<any>(null);
 
   const { chainId, provider, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage("smartAccount");
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const drawer = useRef(null);
 
   const [tokenData, setTokenData] = useState<Token>(TokenDefault);

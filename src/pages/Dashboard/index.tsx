@@ -1,13 +1,13 @@
 import { useState, useEffect } from "react";
 import { useSetRecoilState } from "recoil";
 import {
+  customEventHandler,
   getChainDetails,
   getDevicesFromStorage,
   getItemFromStorage,
   setChains,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
-
 import { SupportedChainType } from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
@@ -22,6 +22,7 @@ import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
+import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -32,8 +33,8 @@ function Dashboard() {
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const item = getItemFromStorage("smartAccount");
-  const chain = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [chainId] = useState(chain || null);
 
@@ -45,7 +46,7 @@ function Dashboard() {
     isConnected,
   } = useConfig();
   const allDevices = getDevicesFromStorage();
-  const smartAddress = getItemFromStorage("smartAccount");
+  const smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainDetails = getChainDetails(chain);
 
   useEffect(() => {
@@ -68,7 +69,6 @@ function Dashboard() {
     setSmartWalletAddress(SCW || smartAccountAddress);
     initializeSmartWallet();
     getSmartWalletHandler();
-
     if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
@@ -106,6 +106,13 @@ function Dashboard() {
     }
     getSupportedChains();
   }, []);
+
+  useEffect(() => {
+    customEventHandler(
+      { newAddress: smartAccountAddress },
+      CUSTOM_EVENTS.ACCOUNT_CHANGE,
+    );
+  }, smartAccountAddress);
 
   return (
     <>

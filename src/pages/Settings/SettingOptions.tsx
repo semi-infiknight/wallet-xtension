@@ -13,6 +13,7 @@ import twitterLogo from "../../assets/twitter-logo.svg";
 import websiteLogo from "../../assets/website.svg";
 import manifest from "../../manifest/manifest.json";
 import * as config from "../../config/env";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const SettingOptions = () => {
   const { logout } = useAuth();
@@ -31,8 +32,8 @@ const SettingOptions = () => {
   const logOut = async () => {
     logout();
 
-    setItemInStorage("isLoggedIn", false);
-    await removeItemFromStorage("smartAccount");
+    setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, false);
+    await removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
     navigate("/login");
 
     MixPanel.reset();
