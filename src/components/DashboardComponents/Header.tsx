@@ -19,6 +19,7 @@ import {
   generateAddressIcon,
   getDevicesFromStorage,
   getItemFromStorage,
+  getNetworkErrorMessage,
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
@@ -32,7 +33,6 @@ import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import {
   STORAGE_KEYS,
-  ERROR_TOAST_MESSAGES,
   ERROR_EVENTS,
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
@@ -76,7 +76,7 @@ export default function Header() {
     init(newChain);
 
     if (newChain !== errorChainId)
-      toast.error(ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST);
+      toast.error(getNetworkErrorMessage(errorChainId, newChain));
   };
 
   useEffect(() => {

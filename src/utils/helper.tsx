@@ -18,6 +18,7 @@ import {
   NATIVE_ADDRESS,
   NATIVE_MATIC_ADDRESS,
   STORAGE_KEYS,
+  ERROR_TOAST_MESSAGES,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 import {
@@ -636,4 +637,14 @@ export const errorHandler = (e: any, type: ERROR_EVENTS) => {
 
 export const customEventHandler = (data: any, type: CUSTOM_EVENTS) => {
   window.dispatchEvent(new CustomEvent(type, { detail: data }));
+};
+
+export const getNetworkErrorMessage = (chain1: any, chain2: any) => {
+  const errorChainData = getChainDetails(chain1);
+  const newChainData = getChainDetails(chain2);
+
+  return ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST.replace(
+    "chain1",
+    errorChainData.name,
+  ).replace("chain2", newChainData.name);
 };

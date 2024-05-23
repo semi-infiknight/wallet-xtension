@@ -125,7 +125,7 @@ export enum ERROR_MESSAGE {
 
 export enum ERROR_TOAST_MESSAGES {
   NETWORK_ERROR_TOAST = "Network not active, switching back to the previous chain.",
-  NETWORK_ACTIVATE_ERROR_TOAST = "Error while connecting to network, switching back to the previous chain.",
+  NETWORK_ACTIVATE_ERROR_TOAST = "Error while connecting to chain1, switching back to the chain2.", // correct error message in helpers:getNetworkErrorMessage()
 }
 
 export enum STORAGE_KEYS {
