@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import localforage from "localforage";
-import { log } from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
 import Switch from "../../components/Switch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import {
+  getDevelopModeData,
+  setDevelopModeData,
+  log,
+} from "../../utils/helper";
 
 const DeveloperOptions = () => {
   const temp = "";
@@ -11,8 +14,7 @@ const DeveloperOptions = () => {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean =
-        (await localforage.getItem("DeveloperMode")) || false;
+      const isActive: boolean = await getDevelopModeData();
 
       setDeveloperMode(isActive);
     }
@@ -20,8 +22,7 @@ const DeveloperOptions = () => {
   });
 
   const toggleSwitch = async () => {
-    await localforage.setItem("DeveloperMode", !developerMode);
-
+    setDevelopModeData(!developerMode);
     setDeveloperMode(!developerMode);
   };
 

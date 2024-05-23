@@ -16,6 +16,11 @@ import {
 import eye from "../../../assets/eye.svg";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
+import {
+  ERROR_EVENTS,
+  ERROR_MESSAGE,
+  STORAGE_KEYS,
+} from "../../../constants/Enums";
 
 type ConnectRequestDataType = {
   connect_title: string | null;
@@ -33,8 +38,8 @@ export default function DappConnect() {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const { getSmartWalletHandler, smartAccountAddress, init } = useConfig();
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
@@ -67,6 +72,17 @@ export default function DappConnect() {
   const rejectConnectionRequest = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
   };
+
+  const handleError = () => {
+    rejectConnectionRequest(ERROR_MESSAGE.DAPP_NETWORK_ERROR);
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    return () => {
+      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    };
+  });
 
   useEffect(() => {
     async function initializeSmartWallet() {

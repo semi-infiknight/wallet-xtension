@@ -13,8 +13,12 @@ import CryptoJs from "crypto-js";
 import erc20ABI from "../constants/erc20ABI";
 import {
   ASSET_TYPE,
+  ERROR_EVENTS,
+  CUSTOM_EVENTS,
   NATIVE_ADDRESS,
   NATIVE_MATIC_ADDRESS,
+  STORAGE_KEYS,
+  ERROR_TOAST_MESSAGES,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 import {
@@ -27,6 +31,7 @@ import {
   AssetType,
 } from "../constants/Types";
 import { getChains } from "./api";
+import { NODE_ENV } from "../config/env";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -67,7 +72,18 @@ export const removeItemFromStorage: any = (
   _window[storage].removeItem(name);
 };
 
-export const getDevicesFromStorage = () => getItemFromStorage("devices") || [];
+export const getDevelopModeData: any = async () =>
+  (await localforage.getItem(STORAGE_KEYS.DEVELOPER_MODE)) ||
+  getItemFromStorage(STORAGE_KEYS.DEVELOPER_MODE) ||
+  false;
+
+export const setDevelopModeData: any = async (status: boolean) => {
+  await localforage.setItem(STORAGE_KEYS.DEVELOPER_MODE, status);
+  setItemInStorage(STORAGE_KEYS.DEVELOPER_MODE, status);
+};
+
+export const getDevicesFromStorage = () =>
+  getItemFromStorage(STORAGE_KEYS.DEVICES) || [];
 
 export const getShortDisplayString: any = (address: string) => {
   const firstFourDigit = address?.slice(0, 4);
@@ -311,6 +327,8 @@ export const decryptData = (data: string, encryptionString: string) =>
   CryptoJs.AES.decrypt(data, encryptionString).toString(CryptoJs.enc.Utf8);
 
 export const log = (message: string, data: any = {}, type = "info") => {
+  if (NODE_ENV !== "development") return;
+
   if (type === "info") {
     console.log(chalk.blue(message), data);
   } else if (type === "error") {
@@ -369,6 +387,14 @@ export const fixPrecisionToDigits = (num: number, precisionDigit: number) => {
   const numString = num.toString();
 
   const decimalIndex = numString.indexOf(".");
+
+  let i = precisionDigit;
+
+  while (i < 19) {
+    if (numString.indexOf(`e-${i.toString()}`) >= 0) return "~0";
+
+    i += 1;
+  }
 
   if (
     decimalIndex !== -1 &&
@@ -603,4 +629,22 @@ export const getRawTransactionObject = (
   }
 
   return rawTransactionObject;
+};
+
+export const errorHandler = (e: any, type: ERROR_EVENTS) => {
+  window.dispatchEvent(new CustomEvent(type, { detail: e }));
+};
+
+export const customEventHandler = (data: any, type: CUSTOM_EVENTS) => {
+  window.dispatchEvent(new CustomEvent(type, { detail: data }));
+};
+
+export const getNetworkErrorMessage = (chain1: any, chain2: any) => {
+  const errorChainData = getChainDetails(chain1);
+  const newChainData = getChainDetails(chain2);
+
+  return ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST.replace(
+    "chain1",
+    errorChainData.name,
+  ).replace("chain2", newChainData.name);
 };

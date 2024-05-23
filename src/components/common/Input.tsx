@@ -37,6 +37,7 @@ function Input({
         value={value}
         type={type}
         id={id}
+        autocomplete="off"
         {...otherProps}
       />
     </div>

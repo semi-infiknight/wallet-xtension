@@ -3,7 +3,7 @@ import Tabs from "../DashboardComponents/Tabs/AccountTabs/Tabs";
 
 type accountSelectionModalParams = {
   isOpen: boolean;
-  onClose: () => any;
+  onClose: (addressChanged?: boolean) => any;
 };
 const AccountSelection = ({ isOpen, onClose }: accountSelectionModalParams) => (
   <>

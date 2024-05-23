@@ -17,9 +17,10 @@ import {
 import { DeviceType } from "../../../../../constants/Types";
 import { DeviceDefault } from "../../../../../constants/TypesDefaults";
 import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
+import { STORAGE_KEYS } from "../../../../../constants/Enums";
 
 type SmartWalletsType = {
-  onClose: () => any;
+  onClose: (addressChanged?: boolean) => any;
 };
 const SmartWallets = ({ onClose }: SmartWalletsType) => {
   const { init, getSmartWalletHandler, signer, smartAccountAddress, provider } =
@@ -31,8 +32,8 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const biometricAuth = validateBiometric();
 
-  const item = getItemFromStorage("smartAccount");
-  const chain = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [chainId] = useState(chain || null);
 
@@ -42,7 +43,13 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
     setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
+  }, [
+    SCW,
+    smartAccountAddress,
+    devices.length,
+    listOfAccounts.length,
+    provider,
+  ]);
 
   const addAccount = async () => {
     const isValid = await biometricAuth(activeDevice.id);
@@ -91,7 +98,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
       setBalanceList(listOfBalances);
     }
     if (provider) getBalances();
-  }, [devices.length, listOfAccounts.length, provider]);
+  }, [activeDevice.address, devices.length, listOfAccounts.length, provider]);
 
   const renderBalance = (key: number) => {
     if (balanceList[key]) {
@@ -105,7 +112,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
     init(chainId, device.name, device.index);
     getSmartWalletHandler();
     setTimeout(() => {
-      onClose();
+      onClose(true);
     }, 100);
   };
 

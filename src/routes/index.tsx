@@ -10,6 +10,7 @@ import {
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
+import { STORAGE_KEYS } from "../constants/Enums";
 
 function AppRoutes() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ function AppRoutes() {
 
   const { setSigner } = useConfig();
 
-  const storedTime = getItemFromStorage("lastActive");
+  const storedTime = getItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
 
   const difference = Date.now() - storedTime;
 
@@ -34,11 +35,11 @@ function AppRoutes() {
     if (storedTime && difference > 24 * 60 * 60 * 1000) {
       setSigner(null);
       logout();
-      setItemInStorage("isLoggedIn", false);
+      setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, false);
       navigate("/login");
-      removeItemFromStorage("lastActive");
+      removeItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
     } else {
-      setItemInStorage("lastActive", Date.now());
+      setItemInStorage(STORAGE_KEYS.LAST_ACTIVE, Date.now());
     }
   }, []);
 

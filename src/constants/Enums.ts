@@ -32,9 +32,10 @@ export enum TRANSACTION_STATUS {
   TRANSACTION_CANCELLED = "Cancelled",
   TRANSACTION_FAILED = "Failed",
   TRANSACTION_CONFIRMED = "Confirmed",
+  TRANSACTION_SUCCESS = "Success",
 }
 
-export const DEFAULT_CHAIN_ID = Config.DEFAULT_NETWORK.CHAINID;
+export const DEFAULT_CHAIN_ID = Config.DEFAULT_NETWORK.CHAIN_ID;
 
 export enum REGISTER {
   REGISTER_NEW = "REGISTER_NEW",
@@ -57,7 +58,83 @@ export enum INPUT_VALUE {
   MESSAGE = "Message",
 }
 
-export enum DAPP_SIGNATURE_REQUEST_METHODS {
+export enum DAPP_INTERACTION_METHODS {
+  /** CUSTOM METHODS */
+  CHANGE_ADDRESS = "changeAddress",
+
+  /** ETH METHODS */
+
+  // disconnect wallet
+  DISCONNECT = "disconnect",
+
+  // Message signing
   ETH_SIGN = "eth_sign",
   PERSONAL_SIGN = "personal_sign",
+  ETH_SIGN_TYPED_DATA_V4 = "eth_signTypedData_v4",
+}
+
+export enum MIXPANEL_KEY {
+  // LOGIN
+  Login_Successful = "Login_Successful",
+  Login_Error = "Login_Error",
+
+  // IMPORT
+  Successful_Import = "Successful_Import",
+
+  // REGISTER
+  Register_Successful = "Register_Successful",
+
+  // IMPORT TOKENS
+  Import_Token_Successful = "Import_Token_Successful",
+  Import_Token_Error = "Import_Token_Error",
+
+  // ADVERTISEMENT
+  Advertisement_Started = "Advertisement_Started",
+  Advertisement_Served = "Advertisement_Served",
+
+  // CHAIN
+  Chains_Switched = "Chains_Switched",
+
+  // MNEMONIC
+  Export_Mnemonic_Successful = "Export_Mnemonic_Successful",
+
+  // TRANSACTIONS
+  Transaction_Initiated = "Transaction_Initiated",
+  Transaction_Broadcasted = "Transaction_Broadcasted",
+  Transaction_Completed = "Transaction_Completed",
+
+  // DAPP TRANSACTIONS
+  Dapp_Transaction_Initiated = "Dapp_Transaction_Initiated",
+  Dapp_Transaction_Broadcasted = "Dapp_Transaction_Broadcasted",
+  Dapp_Transaction_Completed = "Dapp_Transaction_Completed",
+}
+
+export enum ERROR_EVENTS {
+  SMART_WALLET_ERROR = "SMART_WALLET_ERROR",
+  INTERNAL_ERROR = "INTERNAL_ERROR",
+}
+
+export enum CUSTOM_EVENTS {
+  ACCOUNT_CHANGE = "ACCOUNT_CHANGE",
+}
+
+export enum ERROR_MESSAGE {
+  INCORRECT_RPC = "Incorrect RPC URL",
+  DAPP_NETWORK_ERROR = "Network error, try again later.",
+}
+
+export enum ERROR_TOAST_MESSAGES {
+  NETWORK_ERROR_TOAST = "Network not active, switching back to the previous chain.",
+  NETWORK_ACTIVATE_ERROR_TOAST = "Error while connecting to chain1, switching back to the chain2.", // correct error message in helpers:getNetworkErrorMessage()
+}
+
+export enum STORAGE_KEYS {
+  SIGNER = "signer",
+  DEVICES = "devices",
+  LAST_ACTIVE = "lastActive",
+  IS_LOGGED_IN = "isLoggedIn",
+  NETWORK = "network",
+  OLD_NETWORK = "oldNetwork",
+  SMART_ACCOUNT = "smartAccount",
+  DEVELOPER_MODE = "DeveloperMode",
 }

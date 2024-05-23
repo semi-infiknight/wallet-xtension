@@ -1,39 +1,42 @@
-/* eslint-disable no-nested-ternary */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
-import localforage from "localforage";
+import { UserOperation } from "@biconomy/core-types";
 import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
+  getRawTransactionObject,
   generateAddressIcon,
   getShortDisplayString,
   constructTransactionData,
   constructFinalUserOp,
   getItemFromStorage,
   log,
-  constructFinalUserOpForGasless,
   checkIsNativeToken,
   getActiveDevice,
   getDevicesFromStorage,
-  getRawTransactionObject,
+  getNativeAssetGas,
+  getExplorerUrl,
+  setTransactionDataInLocal,
+  formatDateFromTimestamp,
+  formatUnixTimestamp,
+  getDevelopModeData,
 } from "../../utils/helper";
+
 import RemoveModal from "../../components/Modal";
-import fingerPrint from "../../assets/biometric-identification.svg";
-
-import WatchAds2 from "../../assets/play-video.svg";
-import { Button } from "../../../src/components/ui/button";
-
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
+  MIXPANEL_KEY,
   PAGE_TITLE_BUTTON_TYPE,
+  STORAGE_KEYS,
   TRANSACTION_ERROR,
+  TRANSACTION_STATUS,
 } from "../../constants/Enums";
 import {
   DeviceDefault,
@@ -46,7 +49,6 @@ import {
   RawTransactionObjectType,
   DeviceType,
   TransactionData,
-  AllPreviousTransactions,
   TransactionDrawerDetailsType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
@@ -55,6 +57,9 @@ import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const ApproveTransaction = () => {
+  const [partialTransaction, setPartialTransaction] = useState<
+    Partial<UserOperation>
+  >({ sender: "" });
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
@@ -67,18 +72,14 @@ const ApproveTransaction = () => {
   const [transactionDrawerDetails, setTransactionDrawerDetails] =
     useState<TransactionDrawerDetailsType>(TransactionDrawerDetailsDefault);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [isGasless, setIsGasless] = useState<boolean>(false);
-  const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
-  const [openAdModal, setOpenAdModal] = useState<boolean>(false);
-  const [nativeAssetgas, setNativeAssetgas] = useState<string>("loading");
-  const [transactionId, setTransactionId] = useState<string | null>(null);
+  const [transactionId, setTransactionId] = useState<string>("");
+  const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
 
   const [developerMode, setDeveloperMode] = useState(false);
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean =
-        (await localforage.getItem("DeveloperMode")) || false;
+      const isActive: boolean = await getDevelopModeData();
 
       setDeveloperMode(isActive);
     }
@@ -86,7 +87,7 @@ const ApproveTransaction = () => {
     getDeveloperOptions();
   });
 
-  const item = getItemFromStorage("smartAccount");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
   const biometricAuth = validateBiometric();
@@ -108,12 +109,12 @@ const ApproveTransaction = () => {
 
     setTransactionId(id);
 
-    MixPanel.track("Transaction_Initiated", {
+    MixPanel.track(MIXPANEL_KEY.Transaction_Initiated, {
       transactionId: id,
       chainId,
       transactions: transferDataList,
     });
-  }, []);
+  }, [transactionId, transferDataList, transferDataList.length]);
 
   useEffect(() => {
     if (fillStarted) {
@@ -140,71 +141,11 @@ const ApproveTransaction = () => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
     // eslint-disable-next-line no-use-before-define
-    getNativeAssetGas(transferDataList);
+    // getNativeAssetGas(transferDataList);
+    getNativeAssetGas(partialTransaction, setNativeAssetGas);
 
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
-
-  const getNativeAssetGas = async (transferData: any) => {
-    const rawTransaction: RawTransactionObjectType[] = [];
-
-    transferData.forEach((data: TransferStateType) => {
-      const obj = getRawTransactionObject(data, smartAccountAddress);
-
-      obj.forEach((element: any) => {
-        rawTransaction.push(element);
-      });
-    });
-
-    const txns = constructTransactionData(rawTransaction);
-    const { callGasLimit, maxFeePerGas } =
-      await smartAccountProvider.buildUserOp(txns);
-
-    const gasPrice = ethers.utils.formatUnits(
-      (maxFeePerGas * callGasLimit).toString(),
-      "ether",
-    );
-
-    setNativeAssetgas(gasPrice);
-  };
-
-  const formatDateFromTimestamp = (timestamp: number) => {
-    const date = new Date(timestamp * 1000);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-  };
-
-  function formatUnixTimestamp(unixTimestamp: number): string {
-    const date = new Date(unixTimestamp * 1000);
-    const hours: string = String(date.getUTCHours()).padStart(2, "0");
-    const minutes: string = String(date.getUTCMinutes()).padStart(2, "0");
-    const seconds: string = String(date.getUTCSeconds()).padStart(2, "0");
-
-    return `${hours}:${minutes}:${seconds}`;
-  }
-
-  const setDataInLocal = async (transactionData: TransactionData) => {
-    const previousTransactions: AllPreviousTransactions =
-      (await localforage.getItem("previousTransactions")) || {};
-
-    previousTransactions[smartAccountAddress] =
-      previousTransactions[smartAccountAddress] || {};
-    previousTransactions[smartAccountAddress][chainId] =
-      previousTransactions[smartAccountAddress][chainId] || {};
-
-    previousTransactions[smartAccountAddress][chainId][transactionData.date] =
-      previousTransactions[smartAccountAddress][chainId][
-        transactionData.date
-      ] || [];
-
-    previousTransactions[smartAccountAddress][chainId][
-      transactionData.date
-    ].unshift(transactionData);
-    await localforage.setItem("previousTransactions", previousTransactions);
-  };
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -221,7 +162,7 @@ const ApproveTransaction = () => {
     setIsCancelAllTransactionModalOpen(false);
   };
 
-  const shouldShowAd = () => {
+  const shouldShowAd = (): boolean => {
     if (
       supportedChains.find((chain) => chain.chainId === chainId) &&
       !supportedChains.find((chain) => chain.chainId === chainId)?.isMainnet
@@ -231,23 +172,20 @@ const ApproveTransaction = () => {
     return true;
   };
 
-  async function sendBatchTransaction(
-    transferData: TransferStateType[],
+  const sendTransaction = async (
+    finalUserOp: Partial<UserOperation>,
     _isGasless: boolean,
-  ) {
+  ) => {
     try {
-      const isValid = await biometricAuth(activeDevice.id);
+      const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
+      const transactionDetails = await userOpResponse.wait();
+      const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
-      if (!isValid) {
-        setAuthError("Authentication Failed");
-        return;
-      }
+      const explorerUrl: string = getExplorerUrl(chainId);
 
       const rawTransaction: RawTransactionObjectType[] = [];
 
-      setTransactionInProcess(true);
-      setFillStarted(true);
-      transferData.forEach((data: TransferStateType) => {
+      transferDataList.forEach((data: TransferStateType) => {
         const obj = getRawTransactionObject(data, smartAccountAddress);
 
         obj.forEach((element: any) => {
@@ -255,17 +193,134 @@ const ApproveTransaction = () => {
         });
       });
 
-      const txns = constructTransactionData(rawTransaction);
-      const partialUserOp = await smartAccountProvider.buildUserOp(txns);
+      for (let i = 0; i < rawTransaction.length; i += 1) {
+        const currentAmount: string =
+          rawTransaction[i]?.args[1]?.toString() ||
+          rawTransaction[i]?.value?.toString() ||
+          "0";
+        const formattedAmount: string = ethers.utils
+          .formatUnits(currentAmount, rawTransaction[i]?.decimal)
+          .toString();
 
-      let finalUserOp = partialUserOp;
+        const transactionData: TransactionData = {
+          date: formatDateFromTimestamp(currentTimestamp),
+          time: formatUnixTimestamp(currentTimestamp),
+          transaction_id: transactionDetails.receipt.transactionHash,
+          from_address: transactionDetails.sender,
+          to_address: rawTransaction[i].to,
+          nonce: transactionDetails.nonce,
+          amount: formattedAmount.toString(),
+          gas_used: transactionDetails.actualGasUsed,
+          label: `Sent ${
+            rawTransaction[i]?.tokenSymbol || rawTransaction[i]?.nftName
+          }`,
+          status: transactionDetails.success ? "1" : "0",
+          explorer: explorerUrl,
+          isGasless: _isGasless,
+        };
 
-      if (_isGasless === true) {
-        finalUserOp = await constructFinalUserOpForGasless(
-          smartAccountProvider,
-          finalUserOp,
+        // eslint-disable-next-line no-await-in-loop
+        await setTransactionDataInLocal(
+          SCW || smartAccountAddress,
+          chainId,
+          transactionData,
         );
-      } else if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+      }
+
+      setProgress(100);
+      setFillStarted(false);
+
+      setTransactionDrawerDetails({
+        transactionHash: transactionDetails.receipt.transactionHash,
+        isError: false,
+        data: transactionDetails,
+      });
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+        transactionHash: transactionDetails.receipt.transactionHash,
+        transactionReceipt: transactionDetails,
+        transactions: transferDataList,
+      });
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
+    } catch (e) {
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transferDataList,
+      });
+
+      log("Error while sending batch txn : ", e, "error");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+      setProgress(0);
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
+    }
+  };
+
+  const sendBatchTransaction = async () => {
+    try {
+      MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: selectedTokenForGas.tokenName,
+          contractAddress: selectedTokenForGas.tokenAddress,
+          value: selectedTokenForGas.tokenGasValue,
+        },
+        chainId,
+        transactions: transferDataList,
+      });
+
+      const isValid = await biometricAuth(activeDevice.id);
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
+      }
+
+      setTransactionInProcess(true);
+      setFillStarted(true);
+
+      let finalUserOp: Partial<UserOperation> = partialTransaction;
+
+      if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
         finalUserOp = await constructFinalUserOp(
           smartAccountProvider,
           finalUserOp,
@@ -273,150 +328,26 @@ const ApproveTransaction = () => {
         );
       }
 
-      MixPanel.track("Transaction_Broadcasted", {
-        transactionId,
-        gasFeeType: _isGasless
-          ? "Gasless"
-          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
-          ? "Coin"
-          : "Erc20",
-        gasFeeAsset: _isGasless
-          ? null
-          : {
-              name: selectedTokenForGas.tokenName,
-              contractAddress: selectedTokenForGas.tokenAddress,
-              value: selectedTokenForGas.tokenGasValue,
-            },
-        chainId,
-        transactions: transferDataList,
-      });
-
-      try {
-        const userOpResponse = await smartAccountProvider.sendUserOp(
-          finalUserOp,
-        );
-
-        const transactionDetails = await userOpResponse.wait();
-        const currentTimestamp: number = Math.floor(Date.now() / 1000);
-
-        const explorerUrl: string = (
-          supportedChains.find((chain) => chain.chainId === chainId)
-            ?.explorerUrl || ""
-        ).concat("/tx/");
-
-        for (let i = 0; i < rawTransaction.length; i += 1) {
-          const currentAmount: string =
-            rawTransaction[i]?.args[1]?.toString() ||
-            rawTransaction[i]?.value?.toString() ||
-            "0";
-          const formattedAmount: string = ethers.utils
-            .formatUnits(currentAmount, rawTransaction[i]?.decimal)
-            .toString();
-
-          const transactionData: TransactionData = {
-            date: formatDateFromTimestamp(currentTimestamp),
-            time: formatUnixTimestamp(currentTimestamp),
-            transaction_id: transactionDetails.receipt.transactionHash,
-            from_address: transactionDetails.sender,
-            to_address: rawTransaction[i].to,
-            nonce: transactionDetails.nonce,
-            amount: formattedAmount.toString(),
-            gas_used: transactionDetails.actualGasUsed,
-            label: `Sent ${
-              rawTransaction[i]?.tokenSymbol || rawTransaction[i]?.nftName
-            }`,
-            status: transactionDetails.success ? "1" : "0",
-            explorer: explorerUrl,
-            isGasless: _isGasless,
-          };
-
-          // eslint-disable-next-line no-await-in-loop
-          await setDataInLocal(transactionData);
-        }
-
-        setTransactionDrawerDetails({
-          transactionHash: transactionDetails.receipt.transactionHash,
-          isError: false,
-          data: transactionDetails,
-        });
-
-        setProgress(100);
-        setFillStarted(false);
-
-        MixPanel.track("Transaction_Completed", {
-          transactionId,
-          gasFeeType: _isGasless
-            ? "Gasless"
-            : checkIsNativeToken(selectedTokenForGas.tokenAddress)
-            ? "Coin"
-            : "Erc20",
-          gasFeeAsset: _isGasless
-            ? null
-            : {
-                name: selectedTokenForGas.tokenName,
-                contractAddress: selectedTokenForGas.tokenAddress,
-                value: selectedTokenForGas.tokenGasValue,
-              },
-          chainId,
-          status: "SUCCESS",
-          transactionHash: transactionDetails.receipt.transactionHash,
-          transactionReceipt: transactionDetails,
-          transactions: transferDataList,
-        });
-
-        setTimeout(() => setIsTransactionModalOpen(true), 500);
-      } catch (e) {
-        MixPanel.track("Transaction_Completed", {
-          transactionId,
-          gasFeeType: _isGasless
-            ? "Gasless"
-            : checkIsNativeToken(selectedTokenForGas.tokenAddress)
-            ? "Coin"
-            : "Erc20",
-          gasFeeAsset: _isGasless
-            ? null
-            : {
-                name: selectedTokenForGas.tokenName,
-                contractAddress: selectedTokenForGas.tokenAddress,
-                value: selectedTokenForGas.tokenGasValue,
-              },
-          chainId,
-          status: "FAILED",
-          transactions: transferDataList,
-        });
-
-        log("Error while sending batch txn : ", e, "error");
-        setTransactionDrawerDetails({
-          transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
-          isError: true,
-          data: e,
-        });
-        setProgress(0);
-        setFillStarted(false);
-        setIsTransactionModalOpen(true);
-      }
+      await sendTransaction(finalUserOp, false);
     } catch (e) {
       toast.error("Transaction was cancelled.");
 
-      MixPanel.track("Transaction_Completed", {
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
         transactionId,
-        gasFeeType: _isGasless
-          ? "Gasless"
-          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+        gasFeeType: checkIsNativeToken(selectedTokenForGas.tokenAddress)
           ? "Coin"
           : "Erc20",
-        gasFeeAsset: _isGasless
-          ? null
-          : {
-              name: selectedTokenForGas.tokenName,
-              contractAddress: selectedTokenForGas.tokenAddress,
-              value: selectedTokenForGas.tokenGasValue,
-            },
+        gasFeeAsset: {
+          name: selectedTokenForGas.tokenName,
+          contractAddress: selectedTokenForGas.tokenAddress,
+          value: selectedTokenForGas.tokenGasValue,
+        },
         chainId,
-        status: "CANCELLED",
+        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
         transactions: transferDataList,
       });
 
+      log("Error while making txn : ", e, "error");
       setTransactionDrawerDetails({
         transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
         isError: true,
@@ -426,7 +357,91 @@ const ApproveTransaction = () => {
       setFillStarted(false);
       setIsTransactionModalOpen(true);
     }
-  }
+  };
+
+  const sendGaslessTransaction = async (
+    gaslessTransactionOp: Partial<UserOperation>,
+  ) => {
+    try {
+      MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        transactions: transferDataList,
+      });
+
+      const isValid = await biometricAuth(activeDevice.id);
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
+      }
+
+      setTransactionInProcess(true);
+      setFillStarted(true);
+
+      await sendTransaction(gaslessTransactionOp, true);
+    } catch (e) {
+      toast.error("Gasless Transaction was cancelled.");
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
+        transactions: transferDataList,
+      });
+
+      log("Error while making gasless txn : ", e, "error");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_CANCELLED,
+        isError: true,
+        data: e,
+      });
+      setProgress(0);
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
+    }
+  };
+
+  const buildPartialTransaction = async (transferData: TransferStateType[]) => {
+    const rawTransaction: any[] = [];
+
+    transferData.forEach((data: TransferStateType) => {
+      const obj = getRawTransactionObject(data, smartAccountAddress);
+
+      obj.forEach((element: any) => {
+        rawTransaction.push(element);
+      });
+    });
+
+    const txns = constructTransactionData(rawTransaction);
+
+    const partialUserOp: Partial<UserOperation> =
+      await smartAccountProvider.buildUserOp(txns);
+
+    setPartialTransaction(partialUserOp);
+    getNativeAssetGas(partialUserOp, setNativeAssetGas);
+  };
+
+  useEffect(() => {
+    async function buildAndSetPartialData() {
+      if (transferDataList && transferDataList.length) {
+        try {
+          await buildPartialTransaction(transferDataList);
+        } catch (e: any) {
+          log(
+            "Error while building partial txn : ",
+            { e, msg: e?.message },
+            "error",
+          );
+        }
+      }
+    }
+    buildAndSetPartialData();
+  }, [transferDataList, transferDataList.length]);
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
@@ -510,84 +525,22 @@ const ApproveTransaction = () => {
           className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
         >
           <GasManagement
-            transactionId={transactionId}
-            transactionInProcess={transactionInProcess}
+            transaction={{
+              transactionId,
+              transactionInProcess,
+              progressBar: progress,
+            }}
             selectedTokenForGas={selectedTokenForGas}
             setSelectedTokenForGas={setSelectedTokenForGas}
-            isTransactionGasless={(_isGasless) => setIsGasless(_isGasless)}
-            sendGaslessTransaction={(_isGasless) => {
-              sendBatchTransaction(transferDataList, _isGasless);
-            }}
-            transferDataList={transferDataList}
             isDappTransaction={false}
-            statusOfAd={() => {
-              setIsAdCompleted(true);
-            }}
-            isAdModalOpen={openAdModal}
-            nativeAssetGas={nativeAssetgas}
+            transferDataList={transferDataList}
+            partialTransaction={partialTransaction}
+            sendGaslessTransaction={sendGaslessTransaction}
+            sendBatchTransaction={sendBatchTransaction}
+            nativeAssetGas={nativeAssetGas}
+            shouldShowAd={shouldShowAd}
+            authError={authError}
           />
-          {isGasless === true && // true
-          isAdCompleted === false &&
-          shouldShowAd() ? (
-            <>
-              <Button
-                disabled={transactionInProcess}
-                onClick={() => {
-                  setOpenAdModal(true);
-                }}
-                variant={"tsxButton"}
-                size={"tsx"}
-              >
-                Watch Ad
-                <img className="h-8" src={WatchAds2} alt="fingerPrint" />
-              </Button>
-            </>
-          ) : (
-            <>
-              {transactionInProcess === true ? (
-                <div
-                  style={{
-                    width: "315px",
-                    margin: "15px 0px",
-                    border: "1px solid grey",
-                    borderRadius: "8px",
-                  }}
-                >
-                  <div
-                    style={{
-                      top: 0,
-                      left: 0,
-                      width: `${progress}%`,
-                      height: "20px",
-                      backgroundColor: "green",
-                      transition: "width 0.1s ease-in-out",
-                      borderRadius: "8px",
-
-                      opacity: "0.7",
-                    }}
-                  />
-                </div>
-              ) : (
-                <Button
-                  disabled={transactionInProcess}
-                  onClick={() => {
-                    if (isAdCompleted === true || !shouldShowAd()) {
-                      sendBatchTransaction(transferDataList, true);
-                    } else {
-                      sendBatchTransaction(transferDataList, false);
-                    }
-                  }}
-                  variant={"tsxButton"}
-                  size={"tsx"}
-                  style={{ position: "relative" }}
-                >
-                  {authError || "Approve Transaction "}
-
-                  <img className="h-7" src={fingerPrint} alt="fingerPrint" />
-                </Button>
-              )}
-            </>
-          )}
         </div>
       </div>
       <RemoveModal

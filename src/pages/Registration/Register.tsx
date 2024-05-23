@@ -18,17 +18,18 @@ import {
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../../constants/Enums";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Register");
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
 
   const navigate = useNavigate();
   const { login } = useAuth();
   const { init } = useConfig();
-  const smartAccountAddress = getItemFromStorage("smartAccount");
+  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const allDevicesData = getDevicesFromStorage();
 
   async function getSmartWalletAddress() {
@@ -54,7 +55,7 @@ const Register = () => {
           walletAddress: smartAccountAddress,
         });
 
-        MixPanel.track("Register_Successful", {
+        MixPanel.track(MIXPANEL_KEY.Register_Successful, {
           name: deviceName,
         });
       }
@@ -63,7 +64,7 @@ const Register = () => {
         icon: "🚀",
         duration: 3000,
       });
-      navigate(`/dashboard`);
+      navigate(`/save-seedphrase-page`);
     }
   }, [smartAccountAddress]);
 
@@ -77,9 +78,9 @@ const Register = () => {
     };
 
     if (allDevicesData) {
-      setItemInStorage("devices", [newData, ...allDevicesData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
     } else {
-      setItemInStorage("devices", [newData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
     }
 
     const provider = new ethers.providers.JsonRpcProvider(
@@ -126,7 +127,7 @@ const Register = () => {
           id: registration?.credential.id,
         };
 
-        setItemInStorage("isLoggedIn", true);
+        setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
         generateEOA(registration?.credential.id, deviceData);
       }
     } catch (error) {

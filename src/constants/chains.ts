@@ -1,6 +1,6 @@
 const supportedChains: any = [
   {
-    name: "Ethereum Mainnet",
+    name: "Ethereum",
     chainId: 1,
     rpc: "https://mainnet.infura.io/v3/de9db908d55647368373fdb42546104e",
     wssRpc: "wss://mainnet.infura.io/ws/v3/de9db908d55647368373fdb42546104e",
@@ -42,7 +42,7 @@ const supportedChains: any = [
     accentColor: "#828384",
   },
   {
-    name: "Polygon Mainnet",
+    name: "Polygon",
     chainId: 137,
     rpc: "https://polygon-rpc.com",
     wssRpc:
@@ -64,7 +64,7 @@ const supportedChains: any = [
     accentColor: "#7342dc",
   },
   {
-    name: "Polygon Amoy Testnet",
+    name: "Polygon Amoy",
     chainId: 80002,
     rpc: "https://polygon-amoy.infura.io/v3/cb2d379f86e54f5f923eae4b837290ef",
     wssRpc:

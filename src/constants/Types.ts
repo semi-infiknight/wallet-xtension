@@ -8,6 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 
+import { UserOperation } from "@biconomy/core-types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
@@ -191,33 +192,48 @@ export type AssetSelectionType = {
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 
+export type AdModalType = {
+  isOpen: boolean;
+  ad: string;
+};
+
+export type AdType = {
+  adModal: AdModalType;
+  handleAdComplete: (param: AdModalType) => any;
+};
+
 export type GaslessType = {
-  isGasless: boolean;
-  isAdCompleted: boolean;
-  toggleSwitch: () => any;
+  isGaslessDisabled: boolean;
+  isGaslessActive: boolean;
+  toggleGaslessSwitch: () => any;
+  adModal: AdModalType;
+  handleAdComplete: (param: AdModalType) => any;
 };
 
 export type GasTokenType = {
   transactionInProcess: boolean;
   openGasSelectionDrawer: () => any;
-  isGasless: boolean;
   selectedTokenForGas: SelectedTokenForGasType;
   isERC20TokenGasSupported: boolean;
   nativeAssetGas: string;
 };
 
 export type GasManagementType = {
-  transactionId: string | null;
-  transactionInProcess: boolean;
+  transaction: {
+    transactionId: string;
+    transactionInProcess: boolean;
+    progressBar: number;
+  };
   selectedTokenForGas: SelectedTokenForGasType;
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
-  sendGaslessTransaction: (isGasless: boolean) => any;
-  isTransactionGasless: (_isGasless: boolean) => any;
-  transferDataList: TransferStateType[] | any[];
   isDappTransaction: boolean;
-  statusOfAd: () => any;
-  isAdModalOpen: boolean;
+  transferDataList: TransferStateType[] | any[];
+  partialTransaction: Partial<UserOperation>; // import { UserOperation } from "@biconomy/core-types";
+  sendGaslessTransaction: (txn: Partial<UserOperation>) => any;
+  sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
+  shouldShowAd: () => boolean;
+  authError?: string | null;
 };
 
 export type RawTransactionObjectType = {

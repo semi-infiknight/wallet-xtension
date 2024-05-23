@@ -2,7 +2,7 @@ import { Copy, FileText } from "react-feather";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useEffect } from "react";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import { MIXPANEL_KEY, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
 import { copyToClipboard } from "../../utils/helper";
@@ -15,7 +15,7 @@ const RecoveryPhrase = () => {
   const mnemonic = locationState.split(" ");
 
   useEffect(() => {
-    MixPanel.track("Export_Mnemonic_Successful");
+    MixPanel.track(MIXPANEL_KEY.Export_Mnemonic_Successful);
   }, []);
 
   const createArraysOfMnemonic = () => {

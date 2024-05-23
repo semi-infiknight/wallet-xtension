@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import localforage from "localforage";
+import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { UserOperation } from "@biconomy/core-types";
+import { v4 as uuidv4 } from "uuid";
+import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
 import {
   checkIsNativeToken,
   constructFinalUserOp,
-  constructFinalUserOpForGasless,
   generateAddressIcon,
   getItemFromStorage,
   getShortDisplayString,
@@ -18,44 +18,59 @@ import {
   getNativeAssetGas,
   getDevicesFromStorage,
   getActiveDevice,
+  isAddressSame,
+  getExplorerUrl,
+  formatDateFromTimestamp,
+  formatUnixTimestamp,
+  setTransactionDataInLocal,
+  getDevelopModeData,
 } from "../../../utils/helper";
 import {
   SelectedTokenForGasDefault,
   DeviceDefault,
 } from "../../../constants/TypesDefaults";
-import { SelectedTokenForGasType, DeviceType } from "../../../constants/Types";
+import {
+  SelectedTokenForGasType,
+  DeviceType,
+  TransactionData,
+} from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import {
+  ERROR_EVENTS,
+  ERROR_MESSAGE,
+  MIXPANEL_KEY,
+  PAGE_TITLE_BUTTON_TYPE,
+  STORAGE_KEYS,
+  TRANSACTION_STATUS,
+} from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
 
 export default function Transaction() {
-  const navigate = useNavigate();
   const [supportedChains] = useRecoilState(supportedChainsState);
-  const [isButtonLoading, setIsButtonLoading] = useState<boolean>(false);
+  const [transactionId, setTransactionId] = useState<string>("");
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
   >({ sender: "" });
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>({});
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [isGasless, setIsGasless] = useState<boolean>(false);
 
   const biometricAuth = validateBiometric();
   const devices = getDevicesFromStorage();
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
-
+  const [transactionInProcess, setTransactionInProcess] =
+    useState<boolean>(false);
   const {
     smartAccountProvider,
     getSmartWalletHandler,
     smartAccountAddress,
     init,
   } = useConfig();
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
@@ -64,7 +79,7 @@ export default function Transaction() {
   )
     ? supportedChains.find((chain) => chain.chainId === chainId)
     : supportedChains.find(
-        (chain) => chain.chainId === Config.DEFAULT_NETWORK.CHAINID,
+        (chain) => chain.chainId === Config.DEFAULT_NETWORK.CHAIN_ID,
       );
 
   const storeData: any = Store.getState();
@@ -75,13 +90,15 @@ export default function Transaction() {
       : SelectedTokenForGasDefault(chainId),
   );
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
-
   const [developerMode, setDeveloperMode] = useState(false);
+
+  // Progress bar logic
+  const [progress, setProgress] = useState<number>(0);
+  const [fillStarted, setFillStarted] = useState<boolean>(false);
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean =
-        (await localforage.getItem("DeveloperMode")) || false;
+      const isActive: boolean = await getDevelopModeData();
 
       setDeveloperMode(isActive);
     }
@@ -93,6 +110,27 @@ export default function Transaction() {
 
     setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
+
+  useEffect(() => {
+    if (fillStarted) {
+      const startTime = Date.now();
+
+      const fillProgressBar = () => {
+        const elapsedTime = Date.now() - startTime;
+
+        if (elapsedTime >= 10000) {
+          setProgress(90);
+        } else {
+          const percentage = (elapsedTime / 10000) * 90;
+
+          setProgress(percentage);
+          setTimeout(fillProgressBar, 50);
+        }
+      };
+
+      fillProgressBar();
+    }
+  }, [fillStarted]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -113,6 +151,17 @@ export default function Transaction() {
     EthProvider.onCancel(reason);
   };
 
+  const handleError = () => {
+    handleReject(ERROR_MESSAGE.DAPP_NETWORK_ERROR);
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    return () => {
+      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    };
+  });
+
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
@@ -129,17 +178,81 @@ export default function Transaction() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const handleConfirm = async (_isGasless = false) => {
+  const sendTransaction = async (
+    finalUserOp: Partial<UserOperation>,
+    _isGasless: boolean,
+  ) => {
+    const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
+    const transactionDetails = await userOpResponse.wait();
+    const currentTimestamp: number = Math.floor(Date.now() / 1000);
+
+    const explorerUrl: string = getExplorerUrl(chainId);
+
+    const currentAmount: number = transactionData.value ?? 0;
+    const formattedAmount: string = ethers.utils.formatEther(currentAmount);
+
+    const txnData: TransactionData = {
+      date: formatDateFromTimestamp(currentTimestamp),
+      time: formatUnixTimestamp(currentTimestamp),
+      transaction_id: transactionDetails.receipt.transactionHash,
+      from_address: transactionDetails.sender,
+      to_address: transactionData.to,
+      nonce: transactionDetails.nonce,
+      amount: formattedAmount,
+      gas_used: transactionDetails.actualGasUsed,
+      label:
+        transactionData.data === "" || transactionData.data === "0x"
+          ? "Contract Interaction"
+          : `Send`,
+      status: transactionDetails.success ? "1" : "0",
+      explorer: explorerUrl,
+      isGasless: _isGasless,
+    };
+
+    await setTransactionDataInLocal(
+      SCW || smartAccountAddress,
+      chainId,
+      txnData,
+    );
+
+    setProgress(100);
+    setFillStarted(false);
+
+    MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+      transactionId,
+      // eslint-disable-next-line no-nested-ternary
+      gasFeeType: _isGasless
+        ? "Gasless"
+        : checkIsNativeToken(transactionGas.tokenAddress)
+        ? "Coin"
+        : "Erc20",
+      gasFeeAsset: _isGasless
+        ? null
+        : {
+            name: transactionGas.tokenName,
+            contractAddress: transactionGas.tokenAddress,
+            value: transactionGas.tokenGasValue,
+          },
+      chainId,
+      status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+      transactionHash: transactionDetails.receipt.transactionHash,
+      transactionReceipt: transactionDetails,
+      transactions: transactionData,
+    });
+    EthProvider.onAccept(transactionDetails);
+  };
+
+  const sendGaslessTransaction = async (
+    gaslessTransactionOp: Partial<UserOperation>,
+  ) => {
     try {
-      if (
-        transactionData?.from.toLowerCase() !==
-        (SCW.toLowerCase() || smartAccountAddress.toLowerCase())
-      ) {
-        setTimeout(() => {
-          handleReject("Not the correct signer address");
-        }, 6000);
-        return;
-      }
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        transactions: transactionData,
+      });
 
       const isValid = await biometricAuth(activeDevice.id);
 
@@ -148,14 +261,61 @@ export default function Transaction() {
         return;
       }
 
-      let finalUserOp = partialTransaction;
+      setTransactionInProcess(true);
+      setFillStarted(true);
 
-      if (_isGasless) {
-        finalUserOp = await constructFinalUserOpForGasless(
-          smartAccountProvider,
-          finalUserOp,
-        );
-      } else if (!checkIsNativeToken(transactionGas.tokenAddress)) {
+      await sendTransaction(gaslessTransactionOp, true);
+    } catch (e: any) {
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+        transactionId,
+        gasFeeType: "Gasless",
+        gasFeeAsset: null,
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transactionData,
+      });
+
+      log("Error while sending gasless txn in Dapp Interaction : ", e, "error");
+      setProgress(0);
+      setFillStarted(false);
+      EthProvider.onCancel(`Error while sending gasless txn: ${e.message}`);
+    }
+  };
+
+  const sendBatchTransaction = async (isReject?: boolean) => {
+    if (isReject) {
+      handleReject(null);
+      return;
+    }
+
+    try {
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(transactionGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: transactionGas.tokenName,
+          contractAddress: transactionGas.tokenAddress,
+          value: transactionGas.tokenGasValue,
+        },
+        chainId,
+        transactions: transactionData,
+      });
+
+      const isValid = await biometricAuth(activeDevice.id);
+
+      if (!isValid) {
+        handleReject("Authentication Failed");
+        return;
+      }
+
+      setTransactionInProcess(true);
+      setFillStarted(true);
+
+      let finalUserOp: Partial<UserOperation> = partialTransaction;
+
+      if (!checkIsNativeToken(transactionGas.tokenAddress)) {
         finalUserOp = await constructFinalUserOp(
           smartAccountProvider,
           finalUserOp,
@@ -163,26 +323,36 @@ export default function Transaction() {
         );
       }
 
-      try {
-        const userOpResponse = await smartAccountProvider.sendUserOp(
-          finalUserOp,
-        );
-
-        const transactionDetails = await userOpResponse.wait();
-
-        log("Transaction Details : ", transactionDetails, "success");
-        EthProvider.onAccept(transactionDetails);
-      } catch (e: any) {
-        log("Error while sending batch txn : ", { e, msg: e.message }, "error");
-        EthProvider.onCancel(e.message);
-      }
+      await sendTransaction(finalUserOp, false);
     } catch (e: any) {
-      log("Error while sending dapp txn : ", { e, msg: e.message }, "error");
-      EthProvider.onCancel(e.message);
+      MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
+        transactionId,
+        gasFeeType: checkIsNativeToken(transactionGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: {
+          name: transactionGas.tokenName,
+          contractAddress: transactionGas.tokenAddress,
+          value: transactionGas.tokenGasValue,
+        },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transactionData,
+      });
+
+      log("Error while sending txn in Dapp Interaction : ", e, "error");
+      setProgress(0);
+      setFillStarted(false);
+      EthProvider.onCancel(`Error while sending txn: ${e.message}`);
     }
   };
 
   const buildPartialTransaction = async (transferData: any) => {
+    if (!isAddressSame(transferData?.from, SCW || smartAccountAddress)) {
+      handleReject("Not the correct signer address");
+      return;
+    }
+
     const transactions: any[] = [];
     const obj: any = {};
 
@@ -209,6 +379,10 @@ export default function Transaction() {
   };
 
   useEffect(() => {
+    const id = uuidv4();
+
+    setTransactionId(id);
+
     async function buildAndSetPartialData() {
       if (
         transactionData &&
@@ -225,11 +399,30 @@ export default function Transaction() {
             { e, msg: e?.message },
             "error",
           );
+          EthProvider.onCancel(
+            `Error while building partial txn: ${e.message}`,
+          );
         }
       }
     }
 
-    buildAndSetPartialData();
+    const timer = setInterval(() => {
+      if (smartAccountProvider && partialTransaction.sender === "")
+        buildAndSetPartialData();
+    }, 500);
+
+    if (smartAccountProvider) {
+      clearInterval(timer);
+      if (partialTransaction.sender === "") buildAndSetPartialData();
+    }
+
+    MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Initiated, {
+      transactionId: id,
+      chainId,
+      transactions: transactionData,
+    });
+
+    return () => clearInterval(timer);
   }, [
     transactionData.data,
     transactionData.from,
@@ -250,7 +443,7 @@ export default function Transaction() {
         rightButtonToolTip="Cancel"
         rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
         isRightButtonDisabled={false}
-        onRightButtonClick={() => navigate("/")}
+        onRightButtonClick={() => handleReject(null)}
       />
 
       <div className="flex justify-around items-center p-1">
@@ -295,7 +488,7 @@ export default function Transaction() {
 
       <hr className="border border-dashed border-slate-800 my-2" />
 
-      <div className="px-2 mt-4 overflow-y-scroll max-h-[238px]">
+      <div className="px-2 mt-4 overflow-y-scroll max-h-[227px]">
         <div className="flex items-center justify-between gap-4">
           <p>Data</p>
           <textarea
@@ -309,15 +502,26 @@ export default function Transaction() {
         <div className="flex text-right items-center justify-between mt-4">
           <p className="">Amount</p>
           <div className="flex gap-2 flex-col">
-            <p>{transactionData.value || 0}</p>
             <p>
-              {transactionData.value || 0} {chainDetails?.nativeAsset}
+              {transactionData.value
+                ? Number(
+                    ethers.utils.formatEther(transactionData.value),
+                  ).toFixed(5)
+                : 0}
+            </p>
+            <p>
+              {transactionData.value
+                ? Number(
+                    ethers.utils.formatEther(transactionData.value),
+                  ).toFixed(5)
+                : 0}{" "}
+              {chainDetails?.nativeAsset}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="absolute bottom-0 w-full left-0 mb-2">
+      {/* <div className="absolute bottom-0 w-full left-0 mb-2">
         <GasManagement
           transactionInProcess={false}
           selectedTokenForGas={transactionGas}
@@ -348,6 +552,24 @@ export default function Transaction() {
             Confirm
           </button>
         </div>
+      </div> */}
+      <div className="absolute bottom-0 w-full left-0 mb-2">
+        <GasManagement
+          transaction={{
+            transactionId,
+            transactionInProcess,
+            progressBar: progress,
+          }}
+          selectedTokenForGas={transactionGas}
+          setSelectedTokenForGas={setTransactionGas}
+          isDappTransaction={true}
+          transferDataList={[transactionData]}
+          partialTransaction={partialTransaction}
+          sendGaslessTransaction={sendGaslessTransaction}
+          sendBatchTransaction={sendBatchTransaction}
+          nativeAssetGas={nativeAssetGas}
+          shouldShowAd={shouldShowAd}
+        />
       </div>
     </div>
   );

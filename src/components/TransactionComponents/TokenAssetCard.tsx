@@ -267,6 +267,16 @@ const TokenAssetCard = ({
                 }}
               />
             </div>
+            <p
+              className="cursor-pointer hover:underline text-xs"
+              onClick={() =>
+                handleAmountChange({
+                  target: { value: Number(token?.balance) },
+                })
+              }
+            >
+              Max
+            </p>
           </div>
         </div>
 

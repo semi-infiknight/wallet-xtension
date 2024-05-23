@@ -17,6 +17,7 @@ import {
 } from "../../../utils/helper";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
+import { STORAGE_KEYS } from "../../../constants/Enums";
 
 const SwitchNetwork = () => {
   const biometricAuth = validateBiometric();
@@ -24,8 +25,8 @@ const SwitchNetwork = () => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const { smartAccountAddress, init } = useConfig();
-  const item = getItemFromStorage("smartAccount");
-  const chainIDFromStorage = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const chainDetails = getChainDetails(chainIDFromStorage);
   const storeData: any = Store.getTempState();
 
@@ -64,7 +65,10 @@ const SwitchNetwork = () => {
     }
 
     init(Number(storeData?.requestedChainId));
-    await setItemInStorage("network", Number(storeData?.requestedChainId));
+    await setItemInStorage(
+      STORAGE_KEYS.NETWORK,
+      Number(storeData?.requestedChainId),
+    );
 
     setTimeout(() => {
       EthProvider.onAccept({

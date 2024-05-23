@@ -9,7 +9,7 @@ function getHtmlPlugins(chunks) {
   return chunks.map(
     (chunk) =>
       new HTMLPlugin({
-        title: "React extension",
+        title: "WalletX | A Gasless Smart Wallet",
         filename: `${chunk}.html`,
         chunks: [chunk],
       }),
