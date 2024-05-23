@@ -67,13 +67,16 @@ export default function Header() {
   };
 
   const handleError = async () => {
-    const previousChainId = getItemFromStorage(STORAGE_KEYS.OLD_NETWORK);
-    const newChain = previousChainId || Config.DEFAULT_NETWORK.CHAIN_ID;
+    const errorChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
+    const newChain =
+      getItemFromStorage(STORAGE_KEYS.OLD_NETWORK) ||
+      Config.DEFAULT_NETWORK.CHAIN_ID;
 
     await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
     init(newChain);
 
-    toast.error(ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST);
+    if (newChain !== errorChainId)
+      toast.error(ERROR_TOAST_MESSAGES.NETWORK_ACTIVATE_ERROR_TOAST);
   };
 
   useEffect(() => {
