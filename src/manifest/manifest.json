@@ -1,9 +1,9 @@
 {
-  "version": "3.0.3",
+  "version": "3.0.4",
   "manifest_version": 3,
   "name": "WalletX | A Gasless Smart Wallet",
   "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
-  "permissions": ["clipboardRead", "tabs", "activeTab", "storage", "scripting"],
+  "permissions": ["clipboardWrite", "tabs", "activeTab", "storage", "scripting"],
 
   "web_accessible_resources": [
     {
