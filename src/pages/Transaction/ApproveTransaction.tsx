@@ -114,7 +114,7 @@ const ApproveTransaction = () => {
       chainId,
       transactions: transferDataList,
     });
-  }, [transactionId, transferDataList, transferDataList.length]);
+  }, [transferDataList, transferDataList.length]);
 
   useEffect(() => {
     if (fillStarted) {
