@@ -30,6 +30,14 @@ const TransactionHistoryModal = ({
     };
   }, []);
 
+  const correctAmount = (amount: string) => {
+    if (amount.includes(".")) {
+      return amount;
+    }
+
+    return `${Number(txnDetails.amount) / 10 ** 18}`;
+  };
+
   return (
     <div
       className="text-sm absolute top-1/2 p-3 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 z-10 rounded-xl"
@@ -104,9 +112,9 @@ const TransactionHistoryModal = ({
           <p>Amount</p>
           <p className="text-white">
             <p className="text-white">
-              {txnDetails.label.includes("Send")
-                ? `- ${Number(txnDetails.amount) / 10 ** 18}`
-                : `${Number(txnDetails.amount) / 10 ** 18}`}
+              {txnDetails.label.includes("Sent")
+                ? `- ${correctAmount(txnDetails.amount)}`
+                : `${correctAmount(txnDetails.amount)}`}
             </p>
           </p>
         </div>

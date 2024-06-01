@@ -15,6 +15,7 @@ import {
   DeviceType,
   Token,
   TransactionDrawerDetailsType,
+  AdvertiserDetails,
 } from "./Types";
 
 // ----- Transfer State ----- //
@@ -78,6 +79,18 @@ export const TransactionDrawerDetailsDefault: TransactionDrawerDetailsType = {
   transactionHash: "",
   isError: false,
   data: {}, // would be error object if isError = true, else transaction data if required
+};
+
+// ----- END
+
+// ----- GasManagement ----- //
+// ./src/components/GasManagement/*
+
+export const AdvertiserDetailsDefault: AdvertiserDetails = {
+  advertiserAdUrl: "",
+  advertiserWebsite: "",
+  advertiserName: "",
+  advertiserChains: [],
 };
 
 // ----- END

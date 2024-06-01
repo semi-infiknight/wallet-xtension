@@ -580,29 +580,32 @@ class EthProvider {
       line: 598,
     });
 
-    const storageState = Store.getState();
+    let storageState = Store.getState();
 
     if (
       data.method === "changeAddress" &&
       data.newAddress &&
+      storageState.address &&
       storageState.address?.toLowerCase() !== data.newAddress?.toLowerCase()
     ) {
       this.clearStorageState();
+    }
 
-      Store.clearTempState();
-      if (
-        chrome &&
-        chrome.hasOwnProperty("runtime") &&
-        chrome.runtime.hasOwnProperty("sendMessage")
-      ) {
-        chrome.runtime.sendMessage({
-          store: storageState,
-          type: "FROM_POPUP",
-          id: 1,
-          payload: data,
-          isInternal: true,
-        });
-      }
+    Store.clearTempState();
+    storageState = Store.getState();
+
+    if (
+      chrome &&
+      chrome.hasOwnProperty("runtime") &&
+      chrome.runtime.hasOwnProperty("sendMessage")
+    ) {
+      chrome.runtime.sendMessage({
+        store: storageState,
+        type: "FROM_POPUP",
+        id: 1,
+        payload: data,
+        isInternal: true,
+      });
     }
   }
 

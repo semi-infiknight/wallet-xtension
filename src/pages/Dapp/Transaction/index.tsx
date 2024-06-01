@@ -48,8 +48,10 @@ import {
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
+import Loader from "../../../components/common/Loader";
 
 export default function Transaction() {
+  const [isLoading, setIsLoading] = useState(true);
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transactionId, setTransactionId] = useState<string>("");
   const [partialTransaction, setPartialTransaction] = useState<
@@ -68,6 +70,7 @@ export default function Transaction() {
     getSmartWalletHandler,
     smartAccountAddress,
     init,
+    provider,
   } = useConfig();
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
@@ -386,10 +389,10 @@ export default function Transaction() {
     async function buildAndSetPartialData() {
       if (
         transactionData &&
-        transactionData.data &&
+        // transactionData.data &&
         transactionData.from &&
-        transactionData.to &&
-        transactionData.value
+        transactionData.to
+        // transactionData.value
       ) {
         try {
           await buildPartialTransaction(transactionData);
@@ -407,8 +410,9 @@ export default function Transaction() {
     }
 
     const timer = setInterval(() => {
-      if (smartAccountProvider && partialTransaction.sender === "")
+      if (smartAccountProvider && partialTransaction.sender === "") {
         buildAndSetPartialData();
+      }
     }, 500);
 
     if (smartAccountProvider) {
@@ -428,100 +432,123 @@ export default function Transaction() {
     transactionData.from,
     transactionData.to,
     transactionData.value,
+    partialTransaction,
+    smartAccountProvider,
+  ]);
+
+  useEffect(() => {
+    if (
+      smartAccountProvider &&
+      partialTransaction.sender !== "" &&
+      provider &&
+      smartAccountAddress
+    ) {
+      setIsLoading(false);
+    }
+  }, [
+    partialTransaction,
+    partialTransaction.sender,
+    smartAccountProvider,
+    smartAccountAddress,
+    provider,
   ]);
 
   return (
-    <div>
-      <PageTitle
-        title="Review"
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        leftButtonToolTip=""
-        leftButtonToolTipCss=""
-        leftDestinationRoute=""
-        isLeftButtonDisabled={true}
-        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-        rightButtonToolTip="Cancel"
-        rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
-        isRightButtonDisabled={false}
-        onRightButtonClick={() => handleReject(null)}
-      />
-
-      <div className="flex justify-around items-center p-1">
-        <div className="flex gap-2 items-center">
-          <img
-            className="h-6 w-6"
-            src={generateAddressIcon(SCW || smartWalletAddress)}
-            alt="profile"
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div>
+          <PageTitle
+            title="Review"
+            leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+            leftButtonToolTip=""
+            leftButtonToolTipCss=""
+            leftDestinationRoute=""
+            isLeftButtonDisabled={true}
+            rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
+            rightButtonToolTip="Cancel"
+            rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
+            isRightButtonDisabled={false}
+            onRightButtonClick={() => handleReject(null)}
           />
-          <p>{getShortDisplayString(SCW || smartWalletAddress)}</p>
-        </div>
-        <div className="p-1 border-2 rounded-full">
-          <img className="h-4 w-4" src={arrowRight} alt="arrowRight" />
-        </div>
-        <div className="flex gap-2 items-center">
-          <img
-            className="h-6 w-6"
-            src={generateAddressIcon(transactionData.to)}
-            alt="profile"
-          />
-          <p>{getShortDisplayString(transactionData.to)}</p>
-        </div>
-      </div>
 
-      <hr className="border border-slate-800 my-2" />
-
-      <div className="flex items-center justify-between mt-2 px-2">
-        <div className="w-fit py-2">
-          <p className="text-sm">{storeData?.connect_origin}</p>
-          <p className="px-3 py-1 mt-2 border text-slate-400 border-slate-400 rounded text-sm">
-            CONTRACT INTERACTION
-          </p>
-        </div>
-        <div className="flex flex-grow items-center justify-center">
-          <img
-            className="h-10 w-10 "
-            src={chainDetails?.coinUri}
-            alt="profile"
-          />
-        </div>
-      </div>
-
-      <hr className="border border-dashed border-slate-800 my-2" />
-
-      <div className="px-2 mt-4 overflow-y-scroll max-h-[227px]">
-        <div className="flex items-center justify-between gap-4">
-          <p>Data</p>
-          <textarea
-            className="px-2 py-1 rounded text-left border-[0.5px] bg-transparent"
-            disabled
-            placeholder="0x"
-            value={transactionData?.data}
-          />
-        </div>
-
-        <div className="flex text-right items-center justify-between mt-4">
-          <p className="">Amount</p>
-          <div className="flex gap-2 flex-col">
-            <p>
-              {transactionData.value
-                ? Number(
-                    ethers.utils.formatEther(transactionData.value),
-                  ).toFixed(5)
-                : 0}
-            </p>
-            <p>
-              {transactionData.value
-                ? Number(
-                    ethers.utils.formatEther(transactionData.value),
-                  ).toFixed(5)
-                : 0}{" "}
-              {chainDetails?.nativeAsset}
-            </p>
+          <div className="flex justify-around items-center p-1">
+            <div className="flex gap-2 items-center">
+              <img
+                className="h-6 w-6"
+                src={generateAddressIcon(SCW || smartWalletAddress)}
+                alt="profile"
+              />
+              <p>{getShortDisplayString(SCW || smartWalletAddress)}</p>
+            </div>
+            <div className="p-1 border-2 rounded-full">
+              <img className="h-4 w-4" src={arrowRight} alt="arrowRight" />
+            </div>
+            <div className="flex gap-2 items-center">
+              <img
+                className="h-6 w-6"
+                src={generateAddressIcon(transactionData.to)}
+                alt="profile"
+              />
+              <p>{getShortDisplayString(transactionData.to)}</p>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {/* <div className="absolute bottom-0 w-full left-0 mb-2">
+          <hr className="border border-slate-800 my-2" />
+
+          <div className="flex items-center justify-between mt-2 px-2">
+            <div className="w-fit py-2">
+              <p className="text-sm">{storeData?.connect_origin}</p>
+              <p className="px-3 py-1 mt-2 border text-slate-400 border-slate-400 rounded text-sm">
+                CONTRACT INTERACTION
+              </p>
+            </div>
+            <div className="flex flex-grow items-center justify-center">
+              <img
+                className="h-10 w-10 "
+                src={chainDetails?.coinUri}
+                alt="profile"
+              />
+            </div>
+          </div>
+
+          <hr className="border border-dashed border-slate-800 my-2" />
+
+          <div className="px-2 mt-4 overflow-y-scroll max-h-[227px]">
+            <div className="flex items-center justify-between gap-4">
+              <p>Data</p>
+              <textarea
+                className="px-2 py-1 rounded text-left border-[0.5px] bg-transparent"
+                disabled
+                placeholder="0x"
+                value={transactionData?.data}
+              />
+            </div>
+
+            <div className="flex text-right items-center justify-between mt-4">
+              <p className="">Amount</p>
+              <div className="flex gap-2 flex-col">
+                <p>
+                  {transactionData.value
+                    ? Number(
+                        ethers.utils.formatEther(transactionData.value),
+                      ).toFixed(5)
+                    : 0}
+                </p>
+                <p>
+                  {transactionData.value
+                    ? Number(
+                        ethers.utils.formatEther(transactionData.value),
+                      ).toFixed(5)
+                    : 0}{" "}
+                  {chainDetails?.nativeAsset}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* <div className="absolute bottom-0 w-full left-0 mb-2">
         <GasManagement
           transactionInProcess={false}
           selectedTokenForGas={transactionGas}
@@ -553,24 +580,26 @@ export default function Transaction() {
           </button>
         </div>
       </div> */}
-      <div className="absolute bottom-0 w-full left-0 mb-2">
-        <GasManagement
-          transaction={{
-            transactionId,
-            transactionInProcess,
-            progressBar: progress,
-          }}
-          selectedTokenForGas={transactionGas}
-          setSelectedTokenForGas={setTransactionGas}
-          isDappTransaction={true}
-          transferDataList={[transactionData]}
-          partialTransaction={partialTransaction}
-          sendGaslessTransaction={sendGaslessTransaction}
-          sendBatchTransaction={sendBatchTransaction}
-          nativeAssetGas={nativeAssetGas}
-          shouldShowAd={shouldShowAd}
-        />
-      </div>
-    </div>
+          <div className="absolute bottom-0 w-full left-0 mb-2">
+            <GasManagement
+              transaction={{
+                transactionId,
+                transactionInProcess,
+                progressBar: progress,
+              }}
+              selectedTokenForGas={transactionGas}
+              setSelectedTokenForGas={setTransactionGas}
+              isDappTransaction={true}
+              transferDataList={[transactionData]}
+              partialTransaction={partialTransaction}
+              sendGaslessTransaction={sendGaslessTransaction}
+              sendBatchTransaction={sendBatchTransaction}
+              nativeAssetGas={nativeAssetGas}
+              shouldShowAd={shouldShowAd}
+            />
+          </div>
+        </div>
+      )}
+    </>
   );
 }

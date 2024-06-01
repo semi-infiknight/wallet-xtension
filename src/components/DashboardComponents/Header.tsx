@@ -60,10 +60,13 @@ export default function Header() {
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   const handleAccountChange = (data: any) => {
-    EthProvider.extensionResponse({
-      method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
-      newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
-    });
+    const tempData: any = Store.getTempState();
+
+    if (!Object.keys(tempData).length)
+      EthProvider.extensionResponse({
+        method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
+        newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
+      });
   };
 
   const handleError = async () => {
