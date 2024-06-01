@@ -7,7 +7,7 @@
   },
   "action": {
     "default_popup": "js/index.html",
-    "default_title": "WalletX | A Gasless Smart Wallet | Beta",
+    "default_title": "WalletX | A Gasless Smart Wallet",
     "default_icon": "icons/qa/icon16.png"
   }
 }
