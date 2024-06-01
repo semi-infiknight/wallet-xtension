@@ -108,10 +108,13 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
-    customEventHandler(
-      { newAddress: smartAccountAddress },
-      CUSTOM_EVENTS.ACCOUNT_CHANGE,
-    );
+    const tempData: any = Store.getTempState();
+
+    if (!Object.keys(tempData).length)
+      customEventHandler(
+        { newAddress: smartAccountAddress },
+        CUSTOM_EVENTS.ACCOUNT_CHANGE,
+      );
   }, smartAccountAddress);
 
   return (

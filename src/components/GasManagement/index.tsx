@@ -13,6 +13,7 @@ import {
   RawTransactionObjectType,
   GasStateType,
   AdModalType,
+  AdvertiserDetails,
 } from "../../constants/Types";
 import {
   constructTransactionData,
@@ -27,6 +28,8 @@ import fingerPrint from "../../assets/biometric-identification.svg";
 import WatchAds2 from "../../assets/play-video.svg";
 import * as config from "../../config/env";
 import { MIXPANEL_KEY } from "../../constants/Enums";
+import { getAdvertiserDetails } from "../../utils/api";
+import { AdvertiserDetailsDefault } from "../../constants/TypesDefaults";
 
 const GasManagement = ({
   transaction,
@@ -42,10 +45,13 @@ const GasManagement = ({
   authError,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
+  const [adDetails, setAdDetails] = useState<AdvertiserDetails>(
+    AdvertiserDetailsDefault,
+  );
   const [isGaslessActive, setIsGaslessActive] = useState<boolean>(true);
   const [adModal, setAdModal] = useState<AdModalType>({
     isOpen: false,
-    ad: "",
+    adDetails: AdvertiserDetailsDefault,
   });
   const [isAdComplete, setIsAdComplete] = useState<boolean>(false);
   const [isGaslessDisabled, setIsGaslessDisabled] = useState<boolean>(false);
@@ -57,6 +63,16 @@ const GasManagement = ({
   const { isERC20GasPaymentSupported } = chains.filter(
     (d) => d.chainId === chainId,
   )[0];
+
+  useEffect(() => {
+    async function adData() {
+      const data = await getAdvertiserDetails();
+
+      setAdDetails(data);
+    }
+
+    adData();
+  }, []);
 
   const openGasSelectionDrawer = () => {
     setIsGasDrawerVisible(true);
@@ -184,7 +200,7 @@ const GasManagement = ({
   const handleAdComplete = (param: AdModalType) => {
     MixPanel.track(MIXPANEL_KEY.Advertisement_Served, {
       transactionId: transaction.transactionId,
-      adCompany: "Coinbase",
+      adCompany: adDetails.advertiserName,
       chainId,
       transactions: transferDataList,
     });
@@ -230,11 +246,19 @@ const GasManagement = ({
       onClick={() => {
         setAdModal({
           isOpen: true,
-          ad: config.DUMMY_AD_URL,
+          adDetails: {
+            advertiserAdUrl: adDetails.advertiserAdUrl || config.DUMMY_AD_URL,
+            advertiserName: adDetails.advertiserName || config.DUMMY_AD_NAME,
+            advertiserWebsite:
+              adDetails.advertiserWebsite || config.DUMMY_AD_WEBSITE,
+            advertiserChains: adDetails.advertiserChains.length
+              ? adDetails.advertiserChains
+              : config.DUMMY_AD_CHAINS,
+          },
         });
         MixPanel.track(MIXPANEL_KEY.Advertisement_Started, {
           transactionId: transaction.transactionId,
-          adCompany: "Coinbase",
+          adCompany: adDetails.advertiserName,
           chainId,
           transactions: transferDataList,
         });
@@ -327,6 +351,7 @@ const GasManagement = ({
             toggleGaslessSwitch={toggleGaslessSwitch}
             adModal={adModal}
             handleAdComplete={handleAdComplete}
+            rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
           />
           <GasToken
             transactionInProcess={

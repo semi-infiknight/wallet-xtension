@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable no-undef */
 import Web3Provider from "./js/Web3Provider/Web3Provider";
-import { connection } from "../manifest/connection/connection.json";
+import dappConnection from "../manifest/connection/connection.json";
 
 // type EIP6963ProviderInfo = {
 //   name: string,
@@ -22,9 +22,10 @@ import { connection } from "../manifest/connection/connection.json";
   const provider = new Web3Provider();
   // const provider: EIP1193Provider = Web3Provider;
 
+  // window.ethereum = provider;
   window.walletx = provider;
   function announceProvider() {
-    const info = connection;
+    const info = dappConnection.connection;
     // const info: EIP6963ProviderInfo = connection;
 
     const details = {

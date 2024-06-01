@@ -14,6 +14,7 @@ const Gasless = ({
   toggleGaslessSwitch,
   adModal,
   handleAdComplete,
+  rewardInfo,
 }: GaslessType) => {
   const goGaslessButton = () => (
     <>
@@ -58,7 +59,11 @@ const Gasless = ({
           goGaslessButton()
         )}
       </div>
-      <Ad adModal={adModal} handleAdComplete={handleAdComplete} />
+      <Ad
+        adModal={adModal}
+        handleAdComplete={handleAdComplete}
+        rewardInfo={rewardInfo}
+      />
     </>
   );
 };

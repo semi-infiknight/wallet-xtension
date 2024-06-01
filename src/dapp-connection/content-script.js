@@ -49,6 +49,7 @@ try {
         : {};
 
       window.postMessage({
+        source: "WALLETX",
         ...auth,
         type: "FROM_CS",
         payload,
