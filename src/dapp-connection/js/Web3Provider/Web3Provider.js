@@ -91,7 +91,14 @@ class Web3Provider extends EventEmitter {
   }
 
   send_request(method, params, addMethod, id) {
-    log("In Web3Provider:send_request()", { method, params, id, line: 49 });
+    log("In Web3Provider:send_request()", {
+      method,
+      params,
+      id,
+      uniqid: this.uniqid,
+      activeMethod: this.activeMethod,
+      line: 49,
+    });
 
     const that = this;
 
@@ -243,9 +250,14 @@ class Web3Provider extends EventEmitter {
   }
 
   handle_auth_message(that, resp) {
+    // resp.data = resp.detail;
+    if (resp?.data?.source !== "WALLETX") return;
+
     const _emitEvent = that.emit_event;
 
-    this.activeMethod = this.activeMethod.filter((m) => m.id !== resp.data.id);
+    this.activeMethod = this.activeMethod.filter(
+      (m) => m.id !== resp?.data?.id,
+    );
 
     this.activeMethod = this.activeMethod.filter(
       (m) => m.method !== resp?.data?.payload?.method,
@@ -263,7 +275,7 @@ class Web3Provider extends EventEmitter {
       that._state.accounts = resp?.data?.payload?.addresses;
     }
 
-    if (this.activeMethod.length && resp.data.type === "FROM_CS") {
+    if (this.activeMethod.length && resp?.data?.type === "FROM_CS") {
       this.send_request(
         this.activeMethod[0].method,
         this.activeMethod[0].params,
@@ -272,10 +284,10 @@ class Web3Provider extends EventEmitter {
       );
     }
 
-    if (resp.data.type === "FROM_CS" && resp.data.authoritative === true) {
-      if (resp.data.hasOwnProperty("event")) {
+    if (resp?.data?.type === "FROM_CS" && resp?.data?.authoritative === true) {
+      if (resp?.data?.hasOwnProperty("event")) {
         setTimeout(
-          () => _emitEvent(that, resp.data.event, resp.data.payload?.param),
+          () => _emitEvent(that, resp?.data?.event, resp?.data?.payload?.param),
           100,
         );
       }

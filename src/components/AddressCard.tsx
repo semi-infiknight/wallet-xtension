@@ -21,6 +21,7 @@ const AddressCard = ({
   isAddAddressModalActive,
   usersDomainName: userHandle,
 }: AddressCardType) => {
+  const [userImg, setUserImg] = useState<string>("");
   const [isManageAddressModalOpen, setIsManageAddressModalOpen] =
     useState<boolean>(false);
   const [isRenameAddressModalOpen, setIsRenameAddressModalOpen] =
@@ -110,6 +111,10 @@ const AddressCard = ({
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    setUserImg(generateAddressIcon(address));
+  }, [address]);
+
   return (
     <>
       <div className=" relative max-w-[92%] mx-auto m-3 ">
@@ -123,7 +128,7 @@ const AddressCard = ({
           }`}
         >
           <img
-            src={generateAddressIcon(address)}
+            src={userImg}
             alt="Address Logo"
             className=" h-10 rounded-xl object-cover  border-2 border-gray-100 "
           />

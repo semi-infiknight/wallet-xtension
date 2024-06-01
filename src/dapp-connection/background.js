@@ -443,8 +443,10 @@ function handleMessage(ev, sender) {
           {
             url: `js/index.html#opened`,
             type: "popup",
-            width: 400,
-            height: 650,
+            width: 360,
+            height: 628,
+            left: 50,
+            top: 50,
           },
           // { url: "js/index.html#opened", type: "popup", state: "maximized" },
           async (w) => {
@@ -477,17 +479,27 @@ function handleResponse(ev, sender) {
 
   // START OF STATE UPDATE METHODS
 
-  if (ev.payload.method === "changeAddress") {
-    if (
-      !State.addresses ||
-      !State.addresses?.indexOf(ev.payload.newAddress) > -1
-    ) {
+  if (ev.payload.method === "changeAddress")
+    if (!ev.payload?.store?.address) {
+      // if (!State.addresses || State.addresses?.length === 0) {
+      //   State.addresses = [ev.payload.newAddress];
+      // } else {
       State.addresses = [];
       State.authorized_domains = [];
-    }
+      chrome.tabs.sendMessage(contentTabId, {
+        type: "FROM_BG",
+        payload: {
+          method: "disconnect",
+          data: State.addresses,
+          authoritative: true,
+        },
+        event: "disconnect",
+        id: ev.id,
+      });
+      // }
 
-    return;
-  }
+      return;
+    } else return;
 
   // END OF STATE UPDATE METHODS
 
@@ -698,7 +710,15 @@ chrome.runtime.onConnect.addListener((port) => {
         new Date().getTime() - State.lastLocked >
           process.env.EXTENSION_INACTIVITY_LOCK_TIME * 1000 * 60
       ) {
-        setTimeout(() => port.postMessage({ action: "lock", from: "BG" }), 200);
+        setTimeout(
+          () =>
+            port.postMessage({
+              source: "WALLETX",
+              action: "lock",
+              from: "BG",
+            }),
+          200,
+        );
         return;
       }
 

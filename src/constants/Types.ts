@@ -192,14 +192,22 @@ export type AssetSelectionType = {
 // ----- GasManagement ----- //
 // ./src/components/GasManagement/*
 
+export type AdvertiserDetails = {
+  advertiserAdUrl: string;
+  advertiserWebsite: string;
+  advertiserName: string;
+  advertiserChains: number[];
+};
+
 export type AdModalType = {
   isOpen: boolean;
-  ad: string;
+  adDetails: AdvertiserDetails;
 };
 
 export type AdType = {
   adModal: AdModalType;
   handleAdComplete: (param: AdModalType) => any;
+  rewardInfo?: boolean;
 };
 
 export type GaslessType = {
@@ -208,6 +216,7 @@ export type GaslessType = {
   toggleGaslessSwitch: () => any;
   adModal: AdModalType;
   handleAdComplete: (param: AdModalType) => any;
+  rewardInfo?: boolean;
 };
 
 export type GasTokenType = {
