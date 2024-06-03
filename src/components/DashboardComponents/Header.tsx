@@ -63,7 +63,7 @@ export default function Header() {
     const tempData: any = Store.getTempState();
 
     if (!Object.keys(tempData).length)
-      EthProvider.extensionResponse({
+      EthProvider.extensionResponseForChangeAddress({
         method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
         newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
       });
@@ -86,8 +86,8 @@ export default function Header() {
     window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
     window.addEventListener(CUSTOM_EVENTS.ACCOUNT_CHANGE, handleAccountChange);
     return () => {
-      window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
-      window.addEventListener(
+      window.removeEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+      window.removeEventListener(
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
         handleAccountChange,
       );

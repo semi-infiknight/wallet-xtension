@@ -8,11 +8,9 @@ import {
   getChainDetails,
   getDevicesFromStorage,
   getActiveDevice,
+  getCoinBalance,
 } from "../../../utils/helper";
-import {
-  validateBiometric,
-  useCoinBalance,
-} from "../../../hooks/functional-hooks";
+import { validateBiometric } from "../../../hooks/functional-hooks";
 import eye from "../../../assets/eye.svg";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
@@ -21,6 +19,7 @@ import {
   ERROR_MESSAGE,
   STORAGE_KEYS,
 } from "../../../constants/Enums";
+import Loader from "../../../components/common/Loader";
 
 type ConnectRequestDataType = {
   connect_title: string | null;
@@ -28,6 +27,8 @@ type ConnectRequestDataType = {
 };
 
 export default function DappConnect() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [balance, setBalance] = useState(0);
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [dappData, setDappData] = useState<ConnectRequestDataType>({
     connect_title: null,
@@ -37,20 +38,34 @@ export default function DappConnect() {
   const devices = getDevicesFromStorage();
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
-  const { getSmartWalletHandler, smartAccountAddress, init } = useConfig();
+  const {
+    getSmartWalletHandler,
+    smartAccountAddress,
+    init,
+    provider,
+    smartAccountProvider,
+  } = useConfig();
+
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
 
-  const chainDetails = getChainDetails(chainIDFromStorage);
-
-  const { balance } = useCoinBalance(
-    SCW || smartAccountAddress,
-    true,
-    chainDetails.wssRpc,
+  const [chainDetails, setChainDetails] = useState(
+    getChainDetails(chainIDFromStorage),
   );
+
+  useEffect(() => {
+    const _chainDetails = getChainDetails(chainIDFromStorage);
+
+    setChainDetails(_chainDetails);
+  }, [chainIDFromStorage]);
+
+  useEffect(() => {
+    if (provider)
+      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
+  }, [provider, smartAccountAddress, chainIDFromStorage]);
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
@@ -116,49 +131,61 @@ export default function DappConnect() {
     });
   };
 
+  useEffect(() => {
+    if (smartAccountProvider && provider && smartAccountAddress) {
+      setIsLoading(false);
+    }
+  }, [smartAccountProvider, smartAccountAddress, provider]);
+
   return (
-    <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
-      <div className="flex items-center py-2"></div>
-      <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
-        {dappData.connect_origin}
-      </p>
-      <p className="text-center text-lg font-bold mt-4">Connect to</p>
-      <p className="text-center ">
-        {getShortDisplayString(SCW || smartWalletAddress)}
-      </p>
-      <p className="text-center text-md font-semibold mt-6">
-        Allow this site to:
-      </p>
-      <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
-        <img
-          src={eye}
-          alt="eye"
-          className="h-8 p-2 bg-blue-400 bg-opacity-10 rounded-full"
-        />
-        <p className="text-slate-300">
-          See address, account balance, activity and suggest transactions to
-          approve
-        </p>
-      </div>
-      <div className=" absolute left-0 bottom-0 w-full  ">
-        <p className=" mb-2 text-center text-sm text-slate-300">
-          Only connect with sites you trust.
-        </p>
-        <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
-          <button
-            className="w-[46%] p-2 px-4 shadow-lg rounded-lg border hover:border-gray-500"
-            onClick={() => rejectConnectionRequest()}
-          >
-            Cancel
-          </button>
-          <button
-            className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 text-black shadow-lg rounded-lg"
-            onClick={connectWallet}
-          >
-            Connect
-          </button>
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
+          <div className="flex items-center py-2"></div>
+          <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
+            {dappData.connect_origin}
+          </p>
+          <p className="text-center text-lg font-bold mt-4">Connect to</p>
+          <p className="text-center ">
+            {getShortDisplayString(SCW || smartWalletAddress)}
+          </p>
+          <p className="text-center text-md font-semibold mt-6">
+            Allow this site to:
+          </p>
+          <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
+            <img
+              src={eye}
+              alt="eye"
+              className="h-8 p-2 bg-blue-400 bg-opacity-10 rounded-full"
+            />
+            <p className="text-slate-300">
+              See address, account balance, activity and suggest transactions to
+              approve
+            </p>
+          </div>
+          <div className=" absolute left-0 bottom-0 w-full  ">
+            <p className=" mb-2 text-center text-sm text-slate-300">
+              Only connect with sites you trust.
+            </p>
+            <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
+              <button
+                className="w-[46%] p-2 px-4 shadow-lg rounded-lg border hover:border-gray-500"
+                onClick={() => rejectConnectionRequest()}
+              >
+                Cancel
+              </button>
+              <button
+                className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 text-black shadow-lg rounded-lg"
+                onClick={connectWallet}
+              >
+                Connect
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </>
   );
 }

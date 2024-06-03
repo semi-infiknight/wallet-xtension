@@ -460,7 +460,7 @@ function handleMessage(ev, sender) {
                 from: { title: sender?.tab?.title, origin: sender?.origin },
                 id: ev.id,
               });
-            }, 1500);
+            }, 1000);
           },
         );
         // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");

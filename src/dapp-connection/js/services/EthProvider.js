@@ -324,7 +324,7 @@ class EthProvider {
             }
           }
         },
-        100,
+        0,
         { data: val },
       );
     });
@@ -606,6 +606,41 @@ class EthProvider {
         payload: data,
         isInternal: true,
       });
+    }
+  }
+
+  extensionResponseForChangeAddress(data) {
+    log("In EthProvider:extensionResponse() ", {
+      data,
+      line: 598,
+    });
+
+    let storageState = Store.getState();
+
+    if (
+      data.method === "changeAddress" &&
+      data.newAddress &&
+      storageState.address &&
+      storageState.address?.toLowerCase() !== data.newAddress?.toLowerCase()
+    ) {
+      this.clearStorageState();
+
+      Store.clearTempState();
+      storageState = Store.getState();
+
+      if (
+        chrome &&
+        chrome.hasOwnProperty("runtime") &&
+        chrome.runtime.hasOwnProperty("sendMessage")
+      ) {
+        chrome.runtime.sendMessage({
+          store: storageState,
+          type: "FROM_POPUP",
+          id: 1,
+          payload: data,
+          isInternal: true,
+        });
+      }
     }
   }
 

@@ -67,7 +67,8 @@ class Web3Provider extends EventEmitter {
     this.selectedAddress = "0x0";
     this.account = "0x0";
     this._state = { accounts: [] };
-    window.addEventListener("message", (r) =>
+    // window.addEventListener("message", (r) =>
+    window.addEventListener("WALLETX:RESPONSE", (r) =>
       this.handle_auth_message(this, r),
     );
     // THIS above CONTENT in eth-provider.js
@@ -87,7 +88,12 @@ class Web3Provider extends EventEmitter {
 
   _send_message(conf) {
     log("In Web3Provider:_sendMessage()", { conf, line: 44 });
-    window.postMessage(conf);
+    // window.postMessage(conf);
+    window.dispatchEvent(
+      new CustomEvent("WALLETX:REQUEST", {
+        detail: conf,
+      }),
+    );
   }
 
   send_request(method, params, addMethod, id) {
@@ -158,7 +164,8 @@ class Web3Provider extends EventEmitter {
         currentId,
       );
 
-      window.addEventListener("message", fn);
+      // window.addEventListener("message", fn);
+      window.addEventListener("WALLETX:RESPONSE", fn);
     });
   }
 
@@ -168,32 +175,32 @@ class Web3Provider extends EventEmitter {
 
     return (resp) => {
       if (
-        resp.data.hasOwnProperty("payload") &&
-        // resp.data.payload.method !== "wallet_switchEthereumChain" &&
-        resp.data.type === "FROM_CS" &&
-        resp.data.id === uniqid
+        resp.detail.hasOwnProperty("payload") &&
+        // resp.detail.payload.method !== "wallet_switchEthereumChain" &&
+        resp.detail.type === "FROM_CS" &&
+        resp.detail.id === uniqid
       ) {
         this.activeMethod = this.activeMethod.filter(
-          (m) => m.id !== resp.data.id,
+          (m) => m.id !== resp.detail.id,
         );
 
         if (
-          // (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
-          //   resp?.data?.payload?.method !== "wallet_addEthereumChain") &&
-          resp?.data?.payload?.method !== "wallet_addEthereumChain" &&
-          resp?.data?.payload?.chainId &&
-          resp?.data?.payload?.addresses
+          // (resp?.detail?.payload?.method !== "wallet_switchEthereumChain" ||
+          //   resp?.detail?.payload?.method !== "wallet_addEthereumChain") &&
+          resp?.detail?.payload?.method !== "wallet_addEthereumChain" &&
+          resp?.detail?.payload?.chainId &&
+          resp?.detail?.payload?.addresses
         ) {
-          that.chainId = resp?.data?.payload?.chainId;
-          that.selectedAddress = resp?.data?.payload?.addresses[0];
-          that.account = resp?.data?.payload?.addresses[0];
-          that._state.accounts = resp?.data?.payload?.addresses;
+          that.chainId = resp?.detail?.payload?.chainId;
+          that.selectedAddress = resp?.detail?.payload?.addresses[0];
+          that.account = resp?.detail?.payload?.addresses[0];
+          that._state.accounts = resp?.detail?.payload?.addresses;
         }
 
         let setIsSent = false;
 
-        if (resp.data.payload.hasOwnProperty("error")) {
-          error(resp.data.payload);
+        if (resp.detail.payload.hasOwnProperty("error")) {
+          error(resp.detail.payload);
 
           if (this.activeMethod.length) {
             this.send_request(
@@ -210,10 +217,10 @@ class Web3Provider extends EventEmitter {
 
         log("In Web3Provider:handle_message()", { resp, line: 151 });
 
-        if (resp.data?.event?.event?.event === "eth_getTransactionReceipt") {
+        if (resp.detail?.event?.event?.event === "eth_getTransactionReceipt") {
           const data = formatData(
             "eth_getTransactionReceipt",
-            resp.data.payload,
+            resp.detail.payload,
           );
 
           if (data.status) {
@@ -221,10 +228,10 @@ class Web3Provider extends EventEmitter {
           }
 
           response({ ...data });
-        } else if (resp.data.payload?.transactionHash) {
-          response(resp.data.payload.transactionHash);
+        } else if (resp.detail.payload?.transactionHash) {
+          response(resp.detail.payload.transactionHash);
         } else {
-          response(resp.data.payload);
+          response(resp.detail.payload);
         }
 
         if (!setIsSent && this.activeMethod.length) {
@@ -238,10 +245,14 @@ class Web3Provider extends EventEmitter {
 
         after();
         // emit events
-        if (resp.data.hasOwnProperty("event")) {
+        if (resp.detail.hasOwnProperty("event")) {
           setTimeout(
             () =>
-              _emitEvent(that, resp.data.event?.event, resp.data.event?.data),
+              _emitEvent(
+                that,
+                resp.detail.event?.event,
+                resp.detail.event?.data,
+              ),
             100,
           );
         }
@@ -250,32 +261,31 @@ class Web3Provider extends EventEmitter {
   }
 
   handle_auth_message(that, resp) {
-    // resp.data = resp.detail;
-    if (resp?.data?.source !== "WALLETX") return;
+    if (resp?.detail?.source !== "WALLETX") return;
 
     const _emitEvent = that.emit_event;
 
     this.activeMethod = this.activeMethod.filter(
-      (m) => m.id !== resp?.data?.id,
+      (m) => m.id !== resp.detail.id,
     );
 
     this.activeMethod = this.activeMethod.filter(
-      (m) => m.method !== resp?.data?.payload?.method,
+      (m) => m.method !== resp?.detail?.payload?.method,
     );
 
     if (
-      (resp?.data?.payload?.method !== "wallet_switchEthereumChain" ||
-        resp?.data?.payload?.method !== "wallet_addEthereumChain") &&
-      resp?.data?.payload?.chainId &&
-      resp?.data?.payload?.addresses
+      (resp?.detail?.payload?.method !== "wallet_switchEthereumChain" ||
+        resp?.detail?.payload?.method !== "wallet_addEthereumChain") &&
+      resp?.detail?.payload?.chainId &&
+      resp?.detail?.payload?.addresses
     ) {
-      that.chainId = resp?.data?.payload?.chainId;
-      that.selectedAddress = resp?.data?.payload?.addresses[0];
-      that.account = resp?.data?.payload?.addresses[0];
-      that._state.accounts = resp?.data?.payload?.addresses;
+      that.chainId = resp?.detail?.payload?.chainId;
+      that.selectedAddress = resp?.detail?.payload?.addresses[0];
+      that.account = resp?.detail?.payload?.addresses[0];
+      that._state.accounts = resp?.detail?.payload?.addresses;
     }
 
-    if (this.activeMethod.length && resp?.data?.type === "FROM_CS") {
+    if (this.activeMethod.length && resp.detail.type === "FROM_CS") {
       this.send_request(
         this.activeMethod[0].method,
         this.activeMethod[0].params,
@@ -284,10 +294,10 @@ class Web3Provider extends EventEmitter {
       );
     }
 
-    if (resp?.data?.type === "FROM_CS" && resp?.data?.authoritative === true) {
-      if (resp?.data?.hasOwnProperty("event")) {
+    if (resp.detail.type === "FROM_CS" && resp.detail.authoritative === true) {
+      if (resp.detail.hasOwnProperty("event")) {
         setTimeout(
-          () => _emitEvent(that, resp?.data?.event, resp?.data?.payload?.param),
+          () => _emitEvent(that, resp.detail.event, resp.detail.payload?.param),
           100,
         );
       }
@@ -312,6 +322,13 @@ class Web3Provider extends EventEmitter {
   }
 
   async enable() {
+    if (
+      this.selectedAddress !== "0x0" &&
+      this.account !== "0x0" &&
+      this._state.accounts !== []
+    )
+      return true;
+
     return this.request({ method: "eth_requestAccounts", params: [] });
   }
 }
