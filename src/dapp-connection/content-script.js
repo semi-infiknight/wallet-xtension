@@ -16,10 +16,11 @@
 
 try {
   // comunication thread - page <> backgruond
+
   window.addEventListener(
-    "message",
+    "WALLETX:REQUEST",
     (ev) => {
-      if (ev.data.type === "FROM_PAGE") {
+      if (ev.detail.type === "FROM_PAGE") {
         if (
           chrome &&
           chrome.runtime &&
@@ -27,8 +28,8 @@ try {
         ) {
           chrome.runtime.sendMessage({
             type: "FROM_CS",
-            payload: ev.data.payload,
-            id: ev.data.id,
+            payload: ev.detail.payload,
+            id: ev.detail.id,
           });
         }
       }
@@ -48,14 +49,18 @@ try {
         ? { authoritative: true }
         : {};
 
-      window.postMessage({
-        source: "WALLETX",
-        ...auth,
-        type: "FROM_CS",
-        payload,
-        event: request?.event,
-        id: request.id,
-      });
+      window.dispatchEvent(
+        new CustomEvent("WALLETX:RESPONSE", {
+          detail: {
+            source: "WALLETX",
+            ...auth,
+            type: "FROM_CS",
+            payload,
+            event: request?.event,
+            id: request.id,
+          },
+        }),
+      );
     }
   });
 } catch (e) {

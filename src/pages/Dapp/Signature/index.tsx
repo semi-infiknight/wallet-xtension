@@ -11,11 +11,9 @@ import {
   log,
   getActiveDevice,
   isAddressSame,
+  getCoinBalance,
 } from "../../../utils/helper";
-import {
-  useCoinBalance,
-  validateBiometric,
-} from "../../../hooks/functional-hooks";
+import { validateBiometric } from "../../../hooks/functional-hooks";
 import { DeviceDefault } from "../../../constants/TypesDefaults";
 import { DeviceType } from "../../../constants/Types";
 import {
@@ -24,6 +22,7 @@ import {
   ERROR_MESSAGE,
   STORAGE_KEYS,
 } from "../../../constants/Enums";
+import Loader from "../../../components/common/Loader";
 
 type SignatureRequestDataType = {
   address: string;
@@ -34,6 +33,8 @@ type SignatureRequestDataType = {
 };
 
 export default function SignatureRequest() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [balance, setBalance] = useState(0);
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [dappData, setDappData] = useState<SignatureRequestDataType>({
     address: "",
@@ -52,20 +53,28 @@ export default function SignatureRequest() {
     getSmartWalletHandler,
     smartAccountAddress,
     init,
+    provider,
   } = useConfig();
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const chainDetails = getChainDetails(chainIDFromStorage);
+  const [chainDetails, setChainDetails] = useState(
+    getChainDetails(chainIDFromStorage),
+  );
   const storeData: any = Store.getState();
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
 
-  const { balance } = useCoinBalance(
-    SCW || smartAccountAddress,
-    true,
-    chainDetails.wssRpc,
-  );
+  useEffect(() => {
+    const _chainDetails = getChainDetails(chainIDFromStorage);
+
+    setChainDetails(_chainDetails);
+  }, [chainIDFromStorage]);
+
+  useEffect(() => {
+    if (provider)
+      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
+  }, [provider, smartAccountAddress, chainIDFromStorage]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -156,66 +165,80 @@ export default function SignatureRequest() {
     EthProvider.onAccept(signMessageResponse);
   };
 
-  return (
-    <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
-      <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
-        <div className="relative w-fit">
-          <img
-            src={generateAddressIcon(SCW || smartWalletAddress)}
-            alt="pfp"
-            className="h-12"
-          />
-          <img
-            src={chainDetails.coinUri}
-            alt="logo"
-            className="h-6 absolute top-[-25%] right-[-25%] rounded-full"
-          />
-        </div>
+  useEffect(() => {
+    if (smartAccountProvider && provider && smartAccountAddress) {
+      setIsLoading(false);
+    }
+  }, [smartAccountProvider, smartAccountAddress, provider]);
 
-        <div className="w-full">
-          <div className="flex w-full justify-between mb-2">
-            <p>{chainDetails.name}</p>
-            <p>Balance</p>
+  return (
+    <>
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
+          <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
+            <div className="relative w-fit">
+              <img
+                src={generateAddressIcon(SCW || smartWalletAddress)}
+                alt="pfp"
+                className="h-12"
+              />
+              <img
+                src={chainDetails.coinUri}
+                alt="logo"
+                className="h-6 absolute top-[-25%] right-[-25%] rounded-full"
+              />
+            </div>
+
+            <div className="w-full">
+              <div className="flex w-full justify-between mb-2">
+                <p>{chainDetails.name}</p>
+                <p>Balance</p>
+              </div>
+              <div className="flex w-full justify-between">
+                <p className="font-semibold">
+                  {getShortDisplayString(SCW || smartWalletAddress)}
+                </p>
+                <p className="font-semibold">
+                  {Number(balance).toFixed(5)} {chainDetails.nativeAsset}
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="flex w-full justify-between">
-            <p className="font-semibold">
-              {getShortDisplayString(SCW || smartWalletAddress)}
-            </p>
-            <p className="font-semibold">
-              {Number(balance).toFixed(5)} {chainDetails.nativeAsset}
-            </p>
+          <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min">
+            {storeData?.connect_origin}
+          </p>
+          <p className="mt-4 text-center text-3xl font-bold">
+            Signature request
+          </p>
+          <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
+            Only sign this message if you fully understand the content and trust
+            the requesting site.
+          </p>
+          <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
+            You are signing:
+          </p>
+          <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
+            <p className="mb-2 text-[17px]">Message:</p>
+            <p className="text-wrap text-sm break-words">{actualMessage}</p>
+          </div>
+          <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
+            <button
+              className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
+              onClick={() => rejectSignRequest(null)}
+            >
+              Reject
+            </button>
+            <button
+              className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 shadow-lg text-black rounded-lg"
+              onClick={userSignMessage}
+            >
+              Sign
+            </button>
           </div>
         </div>
-      </div>
-      <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min">
-        {storeData?.connect_origin}
-      </p>
-      <p className="mt-4 text-center text-3xl font-bold">Signature request</p>
-      <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
-        Only sign this message if you fully understand the content and trust the
-        requesting site.
-      </p>
-      <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
-        You are signing:
-      </p>
-      <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
-        <p className="mb-2 text-[17px]">Message:</p>
-        <p className="text-wrap text-sm break-words">{actualMessage}</p>
-      </div>
-      <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
-        <button
-          className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
-          onClick={() => rejectSignRequest(null)}
-        >
-          Reject
-        </button>
-        <button
-          className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 shadow-lg text-black rounded-lg"
-          onClick={userSignMessage}
-        >
-          Sign
-        </button>
-      </div>
-    </div>
+      )}
+    </>
   );
 }
