@@ -14,6 +14,7 @@ import { useConfig } from "../../context/ConfigProvider";
 import copy from "../../assets/copy-blue.svg";
 import refresh from "../../assets/refresh.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
+import visitExplorer from "../../assets/export.svg";
 import Loader from "../common/Loader";
 import { STORAGE_KEYS } from "../../constants/Enums";
 
@@ -40,6 +41,11 @@ const AccountCard = () => {
 
   const [SCW, setSCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
+
+  const explorerUrl = `${
+    Chains.find((chain) => chain.chainId === chainIDFromStorage)?.explorerUrl ||
+    ""
+  }/address/${smartAccountAddress || ""}`;
 
   useEffect(() => {
     if (provider)
@@ -125,6 +131,15 @@ const AccountCard = () => {
                     src={copy}
                     alt="copy and paste"
                   />
+                </span>
+                <span className=" m-auto">
+                  <a href={explorerUrl} target="_blank">
+                    <img
+                      className="h-4 ml-1 m-auto cursor-pointer"
+                      src={visitExplorer}
+                      alt="Explorer"
+                    />
+                  </a>
                 </span>
                 <span className=" m-auto">
                   <img

@@ -1,11 +1,23 @@
+import { useRecoilState } from "recoil";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
   generateAddressIcon,
   getShortDisplayString,
+  getItemFromStorage,
 } from "../../../../../utils/helper";
+import { STORAGE_KEYS } from "../../../../../constants/Enums";
+import { supportedChainsState } from "../../../../../state/SupportedChainsState";
+import visitExplorer from "../../../../../assets/export.svg";
 
 const GeneralWallets = () => {
   const { EOA, balance } = useConfig();
+  const [Chains] = useRecoilState(supportedChainsState);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+
+  const explorerUrl = `${
+    Chains.find((chain) => chain.chainId === chainIDFromStorage)?.explorerUrl ||
+    ""
+  }/address/${EOA || ""}`;
 
   return (
     <>
@@ -23,9 +35,16 @@ const GeneralWallets = () => {
         </div>
         <div className="w-full flex justify-between items-center">
           <div>
-            <p className="flex gap-2 ">
+            <div className="flex gap-1 items-center ">
               <span className="text-sm font-semibold">Account 1</span>
-            </p>
+              <a href={explorerUrl} target="_blank">
+                <img
+                  className="h-4 ml-1 m-auto cursor-pointer"
+                  src={visitExplorer}
+                  alt="Explorer"
+                />
+              </a>
+            </div>
             <p className="text-sm font-semibold overflow-hidden text-gray-400">
               {getShortDisplayString(EOA)}
             </p>

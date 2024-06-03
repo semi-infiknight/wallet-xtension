@@ -114,10 +114,6 @@ export default function Header() {
     setIsAccountSelectionModalOpen(true);
   };
 
-  const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
-  }/address/${smartAccountAddress || ""}`;
-
   const deviceName = getDevicesFromStorage().filter(
     (dev: any) => dev.address === item,
   );
@@ -233,7 +229,7 @@ export default function Header() {
               {deviceName?.[0]?.name}
             </p>
             <a
-              href={explorerUrl}
+              href="https://user.getwalletx.com/"
               target="_blank"
               className="flex justify-center items-center"
             >
@@ -243,11 +239,11 @@ export default function Header() {
                     <img
                       className=" h-5 cursor-pointer ml-2"
                       src={visitExplorer}
-                      alt="View on explorer"
+                      alt="User Dashboard"
                     />
                   </TooltipTrigger>
                   <TooltipContent className="bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">View on explorer</p>
+                    <p className="whitespace-nowrap">Go to your dashboard</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
