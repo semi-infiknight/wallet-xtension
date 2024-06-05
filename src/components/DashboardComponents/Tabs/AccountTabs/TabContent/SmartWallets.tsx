@@ -20,6 +20,7 @@ import { DeviceDefault } from "../../../../../constants/TypesDefaults";
 import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
+import { DEFAULT_NETWORK } from "../../../../../config/env";
 import visitExplorer from "../../../../../assets/export.svg";
 
 type SmartWalletsType = {
@@ -43,11 +44,32 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
   const [devices, setDevices] = useState(getDevicesFromStorage());
 
   const [Chains] = useRecoilState(supportedChainsState);
+  const [explorerUrl, setExplorerUrl] = useState("");
 
-  const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === chainIDFromStorage)?.explorerUrl ||
-    ""
-  }/address/${smartAccountAddress || ""}`;
+  const getExplorerUrl = () => {
+    const currentChain = Chains.find(
+      (chain) => chain.chainId === chainIDFromStorage,
+    );
+    const chainUrl = currentChain?.explorerUrl;
+
+    if (!chainUrl) {
+      const defaultChain = Chains.find(
+        (chain) => chain.chainId === DEFAULT_NETWORK.CHAIN_ID,
+      );
+
+      return `${defaultChain?.explorerUrl || ""}/address/${
+        smartAccountAddress || ""
+      }`;
+    }
+
+    return `${chainUrl}/address/${smartAccountAddress || ""}`;
+  };
+
+  useEffect(() => {
+    const url = getExplorerUrl();
+
+    setExplorerUrl(url);
+  }, [smartAccountAddress]);
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
