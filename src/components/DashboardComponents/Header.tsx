@@ -14,7 +14,7 @@ import {
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import visitExplorer from "../../assets/export.svg";
+import userIcon from "../../assets/user.svg";
 import {
   generateAddressIcon,
   getDevicesFromStorage,
@@ -237,8 +237,8 @@ export default function Header() {
                 <Tooltip>
                   <TooltipTrigger>
                     <img
-                      className=" h-5 cursor-pointer ml-2"
-                      src={visitExplorer}
+                      className=" h-5 cursor-pointer"
+                      src={userIcon}
                       alt="User Dashboard"
                     />
                   </TooltipTrigger>
