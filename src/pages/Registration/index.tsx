@@ -23,7 +23,7 @@ function Registration() {
             <div className="flex justify-center mt-[80px] mb-5">
               <a
                 href="#_"
-                className="inline-block px-8 py-3 mx-auto text-black hover:text-white bg-white hover:bg-black rounded-full md:mx-0 border-2"
+                className="inline-block px-8 py-3 mx-auto text-black hover:text-white bg-white hover:bg-black rounded-2xl md:mx-0 border-2"
                 onClick={() => {
                   setShowRegister(REGISTER.REGISTER_NEW);
                   removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
@@ -40,7 +40,7 @@ function Registration() {
                 >
                   Login to Wallet
                 </a>
-              </Link>{" "}
+              </Link>
             </div>
             <button
               className={`m-auto mt-5 flex text-[15px]`}
