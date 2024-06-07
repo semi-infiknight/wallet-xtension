@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import mainLogox from "../../assets/icons/main-logox.png";
-import wallet from "../../assets/icons/waleltfull.png";
-import dappConnection from "../../assets/illustrations/dapp-connection.png";
-import gasless from "../../assets/illustrations/gasless.png";
-import smartWallet from "../../assets/illustrations/smart-wallets.png";
-import stateOfArt from "../../assets/illustrations/state-of-art.png";
-import multichain from "../../assets/illustrations/multichain.png";
+import mainLogox from "../../../assets/icons/main-logox.png";
+import wallet from "../../../assets/icons/waleltfull.png";
+import dappConnection from "../../../assets/illustrations/dapp-connection.png";
+import gasless from "../../../assets/illustrations/gasless.png";
+import smartWallet from "../../../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../../../assets/illustrations/state-of-art.png";
+import multichain from "../../../assets/illustrations/multichain.png";
 
 const illustrations = [
   {
@@ -61,7 +61,7 @@ const features = [
   },
 ];
 
-const Temp = () => {
+const Registration = () => {
   const [logoClass, setLogoClass] = useState("w-[60%] mt-[20%] pl-5");
   const [showWalletLogo, setShowWalletLogo] = useState(false);
   const [showText, setShowText] = useState(false);
@@ -246,4 +246,4 @@ const Temp = () => {
   );
 };
 
-export default Temp;
+export default Registration;
