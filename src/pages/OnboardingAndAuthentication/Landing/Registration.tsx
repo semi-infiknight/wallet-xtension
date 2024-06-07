@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
@@ -70,6 +71,8 @@ const Registration = () => {
   const [selectedIllustration, setSelectedIllustration] = useState<
     number | null
   >(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const logoAnimationSequence = [
@@ -234,7 +237,10 @@ const Registration = () => {
         )}
 
         <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
-          <button className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80">
+          <button
+            onClick={() => navigate("/welcome")}
+            className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80"
+          >
             Create new Wallet
           </button>
           <button className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap">
