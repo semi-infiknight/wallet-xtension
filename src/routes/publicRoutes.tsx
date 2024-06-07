@@ -6,6 +6,8 @@ import Login from "../pages/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
 import { getItemFromStorage } from "../utils/helper";
 import { STORAGE_KEYS } from "../constants/Enums";
+import Password from "../pages/Password";
+import UpdatePassword from "../pages/Password/UpdatePassword";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);
@@ -22,6 +24,8 @@ function PublicRoutes() {
         <Route element={<Login />} path="/login" />
         <Route element={<LandingPage />} path="/landing" />
         <Route element={<Registration />} path="/register" />
+        <Route element={<Password />} path="/password" />
+        <Route element={<UpdatePassword />} path="/update-password" />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
