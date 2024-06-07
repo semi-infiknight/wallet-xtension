@@ -1,0 +1,249 @@
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import mainLogox from "../../assets/icons/main-logox.png";
+import wallet from "../../assets/icons/waleltfull.png";
+import dappConnection from "../../assets/illustrations/dapp-connection.png";
+import gasless from "../../assets/illustrations/gasless.png";
+import smartWallet from "../../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../../assets/illustrations/state-of-art.png";
+import multichain from "../../assets/illustrations/multichain.png";
+
+const illustrations = [
+  {
+    src: multichain,
+    alt: "X",
+    title: "Multichain",
+    description:
+      "Multi-Chain Wallet manages, swaps, bridges assets across EVM chains seamlessly.",
+  },
+  {
+    src: gasless,
+    alt: "X",
+    title: "1st Gasless Wallet",
+    description:
+      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
+  },
+  {
+    src: stateOfArt,
+    alt: "X",
+    title: "State of Art",
+    description:
+      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
+  },
+  {
+    src: smartWallet,
+    alt: "X",
+    title: "Smart Wallets",
+    description:
+      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
+  },
+  {
+    src: dappConnection,
+    alt: "dapp-connection",
+    title: "DApp Connection",
+    description:
+      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
+  },
+];
+
+const features = [
+  {
+    point1: "Welcome to",
+    point2: "WalletX wallet",
+  },
+  {
+    point1: "Enjoy Gasless",
+    point2: "Transaction",
+  },
+  {
+    point1: "Earn Rewards on",
+    point2: "User Dashboard",
+  },
+];
+
+const Temp = () => {
+  const [logoClass, setLogoClass] = useState("w-[60%] mt-[20%] pl-5");
+  const [showWalletLogo, setShowWalletLogo] = useState(false);
+  const [showText, setShowText] = useState(false);
+  const [runOneTime, setRunOneTime] = useState(0);
+  const [featureIndex, setFeatureIndex] = useState(0);
+  const [selectedIllustration, setSelectedIllustration] = useState<
+    number | null
+  >(null);
+
+  useEffect(() => {
+    const logoAnimationSequence = [
+      { delay: 1000, class: "w-fit max-h-[5rem] ml-[-0.2em] mt-[20%]" },
+      {
+        delay: 1700,
+        class: "w-fit max-h-[5rem] ml-[-0.4em] mt-[20%] mr-[-13em]",
+      },
+      { delay: 1890, class: "w-fit max-h-[5rem] ml-[-0.2em] mt-[20%]" },
+      { delay: 1900, showWalletLogo: true },
+      { delay: 3500, showText: true, runOneTime: 1 },
+    ];
+
+    logoAnimationSequence.forEach(
+      ({
+        delay,
+        class: logoClassUpdate,
+        showWalletLogo: showLogo,
+        showText: showTextUpdate,
+        runOneTime: runOnce,
+      }) => {
+        const timeout = setTimeout(() => {
+          if (logoClassUpdate) setLogoClass(logoClassUpdate);
+
+          if (showLogo !== undefined) setShowWalletLogo(showLogo);
+
+          if (showTextUpdate !== undefined) setShowText(showTextUpdate);
+
+          if (runOnce !== undefined) setRunOneTime(runOnce);
+        }, delay);
+
+        return () => clearTimeout(timeout);
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setFeatureIndex((prevIndex) => (prevIndex + 1) % features.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const getIllustrationClass = (index: number) => {
+    if (selectedIllustration === null) {
+      return index % 2 === 0 ? "pb-4" : "pt-4";
+    }
+
+    return "flex flex-col justify-center h-fit";
+  };
+
+  const handleIllustrationClick = (index: number) => {
+    setSelectedIllustration(selectedIllustration === null ? index : null);
+  };
+
+  return (
+    <div className="bg-black h-full w-full flex flex-col justify-between">
+      <motion.div className="flex justify-center items-center w-full">
+        {showWalletLogo && (
+          <motion.img
+            key="wallet-logo"
+            src={wallet}
+            alt="full"
+            className="w-fit max-h-[4rem] p-3 pr-0 mt-[20%]"
+            layoutId="wallet-logo"
+            initial={{ translateX: runOneTime === 0 ? 200 : 0 }}
+            animate={{ translateX: 0 }}
+            transition={{ type: "spring", damping: 20, stiffness: 100 }}
+          />
+        )}
+        <motion.img
+          layout
+          src={mainLogox}
+          alt="X"
+          initial={{
+            opacity: runOneTime === 0 ? 1 : 0,
+            scale: runOneTime === 0 ? 0.5 : 1,
+          }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{
+            type: "spring",
+            damping: 10,
+            stiffness: 100,
+            duration: 0.5,
+          }}
+          className={logoClass}
+        />
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1, transition: { delay: 3.4, duration: 0.5 } }}
+        className={`flex w-fit mx-auto ${
+          selectedIllustration === null ? "gap-2" : ""
+        }`}
+      >
+        {illustrations.map((illustration, index) => (
+          <div key={index}>
+            {(selectedIllustration === null ||
+              selectedIllustration === index) && (
+              <motion.div
+                layout
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className={getIllustrationClass(index)}
+              >
+                {selectedIllustration !== null && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.5 }}
+                    className="top-5 left-0 w-full fixed text-center font-semibold"
+                  >
+                    {illustration.title}
+                  </motion.div>
+                )}
+                <motion.img
+                  layout
+                  src={illustration.src}
+                  alt={illustration.alt}
+                  onClick={() => handleIllustrationClick(index)}
+                  className={`w-fit ${
+                    selectedIllustration === null ? "hover:scale-[1.2]" : ""
+                  } duration-300 cursor-pointer ${
+                    selectedIllustration === index
+                      ? "h-[13rem] pb-0 p-5"
+                      : "h-[3em]"
+                  }`}
+                />
+              </motion.div>
+            )}
+          </div>
+        ))}
+      </motion.div>
+
+      {selectedIllustration !== null && (
+        <div className="px-6 text-center">
+          {illustrations[selectedIllustration].description}
+        </div>
+      )}
+
+      <div>
+        {selectedIllustration === null && showText && (
+          <motion.div
+            key={featureIndex}
+            initial={{ opacity: 0, translateY: 20 }}
+            animate={{ opacity: 1, translateY: 0 }}
+            transition={{ duration: 1 }}
+            className="mb-6"
+          >
+            <p className="text-center text-lg font-semibold">
+              {features[featureIndex].point1}
+            </p>
+            {features[featureIndex].point2 && (
+              <p className="text-center text-lg font-semibold">
+                {features[featureIndex].point2}
+              </p>
+            )}
+          </motion.div>
+        )}
+
+        <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
+          <button className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80">
+            Create new Wallet
+          </button>
+          <button className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap">
+            I already have a Wallet
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Temp;

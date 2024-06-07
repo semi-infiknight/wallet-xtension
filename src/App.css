@@ -137,7 +137,6 @@ input[type="number"] {
   }
 }
 
-
 @keyframes slide-to-0 {
   0% {
     transform: translateX(0);
