@@ -6,6 +6,7 @@ import Login from "../pages/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
 import { getItemFromStorage } from "../utils/helper";
 import { STORAGE_KEYS } from "../constants/Enums";
+import Temp from "../pages/Registration/Temp";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);
@@ -22,6 +23,7 @@ function PublicRoutes() {
         <Route element={<Login />} path="/login" />
         <Route element={<LandingPage />} path="/landing" />
         <Route element={<Registration />} path="/register" />
+        <Route element={<Temp />} path="/register2" />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
