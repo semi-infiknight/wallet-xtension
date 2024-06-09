@@ -1,5 +1,6 @@
 import React from "react";
 import { ArrowUpRight, ChevronRight, User } from "react-feather";
+import { useNavigate } from "react-router";
 
 import twitterIcon from "../../assets/SocialIcons/twitter.svg";
 import websiteIcon from "../../assets/SocialIcons/website.svg";
@@ -15,6 +16,8 @@ const LockScreenOptions = ({
   showModal,
   toggleModal,
 }: LockScreenOptionsProps) => {
+  const navigate = useNavigate();
+
   const handleOutsideClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
       toggleModal();
@@ -25,17 +28,20 @@ const LockScreenOptions = ({
     <>
       {showModal && (
         <div
-          className="fixed inset-0 bottom-10 z-50 flex items-end justify-center w-full"
+          className="fixed inset-0 bottom-5 z-50 flex items-end justify-center w-full transparent-bg"
           onClick={handleOutsideClick}
         >
           <div className=" w-[95%] bg-card-bg rounded-lg px-2 py-4">
             <div className="flex flex-col justify-center items-center gap-6  p-1">
-              <div className="flex items-center w-full">
+              <div
+                onClick={() => navigate("/sign-out")}
+                className="flex items-center w-full"
+              >
                 <div className="w-[10%] flex items-start justify-center">
                   <User className="opacity-50" size={20} />
                 </div>
                 <p className="ml-2  text-sm tracking-wide font-medium">
-                  Reset WalletX
+                  Sign out
                 </p>
                 <ChevronRight className="opacity-50 ml-auto" size={20} />
               </div>

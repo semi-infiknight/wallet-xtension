@@ -24,7 +24,7 @@ const ImportWallet = () => {
             className="opacity-80 hover:opacity-100"
           />
         </div>
-        <p className=" px-2 text-wrap mt-5">
+        <p className="text-gray-400  px-2 text-wrap mt-5">
           Securely import your wallet using your recovery phrase.
         </p>
 

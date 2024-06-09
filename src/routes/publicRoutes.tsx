@@ -13,6 +13,8 @@ import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePag
 import UseExistingWallet from "../pages/OnboardingAndAuthentication/UseExistingWallet";
 import ImportWallet from "../pages/OnboardingAndAuthentication/ImportWallet/ImportWallet";
 import LockScreen from "../pages/OnboardingAndAuthentication/LockScreen";
+import ForgotPassword from "../pages/OnboardingAndAuthentication/LockScreen/ForgotPassword";
+import SignOut from "../pages/OnboardingAndAuthentication/SignOut";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);
@@ -35,6 +37,8 @@ function PublicRoutes() {
         <Route element={<UseExistingWallet />} path="/use-existing-wallet" />
         <Route element={<ImportWallet />} path="/import-wallet" />
         <Route element={<LockScreen />} path="/lock-screen" />
+        <Route element={<ForgotPassword />} path="/forgot-password" />
+        <Route element={<SignOut />} path="/sign-out" />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

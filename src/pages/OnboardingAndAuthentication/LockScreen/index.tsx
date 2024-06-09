@@ -97,7 +97,7 @@ const LockScreen: React.FC = () => {
             Unlock
           </button>
           <button
-            onClick={() => navigate("")}
+            onClick={() => navigate("/forgot-password")}
             className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap"
           >
             Forgot password?

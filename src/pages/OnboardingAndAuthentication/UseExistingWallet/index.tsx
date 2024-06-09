@@ -22,7 +22,7 @@ const UseExistingWallet = () => {
             className="opacity-80 hover:opacity-100"
           />
         </div>
-        <p className=" px-2 text-wrap mt-5">
+        <p className=" text-gray-400  px-2 text-wrap mt-5">
           Select how you want to your existing wallet.
         </p>
 
