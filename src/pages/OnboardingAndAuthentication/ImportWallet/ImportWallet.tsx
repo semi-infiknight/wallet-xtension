@@ -1,0 +1,61 @@
+import React, { useState } from "react";
+import { X } from "react-feather";
+import { useNavigate } from "react-router";
+
+const ImportWallet = () => {
+  const navigate = useNavigate();
+  const [mnemonic, setMnemonic] = useState<string>("");
+
+  const handleMnemonicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setMnemonic(e.target.value);
+  };
+
+  const isMnemonicEmpty = mnemonic.trim() === "";
+
+  return (
+    <>
+      <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
+        <div className="flex justify-between p-2 mt-4">
+          <h1 className="text-lg font-semibold tracking-wide">Import wallet</h1>
+
+          <X
+            onClick={() => navigate("/use-existing-wallet")}
+            size={30}
+            className="opacity-80 hover:opacity-100"
+          />
+        </div>
+        <p className=" px-2 text-wrap mt-5">
+          Securely import your wallet using your recovery phrase.
+        </p>
+
+        <div className="mt-20">
+          <div className="flex border-2 rounded-xl pl-3 pr-2 py-5 justify-between items-center">
+            <input
+              type="text"
+              placeholder="Recovery Phrase"
+              value={mnemonic}
+              onChange={handleMnemonicChange}
+              className="bg-transparent focus:outline-none w-full mr-2"
+            />
+          </div>
+          <span className="text-blue-500 text-sm ml-2 ">
+            Where can I find my recovery phrase?
+          </span>
+        </div>
+
+        <button
+          disabled={isMnemonicEmpty}
+          className={`p-4 w-[90%] absolute left-1/2 translate-x-[-50%] bottom-6 duration-200 rounded-full bg-white text-gray-950 font-semibold tracking-wider mt-3 ${
+            isMnemonicEmpty
+              ? "opacity-50 cursor-not-allowed"
+              : "hover:bg-opacity-80"
+          }`}
+        >
+          Import Wallet
+        </button>
+      </div>
+    </>
+  );
+};
+
+export default ImportWallet;

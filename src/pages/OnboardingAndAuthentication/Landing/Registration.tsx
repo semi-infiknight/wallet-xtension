@@ -243,7 +243,10 @@ const Registration = () => {
           >
             Create new Wallet
           </button>
-          <button className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap">
+          <button
+            onClick={() => navigate("/use-existing-wallet")}
+            className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap"
+          >
             I already have a Wallet
           </button>
         </div>

@@ -5,13 +5,13 @@ import Ledger from "../../../assets/Ledger.svg";
 import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
 
-const ImportExistingWallet = () => {
+const UseExistingWallet = () => {
   const navigate = useNavigate();
 
   return (
     <>
       <div className="bg-primary-bg relative h-full w-full px-4  flex flex-col">
-        <div className="flex justify-between items-center p-2 mt-4">
+        <div className="flex justify-between  p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide ">
             Use an existing wallet
           </h1>
@@ -27,7 +27,7 @@ const ImportExistingWallet = () => {
         </p>
 
         <div className="flex flex-col gap-5 mt-10">
-          <div className="flex items-center gap-3 border-2  border-card-bg2   rounded-xl px-3 py-2">
+          <div className="flex items-center gap-3 border-2 border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2">
             <div>
               <p> Login </p>
               <p className="text-sm text-gray-400">
@@ -36,7 +36,10 @@ const ImportExistingWallet = () => {
             </div>
             <img src={Login} className="h-12 opacity-90" alt="Login" />
           </div>
-          <div className="flex items-center gap-3 border-2  border-card-bg2   rounded-xl px-3 p-2">
+          <div
+            onClick={() => navigate("/import-wallet")}
+            className="flex items-center gap-3 border-2 border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
+          >
             <div>
               <p> Enter recovery phrase</p>
               <p className="text-sm text-gray-400">
@@ -49,7 +52,7 @@ const ImportExistingWallet = () => {
               alt="Recovery phrase"
             />
           </div>
-          <div className="flex items-center gap-3  border-2  border-card-bg2   rounded-xl px-3 p-2">
+          <div className="flex items-center gap-3  border-2 border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
             <div>
               <p> Connect Ledger wallet</p>
               <p className="text-sm text-gray-400">
@@ -64,4 +67,4 @@ const ImportExistingWallet = () => {
   );
 };
 
-export default ImportExistingWallet;
+export default UseExistingWallet;

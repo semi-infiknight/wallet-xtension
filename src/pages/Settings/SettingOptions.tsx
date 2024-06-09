@@ -9,8 +9,8 @@ import { settingOptions } from "./settingOptionsData";
 import MixPanel from "../../utils/MixPanel";
 
 import angle from "../../assets/angle-right.svg";
-import twitterLogo from "../../assets/twitter-logo.svg";
-import websiteLogo from "../../assets/website.svg";
+import twitterLogo from "../../assets/SocialIcons/twitter.svg";
+import websiteLogo from "../../assets/SocialIcons/website.svg";
 import manifest from "../../manifest/manifest.json";
 import * as config from "../../config/env";
 import { STORAGE_KEYS } from "../../constants/Enums";
