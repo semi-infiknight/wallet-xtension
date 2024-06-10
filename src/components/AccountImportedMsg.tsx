@@ -33,7 +33,7 @@ const AccountImportedMsg = () => {
         </p>
 
         <p className="mt-2 text-center">
-          You can now see your Smart Wallet here
+          You can now see your General EOA Wallet here
         </p>
         <div
           onClick={() => openAccountSelectionModal()}
