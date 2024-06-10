@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Menu, AlertTriangle, Eye, EyeOff } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import WalletX from "../../../assets/icons/walletX-Full.png";
-import LockScreenOptions from "../../../../src/components/LockScreenComponents/LockScreenOptions";
+import LoginAndLockScreenOptions from "../../../components/LoginAndLockScreenOptions";
 
 const LockScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -53,7 +53,12 @@ const LockScreen: React.FC = () => {
             size={30}
             className="justify-self-end opacity-80 hover:opacity-100"
           />
-          <LockScreenOptions showModal={showModal} toggleModal={toggleModal} />
+          <LoginAndLockScreenOptions
+            actionBtnRoute="/sign-out"
+            actionBtnTitle="Sign Out"
+            showModal={showModal}
+            toggleModal={toggleModal}
+          />
         </div>
 
         <div className="mt-28 px-2">

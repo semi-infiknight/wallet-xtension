@@ -8,7 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 import { getChainDetails } from "../utils/helper";
-import { NATIVE_ADDRESS } from "./Enums";
+import { DEVICE_AUTH_TYPE, NATIVE_ADDRESS } from "./Enums";
 import {
   TransferStateType,
   NFT,
@@ -69,6 +69,7 @@ export const DeviceDefault: DeviceType = {
   id: "",
   name: "",
   signer: "",
+  authType: DEVICE_AUTH_TYPE.NONE,
 };
 
 // ----- END

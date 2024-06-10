@@ -27,7 +27,10 @@ const UseExistingWallet = () => {
         </p>
 
         <div className="flex flex-col gap-5 mt-10">
-          <div className="flex items-center gap-3 border-2 border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2">
+          <div
+            onClick={() => navigate("/login")}
+            className="flex items-center gap-3 border-2 border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
+          >
             <div>
               <p> Login </p>
               <p className="text-sm text-gray-400">

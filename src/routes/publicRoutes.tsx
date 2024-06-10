@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import LandingPage from "../pages/LandingPage";
 // import Registration from "../pages/Registration";
-import Login from "../pages/Login";
+// import Login from "../pages/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
 import { getItemFromStorage } from "../utils/helper";
 import { STORAGE_KEYS } from "../constants/Enums";
@@ -15,6 +15,7 @@ import ImportWallet from "../pages/OnboardingAndAuthentication/ImportWallet/Impo
 import LockScreen from "../pages/OnboardingAndAuthentication/LockScreen";
 import ForgotPassword from "../pages/OnboardingAndAuthentication/LockScreen/ForgotPassword";
 import SignOut from "../pages/OnboardingAndAuthentication/SignOut";
+import Login from "../pages/OnboardingAndAuthentication/Login";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);

@@ -138,3 +138,10 @@ export enum STORAGE_KEYS {
   SMART_ACCOUNT = "smartAccount",
   DEVELOPER_MODE = "DeveloperMode",
 }
+
+export enum DEVICE_AUTH_TYPE {
+  NONE = "NONE",
+  PASSWORD = "PASSWORD",
+  PASSKEY = "PASSKEY",
+  BOTH = "BOTH", // Password and Passkey both are enabled
+}

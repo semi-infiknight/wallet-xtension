@@ -9,7 +9,7 @@
  */
 
 import { UserOperation } from "@biconomy/core-types";
-import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
+import { ASSET_TYPE, DEVICE_AUTH_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
 
 // ----- Transfer State ----- //
 
@@ -93,6 +93,7 @@ export type DeviceType = {
   signer: string;
   mnemonic?: string;
   index?: number;
+  authType?: DEVICE_AUTH_TYPE;
 };
 
 // ----- END

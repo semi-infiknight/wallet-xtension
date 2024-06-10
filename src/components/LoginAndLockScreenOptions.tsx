@@ -2,20 +2,24 @@ import React from "react";
 import { ArrowUpRight, ChevronRight, User } from "react-feather";
 import { useNavigate } from "react-router";
 
-import twitterIcon from "../../assets/SocialIcons/twitter.svg";
-import websiteIcon from "../../assets/SocialIcons/website.svg";
-import discordIcon from "../../assets/SocialIcons/discord.svg";
-import telegramIcon from "../../assets/SocialIcons/telegram.svg";
+import twitterIcon from "../assets/SocialIcons/twitter.svg";
+import websiteIcon from "../assets/SocialIcons/website.svg";
+import discordIcon from "../assets/SocialIcons/discord.svg";
+import telegramIcon from "../assets/SocialIcons/telegram.svg";
 
-interface LockScreenOptionsProps {
+interface LoginAndLockScreenOptionsProps {
+  actionBtnRoute: string;
+  actionBtnTitle: string;
   showModal: boolean;
   toggleModal: () => void;
 }
 
-const LockScreenOptions = ({
+const LoginAndLockScreenOptions = ({
+  actionBtnRoute,
+  actionBtnTitle,
   showModal,
   toggleModal,
-}: LockScreenOptionsProps) => {
+}: LoginAndLockScreenOptionsProps) => {
   const navigate = useNavigate();
 
   const handleOutsideClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -34,14 +38,14 @@ const LockScreenOptions = ({
           <div className=" w-[95%] bg-card-bg rounded-lg px-2 py-4">
             <div className="flex flex-col justify-center items-center gap-6  p-1">
               <div
-                onClick={() => navigate("/sign-out")}
+                onClick={() => navigate(actionBtnRoute)}
                 className="flex items-center w-full"
               >
                 <div className="w-[10%] flex items-start justify-center">
                   <User className="opacity-50" size={20} />
                 </div>
                 <p className="ml-2  text-sm tracking-wide font-medium">
-                  Sign out
+                  {actionBtnTitle}
                 </p>
                 <ChevronRight className="opacity-50 ml-auto" size={20} />
               </div>
@@ -125,4 +129,4 @@ const LockScreenOptions = ({
   );
 };
 
-export default LockScreenOptions;
+export default LoginAndLockScreenOptions;
