@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
@@ -50,7 +50,7 @@ const illustrations = [
 const features = [
   {
     point1: "Welcome to",
-    point2: "WalletX wallet",
+    point2: "WalletX",
   },
   {
     point1: "Enjoy Gasless",
@@ -72,6 +72,8 @@ const Registration = () => {
     number | null
   >(null);
 
+  const [shouldStartInterval, setShouldStartInterval] = useState(false);
+  const [showClickBtn, setShowClickBtn] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -110,12 +112,42 @@ const Registration = () => {
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setFeatureIndex((prevIndex) => (prevIndex + 1) % features.length);
-    }, 5000);
+    let interval;
+
+    if (shouldStartInterval) {
+      interval = setInterval(() => {
+        setFeatureIndex((prevIndex) => (prevIndex + 1) % features.length);
+      }, 3000);
+    } else {
+      const timeout = setTimeout(() => {
+        setShouldStartInterval(true);
+      }, 4000);
+
+      return () => clearTimeout(timeout);
+    }
 
     return () => clearInterval(interval);
+  }, [shouldStartInterval, features.length]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowClickBtn(true);
+    }, 5000); // Show the div after 4 seconds
+
+    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    let animationTimeout: any;
+
+    if (showClickBtn) {
+      animationTimeout = setTimeout(() => {
+        setShowClickBtn(false);
+      }, 3000); // Hide the div after 3 seconds (animation duration)
+    }
+
+    return () => clearTimeout(animationTimeout);
+  }, [showClickBtn]);
 
   const getIllustrationClass = (index: number) => {
     if (selectedIllustration === null) {
@@ -131,21 +163,25 @@ const Registration = () => {
 
   return (
     <div className="bg-black h-full w-full flex flex-col justify-between">
-      <motion.div className="flex justify-center items-center w-full">
+      <div
+        className={`${
+          selectedIllustration || selectedIllustration === 0 ? "hidden" : "flex"
+        } justify-center items-center w-full `}
+      >
         {showWalletLogo && (
           <motion.img
             key="wallet-logo"
             src={wallet}
             alt="full"
             className="w-fit max-h-[4rem] p-3 pr-0 mt-[20%]"
-            layoutId="wallet-logo"
+            {...(runOneTime === 0 && { layout: true })}
             initial={{ translateX: runOneTime === 0 ? 200 : 0 }}
             animate={{ translateX: 0 }}
             transition={{ type: "spring", damping: 20, stiffness: 100 }}
           />
         )}
         <motion.img
-          layout
+          {...(runOneTime === 0 && { layout: true })}
           src={mainLogox}
           alt="X"
           initial={{
@@ -161,7 +197,7 @@ const Registration = () => {
           }}
           className={logoClass}
         />
-      </motion.div>
+      </div>
 
       <motion.div
         initial={{ opacity: 0 }}
@@ -171,7 +207,28 @@ const Registration = () => {
         }`}
       >
         {illustrations.map((illustration, index) => (
-          <div key={index}>
+          <div key={index} className="relative">
+            <AnimatePresence>
+              {index === 0 && selectedIllustration !== 0 && showClickBtn && (
+                <div className="absolute h-fit w-fit  text-sm top-0  mt-[-3.5em] ml-[-0.5em] rounded-lg text-black">
+                  <motion.div
+                    animate={{
+                      translateY: [0, -10, 0],
+                      transition: {
+                        repeat: 2,
+                        repeatType: "reverse",
+                        duration: 1,
+                        ease: "easeInOut",
+                      },
+                    }}
+                    className="relative clickme-btn border-2 border-yellow-400 rounded-lg bg-white"
+                  >
+                    <p className="whitespace-nowrap  p-[2px] px-1">click me</p>
+                    <div className="border-b-2 border-r-2 border-yellow-400 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>
+                  </motion.div>
+                </div>
+              )}
+            </AnimatePresence>
             {(selectedIllustration === null ||
               selectedIllustration === index) && (
               <motion.div
@@ -192,15 +249,19 @@ const Registration = () => {
                   </motion.div>
                 )}
                 <motion.img
-                  layout
                   src={illustration.src}
                   alt={illustration.alt}
                   onClick={() => handleIllustrationClick(index)}
-                  className={`w-fit ${
-                    selectedIllustration === null ? "hover:scale-[1.2]" : ""
-                  } duration-300 cursor-pointer ${
+                  className={`w-fit
+                    ${
+                      selectedIllustration !== index ||
+                      selectedIllustration === null
+                        ? "hover:scale-[1.2]"
+                        : ""
+                    } 
+                  duration-300 cursor-pointer ${
                     selectedIllustration === index
-                      ? "h-[13rem] pb-0 p-5"
+                      ? "h-[13rem] pb-0 p-5 mt-10"
                       : "h-[3em]"
                   }`}
                 />
@@ -238,7 +299,7 @@ const Registration = () => {
 
         <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
           <button
-            onClick={() => navigate("/welcome")}
+            onClick={() => navigate("/lock-screen")}
             className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80"
           >
             Create new Wallet
