@@ -19,7 +19,7 @@ import {
   getDevicesFromStorage,
   getActiveDevice,
   isAddressSame,
-  getExplorerUrl,
+  getExplorerTxUrl,
   formatDateFromTimestamp,
   formatUnixTimestamp,
   setTransactionDataInLocal,
@@ -189,7 +189,7 @@ export default function Transaction() {
     const transactionDetails = await userOpResponse.wait();
     const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
-    const explorerUrl: string = getExplorerUrl(chainId);
+    const explorerUrl: string = getExplorerTxUrl(chainId);
 
     const currentAmount: number = transactionData.value ?? 0;
     const formattedAmount: string = ethers.utils.formatEther(currentAmount);

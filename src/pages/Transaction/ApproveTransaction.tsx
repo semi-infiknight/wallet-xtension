@@ -20,7 +20,7 @@ import {
   getActiveDevice,
   getDevicesFromStorage,
   getNativeAssetGas,
-  getExplorerUrl,
+  getExplorerTxUrl,
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
@@ -181,7 +181,7 @@ const ApproveTransaction = () => {
       const transactionDetails = await userOpResponse.wait();
       const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
-      const explorerUrl: string = getExplorerUrl(chainId);
+      const explorerUrl: string = getExplorerTxUrl(chainId);
 
       const rawTransaction: RawTransactionObjectType[] = [];
 
