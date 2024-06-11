@@ -229,7 +229,7 @@ export default function Header() {
               {deviceName?.[0]?.name}
             </p>
             <a
-              href="https://user.getwalletx.com/"
+              href={`${Config.USER_DASHBOARD_URL}`}
               target="_blank"
               className="flex justify-center items-center"
             >
@@ -243,7 +243,9 @@ export default function Header() {
                     />
                   </TooltipTrigger>
                   <TooltipContent className="bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">Go to your dashboard</p>
+                    <p className="whitespace-nowrap">
+                      Go to User Dashboard App
+                    </p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>

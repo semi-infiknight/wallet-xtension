@@ -5,10 +5,10 @@ import {
   generateAddressIcon,
   getShortDisplayString,
   getItemFromStorage,
+  getExplorerAddressUrl,
 } from "../../../../../utils/helper";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
-import { DEFAULT_NETWORK } from "../../../../../config/env";
 import visitExplorer from "../../../../../assets/export.svg";
 
 const GeneralWallets = () => {
@@ -17,25 +17,8 @@ const GeneralWallets = () => {
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [explorerUrl, setExplorerUrl] = useState("");
 
-  const getExplorerUrl = () => {
-    const currentChain = Chains.find(
-      (chain) => chain.chainId === chainIDFromStorage,
-    );
-    const chainUrl = currentChain?.explorerUrl;
-
-    if (!chainUrl) {
-      const defaultChain = Chains.find(
-        (chain) => chain.chainId === DEFAULT_NETWORK.CHAIN_ID,
-      );
-
-      return `${defaultChain?.explorerUrl || ""}/address/${EOA || ""}`;
-    }
-
-    return `${chainUrl}/address/${EOA || ""}`;
-  };
-
   useEffect(() => {
-    const url = getExplorerUrl();
+    const url = getExplorerAddressUrl(chainIDFromStorage, EOA, Chains);
 
     setExplorerUrl(url);
   }, [EOA]);

@@ -8,6 +8,7 @@ import {
   fixPrecisionToDigits,
   getCoinBalance,
   getAccentColor,
+  getExplorerAddressUrl,
 } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
@@ -28,6 +29,7 @@ const AccountCard = () => {
   } = useConfig();
 
   const [Chains] = useRecoilState(supportedChainsState);
+  const [explorerUrl, setExplorerUrl] = useState<string>("");
   const [balance, setBalance] = useState<string>("");
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
@@ -42,12 +44,15 @@ const AccountCard = () => {
   const [SCW, setSCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
 
-  const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === chainIDFromStorage)?.explorerUrl ||
-    ""
-  }/address/${smartAccountAddress || ""}`;
-
   useEffect(() => {
+    setExplorerUrl(
+      getExplorerAddressUrl(
+        chainIDFromStorage,
+        smartAccountAddress || SCW,
+        Chains,
+      ),
+    );
+
     if (provider)
       getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
   }, [
