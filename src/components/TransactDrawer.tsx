@@ -64,15 +64,18 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                     style={{
                       background: item.navigateTo !== "" ? accentColor : "",
                     }}
-                    className="group flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide  "
+                    className={`group flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide ${
+                      item.navigateTo === ""
+                        ? " cursor-default "
+                        : " cursor-pointer "
+                    }`}
                   >
-                    <button
+                    <div
                       key={index}
-                      disabled={item.navigateTo === ""}
                       onClick={() => {
                         navigate(item.navigateTo);
                       }}
-                      className="w-full flex justify-start items-center gap-3  "
+                      className={`w-full flex justify-start items-center gap-3  `}
                     >
                       <img
                         className={` h-9 p-2 rounded-full bg-white group-hover:scale-110`}
@@ -80,7 +83,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                         alt="bridgeIcon"
                       />
                       {item.name}
-                    </button>
+                    </div>
                   </TooltipTrigger>
                   {item.navigateTo === "" && (
                     <TooltipContent className="bg-secondary-bg text-white border-black">

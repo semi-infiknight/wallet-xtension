@@ -115,7 +115,7 @@ function Dashboard() {
         { newAddress: smartAccountAddress },
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
       );
-  }, smartAccountAddress);
+  }, [smartAccountAddress]);
 
   return (
     <>

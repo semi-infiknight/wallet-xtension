@@ -8,12 +8,14 @@ import {
   fixPrecisionToDigits,
   getCoinBalance,
   getAccentColor,
+  getExplorerAddressUrl,
 } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import copy from "../../assets/copy-blue.svg";
 import refresh from "../../assets/refresh.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
+import visitExplorer from "../../assets/export.svg";
 import Loader from "../common/Loader";
 import { STORAGE_KEYS } from "../../constants/Enums";
 
@@ -27,6 +29,7 @@ const AccountCard = () => {
   } = useConfig();
 
   const [Chains] = useRecoilState(supportedChainsState);
+  const [explorerUrl, setExplorerUrl] = useState<string>("");
   const [balance, setBalance] = useState<string>("");
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
@@ -42,6 +45,14 @@ const AccountCard = () => {
   const [chainId] = useState(chainIDFromStorage || null);
 
   useEffect(() => {
+    setExplorerUrl(
+      getExplorerAddressUrl(
+        chainIDFromStorage,
+        smartAccountAddress || SCW,
+        Chains,
+      ),
+    );
+
     if (provider)
       getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
   }, [
@@ -125,6 +136,15 @@ const AccountCard = () => {
                     src={copy}
                     alt="copy and paste"
                   />
+                </span>
+                <span className=" m-auto">
+                  <a href={explorerUrl} target="_blank">
+                    <img
+                      className="h-4 ml-1 m-auto cursor-pointer"
+                      src={visitExplorer}
+                      alt="Explorer"
+                    />
+                  </a>
                 </span>
                 <span className=" m-auto">
                   <img
