@@ -25,7 +25,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={dappConnection}
                 alt="dapp-connection"
-                className=" rotate-[20deg] h-[6.6rem] w-[6.6rem]"
+                className=" rotate-[20deg] h-[5rem] w-[5rem]"
               />
             </motion.div>
 
@@ -43,7 +43,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={gasless}
                 alt="dapp-connection"
-                className=" h-14 w-14 rotate-[12deg]"
+                className=" h-12 w-12 rotate-[12deg]"
               />
             </motion.div>
 
@@ -60,7 +60,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={smartWallet}
                 alt="dapp-connection"
-                className="h-24 w-24 rotate-[-40deg]"
+                className="h-20 w-20 rotate-[-40deg]"
               />
             </motion.div>
 
@@ -78,7 +78,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={stateOfArt}
                 alt="dapp-connection"
-                className=" h-[4em] w-[4em] "
+                className=" h-[3em] w-[3em] "
               />
             </motion.div>
 
@@ -96,7 +96,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={multichain}
                 alt="dapmultichainp"
-                className=" rotate-[30deg] h-24 w-24"
+                className=" rotate-[30deg] h-20 w-20"
               />
             </motion.div>
           </>

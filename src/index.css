@@ -103,3 +103,64 @@ code {
 .transparent-bg {
   background-color: rgba(0, 0, 0, 0.8); /* Adjust the opacity value as needed */
 }
+
+/* backlight component */
+.orange-bg-light {
+  background: rgb(241, 144, 91);
+  background: radial-gradient(
+    circle,
+    rgba(241, 144, 91, 0.40242034313725494) 0%,
+    rgba(255, 255, 255, 0) 94%
+  );
+}
+
+.blue-bg-light {
+  background: rgb(127, 130, 222);
+  background: radial-gradient(
+    circle,
+    rgba(127, 130, 222, 1) 0%,
+    rgba(255, 255, 255, 0) 94%
+  );
+}
+
+.yellow-bg-light {
+  background: rgb(246, 206, 124);
+  background: radial-gradient(
+    circle,
+    rgba(246, 206, 124, 1) 0%,
+    rgba(255, 255, 255, 0) 94%
+  );
+}
+
+.pink-bg-light {
+  background: rgb(219, 119, 162);
+  background: radial-gradient(
+    circle,
+    rgba(219, 119, 162, 1) 0%,
+    rgba(255, 255, 255, 0) 94%
+  );
+}
+
+.dark-orange-light {
+  background: rgb(235, 98, 75);
+  background: radial-gradient(
+    circle,
+    rgba(235, 98, 75, 1) 0%,
+    rgba(255, 255, 255, 0) 94%
+  );
+}
+
+.dropdown-scrollbar::-webkit-scrollbar-track {
+  /* border: 1px solid white !important; */
+  background-color: transparent !important;
+  border-radius: 10px !important;
+}
+.dropdown-scrollbar::-webkit-scrollbar {
+  width: 6px !important;
+  background-color: transparent !important;
+  border-radius: 6px !important;
+}
+.dropdown-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #fff !important;
+  border-radius: 6px !important;
+}

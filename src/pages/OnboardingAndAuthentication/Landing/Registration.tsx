@@ -112,7 +112,7 @@ const Registration = () => {
   }, []);
 
   useEffect(() => {
-    let interval;
+    let interval: any;
 
     if (shouldStartInterval) {
       interval = setInterval(() => {

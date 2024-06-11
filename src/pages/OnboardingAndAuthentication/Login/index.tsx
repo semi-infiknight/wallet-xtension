@@ -10,6 +10,7 @@ import { DeviceType } from "../../../../src/constants/Types";
 import fingerPrint from "../../../assets/fingerPrintblack.svg";
 import { DEVICE_AUTH_TYPE } from "../../../../src/constants/Enums";
 import { DeviceDefault } from "../../../../src/constants/TypesDefaults";
+import PeekingIllustrations from "../../../components/PeekingIllustrations";
 
 const listOfDevices: DeviceType[] = [
   {
@@ -72,6 +73,7 @@ const LoginPage = () => {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [selectedWallet, setSelectedWallet] =
     useState<DeviceType>(DeviceDefault);
+  const [showImages, setShowImages] = useState(true);
 
   const validatePassword = (password: string): boolean => {
     const correctPassword = "correctPassword"; // Replace this with your actual correct password
@@ -88,6 +90,12 @@ const LoginPage = () => {
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
+
+    if (showPassword) {
+      setShowImages(true);
+    } else {
+      setShowImages(false);
+    }
   };
 
   const handleLoginClick = () => {
@@ -105,11 +113,12 @@ const LoginPage = () => {
   return (
     <>
       <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
+        <PeekingIllustrations toggleImages={showImages} />
         <div className="flex justify-end p-2 mt-4">
           <Menu
             onClick={toggleModal}
             size={30}
-            className="justify-self-end opacity-80 hover:opacity-100"
+            className="justify-self-end opacity-80 hover:opacity-100 relative z-10"
           />
           <LoginAndLockScreenOptions
             actionBtnRoute="/register"
@@ -138,8 +147,9 @@ const LoginPage = () => {
                   <span className="text-red-500">Wrong Password</span>
                 </div>
               )}
+
               <div
-                className={`flex border-2 rounded-xl pl-3 pr-2 py-5 justify-between items-center ${
+                className={`relative rounded-xl backdrop-blur-lg ${
                   userPassword ? "opacity-100" : "opacity-60"
                 }`}
               >
@@ -148,12 +158,20 @@ const LoginPage = () => {
                   placeholder="Password"
                   value={userPassword}
                   onChange={handleUserPasswordChange}
-                  className=" bg-transparent focus:outline-none w-full mr-2 "
+                  className="border-2 rounded-xl bg-transparent focus:outline-none w-full py-5 pl-2 pr-10"
+                  onFocus={() => {
+                    setShowImages(false);
+                  }}
+                  onBlur={() =>
+                    showPassword === true
+                      ? setShowImages(false)
+                      : setShowImages(true)
+                  }
                 />
 
                 <span
                   onClick={togglePasswordVisibility}
-                  className="transition-opacity duration-300"
+                  className="transition-opacity duration-300 absolute top-1/2 -translate-y-1/2 right-4"
                 >
                   {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
                 </span>
@@ -162,38 +180,38 @@ const LoginPage = () => {
           )}
 
           {selectedWallet.authType === DEVICE_AUTH_TYPE.PASSKEY ? (
-            <>
+            <button
+              onClick={handleLoginClick}
+              className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+              disabled={userPassword === ""}
+            >
+              <span>Unlock with</span>
+              <img
+                className="h-10"
+                src={fingerPrint}
+                alt="Finger print icon for passkeys"
+              />
+            </button>
+          ) : (
+            <div className="w-full max-h-14 flex gap-1 justify-between items-center ">
               <button
                 onClick={handleLoginClick}
-                className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+                className="p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
                 disabled={userPassword === ""}
               >
-                <span>Unlock with</span>
+                Unlock
+              </button>
+              <button
+                className="rounded-r-full h-full p-3 bg-white"
+                onClick={handleLoginClick}
+              >
                 <img
-                  className="h-10"
+                  className="h-[1.95em]"
                   src={fingerPrint}
-                  alt="Finger print icon for passkeys"
+                  alt="fingerPrint"
                 />
               </button>
-            </>
-          ) : (
-            <>
-              <div className="w-full max-h-14 flex gap-1 justify-between items-center ">
-                <button
-                  onClick={handleLoginClick}
-                  className="p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80 h-full"
-                  disabled={userPassword === ""}
-                >
-                  Unlock
-                </button>
-                <button
-                  className="rounded-r-full h-full p-3 bg-white"
-                  onClick={handleLoginClick}
-                >
-                  <img className="h-10" src={fingerPrint} alt="fingerPrint" />
-                </button>
-              </div>
-            </>
+            </div>
           )}
           <button
             onClick={() => navigate("/landing")}

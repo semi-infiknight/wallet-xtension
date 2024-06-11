@@ -1,6 +1,7 @@
 import React from "react";
 import { ArrowUpRight, ChevronRight, User } from "react-feather";
 import { useNavigate } from "react-router";
+import { AnimatePresence, motion } from "framer-motion";
 
 import twitterIcon from "../assets/SocialIcons/twitter.svg";
 import websiteIcon from "../assets/SocialIcons/website.svg";
@@ -29,13 +30,22 @@ const LoginAndLockScreenOptions = ({
   };
 
   return (
-    <>
+    <AnimatePresence>
       {showModal && (
-        <div
-          className="fixed inset-0 bottom-5 z-50 flex items-end justify-center w-full transparent-bg"
+        <motion.div
+          initial={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
+          animate={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
+          exit={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
+          className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg"
           onClick={handleOutsideClick}
         >
-          <div className=" w-[95%] bg-card-bg rounded-lg px-2 py-4">
+          <motion.div
+            initial={{ translateY: "110%" }}
+            animate={{ translateY: 0 }}
+            exit={{ translateY: "110%" }}
+            transition={{ duration: 0.3 }}
+            className=" w-[95%] bg-card-bg rounded-lg px-2 py-4"
+          >
             <div className="flex flex-col justify-center items-center gap-6  p-1">
               <div
                 onClick={() => navigate(actionBtnRoute)}
@@ -122,10 +132,10 @@ const LoginAndLockScreenOptions = ({
                 <ArrowUpRight className="opacity-50 ml-auto" size={20} />
               </a>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       )}
-    </>
+    </AnimatePresence>
   );
 };
 
