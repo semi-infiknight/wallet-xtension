@@ -22,6 +22,7 @@ import dappConnection from "../manifest/connection/connection.json";
   const provider = new Web3Provider();
   // const provider: EIP1193Provider = Web3Provider;
 
+  // OPEN ETH IN QA
   // window.ethereum = provider;
   window.walletx = provider;
   function announceProvider() {
