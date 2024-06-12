@@ -1,6 +1,6 @@
 import React from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import checkBadge from "../../../assets/checkBadge.svg";
 
 const WelcomePage = () => {

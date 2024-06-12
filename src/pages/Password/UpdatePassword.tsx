@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { EyeOff, X, Eye, Shield, AlertTriangle } from "react-feather";
+import { useNavigate } from "react-router-dom";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -20,6 +21,7 @@ const UpdatePassword = () => {
   const [showUpdateFields, setShowUpdateFields] = useState<boolean>(false);
   const [showOldPasswordField, setShowOldPasswordField] =
     useState<boolean>(true);
+  const navigate = useNavigate();
 
   const handleOldPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setOldPassword(e.target.value);
@@ -73,10 +75,14 @@ const UpdatePassword = () => {
     <div className="bg-primary-bg relative h-full w-full px-4  flex flex-col">
       <div className="flex justify-between items-center p-2 mt-4">
         <h1 className="text-lg font-semibold tracking-wide ">
-          Update Password
+          Change Password
         </h1>
 
-        <X size={30} className="opacity-80 hover:opacity-100" />
+        <X
+          onClick={() => navigate("/settings/security")}
+          size={30}
+          className="opacity-80 hover:opacity-100"
+        />
       </div>
       <p className=" px-2 text-wrap ">
         Change the password to unlock your wallet each time you use your

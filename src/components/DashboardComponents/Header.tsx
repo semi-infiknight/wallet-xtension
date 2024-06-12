@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-// import { useNavigate } from "react-router";
+import { ShieldOff } from "react-feather";
+// import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
 // import supportIcon from "../../assets/customer.svg";
 import { supportedChainsState } from "../../state/SupportedChainsState";
@@ -37,6 +38,7 @@ import {
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
 } from "../../constants/Enums";
+import BackUpWallet from "../Modals/BackUpWallet";
 
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
@@ -47,6 +49,8 @@ export default function Header() {
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
+    useState<boolean>(false);
+  const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
     useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -100,6 +104,10 @@ export default function Header() {
 
   const closeChainSelectionModal = () => {
     setIsChainSelectionModalOpen(false);
+  };
+
+  const showBackUpWalletModal = () => {
+    setIsBackUpWalletModalOpen(!isBackUpWalletModalOpen);
   };
 
   const closeAccountSelectionModal = (addressChanged?: boolean) => {
@@ -258,7 +266,12 @@ export default function Header() {
             {/* <button onClick={() => navigate("/dashboard/settings")}>
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
             </button> */}
-
+            <ShieldOff
+              onClick={showBackUpWalletModal}
+              size={20}
+              color="red"
+              className="animate-bounce"
+            />
             <img
               onClick={disconnectDapp}
               className="h-[18px] cursor-pointer"
@@ -276,6 +289,10 @@ export default function Header() {
       <AccountSelection
         isOpen={isAccountSelectionModalOpen}
         onClose={closeAccountSelectionModal}
+      />
+      <BackUpWallet
+        showModal={isBackUpWalletModalOpen}
+        toggleModal={showBackUpWalletModal}
       />
     </>
   );

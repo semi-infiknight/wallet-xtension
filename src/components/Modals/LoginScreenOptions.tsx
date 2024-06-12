@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowUpRight, ChevronRight, User } from "react-feather";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
 import twitterIcon from "../assets/SocialIcons/twitter.svg";

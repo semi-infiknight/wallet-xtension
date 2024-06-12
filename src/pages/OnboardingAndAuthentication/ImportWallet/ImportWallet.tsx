@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 
 const ImportWallet = () => {
   const navigate = useNavigate();

@@ -6,8 +6,6 @@ import Login from "../pages/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
 import { getItemFromStorage } from "../utils/helper";
 import { STORAGE_KEYS } from "../constants/Enums";
-import Password from "../pages/Password";
-import UpdatePassword from "../pages/Password/UpdatePassword";
 // import Registration from "../pages/OnboardingAndAuthentication/Landing/Registration";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
 import UseExistingWallet from "../pages/OnboardingAndAuthentication/UseExistingWallet";
@@ -31,8 +29,6 @@ function PublicRoutes() {
         <Route element={<Login />} path="/login" />
         <Route element={<LandingPage />} path="/landing" />
         <Route element={<Registration />} path="/register" />
-        <Route element={<Password />} path="/password" />
-        <Route element={<UpdatePassword />} path="/update-password" />
         <Route element={<WelcomePage />} path="/welcome" />
         <Route element={<UseExistingWallet />} path="/use-existing-wallet" />
         <Route element={<ImportWallet />} path="/import-wallet" />

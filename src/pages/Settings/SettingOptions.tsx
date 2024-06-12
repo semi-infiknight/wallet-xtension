@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { ChevronRight } from "react-feather";
 
 import Modal from "../../components/Modal";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
@@ -8,11 +9,10 @@ import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 import MixPanel from "../../utils/MixPanel";
 
-import angle from "../../assets/angle-right.svg";
-import twitterLogo from "../../assets/SocialIcons/twitter.svg";
-import websiteLogo from "../../assets/SocialIcons/website.svg";
-import manifest from "../../manifest/manifest.json";
-import * as config from "../../config/env";
+// import twitterLogo from "../../assets/SocialIcons/twitter.svg";
+// import websiteLogo from "../../assets/SocialIcons/website.svg";
+// import manifest from "../../manifest/manifest.json";
+// import * as config from "../../config/env";
 import { STORAGE_KEYS } from "../../constants/Enums";
 
 const SettingOptions = () => {
@@ -40,29 +40,21 @@ const SettingOptions = () => {
   };
 
   return (
-    <div className="px-5">
-      <div
-        className={` ${
-          settingOptions.length === 5 ? "mb-9" : "mb-32"
-        } w-full mx-auto mt-2  mb-24  flex  flex-col  gap-3  `}
-      >
+    <div className="relative  max-h-[525px]  overflow-y-scroll">
+      <div className=" w-full mx-auto mt-2  flex  flex-col  ">
         {settingOptions.map((options, index: number) => (
           <div
             key={index}
             onClick={() => {
-              if (options.hasFunction && !options.shouldNavigate) {
-                if (options.title === "Log Out") {
-                  openLogOutModal();
-                }
-              } else if (options.navigateTo === "" && !options.shouldNavigate) {
+              if (options.navigateTo === "" && !options.shouldNavigate) {
                 toast("Coming Soon", {
                   icon: "🔥",
                 });
               } else navigate(options.navigateTo);
             }}
-            className={`flex text-gray-100  hover:opacity-75 cursor-pointer rounded-xl px-2 py-3 bg-secondary-bg w-full`}
+            className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg px-2 py-3  w-full`}
           >
-            <div className="w-[10%] flex justify-center items-center">
+            <div className="w-[7%] flex justify-center items-center ml-1">
               {typeof options.logo !== "string" ? (
                 <>{options.logo}</>
               ) : (
@@ -72,18 +64,24 @@ const SettingOptions = () => {
               )}
             </div>
             <div className="w-[80%] px-2 my-auto">
-              <h1 className="font-semibold text-md "> {options.title}</h1>
+              <h1 className="font-medium text-md "> {options.title}</h1>
               <p className="text-xs pr-1 text-gray-300 ">
                 {options.description}
               </p>
             </div>
-            <div className=" flex justify-center item-center w-[10%] text-xl font-semibold text-gray-300">
-              <img className="h-6" src={angle} alt="forward angle button" />
+            <div className=" flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
+              <ChevronRight />
             </div>
           </div>
         ))}
+        <button
+          onClick={() => openLogOutModal()}
+          className="p-4 w-full duration-200 rounded-[2rem] bg-card-bg hover:bg-card-bg2 text-white hover:bg-opacity-90 mt-5 mb-20 tracking-wide hover:text-gray-200 "
+        >
+          Lock wallet
+        </button>
       </div>
-      <div className="flex flex-col gap-3 justify-center item-center   mb-32  ">
+      {/* <div className="flex flex-col gap-3 justify-center item-center    ">
         <div className="flex gap-10 justify-center items-center">
           <a href={`${config.BASE_URL}`} target="_blank" rel="noreferrer">
             <img className="h-6 mr-1" src={websiteLogo} alt="twitter logo" />
@@ -100,7 +98,7 @@ const SettingOptions = () => {
         <span className="text-gray-400 text-xs text-center">
           Version {manifest.version}
         </span>
-      </div>
+      </div> */}
       <Modal
         isOpen={isLogOutModalOpen}
         onCancel={closeLogOutModal}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";

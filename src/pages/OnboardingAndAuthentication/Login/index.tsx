@@ -10,7 +10,7 @@ import fingerPrint from "../../../assets/fingerPrintblack.svg";
 import { DEVICE_AUTH_TYPE } from "../../../../src/constants/Enums";
 import { DeviceDefault } from "../../../../src/constants/TypesDefaults";
 import PeekingIllustrations from "../../../components/PeekingIllustrations";
-import LoginScreenOptions from "../../../../src/components/LoginScreenOptions";
+import LoginScreenOptions from "../../../components/Modals/LoginScreenOptions";
 
 const listOfDevices: DeviceType[] = [
   {

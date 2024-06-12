@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { EyeOff, X, Eye, Shield, AlertTriangle } from "react-feather";
+import { useNavigate } from "react-router-dom";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -14,6 +15,7 @@ const Password = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
+  const navigate = useNavigate();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -43,7 +45,11 @@ const Password = () => {
           Create Password
         </h1>
 
-        <X size={30} className="opacity-80 hover:opacity-100" />
+        <X
+          onClick={() => navigate("/settings/security")}
+          size={30}
+          className="opacity-80 hover:opacity-100"
+        />
       </div>
       <p className=" px-2 text-wrap ">
         Set a password to unlock your wallet each time you use your computer. It

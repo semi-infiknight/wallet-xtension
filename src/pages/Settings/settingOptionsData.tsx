@@ -1,6 +1,5 @@
 import { ReactElement } from "react";
-import { Book, LogOut, Lock, Tool } from "react-feather";
-import customerSupportIcon from "../../assets/customer.svg";
+import { Book, Lock, Terminal, HelpCircle, Eye, Info } from "react-feather";
 
 type settingOptionsType = {
   logo: ReactElement | string;
@@ -14,39 +13,53 @@ type settingOptionsType = {
 // eslint-disable-next-line import/prefer-default-export
 export const settingOptions: settingOptionsType[] = [
   {
-    logo: <Book />,
-    title: "Address Book",
-    navigateTo: "/settings/addressbook",
+    logo: <Lock />,
+    title: "Security",
+    description: "Auto lock time, passwords, biometrics",
+    navigateTo: "/settings/security",
     shouldNavigate: true,
     hasFunction: false,
   },
   {
-    logo: <Lock />,
-    title: "Export Mnemonic",
+    logo: <Eye />,
+    title: "Recovery Phrase",
+    description: "Social Recovery, Seed Phrase",
     navigateTo: "/settings/warning-page",
     shouldNavigate: true,
     hasFunction: false,
   },
   {
-    // logo: <HelpCircle />,
-    logo: `${customerSupportIcon}`,
-    title: "User Support",
-    navigateTo: "/settings/usersupport",
+    logo: <Book />,
+    title: "Address Book",
+    description: "Add and manage your contacts",
+    navigateTo: "/settings/address-book",
     shouldNavigate: true,
     hasFunction: false,
   },
   {
-    logo: <Tool />,
-    title: "Developer Options",
+    logo: <Terminal />,
+    title: "Developer",
+    description: "Testnet , Toggle Ads ",
     navigateTo: "/settings/developeroptions",
     shouldNavigate: true,
     hasFunction: false,
   },
+
   {
-    logo: <LogOut />,
-    title: "Log Out",
-    navigateTo: "",
-    shouldNavigate: false,
-    hasFunction: true,
+    logo: <HelpCircle />,
+    // logo: `${customerSupportIcon}`,
+    title: "Help",
+    description: "FAQs, Contact Us",
+    navigateTo: "/settings/user-support",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Info />,
+    title: "About WalletX",
+    description: "Socials, Version, Terms of Service",
+    navigateTo: "/settings/about",
+    shouldNavigate: true,
+    hasFunction: false,
   },
 ];

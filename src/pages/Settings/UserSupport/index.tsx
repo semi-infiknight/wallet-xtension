@@ -1,7 +1,7 @@
 import { FaDiscord, FaTwitter } from "react-icons/fa6";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
-import PageTitle from "../../components/PageTitle";
-import supportIcon from "../../assets/support.svg";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import PageTitle from "../../../components/PageTitle";
+import supportIcon from "../../../assets/support.svg";
 
 const UserSupport = () => (
   <>

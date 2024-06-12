@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { Plus } from "react-feather";
 import localforage from "localforage";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
-import PageTitle from "../../components/PageTitle";
-import { Button } from "../../components/ui/button";
-import AddAddressModal from "../../components/Modals/AddAddressModal";
-import { AddressInAddressBookType } from "../../constants/Types";
-import { log } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
-import AddressBookEntries from "../../components/AddressBookEntries";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import PageTitle from "../../../components/PageTitle";
+import { Button } from "../../../components/ui/button";
+import AddAddressModal from "../../../components/Modals/AddAddressModal";
+import { AddressInAddressBookType } from "../../../constants/Types";
+import { log } from "../../../utils/helper";
+import { useConfig } from "../../../context/ConfigProvider";
+import AddressBookEntries from "../../../components/AddressBookEntries";
 
 const AddressBook = () => {
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] =
@@ -49,7 +49,7 @@ const AddressBook = () => {
         title="Address Book"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        leftDestinationRoute="/"
+        leftDestinationRoute="/dashboard/settings"
       />
 
       <AddressBookEntries

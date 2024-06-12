@@ -105,7 +105,7 @@ const PageTitle = ({
           </button>
         )}
 
-        <h1 className="text-md font-semibold mx-auto">{title}</h1>
+        <h1 className="text-md font-semibold mx-auto tracking-wide">{title}</h1>
 
         {rightButtonIcon !== PAGE_TITLE_BUTTON_TYPE.NONE && (
           <button

@@ -1,6 +1,6 @@
 import React from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import Ledger from "../../../assets/Ledger.svg";
 import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";

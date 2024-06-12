@@ -13,8 +13,6 @@ import Receive from "../pages/Receive";
 import { getDevicesFromStorage } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
-import AddressBook from "../pages/AddressBook";
-import UserSupport from "../pages/UserSupport";
 import AccountAndKeys from "../pages/AccountAndKeys";
 import WarningPage from "../pages/AccountAndKeys/WarningPage";
 import RecoveryPhrase from "../pages/AccountAndKeys/RecoveryPhrase";
@@ -23,8 +21,14 @@ import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
 import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
-import DeveloperOptions from "../pages/DeveloperOptions";
 import SaveSeedPhrase from "../components/SaveSeedPhrase";
+import AddressBook from "../pages/Settings/AddressBook";
+import UserSupport from "../pages/Settings/UserSupport";
+import DeveloperOptions from "../pages/Settings/DeveloperOptions";
+import Security from "../pages/Settings/Security";
+import About from "../pages/Settings/AboutWalletX";
+import Password from "../pages/Password";
+import UpdatePassword from "../pages/Password/UpdatePassword";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -63,8 +67,16 @@ export default function PrivateRoutes() {
           path="/dashboard/transaction/approve-transactions"
           element={<ApproveTransaction />}
         />
-        <Route path="/settings/addressbook" element={<AddressBook />} />
-        <Route path="/settings/usersupport" element={<UserSupport />} />
+        <Route path="/settings/address-book" element={<AddressBook />} />
+        <Route path="/settings/user-support" element={<UserSupport />} />
+        <Route path="/settings/security" element={<Security />} />
+        <Route path="/settings/security/password" element={<Password />} />
+        <Route
+          path="/settings/security/update-password"
+          element={<UpdatePassword />}
+        />
+
+        <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
         <Route
           path="/settings/developeroptions"

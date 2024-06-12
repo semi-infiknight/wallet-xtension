@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import PageTitle from "../../components/PageTitle";
-import Switch from "../../components/Switch";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import PageTitle from "../../../components/PageTitle";
+import Switch from "../../../components/Switch";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import {
   getDevelopModeData,
   setDevelopModeData,
   log,
-} from "../../utils/helper";
+} from "../../../utils/helper";
 
 const DeveloperOptions = () => {
   const temp = "";
