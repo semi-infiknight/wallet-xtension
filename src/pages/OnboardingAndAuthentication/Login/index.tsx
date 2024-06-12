@@ -4,13 +4,13 @@ import { useNavigate } from "react-router-dom";
 import WalletX from "../../../assets/icons/walletX-Full.png";
 
 import DropDown from "../../../../src/components/ui/dropdown";
-import LoginAndLockScreenOptions from "../../../components/LoginAndLockScreenOptions";
 
 import { DeviceType } from "../../../../src/constants/Types";
 import fingerPrint from "../../../assets/fingerPrintblack.svg";
 import { DEVICE_AUTH_TYPE } from "../../../../src/constants/Enums";
 import { DeviceDefault } from "../../../../src/constants/TypesDefaults";
 import PeekingIllustrations from "../../../components/PeekingIllustrations";
+import LoginScreenOptions from "../../../../src/components/LoginScreenOptions";
 
 const listOfDevices: DeviceType[] = [
   {
@@ -120,12 +120,7 @@ const LoginPage = () => {
             size={30}
             className="justify-self-end opacity-80 hover:opacity-100 relative z-10"
           />
-          <LoginAndLockScreenOptions
-            actionBtnRoute="/register"
-            actionBtnTitle="Create new account"
-            showModal={showModal}
-            toggleModal={toggleModal}
-          />
+          <LoginScreenOptions showModal={showModal} toggleModal={toggleModal} />
         </div>
 
         <div className="mt-20 px-2">

@@ -8,19 +8,15 @@ import websiteIcon from "../assets/SocialIcons/website.svg";
 import discordIcon from "../assets/SocialIcons/discord.svg";
 import telegramIcon from "../assets/SocialIcons/telegram.svg";
 
-interface LoginAndLockScreenOptionsProps {
-  actionBtnRoute: string;
-  actionBtnTitle: string;
+interface LoginScreenOptionsProps {
   showModal: boolean;
   toggleModal: () => void;
 }
 
-const LoginAndLockScreenOptions = ({
-  actionBtnRoute,
-  actionBtnTitle,
+const LoginScreenOptions = ({
   showModal,
   toggleModal,
-}: LoginAndLockScreenOptionsProps) => {
+}: LoginScreenOptionsProps) => {
   const navigate = useNavigate();
 
   const handleOutsideClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -48,14 +44,14 @@ const LoginAndLockScreenOptions = ({
           >
             <div className="flex flex-col justify-center items-center gap-6  p-1">
               <div
-                onClick={() => navigate(actionBtnRoute)}
+                onClick={() => navigate("/forgot-password")}
                 className="flex items-center w-full"
               >
                 <div className="w-[10%] flex items-start justify-center">
                   <User className="opacity-50" size={20} />
                 </div>
                 <p className="ml-2  text-sm tracking-wide font-medium">
-                  {actionBtnTitle}
+                  Forgot password?
                 </p>
                 <ChevronRight className="opacity-50 ml-auto" size={20} />
               </div>
@@ -139,4 +135,4 @@ const LoginAndLockScreenOptions = ({
   );
 };
 
-export default LoginAndLockScreenOptions;
+export default LoginScreenOptions;

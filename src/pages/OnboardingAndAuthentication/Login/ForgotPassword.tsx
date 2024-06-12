@@ -25,7 +25,7 @@ const ForgotPassword = () => {
 
         <div className="w-[90%] absolute left-1/2 translate-x-[-50%] bottom-6 flex flex-col gap-4 text-md font-semibold pt-0">
           <button
-            onClick={() => navigate("/lock-screen")}
+            onClick={() => navigate("/login")}
             className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80"
           >
             Try more Passwords

@@ -30,7 +30,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
             </motion.div>
 
             <motion.div
-              className="absolute top-[44%] left-[10%]"
+              className="absolute top-[37%] left-[10%]"
               initial={{ translateY: -20, translateX: -100, scale: 0.8 }}
               animate={{
                 translateY: 0,
