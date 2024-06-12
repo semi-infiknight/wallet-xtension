@@ -76,7 +76,7 @@ const LoginPage = () => {
   const [showImages, setShowImages] = useState(true);
 
   const validatePassword = (password: string): boolean => {
-    const correctPassword = "correctPassword"; // Replace this with your actual correct password
+    const correctPassword = "correctPassword";
 
     return password === correctPassword;
   };
@@ -111,7 +111,7 @@ const LoginPage = () => {
   };
 
   return (
-    <>
+    <div className="h-full w-full bg-primary-bg">
       <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
         <PeekingIllustrations toggleImages={showImages} />
         <div className="flex justify-end p-2 mt-4">
@@ -202,7 +202,7 @@ const LoginPage = () => {
                 Unlock
               </button>
               <button
-                className="rounded-r-full h-full p-3 bg-white"
+                className="rounded-l-md rounded-2xl h-full p-3 bg-white"
                 onClick={handleLoginClick}
               >
                 <img
@@ -221,7 +221,7 @@ const LoginPage = () => {
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

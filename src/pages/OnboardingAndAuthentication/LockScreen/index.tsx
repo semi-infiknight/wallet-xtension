@@ -59,7 +59,7 @@ const LockScreen: React.FC = () => {
         <Menu
           onClick={toggleModal}
           size={30}
-          className="justify-self-end opacity-80 hover:opacity-100"
+          className="justify-self-end opacity-80 hover:opacity-100 relative z-20"
         />
         <LoginAndLockScreenOptions
           actionBtnRoute="/sign-out"
