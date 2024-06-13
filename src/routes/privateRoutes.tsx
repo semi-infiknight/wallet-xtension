@@ -29,6 +29,7 @@ import Security from "../pages/Settings/Security";
 import About from "../pages/Settings/AboutWalletX";
 import Password from "../pages/Password";
 import UpdatePassword from "../pages/Password/UpdatePassword";
+import AutoLock from "../pages/Settings/AutoLock";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -75,6 +76,7 @@ export default function PrivateRoutes() {
           path="/settings/security/update-password"
           element={<UpdatePassword />}
         />
+        <Route path="/settings/security/autolock" element={<AutoLock />} />
 
         <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
