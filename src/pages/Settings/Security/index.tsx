@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ChevronRight } from "react-feather";
 import fingerPrint from "../../../assets/fingerPrintblack.svg";
 import PageTitle from "../../../../src/components/PageTitle";
@@ -25,7 +25,8 @@ const Security = () => {
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         />
         <div className="px-2">
-          <div
+          <Link
+            to="/settings/security/autolock"
             className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
           >
             <h1 className="font-medium text-md ">Auto-lock Timer</h1>
@@ -33,7 +34,7 @@ const Security = () => {
               <p className="text-gray-300 text-xs">15 minutes</p>
               <ChevronRight />
             </div>
-          </div>
+          </Link>
           {passwordAdded ? (
             <div
               onClick={() => {
