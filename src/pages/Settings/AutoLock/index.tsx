@@ -15,7 +15,7 @@ const AutoLock = () => (
       <img src={autolock} alt="autolock" className="h-24 w-24 opacity-80" />
     </div>
     <p className="text-sm text-center mt-4 opacity-80">
-      Required password to view WalletX later
+      Required password to view WalletX after:
     </p>
 
     <div className="relative flex items-center mt-6">

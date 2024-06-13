@@ -2,7 +2,7 @@ import React from "react";
 import PageTitle from "../../../../src/components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../../src/constants/Enums";
 
-import logo from "../../../assets/icons/main-logo.png";
+import logo from "../../../assets/icons/walletX-Full.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
@@ -21,13 +21,13 @@ const About = () => (
     <PageTitle
       leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
       leftDestinationRoute="/dashboard/settings"
-      title="About WalletX"
+      title="About"
       rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
     />
 
     <div className="flex flex-col">
-      <div className="flex justify-center items-center">
-        <img className="h-[6.4em] bg-black z-20" src={logo} alt="walletx" />
+      <div className="flex justify-center items-center mt-10 mb-5">
+        <img className="h-16 bg-black z-20" src={logo} alt="walletx" />
       </div>
 
       <div className="flex gap-2 justify-center mt-4">
@@ -45,6 +45,7 @@ const About = () => (
       <div className="flex flex-col gap-4 mt-10 mx-2">
         <a
           href="https://getwalletx.com/"
+          rel="noopener noreferrer"
           className="flex items-center bg-zinc-900 p-2 w-full gap-4 rounded-md"
         >
           <img className="h-6 mr-1" src={websiteLogo} alt="web" />
@@ -52,6 +53,7 @@ const About = () => (
         </a>
         <a
           href="https://getwalletx.medium.com/"
+          rel="noopener noreferrer"
           className="flex items-center bg-zinc-900 p-2 w-full gap-4 rounded-md"
         >
           <img className="h-6 mr-1" src={mediumLogo} alt="web" />
@@ -64,7 +66,7 @@ const About = () => (
       <a
         href="https://twitter.com/getWalletX"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="flex gap-10 justify-center items-center"
       >
         <img className="h-6" src={twitterLogo} alt="twitter logo" />
@@ -73,7 +75,7 @@ const About = () => (
       <a
         href="https://t.me/walletx"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="flex gap-10 justify-center items-center"
       >
         <img className="h-7" src={telegramLogo} alt="telegram logo" />
@@ -82,10 +84,10 @@ const About = () => (
       <a
         href="https://discord.gg/398VZ55WFT"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="flex gap-10 justify-center items-center"
       >
-        <img className="h-8" src={discordLogo} alt="discord logo" />{" "}
+        <img className="h-8" src={discordLogo} alt="discord logo" />
       </a>
     </div>
     <p className="text-gray-400  absolute bottom-4 left-1/2 translate-x-[-50%] text-xs text-center">
