@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRecoilState } from "recoil";
 import { BeatLoader } from "react-spinners";
 import toast from "react-hot-toast";
 import { Button } from "../../../../ui/button";
@@ -13,11 +14,14 @@ import {
   getShortDisplayString,
   fixPrecisionToDigits,
   getCoinBalance,
+  getExplorerAddressUrl,
 } from "../../../../../utils/helper";
 import { DeviceType } from "../../../../../constants/Types";
 import { DeviceDefault } from "../../../../../constants/TypesDefaults";
 import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
+import { supportedChainsState } from "../../../../../state/SupportedChainsState";
+import visitExplorer from "../../../../../assets/export.svg";
 
 type SmartWalletsType = {
   onClose: (addressChanged?: boolean) => any;
@@ -33,13 +37,24 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
   const biometricAuth = validateBiometric();
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
-  const [chainId] = useState(chain || null);
+  const [chainId] = useState(chainIDFromStorage || null);
 
   const [devices, setDevices] = useState(getDevicesFromStorage());
 
+  const [Chains] = useRecoilState(supportedChainsState);
+  const [explorerUrl, setExplorerUrl] = useState("");
+
   useEffect(() => {
+    const url = getExplorerAddressUrl(
+      chainIDFromStorage,
+      SCW || smartAccountAddress,
+      Chains,
+    );
+
+    setExplorerUrl(url);
+
     const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
     setActiveDevice(device);
@@ -137,11 +152,18 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
               </div>
               <div className="w-full flex justify-between items-center">
                 <div>
-                  <p className="flex gap-2 ">
+                  <div className="flex gap-1 items-center ">
                     <span className="text-sm font-semibold">
                       Account {account.index ? account.index + 1 : 1}
                     </span>
-                  </p>
+                    <a href={explorerUrl} target="_blank">
+                      <img
+                        className="h-4 ml-1 m-auto cursor-pointer"
+                        src={visitExplorer}
+                        alt="Explorer"
+                      />
+                    </a>
+                  </div>
                   <p className="text-sm font-semibold overflow-hidden text-gray-400">
                     {getShortDisplayString(account.address)}
                   </p>

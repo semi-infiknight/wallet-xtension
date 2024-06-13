@@ -29,6 +29,7 @@ import About from "../pages/Settings/AboutWalletX";
 import Password from "../pages/Password";
 import UpdatePassword from "../pages/Password/UpdatePassword";
 import AutoLock from "../pages/Settings/AutoLock";
+import AccountImportedMsg from "../components/AccountImportedMsg";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -91,6 +92,7 @@ export default function PrivateRoutes() {
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
         />
+        <Route path="/imported-acc-page" element={<AccountImportedMsg />} />
 
         {/* DAPP connection routes  */}
         <Route

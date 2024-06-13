@@ -15,7 +15,7 @@ import {
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import visitExplorer from "../../assets/export.svg";
+import userIcon from "../../assets/user.svg";
 import {
   generateAddressIcon,
   getDevicesFromStorage,
@@ -128,10 +128,6 @@ export default function Header() {
   const openAccountSelectionModal = () => {
     setIsAccountSelectionModalOpen(true);
   };
-
-  const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
-  }/address/${smartAccountAddress || ""}`;
 
   const deviceName = getDevicesFromStorage().filter(
     (dev: any) => dev.address === item,
@@ -248,7 +244,7 @@ export default function Header() {
               {deviceName?.[0]?.name}
             </p>
             <a
-              href={explorerUrl}
+              href={`${Config.USER_DASHBOARD_URL}`}
               target="_blank"
               className="flex justify-center items-center"
             >
@@ -256,13 +252,15 @@ export default function Header() {
                 <Tooltip>
                   <TooltipTrigger>
                     <img
-                      className=" h-5 cursor-pointer ml-2"
-                      src={visitExplorer}
-                      alt="View on explorer"
+                      className=" h-5 cursor-pointer"
+                      src={userIcon}
+                      alt="User Dashboard"
                     />
                   </TooltipTrigger>
                   <TooltipContent className="bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">View on explorer</p>
+                    <p className="whitespace-nowrap">
+                      Go to User Dashboard App
+                    </p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
