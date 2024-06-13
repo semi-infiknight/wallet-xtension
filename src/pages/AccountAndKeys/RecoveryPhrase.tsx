@@ -83,7 +83,7 @@ const RecoveryPhrase = () => {
     <>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-        leftDestinationRoute="/settings/warning-page"
+        leftDestinationRoute="/settings/recovery/warning-page"
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />

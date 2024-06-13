@@ -21,7 +21,6 @@ import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
 import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
-import SaveSeedPhrase from "../components/SaveSeedPhrase";
 import AddressBook from "../pages/Settings/AddressBook";
 import UserSupport from "../pages/Settings/UserSupport";
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
@@ -82,12 +81,14 @@ export default function PrivateRoutes() {
           path="/settings/developeroptions"
           element={<DeveloperOptions />}
         />
-        <Route path="/settings/warning-page" element={<WarningPage />} />
+        <Route
+          path="/settings/recovery/warning-page"
+          element={<WarningPage />}
+        />
         <Route
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
         />
-        <Route path="/save-seedphrase-page" element={<SaveSeedPhrase />} />
 
         {/* DAPP connection routes  */}
         <Route

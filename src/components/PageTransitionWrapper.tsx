@@ -7,18 +7,18 @@ const PageTransitionWrapper = ({ children, back }: any) => {
   const location = useLocation();
 
   useEffect(() => {
-    const animateY = back ? [-20, 0] : [20, 0];
+    const animateY = back ? [-5, 0] : [5, 0];
 
     controls.start({
       translateY: animateY,
-      transition: { duration: 0.5 },
+      transition: { duration: 0.1 },
     });
   }, [controls, location.key, back]);
 
   return (
     <motion.div
       animate={controls}
-      initial={{ translateY: back ? -20 : 20 }}
+      initial={{ translateY: back ? -5 : 5 }}
       className="h-full w-full"
     >
       {children}

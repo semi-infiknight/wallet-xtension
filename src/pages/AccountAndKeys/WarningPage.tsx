@@ -60,9 +60,7 @@ const WarningPage = () => {
     <>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute={
-          fromRoute ? "/dashboard/settings" : "/save-seedphrase-page"
-        }
+        leftDestinationRoute={!fromRoute ? "/dashboard/settings" : "/"}
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />

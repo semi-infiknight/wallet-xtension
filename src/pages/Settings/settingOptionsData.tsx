@@ -24,7 +24,7 @@ export const settingOptions: settingOptionsType[] = [
     logo: <Eye />,
     title: "Recovery Phrase",
     description: "Social Recovery, Seed Phrase",
-    navigateTo: "/settings/warning-page",
+    navigateTo: "/settings/recovery/warning-page",
     shouldNavigate: true,
     hasFunction: false,
   },

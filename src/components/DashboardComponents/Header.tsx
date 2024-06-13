@@ -39,6 +39,7 @@ import {
   DAPP_INTERACTION_METHODS,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
+import SecureYourWallet from "../Modals/SecureYourWallet";
 
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
@@ -51,6 +52,8 @@ export default function Header() {
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
+    useState<boolean>(false);
+  const [isSecureYourWalletModalOpen, setIsSecureYourWalletModalOpen] =
     useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -108,6 +111,10 @@ export default function Header() {
 
   const showBackUpWalletModal = () => {
     setIsBackUpWalletModalOpen(!isBackUpWalletModalOpen);
+  };
+
+  const showSecureYourWalletModal = () => {
+    setIsSecureYourWalletModalOpen(!isSecureYourWalletModalOpen);
   };
 
   const closeAccountSelectionModal = (addressChanged?: boolean) => {
@@ -267,10 +274,10 @@ export default function Header() {
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
             </button> */}
             <ShieldOff
-              onClick={showBackUpWalletModal}
+              onClick={showSecureYourWalletModal}
               size={20}
               color="red"
-              className="animate-bounce"
+              className="animate-pulse cursor-pointer"
             />
             <img
               onClick={disconnectDapp}
@@ -293,6 +300,10 @@ export default function Header() {
       <BackUpWallet
         showModal={isBackUpWalletModalOpen}
         toggleModal={showBackUpWalletModal}
+      />
+      <SecureYourWallet
+        showModal={isSecureYourWalletModalOpen}
+        toggleModal={showSecureYourWalletModal}
       />
     </>
   );
