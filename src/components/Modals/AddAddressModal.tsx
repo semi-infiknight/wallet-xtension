@@ -114,7 +114,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onClose();
                 }}
               >
-                <X style={{ color: "#FFFFFF", fill: "#FFFFFF" }} />
+                <X />
               </button>
             </div>
 

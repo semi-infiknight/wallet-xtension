@@ -1,29 +1,90 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { EyeOff, Eye, X, AlertTriangle } from "react-feather";
+import { Button } from "../ui/button";
 
 interface VerifyPasswordProps {
   isModalOpen: boolean;
-  onClose: (_isPassValid: boolean) => void;
+  onClose: (_isPassValid: boolean | null) => void;
 }
 
 const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
-  const navigate = useNavigate();
+  const [password, setPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [showPasswordError, setShowPasswordError] = useState<boolean>(false);
+
+  const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPassword(e.target.value);
+    setShowPasswordError(false);
+  };
+
+  const toggleShowPassword = () => {
+    setShowPassword((prevState) => !prevState);
+  };
+
+  const validatePassword = (_password: string): boolean => {
+    const correctPassword = "correctPassword"; // Replace with actual password
+
+    return _password === correctPassword;
+  };
+
+  const handleConfirmClick = () => {
+    if (!validatePassword(password)) {
+      setShowPasswordError(true);
+    } else {
+      onClose(true);
+    }
+  };
 
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center">
-          <div className=" flex flex-col gap-3 p-4 w-[90%]  justify-center items-center  rounded-xl shadow-lg bg-secondary-bg ">
-            Verify Password
-            <button
+        <div className="fixed top-0 w-full h-full bg-black bg-opacity-50 z-50 flex justify-center items-center">
+          <div className=" relative flex flex-col gap-3 p-4 w-[90%] justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
+            <div className="mb-2">
+              <p className="text-md  tracking-wide">Verify Password</p>
+              <X
+                className="absolute top-4 right-2 hover:opacity-70 "
+                onClick={() => {
+                  onClose(null);
+                }}
+              />
+            </div>
+            <div className=" relative my-5 w-full">
+              {showPasswordError && (
+                <div className=" absolute right-2 -top-8 flex justify-end items-center text-sm gap-1 py-2">
+                  <AlertTriangle size={14} className="text-red-500 " />
+                  <span className="text-red-500 text-sm">Wrong Password</span>
+                </div>
+              )}
+              <div
+                className={`flex border rounded-lg pl-3 pr-2 py-2 justify-between items-center ${
+                  password ? "opacity-95" : "opacity-60"
+                }`}
+              >
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter Password"
+                  value={password}
+                  onChange={handlePasswordChange}
+                  className="bg-transparent focus:outline-none w-full mr-2"
+                />
+
+                <span
+                  onClick={toggleShowPassword}
+                  className="transition-opacity duration-300"
+                >
+                  {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                </span>
+              </div>
+            </div>
+            <Button
               onClick={() => {
-                onClose(true);
-                navigate("/");
+                handleConfirmClick();
               }}
+              className="group w-full transition-transform  bg-card-bg2  hover:bg-card-bg2"
             >
-              Valid
-            </button>
-            <button onClick={() => onClose(false)}>Invalid</button>
+              Confirm
+            </Button>
           </div>
         </div>
       )}

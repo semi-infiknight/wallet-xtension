@@ -52,11 +52,11 @@ const WarningPage = () => {
     navigate("/settings/recoveryphrase-page", { state: mnemonic });
   };
 
-  const closeVerifyPasswordModal = (_isPassValid: boolean) => {
+  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
     setIsVerifyPassModalOpen(false);
     if (_isPassValid === true) {
       generateMnemonicAndNavigate();
-    } else {
+    } else if (_isPassValid === false) {
       toast.error("Authentication Failed", { id: "auth-failed" });
     }
   };

@@ -8,7 +8,7 @@ const UserSupport = () => (
     <PageTitle
       leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
       leftDestinationRoute="/dashboard/settings"
-      title="Support"
+      title="Help"
       rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
     />
 

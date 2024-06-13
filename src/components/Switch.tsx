@@ -19,12 +19,12 @@ const Switch = ({ value, onChange, isDisable }: switchParam) => {
     <>
       <div
         onClick={onChange}
-        className={` w-[52px] h-6 flex items-center ${
+        className={` w-[47px] h-5 flex items-center ${
           value === true ? "bg-gray-700" : "bg-gray-600"
         } rounded-full pl-1  cursor-pointer `}
       >
         <div
-          className={` ${colorClass()}  h-5 w-5 rounded-full shadow-md transition transform duration-500  ${
+          className={` ${colorClass()}  h-4 w-4 rounded-full shadow-md transition transform duration-500  ${
             value ? toggleClass : null
           }`}
         ></div>

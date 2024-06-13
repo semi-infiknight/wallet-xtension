@@ -2,14 +2,9 @@ import { useEffect, useState } from "react";
 import PageTitle from "../../../components/PageTitle";
 import Switch from "../../../components/Switch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
-import {
-  getDevelopModeData,
-  setDevelopModeData,
-  log,
-} from "../../../utils/helper";
+import { getDevelopModeData, setDevelopModeData } from "../../../utils/helper";
 
 const DeveloperOptions = () => {
-  const temp = "";
   const [developerMode, setDeveloperMode] = useState(false);
 
   useEffect(() => {
@@ -26,7 +21,8 @@ const DeveloperOptions = () => {
     setDeveloperMode(!developerMode);
   };
 
-  log("This is temp", temp);
+  // write the logic to get the developer mode data from the localforage
+
   return (
     <div className="relative h-full ">
       <PageTitle
@@ -36,11 +32,21 @@ const DeveloperOptions = () => {
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />
 
-      <div className="flex justify-center w-[80%] m-auto">
-        <div className=" group bottom-4 w-full flex justify-between items-center   ">
-          <p className=" font-sans font-semibold tracking-wide ">
-            Developer Mode
-          </p>
+      <div className="px-2">
+        <div
+          onClick={toggleSwitch}
+          className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
+        >
+          <h1 className="font-medium text-md "> Testnet </h1>
+
+          <Switch value={developerMode} onChange={toggleSwitch} />
+        </div>
+        <div
+          onClick={toggleSwitch}
+          className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
+        >
+          <h1 className="font-medium text-md "> Turn off Ads on testnet</h1>
+
           <Switch value={developerMode} onChange={toggleSwitch} />
         </div>
       </div>
