@@ -13,18 +13,26 @@ import {
   generateMnemonicAndEoa,
   getActiveDevice,
   getDevicesFromStorage,
-  log,
 } from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import {
+  DEVICE_AUTH_TYPE,
+  PAGE_TITLE_BUTTON_TYPE,
+} from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import { DeviceType } from "../../constants/Types";
 import { DeviceDefault } from "../../constants/TypesDefaults";
 import { useConfig } from "../../context/ConfigProvider";
+import VerifyPassword from "../../../src/components/Modals/VerifyPassword";
 
 const WarningPage = () => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.PASSWORD,
+  ); // set it in use effect on load .
+  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
+    useState<boolean>(false);
   const { SCW, smartAccountAddress } = useConfig();
   const devices = getDevicesFromStorage();
   const navigate = useNavigate();
@@ -33,21 +41,50 @@ const WarningPage = () => {
   const location = useLocation();
   const fromRoute = location.state?.from;
 
-  const verifyAndNevigate = async () => {
-    try {
-      const isValid = await biometricAuth(activeDevice.id);
+  const openVerifyPasswordModal = () => {
+    setIsVerifyPassModalOpen(true);
+    setWalletAuthType(DEVICE_AUTH_TYPE.PASSWORD); // this line to be removed
+  };
 
-      if (!isValid) {
-        toast.error("Authentication Failed");
+  const generateMnemonicAndNavigate = () => {
+    const { mnemonic } = generateMnemonicAndEoa(activeDevice);
+
+    navigate("/settings/recoveryphrase-page", { state: mnemonic });
+  };
+
+  const closeVerifyPasswordModal = (_isPassValid: boolean) => {
+    setIsVerifyPassModalOpen(false);
+    if (_isPassValid === true) {
+      generateMnemonicAndNavigate();
+    } else {
+      toast.error("Authentication Failed", { id: "auth-failed" });
+    }
+  };
+
+  const verifyAndNavigate = async () => {
+    try {
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        openVerifyPasswordModal();
+        return;
+      } else if (
+        walletAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
+        DEVICE_AUTH_TYPE.BOTH
+      ) {
+        isValid = await biometricAuth(activeDevice.id);
       }
 
-      const { mnemonic } = generateMnemonicAndEoa(activeDevice);
-
-      navigate("/settings/recoveryphrase-page", { state: mnemonic });
+      if (!isValid) {
+        toast.error("Authentication Failed", { id: "auth-failed" });
+      } else {
+        generateMnemonicAndNavigate();
+      }
     } catch (e) {
       toast.error("Can't export mnemonic, try again later.");
     }
-    log("this is verifyAndNevigate");
   };
 
   useEffect(() => {
@@ -107,11 +144,15 @@ const WarningPage = () => {
         variant={"tsxButton"}
         className="flex gap-2 bottom-4 absolute left-1/2 translate-x-[-50%] "
         size={"tsx"}
-        onClick={() => verifyAndNevigate()}
+        onClick={() => verifyAndNavigate()}
       >
         <FileText />
         <span>Show Recovery Phrase</span>
       </Button>
+      <VerifyPassword
+        isModalOpen={isVerifyPassModalOpen}
+        onClose={closeVerifyPasswordModal}
+      />
     </>
   );
 };
