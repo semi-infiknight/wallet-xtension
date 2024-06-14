@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import localforage from "localforage";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
@@ -8,6 +9,9 @@ import gasless from "../../../assets/illustrations/gasless.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import multichain from "../../../assets/illustrations/multichain.png";
+import { UserSettingsType } from "../../../../src/constants/Types";
+import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
+import { log } from "../../../../src/utils/helper";
 
 const illustrations = [
   {
@@ -75,6 +79,62 @@ const Registration = () => {
   const [shouldStartInterval, setShouldStartInterval] = useState(false);
   const [showClickBtn, setShowClickBtn] = useState(false);
   const navigate = useNavigate();
+
+  const saveUsersSettings = async () => {
+    const usersSettings: UserSettingsType[] = [
+      {
+        address: "", // here it should come the generated EOA address
+        walletType: WALLET_TYPE.GENERATED,
+        settings: {
+          security: {
+            autoLockTimer: 0,
+            autoLockTimerLabel: "Immediately",
+            authenticationType: DEVICE_AUTH_TYPE.NONE,
+            password: null,
+            biometrics: null,
+          },
+          recoveryPhrase: {
+            seedPhraseBackedUp: false,
+          },
+          addressBook: [],
+          developerMode: {
+            showTestNet: false,
+            showTestNetAds: false,
+          },
+        },
+      },
+    ];
+
+    try {
+      const existingSettings = await localforage.getItem("usersSettings");
+
+      if (!existingSettings) {
+        await localforage.setItem("usersSettings", usersSettings);
+        log("Users settings saved to IndexedDB");
+      } else {
+        log("Users settings already exist in IndexedDB");
+      }
+    } catch (error) {
+      log("Error saving users settings to IndexedDB:", error);
+    }
+  };
+
+  const createNewWallet = () => {
+    // this will create a new wallet and also save the user setting in the local storage.
+    saveUsersSettings();
+  };
+
+  const getIllustrationClass = (index: number) => {
+    if (selectedIllustration === null) {
+      return index % 2 === 0 ? "pb-4" : "pt-4";
+    }
+
+    return "flex flex-col justify-center h-fit";
+  };
+
+  const handleIllustrationClick = (index: number) => {
+    setSelectedIllustration(selectedIllustration === null ? index : null);
+  };
 
   useEffect(() => {
     const logoAnimationSequence = [
@@ -148,18 +208,6 @@ const Registration = () => {
 
     return () => clearTimeout(animationTimeout);
   }, [showClickBtn]);
-
-  const getIllustrationClass = (index: number) => {
-    if (selectedIllustration === null) {
-      return index % 2 === 0 ? "pb-4" : "pt-4";
-    }
-
-    return "flex flex-col justify-center h-fit";
-  };
-
-  const handleIllustrationClick = (index: number) => {
-    setSelectedIllustration(selectedIllustration === null ? index : null);
-  };
 
   return (
     <div className="bg-black h-full w-full flex flex-col justify-between">
@@ -299,7 +347,7 @@ const Registration = () => {
 
         <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
           <button
-            onClick={() => navigate("/lock-screen")}
+            onClick={() => createNewWallet()}
             className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80"
           >
             Create new Wallet

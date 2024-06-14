@@ -6,16 +6,9 @@ import { useRecoilState } from "recoil";
 // import supportIcon from "../../assets/customer.svg";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../../components/ui/tooltip";
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import userIcon from "../../assets/user.svg";
 import {
   generateAddressIcon,
   getDevicesFromStorage,
@@ -243,28 +236,6 @@ export default function Header() {
             >
               {deviceName?.[0]?.name}
             </p>
-            <a
-              href={`${Config.USER_DASHBOARD_URL}`}
-              target="_blank"
-              className="flex justify-center items-center"
-            >
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <img
-                      className=" h-5 cursor-pointer"
-                      src={userIcon}
-                      alt="User Dashboard"
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent className="bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">
-                      Go to User Dashboard App
-                    </p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </a>
           </div>
 
           <div className="justify-end fixed right-3 flex gap-3 items-center ">

@@ -4,7 +4,7 @@ import { useLocation } from "react-router-dom";
 import { BeatLoader } from "react-spinners";
 import { FolderMinus } from "react-feather";
 
-import { AddressInAddressBookType } from "../constants/Types";
+import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
 import { log } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import AddressCard from "./AddressCard";
@@ -22,14 +22,24 @@ const AddressBookEntries = ({
   const [loader, setLoader] = useState<boolean>(true);
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { smartAccountAddress } = useConfig();
+  const { EOA } = useConfig();
+
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -45,7 +55,7 @@ const AddressBookEntries = ({
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries]);
+  }, [EOA, addressBookEntries]);
 
   return (
     <div className="w-full">
