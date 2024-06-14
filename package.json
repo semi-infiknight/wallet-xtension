@@ -14,6 +14,8 @@
     "@metamask/abi-utils": "^2.0.2",
     "@metamask/eth-sig-util": "^7.0.2",
     "@metamask/utils": "^8.4.0",
+    "@oneid-xyz/base": "^1.0.5",
+    "@oneid-xyz/inspect": "^1.0.3",
     "@passwordless-id/webauthn": "^1.3.0",
     "@radix-ui/react-slot": "^1.0.2",
     "@radix-ui/react-tooltip": "^1.0.7",

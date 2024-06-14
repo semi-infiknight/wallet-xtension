@@ -40,9 +40,9 @@ export const settingOptions: settingOptionsType[] = [
     logo: <Maximize2 />,
     title: "Expand View",
     description: "Open the extension in a new tab",
-    navigateTo: "/",
-    shouldNavigate: true,
-    hasFunction: false,
+    navigateTo: "",
+    shouldNavigate: false,
+    hasFunction: true,
   },
   {
     logo: <Book />,
@@ -63,7 +63,6 @@ export const settingOptions: settingOptionsType[] = [
 
   {
     logo: <HelpCircle />,
-    // logo: `${customerSupportIcon}`,
     title: "Help",
     description: "FAQs, Contact Us",
     navigateTo: "/settings/user-support",

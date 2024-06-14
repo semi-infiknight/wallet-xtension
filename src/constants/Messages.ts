@@ -6,6 +6,8 @@ export const ERROR_MESSAGES = {
   INVALID_LENS_ENS: "Please enter a valid ens or lens id",
   LENS_ENS_NOT_SUPPORTED: "ENS/Lens handle not supported",
   INVALID_USER_ADDRESS: "Please enter a valid address",
+  ONE_ID_NOT_REGISTERED: "No user associated with this ONE ID",
+  ONE_ID_NOT_FOUND: "ONE ID not found",
 };
 
 export const SUCCESS_MESSAGES = {};
