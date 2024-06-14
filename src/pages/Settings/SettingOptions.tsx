@@ -4,7 +4,11 @@ import toast from "react-hot-toast";
 
 import Modal from "../../components/Modal";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
+import {
+  getExtensionURL,
+  removeItemFromStorage,
+  setItemInStorage,
+} from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 import MixPanel from "../../utils/MixPanel";
 
@@ -53,6 +57,8 @@ const SettingOptions = () => {
               if (options.hasFunction && !options.shouldNavigate) {
                 if (options.title === "Log Out") {
                   openLogOutModal();
+                } else if (options.title === "Expand View") {
+                  window.open(getExtensionURL(), "_black");
                 }
               } else if (options.navigateTo === "" && !options.shouldNavigate) {
                 toast("Coming Soon", {

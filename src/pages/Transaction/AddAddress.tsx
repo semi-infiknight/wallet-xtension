@@ -1,3 +1,5 @@
+import { ChainId } from "@oneid-xyz/base";
+import { OneID } from "@oneid-xyz/inspect";
 import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
@@ -6,6 +8,7 @@ import { useResolveAddress } from "@lens-protocol/react-web";
 import { BeatLoader } from "react-spinners";
 import { Users } from "react-feather";
 import localforage from "localforage";
+import Web3 from "web3";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
@@ -28,6 +31,7 @@ const AddAddresses = () => {
 
   const [enteredAddresses, setEnteredAddresses] = useState<string>("");
   const [sendToAddresses, setSendToAddresses] = useState<string>("");
+  const [inputLoader, setInputLoader] = useState<boolean>(false);
   const [isValid, setIsValid] = useState<boolean>(false);
   const [selectedCardIndex, setSelectedCardIndex] = useState<number | null>(
     null,
@@ -102,6 +106,31 @@ const AddAddresses = () => {
     return false;
   };
 
+  const resolveOneId = async (_oneId: string) => {
+    const oneId = new OneID();
+
+    await oneId.systemConfig.initConfig();
+    const chain: ChainId = `${chainId}` as ChainId;
+    const data = await oneId.getWalletsByID(_oneId, chain);
+
+    if (!data || !data.length || !data[0]?.address) {
+      throw new Error(ERROR_MESSAGES.ONE_ID_NOT_FOUND);
+    } else {
+      const address = data[0]?.address;
+
+      if (address) {
+        setUserHandle(_oneId);
+        setCardAddress(address);
+        setUserHandleAddressLoading(false);
+
+        setLoader(false);
+        setErrorMessage("");
+      } else {
+        setErrorMessage(ERROR_MESSAGES.ONE_ID_NOT_FOUND);
+      }
+    }
+  };
+
   const resolveLensId = async (_lensId: string) => {
     const lensId = _lensId.split(".");
     const result = await execute({ handle: `lens/${lensId[0]}` });
@@ -144,7 +173,7 @@ const AddAddresses = () => {
     }
   };
 
-  const validateHandle = (_userID: string) => {
+  const validateHandle = async (_userID: string) => {
     const ensHandle = _userID.substring(_userID.length - 4);
     const lensHandle = _userID.substring(_userID.length - 5);
 
@@ -170,6 +199,12 @@ const AddAddresses = () => {
       (chainId !== 137 || chainId !== 80002)
     ) {
       setErrorMessage(ERROR_MESSAGES.LENS_NOT_SUPPORTED);
+    } else {
+      try {
+        await resolveOneId(_userID);
+      } catch (e) {
+        setErrorMessage(ERROR_MESSAGES.ONE_ID_NOT_REGISTERED);
+      }
     }
   };
 
@@ -231,7 +266,7 @@ const AddAddresses = () => {
     navigate("/dashboard/transaction/add-tokens");
   };
 
-  const getUseNameFromAddressBookIfAvaliable = (_address: string) => {
+  const getUseNameFromAddressBookIfAvailable = (_address: string) => {
     let name = "";
 
     try {
@@ -262,13 +297,7 @@ const AddAddresses = () => {
     _enteredAddresses: string,
     _userHandle: string,
   ) => {
-    const name = getUseNameFromAddressBookIfAvaliable(_enteredAddresses);
-
-    // if (_userHandle && _userHandle !== " ") {
-    //   if (name === "") {
-    //     name = _userHandle;
-    //   }
-    // }
+    const name = getUseNameFromAddressBookIfAvailable(_enteredAddresses);
 
     return (
       <AddressesCard
@@ -294,21 +323,35 @@ const AddAddresses = () => {
     );
   };
 
-  const handleInputChange = (e: any) => {
+  const handleInputChange = async (e: any) => {
     const inputValue = e.target.value;
+
+    setInputLoader(true);
 
     setLoader(true);
     setErrorMessage("");
-
     setUserHandle("");
-    if (chainId === 137 || chainId === 1 || chainId === 80002) {
-      validateHandle(inputValue);
-    } else if (enteredAddresses.charAt(0) !== "0") {
-      setErrorMessage(ERROR_MESSAGES.LENS_ENS_NOT_SUPPORTED);
+    setCardAddress(inputValue);
+    setEnteredAddresses(inputValue);
+    let isValidAddressInput = false;
+
+    if (!inputValue.length) {
+      setInputLoader(false);
+      return;
     }
 
-    setEnteredAddresses(inputValue);
-    setCardAddress(inputValue);
+    try {
+      Web3.utils.toChecksumAddress(inputValue);
+      isValidAddressInput = true;
+    } catch (error: any) {
+      log("Not a valid address");
+    }
+
+    if (!isValidAddressInput) {
+      await validateHandle(inputValue);
+    }
+
+    setInputLoader(false);
   };
 
   const handleFocus = () => {
@@ -337,7 +380,7 @@ const AddAddresses = () => {
         getClickedAddress={receivedAddress}
         onClick={() => {
           log(
-            "this is addres and handles in generateUniqueAddressCards funciotn ",
+            "this is address and handles in generateUniqueAddressCards function ",
             addressAndHandles,
             "error",
           );
@@ -401,6 +444,54 @@ const AddAddresses = () => {
     fetchAddressBookEntries();
   }, [smartAccountAddress, addressBookEntries.length]);
 
+  const showLoaders = () => {
+    if (inputLoader)
+      return (
+        <>
+          <BeatLoader
+            color="#2563eb"
+            cssOverride={{ display: "flex", justifyContent: "center" }}
+          />
+        </>
+      );
+
+    if (loader === true || errorMessage !== "")
+      return (
+        <div className=" absolute w-full ">
+          {errorMessage !== "" ? (
+            <>
+              <p className="text-red-500 text-center text-md w-[80%] mx-auto">
+                {errorMessage}
+              </p>
+            </>
+          ) : (
+            <>
+              <BeatLoader
+                color="#2563eb"
+                cssOverride={{ display: "flex", justifyContent: "center" }}
+              />
+            </>
+          )}
+        </div>
+      );
+
+    return (
+      <>
+        {isValid === true && (
+          <div
+            className={`fixed top-0 left-0 w-full  transform transition-opacity duration-1000 ease-in opacity-0 z-20  ${
+              isValid && "opacity-100"
+            } ${isAddAddressModalActive === true ? "h-full" : ""}  `}
+          >
+            <div className="absolute top-28 w-full z-50">
+              {generateAddressCard(cardAddress, userHandle)}
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
       <PageTitle
@@ -446,38 +537,7 @@ const AddAddresses = () => {
 
       {!isAddressBookButtonClicked ? (
         <div className="relative">
-          {loader === true || errorMessage !== "" ? (
-            <div className=" absolute w-full ">
-              {errorMessage !== "" ? (
-                <>
-                  <p className="text-red-500 text-center text-md w-[80%] mx-auto">
-                    {errorMessage}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <BeatLoader
-                    color="#2563eb"
-                    cssOverride={{ display: "flex", justifyContent: "center" }}
-                  />
-                </>
-              )}
-            </div>
-          ) : (
-            <>
-              {isValid === true && (
-                <div
-                  className={`fixed top-0 left-0 w-full  transform transition-opacity duration-1000 ease-in opacity-0 z-20  ${
-                    isValid && "opacity-100"
-                  } ${isAddAddressModalActive === true ? "h-full" : ""}  `}
-                >
-                  <div className="absolute top-28 w-full z-50">
-                    {generateAddressCard(cardAddress, userHandle)}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
+          {showLoaders()}
           {transferData.length > 0 && (
             <div
               className={`  ${
