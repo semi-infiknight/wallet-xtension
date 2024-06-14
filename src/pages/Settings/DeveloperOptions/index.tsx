@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import PageTitle from "../../../components/PageTitle";
-import Switch from "../../../components/Switch";
+import ToggleSwitch from "../../../components/ToggleSwitch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import { getDevelopModeData, setDevelopModeData } from "../../../utils/helper";
 
@@ -34,20 +34,26 @@ const DeveloperOptions = () => {
 
       <div className="px-2">
         <div
-          onClick={toggleSwitch}
           className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
           <h1 className="font-medium text-md "> Testnet </h1>
 
-          <Switch value={developerMode} onChange={toggleSwitch} />
+          <ToggleSwitch
+            width={50}
+            value={developerMode}
+            onChange={toggleSwitch}
+          />
         </div>
         <div
-          onClick={toggleSwitch}
           className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
           <h1 className="font-medium text-md "> Turn off Ads on testnet</h1>
 
-          <Switch value={developerMode} onChange={toggleSwitch} />
+          <ToggleSwitch
+            width={50}
+            value={developerMode}
+            onChange={toggleSwitch}
+          />
         </div>
       </div>
     </div>

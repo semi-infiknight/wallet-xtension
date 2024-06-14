@@ -53,9 +53,9 @@ const GasToken = ({
 
   return (
     <div
-      className={` ${"transition-opacity ease-in duration-[1000ms] opacity-100"}  flex w-[85%] items-center  justify-between text-white  text-base py-2 `}
+      className={` ${"transition-opacity ease-in duration-[1000ms] opacity-100"}  flex w-[85%] items-center  justify-between text-white  text-base pb-2 `}
     >
-      <h1 className="font-sans font-semibold text-lg">Gas</h1>
+      <h1 className="font-sans font-semibold ">Gas</h1>
       <div>
         {!isERC20TokenGasSupported ? (
           <TooltipProvider>
