@@ -31,7 +31,7 @@ import {
   AssetType,
 } from "../constants/Types";
 import { getChains } from "./api";
-import { NODE_ENV } from "../config/env";
+import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -465,11 +465,6 @@ export const getNativeAssetGas = async (
   setNativeAssetGas(gasPrice);
 };
 
-export const getExplorerUrl = (chainId: number) =>
-  (Chains.find((chain) => chain.chainId === chainId)?.explorerUrl || "").concat(
-    "/tx/",
-  );
-
 export const setTransactionDataInLocal = async (
   smartAccountAddress: string,
   chainId: number,
@@ -647,4 +642,60 @@ export const getNetworkErrorMessage = (chain1: any, chain2: any) => {
     "chain1",
     errorChainData.name,
   ).replace("chain2", newChainData.name);
+};
+
+const getExplorer = (chainId: number, allChains?: any) => {
+  let chains = [];
+
+  if (allChains && allChains.length) {
+    chains = allChains;
+  } else if (Chains && Chains.length) {
+    chains = Chains;
+  }
+
+  const currentChain = chains.find((chain: any) => chain.chainId === chainId);
+  const chainUrl = currentChain?.explorerUrl;
+
+  if (!chainUrl) {
+    const defaultChain = chains.find(
+      (chain: any) => chain.chainId === DEFAULT_NETWORK.CHAIN_ID,
+    );
+
+    if (!defaultChain || !defaultChain?.explorerUrl)
+      return `${DEFAULT_NETWORK.EXPLORER_URL}`;
+
+    return `${defaultChain?.explorerUrl}`;
+  }
+
+  return `${chainUrl}`;
+};
+
+export const getExplorerAddressUrl = (
+  chainId: number,
+  address: string,
+  allChains?: any,
+): string => {
+  const url = getExplorer(chainId, allChains);
+
+  return `${url}/address/${address}`;
+};
+
+export const getExplorerTxUrl = (chainId: number, allChains?: any): string => {
+  const url = getExplorer(chainId, allChains);
+
+  return `${url}/tx/`;
+};
+
+export const getExtensionURL = (route = null, queryString = null) => {
+  let extensionURL = `${window.location.origin}/js/index.html`;
+
+  if (route) {
+    extensionURL += `#${route}`;
+  }
+
+  if (queryString) {
+    extensionURL += `?${queryString}`;
+  }
+
+  return extensionURL;
 };
