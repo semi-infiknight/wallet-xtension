@@ -6,6 +6,7 @@ import {
   AdvertiserDetails,
   SupportedChainType,
   Tokens,
+  CompletedTxnAPIType,
 } from "../constants/Types";
 import * as config from "../config/env";
 
@@ -28,4 +29,20 @@ export const getAdvertiserDetails = async (): Promise<AdvertiserDetails> => {
   );
 
   return data?.data;
+};
+
+export const saveCompletedTxn = async ({
+  data,
+  address,
+}: {
+  data: CompletedTxnAPIType;
+  address: string;
+}): Promise<void> => {
+  await axios.post(
+    `${config.BASE_API_URL}/user/save-tx-data`,
+    {
+      data,
+    },
+    { headers: { address } },
+  );
 };
