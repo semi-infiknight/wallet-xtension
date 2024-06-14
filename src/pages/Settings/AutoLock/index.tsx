@@ -16,7 +16,7 @@ const AutoLock = () => {
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />
 
-      <div className="h-[520px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
+      <div className="h-[530px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
         {time.map((item) => (
           <div
             onClick={() => setSelectedTime(item.minutes)}
@@ -24,7 +24,7 @@ const AutoLock = () => {
           >
             {item.time}
             {selectedTime === item.minutes && (
-              <img src={check} className="h-6" />
+              <img src={check} className="h-5" />
             )}
           </div>
         ))}
