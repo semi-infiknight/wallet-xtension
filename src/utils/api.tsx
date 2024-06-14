@@ -41,7 +41,7 @@ export const saveCompletedTxn = async ({
   await axios.post(
     `${config.BASE_API_URL}/user/save-tx-data`,
     {
-      data,
+      ...data,
     },
     { headers: { address } },
   );

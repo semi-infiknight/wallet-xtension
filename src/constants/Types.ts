@@ -477,7 +477,7 @@ export type CompletedTxnAPIType = {
   gasFeeType: string;
   transactionId: string;
   receipt?: object;
-  transactions: Array<any>;
+  transactions: Array<object>;
 };
 
 // ----- END

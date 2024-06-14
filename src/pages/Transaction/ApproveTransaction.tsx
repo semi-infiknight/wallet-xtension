@@ -270,7 +270,10 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       };
 
-      await saveCompletedTxn({ data, address: SCW || smartAccountAddress });
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
+      });
 
       setTimeout(() => setIsTransactionModalOpen(true), 500);
     } catch (e) {
@@ -303,7 +306,10 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       };
 
-      await saveCompletedTxn({ data, address: SCW || smartAccountAddress });
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
+      });
 
       log("Error while sending batch txn : ", e, "error");
       setTransactionDrawerDetails({
@@ -428,7 +434,10 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       };
 
-      await saveCompletedTxn({ data, address: SCW || smartAccountAddress });
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
+      });
 
       log("Error while making gasless txn : ", e, "error");
       setTransactionDrawerDetails({
