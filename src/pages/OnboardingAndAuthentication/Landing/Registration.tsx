@@ -87,8 +87,8 @@ const Registration = () => {
         walletType: WALLET_TYPE.GENERATED,
         settings: {
           security: {
-            autoLockTimer: 0,
-            autoLockTimerLabel: "Immediately",
+            autoLockTimer: 1440,
+            autoLockTimerLabel: "24 hours",
             authenticationType: DEVICE_AUTH_TYPE.NONE,
             password: null,
             biometrics: null,

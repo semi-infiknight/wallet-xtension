@@ -1,5 +1,13 @@
 import { ReactElement } from "react";
-import { Book, Lock, Terminal, HelpCircle, Eye, Info } from "react-feather";
+import {
+  Book,
+  Lock,
+  Terminal,
+  HelpCircle,
+  Eye,
+  Info,
+  Maximize2,
+} from "react-feather";
 
 type settingOptionsType = {
   logo: ReactElement | string;
@@ -25,6 +33,14 @@ export const settingOptions: settingOptionsType[] = [
     title: "Recovery Phrase",
     description: "Social Recovery, Seed Phrase",
     navigateTo: "/settings/recovery/warning-page",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Maximize2 />,
+    title: "Expand View",
+    description: "Open the extension in a new tab",
+    navigateTo: "/",
     shouldNavigate: true,
     hasFunction: false,
   },
