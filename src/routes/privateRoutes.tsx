@@ -30,6 +30,7 @@ import Password from "../pages/Password";
 import UpdatePassword from "../pages/Password/UpdatePassword";
 import AutoLock from "../pages/Settings/AutoLock";
 import AccountImportedMsg from "../components/AccountImportedMsg";
+import WhatsNew from "../pages/WhatsNew";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -93,6 +94,7 @@ export default function PrivateRoutes() {
           element={<RecoveryPhrase />}
         />
         <Route path="/imported-acc-page" element={<AccountImportedMsg />} />
+        <Route path="/whatsnew" element={<WhatsNew />} />
 
         {/* DAPP connection routes  */}
         <Route

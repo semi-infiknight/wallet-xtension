@@ -6,7 +6,7 @@ import {
 } from "../../../components/ui/tooltip";
 import { GaslessType } from "../../../constants/Types";
 import Ad from "./Ad";
-import Switch from "../../Switch";
+import ToggleSwitch from "../../ToggleSwitch";
 
 const Gasless = ({
   isGaslessDisabled,
@@ -25,14 +25,12 @@ const Gasless = ({
       >
         Go Gasless
       </p>
-      <Switch
+
+      <ToggleSwitch
+        width={40}
         value={isGaslessActive}
         isDisable={isGaslessDisabled}
-        onChange={() => {
-          if (!isGaslessDisabled) {
-            toggleGaslessSwitch();
-          }
-        }}
+        onChange={toggleGaslessSwitch}
       />
     </>
   );
@@ -40,7 +38,7 @@ const Gasless = ({
   return (
     <>
       <div
-        className={`flex items-center justify-between w-[85%] pr-1 text-white text-base  `}
+        className={`flex items-center justify-between w-[85%] pr-1 pb-2 text-white text-base  `}
       >
         {isGaslessDisabled ? (
           <TooltipProvider>

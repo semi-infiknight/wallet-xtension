@@ -3,6 +3,7 @@ import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
+import { AnimatePresence, motion } from "framer-motion";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
@@ -342,8 +343,15 @@ const GasManagement = ({
   return (
     <>
       <div className=" w-full h-full flex flex-col justify-center items-center  ">
-        <div
-          className={` flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
+        <motion.div
+          layout
+          className={`flex flex-col w-full h-full bottom-0 justify-end items-center transition duration-500`}
+          animate={
+            isGaslessActive || (transaction && transaction.transactionInProcess)
+              ? { height: "auto" }
+              : { height: 0 }
+          }
+          transition={{ duration: 0.3 }}
         >
           <Gasless
             isGaslessDisabled={isGaslessDisabled}
@@ -353,16 +361,29 @@ const GasManagement = ({
             handleAdComplete={handleAdComplete}
             rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
           />
-          <GasToken
-            transactionInProcess={
-              transaction && transaction.transactionInProcess
-            }
-            openGasSelectionDrawer={openGasSelectionDrawer}
-            selectedTokenForGas={selectedTokenForGas}
-            isERC20TokenGasSupported={isERC20GasPaymentSupported}
-            nativeAssetGas={nativeAssetGas}
-          />
-        </div>
+          <AnimatePresence>
+            {!isGaslessActive && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="w-full flex justify-center"
+              >
+                <GasToken
+                  transactionInProcess={
+                    transaction && transaction.transactionInProcess
+                  }
+                  openGasSelectionDrawer={openGasSelectionDrawer}
+                  selectedTokenForGas={selectedTokenForGas}
+                  isERC20TokenGasSupported={isERC20GasPaymentSupported}
+                  nativeAssetGas={nativeAssetGas}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
         {isERC20GasPaymentSupported && (
           <GasTokenSelectionDrawer
             isOpen={isGasDrawerVisible}
