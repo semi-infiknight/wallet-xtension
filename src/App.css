@@ -192,5 +192,5 @@ input[type="number"] {
 }
 
 .img-greyscale {
-  filter: grayscale(60%);
+  filter: grayscale(95%);
 }
