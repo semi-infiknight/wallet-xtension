@@ -1,5 +1,5 @@
-import { log } from "console";
 import { motion, AnimatePresence } from "framer-motion";
+import { log } from "../../utils/helper";
 
 type TransactionSettingOptionProps = {
   isOpen: boolean;
