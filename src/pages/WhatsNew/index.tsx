@@ -7,6 +7,7 @@ import gasless from "../../assets/illustrations/gasless.png";
 import multichain from "../../assets/illustrations/multichain.png";
 import smartWallet from "../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../assets/illustrations/state-of-art.png";
+import dashboardIcon from "../../assets/dashboard.svg";
 
 const index = () => {
   const navigate = useNavigate();
@@ -45,40 +46,75 @@ const index = () => {
         </p>
 
         <div className="flex flex-col gap-4 my-4">
-          <div className="">
-            <p className="mb-1">User Dashboard</p>
-            <p className="text-sm text-gray-400">
-              We have created a new user dashboard for the user to reward them
-              with exps
-            </p>
+          <div className="flex gap-2">
+            <img
+              src={dashboardIcon}
+              alt="dashboardIcon"
+              className="h-10 w-10 opacity-70"
+            />
+            <div className="flex-grow">
+              <p className="mb-1">User Dashboard</p>
+              <p className="text-sm text-gray-400">
+                We have created a new user dashboard for the user to reward them
+                with exps
+              </p>
+            </div>
           </div>
-          <div className="">
-            <p>User Dashboard</p>
-            <p className="text-sm text-gray-400">
-              We have created a new user dashboard for the user to reward them
-              with exps
-            </p>
+          <div className="flex gap-2">
+            <img
+              src={dashboardIcon}
+              alt="dashboardIcon"
+              className="h-10 w-10 opacity-70"
+            />
+            <div className="flex-grow">
+              <p className="mb-1">User Dashboard</p>
+              <p className="text-sm text-gray-400">
+                We have created a new user dashboard for the user to reward them
+                with exps
+              </p>
+            </div>
           </div>
-          <div className="">
-            <p>User Dashboard</p>
-            <p className="text-sm text-gray-400">
-              We have created a new user dashboard for the user to reward them
-              with exps
-            </p>
+          <div className="flex gap-2">
+            <img
+              src={dashboardIcon}
+              alt="dashboardIcon"
+              className="h-10 w-10 opacity-70"
+            />
+            <div className="flex-grow">
+              <p className="mb-1">User Dashboard</p>
+              <p className="text-sm text-gray-400">
+                We have created a new user dashboard for the user to reward them
+                with exps
+              </p>
+            </div>
           </div>
-          <div className="">
-            <p>User Dashboard</p>
-            <p className="text-sm text-gray-400">
-              We have created a new user dashboard for the user to reward them
-              with exps
-            </p>
+          <div className="flex gap-2">
+            <img
+              src={dashboardIcon}
+              alt="dashboardIcon"
+              className="h-10 w-10 opacity-70"
+            />
+            <div className="flex-grow">
+              <p className="mb-1">User Dashboard</p>
+              <p className="text-sm text-gray-400">
+                We have created a new user dashboard for the user to reward them
+                with exps
+              </p>
+            </div>
           </div>
-          <div className="">
-            <p>User Dashboard</p>
-            <p className="text-sm text-gray-400">
-              We have created a new user dashboard for the user to reward them
-              with exps
-            </p>
+          <div className="flex gap-2">
+            <img
+              src={dashboardIcon}
+              alt="dashboardIcon"
+              className="h-10 w-10 opacity-70"
+            />
+            <div className="flex-grow">
+              <p className="mb-1">User Dashboard</p>
+              <p className="text-sm text-gray-400">
+                We have created a new user dashboard for the user to reward them
+                with exps
+              </p>
+            </div>
           </div>
         </div>
       </div>
