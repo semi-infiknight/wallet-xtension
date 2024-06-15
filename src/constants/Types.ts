@@ -9,7 +9,12 @@
  */
 
 import { UserOperation } from "@biconomy/core-types";
-import { ASSET_TYPE, DEVICE_AUTH_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
+import {
+  ASSET_TYPE,
+  DEVICE_AUTH_TYPE,
+  PAGE_TITLE_BUTTON_TYPE,
+  WALLET_TYPE,
+} from "./Enums";
 
 // ----- Transfer State ----- //
 
@@ -464,6 +469,34 @@ export type AssetCardType = {
   openAssetSelectionDrawer?: () => void;
   openRemoveAssetModal?: () => void;
   isProceedEnable: (proceed: boolean) => void;
+};
+
+// ----- END
+
+// ----- UserSettingsType ----- //
+// src/pages/OnboardingAndAuthentication/Landing/WelcomePage.tsx
+// src/pages/Settings/AddressBook/index.tsx
+// src/components/Modals/AddAddressModal.tsx
+export type UserSettingsType = {
+  address: string;
+  walletType: WALLET_TYPE;
+  settings: {
+    security: {
+      autoLockTimer: number;
+      autoLockTimerLabel: string;
+      authenticationType: DEVICE_AUTH_TYPE;
+      password: string | null;
+      biometrics: string | null;
+    };
+    recoveryPhrase: {
+      seedPhraseBackedUp: boolean;
+    };
+    addressBook: AddressInAddressBookType[];
+    developerMode: {
+      showTestNet: boolean;
+      showTestNetAds: boolean;
+    };
+  };
 };
 
 // ----- END

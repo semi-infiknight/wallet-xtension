@@ -34,23 +34,23 @@ const DeveloperOptions = () => {
 
       <div className="px-2">
         <div
-          className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
+          className={`flex justify-between items-center gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
           <h1 className="font-medium text-md "> Testnet </h1>
 
           <ToggleSwitch
-            width={50}
+            width={35}
             value={developerMode}
             onChange={toggleSwitch}
           />
         </div>
         <div
-          className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
+          className={`flex justify-between items-center gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
           <h1 className="font-medium text-md "> Turn off Ads on testnet</h1>
 
           <ToggleSwitch
-            width={50}
+            width={35}
             value={developerMode}
             onChange={toggleSwitch}
           />

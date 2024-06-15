@@ -685,3 +685,17 @@ export const getExplorerTxUrl = (chainId: number, allChains?: any): string => {
 
   return `${url}/tx/`;
 };
+
+export const getExtensionURL = (route = null, queryString = null) => {
+  let extensionURL = `${window.location.origin}/js/index.html`;
+
+  if (route) {
+    extensionURL += `#${route}`;
+  }
+
+  if (queryString) {
+    extensionURL += `?${queryString}`;
+  }
+
+  return extensionURL;
+};

@@ -1,6 +1,10 @@
+import localforage from "localforage";
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
+import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
+import { UserSettingsType } from "../../../../src/constants/Types";
+import { log } from "../../../../src/utils/helper";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -11,6 +15,49 @@ const ImportWallet = () => {
   };
 
   const isMnemonicEmpty = mnemonic.trim() === "";
+
+  const saveUsersSettings = async () => {
+    const usersSettings: UserSettingsType[] = [
+      {
+        address: "", // here it should come the generated EOA address
+        walletType: WALLET_TYPE.IMPORTED,
+        settings: {
+          security: {
+            autoLockTimer: 0,
+            autoLockTimerLabel: "Immediately",
+            authenticationType: DEVICE_AUTH_TYPE.NONE,
+            password: null,
+            biometrics: null,
+          },
+          recoveryPhrase: {
+            seedPhraseBackedUp: true,
+          },
+          addressBook: [],
+          developerMode: {
+            showTestNet: false,
+            showTestNetAds: false,
+          },
+        },
+      },
+    ];
+
+    try {
+      const existingSettings = await localforage.getItem("usersSettings");
+
+      if (!existingSettings) {
+        await localforage.setItem("usersSettings", usersSettings);
+        log("Users settings saved to IndexedDB");
+      } else {
+        log("Users settings already exist in IndexedDB");
+      }
+    } catch (error) {
+      log("Error saving users settings to IndexedDB:", error);
+    }
+  };
+
+  const importWallet = () => {
+    saveUsersSettings();
+  };
 
   return (
     <>
@@ -44,6 +91,7 @@ const ImportWallet = () => {
         </div>
 
         <button
+          onClick={() => importWallet()}
           disabled={isMnemonicEmpty}
           className={`p-4 w-[90%] absolute left-1/2 translate-x-[-50%] bottom-6 duration-200 rounded-full bg-white text-gray-950 font-semibold tracking-wider mt-3 ${
             isMnemonicEmpty

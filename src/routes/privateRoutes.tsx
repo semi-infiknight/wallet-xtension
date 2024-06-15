@@ -95,7 +95,7 @@ export default function PrivateRoutes() {
           element={<RecoveryPhrase />}
         />
         <Route path="/imported-acc-page" element={<AccountImportedMsg />} />
-        <Route path="/whatsnew" element={<WhatsNew />} />
+        <Route path="/whats-new" element={<WhatsNew />} />
         <Route element={<WelcomePage />} path="/welcome" />
 
         {/* DAPP connection routes  */}

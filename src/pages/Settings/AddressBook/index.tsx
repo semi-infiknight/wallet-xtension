@@ -5,7 +5,10 @@ import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import PageTitle from "../../../components/PageTitle";
 import { Button } from "../../../components/ui/button";
 import AddAddressModal from "../../../components/Modals/AddAddressModal";
-import { AddressInAddressBookType } from "../../../constants/Types";
+import {
+  AddressInAddressBookType,
+  UserSettingsType,
+} from "../../../constants/Types";
 import { log } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import AddressBookEntries from "../../../components/AddressBookEntries";
@@ -17,7 +20,7 @@ const AddressBook = () => {
     AddressInAddressBookType[]
   >([]);
 
-  const { smartAccountAddress } = useConfig();
+  const { EOA } = useConfig();
 
   const openAddAddressModal = () => {
     setIsAddAddressModalOpen(true);
@@ -29,11 +32,20 @@ const AddressBook = () => {
 
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -41,7 +53,7 @@ const AddressBook = () => {
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries]);
+  }, [EOA, addressBookEntries]);
 
   return (
     <div className="relative h-full ">

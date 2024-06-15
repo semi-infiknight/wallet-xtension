@@ -1,5 +1,13 @@
 import { ReactElement } from "react";
-import { Book, Lock, Terminal, HelpCircle, Eye, Info } from "react-feather";
+import {
+  Book,
+  Lock,
+  Terminal,
+  HelpCircle,
+  Eye,
+  Info,
+  Maximize2,
+} from "react-feather";
 
 type settingOptionsType = {
   logo: ReactElement | string;
@@ -29,6 +37,14 @@ export const settingOptions: settingOptionsType[] = [
     hasFunction: false,
   },
   {
+    logo: <Maximize2 />,
+    title: "Expand View",
+    description: "Open the extension in a new tab",
+    navigateTo: "",
+    shouldNavigate: false,
+    hasFunction: true,
+  },
+  {
     logo: <Book />,
     title: "Address Book",
     description: "Add and manage your contacts",
@@ -47,7 +63,6 @@ export const settingOptions: settingOptionsType[] = [
 
   {
     logo: <HelpCircle />,
-    // logo: `${customerSupportIcon}`,
     title: "Help",
     description: "FAQs, Contact Us",
     navigateTo: "/settings/user-support",
