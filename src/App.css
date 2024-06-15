@@ -192,5 +192,14 @@ input[type="number"] {
 }
 
 .img-greyscale {
+  filter: grayscale(0%);
+  transition: all 0.5s ease-in-out;
+}
+
+.img-greyscale:not(.transitioning) {
   filter: grayscale(95%);
+}
+
+.img-greyscale.transitioning {
+  filter: grayscale(0%);
 }

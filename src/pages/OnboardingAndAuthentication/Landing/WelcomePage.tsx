@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { motion } from "framer-motion";
+import ConfettiExplosion from "react-confetti-explosion";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
 import multichain from "../../../assets/illustrations/multichain.png";
@@ -11,6 +12,11 @@ const WelcomePage = () => {
   const [shiftPressed, setShiftPressed] = useState(false);
   const [ctrlPressed, setCtrlPressed] = useState(false);
   const [xPressed, setXPressed] = useState(false);
+  const [isExploding, setIsExploding] = useState(false);
+
+  useEffect(() => {
+    setIsExploding(true);
+  }, []);
 
   const handleKeyDown = (event: any) => {
     if (event.key === "Shift") {
@@ -108,12 +114,21 @@ const WelcomePage = () => {
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
-      className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden confetti"
+      className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
     >
       <X
         size={30}
         className=" place-self-end opacity-80 hover:opacity-100 mt-4"
       />
+
+      {isExploding && (
+        <ConfettiExplosion
+          particleSize={6}
+          height={600}
+          width={350}
+          className="fixed top-0 left-1/2"
+        />
+      )}
 
       <div className="flex justify-center items-center gap-1 mt-8">
         <motion.div

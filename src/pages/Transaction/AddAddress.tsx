@@ -512,7 +512,7 @@ const AddAddresses = () => {
       >
         <input
           type="text"
-          placeholder={`Enter a public address or ${
+          placeholder={`Enter an address or OneID / ${
             chainId === 137 || chainId === 80002
               ? "Lens ID"
               : `${

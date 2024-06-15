@@ -50,6 +50,7 @@
     "node-polyfill-webpack-plugin": "^2.0.1",
     "process": "^0.11.10",
     "react": "^18.2.0",
+    "react-confetti-explosion": "^2.1.2",
     "react-countdown-circle-timer": "^3.2.1",
     "react-dom": "^18.2.0",
     "react-feather": "^2.0.10",

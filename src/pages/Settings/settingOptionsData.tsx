@@ -7,6 +7,7 @@ import {
   Eye,
   Info,
   Maximize2,
+  Target,
 } from "react-feather";
 
 type settingOptionsType = {
@@ -25,6 +26,14 @@ export const settingOptions: settingOptionsType[] = [
     title: "Security",
     description: "Auto lock time, passwords, biometrics",
     navigateTo: "/settings/security",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Target />,
+    title: "Transaction Settings",
+    description: "Authentcation method for Sign, Approve & Transact",
+    navigateTo: "/settings/transaction-setting",
     shouldNavigate: true,
     hasFunction: false,
   },
