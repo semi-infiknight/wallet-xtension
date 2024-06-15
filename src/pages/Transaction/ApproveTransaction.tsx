@@ -26,6 +26,7 @@ import {
   formatUnixTimestamp,
   getDevelopModeData,
 } from "../../utils/helper";
+import { saveCompletedTxn } from "../../utils/api";
 
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
@@ -258,6 +259,22 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       });
 
+      const data = {
+        address: SCW || smartAccountAddress,
+        chainId: chainId.toString(),
+        transactionHash: transactionDetails.receipt.transactionHash,
+        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+        gasFeeType: _isGasless ? "GASLESS" : "GAS",
+        transactionId,
+        receipt: transactionDetails,
+        transactions: transferDataList,
+      };
+
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
+      });
+
       setTimeout(() => setIsTransactionModalOpen(true), 500);
     } catch (e) {
       MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
@@ -278,6 +295,20 @@ const ApproveTransaction = () => {
         chainId,
         status: TRANSACTION_STATUS.TRANSACTION_FAILED,
         transactions: transferDataList,
+      });
+
+      const data = {
+        address: SCW || smartAccountAddress,
+        chainId: chainId.toString(),
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        gasFeeType: _isGasless ? "GASLESS" : "GAS",
+        transactionId,
+        transactions: transferDataList,
+      };
+
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
       });
 
       log("Error while sending batch txn : ", e, "error");
@@ -392,6 +423,20 @@ const ApproveTransaction = () => {
         chainId,
         status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
         transactions: transferDataList,
+      });
+
+      const data = {
+        address: SCW || smartAccountAddress,
+        chainId: chainId.toString(),
+        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
+        gasFeeType: "GASLESS",
+        transactionId,
+        transactions: transferDataList,
+      };
+
+      saveCompletedTxn({
+        data,
+        address: SCW?.toLowerCase() || smartAccountAddress?.toLowerCase(),
       });
 
       log("Error while making gasless txn : ", e, "error");
