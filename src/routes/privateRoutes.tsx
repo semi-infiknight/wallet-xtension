@@ -32,6 +32,7 @@ import AutoLock from "../pages/Settings/AutoLock";
 import AccountImportedMsg from "../components/AccountImportedMsg";
 import WhatsNew from "../pages/WhatsNew";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
+import TransactionSetting from "../pages/Settings/TransactionSetting";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -93,6 +94,10 @@ export default function PrivateRoutes() {
         <Route
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
+        />
+        <Route
+          path="/settings/transaction-setting"
+          element={<TransactionSetting />}
         />
         <Route path="/imported-acc-page" element={<AccountImportedMsg />} />
         <Route path="/whats-new" element={<WhatsNew />} />

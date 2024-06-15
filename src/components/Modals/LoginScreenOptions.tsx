@@ -3,10 +3,10 @@ import { ArrowUpRight, ChevronRight, User } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 
-import twitterIcon from "../assets/SocialIcons/twitter.svg";
-import websiteIcon from "../assets/SocialIcons/website.svg";
-import discordIcon from "../assets/SocialIcons/discord.svg";
-import telegramIcon from "../assets/SocialIcons/telegram.svg";
+import twitterIcon from "../../assets/SocialIcons/twitter.svg";
+import websiteIcon from "../../assets/SocialIcons/website.svg";
+import discordIcon from "../../assets/SocialIcons/discord.svg";
+import telegramIcon from "../../assets/SocialIcons/telegram.svg";
 
 interface LoginScreenOptionsProps {
   showModal: boolean;
