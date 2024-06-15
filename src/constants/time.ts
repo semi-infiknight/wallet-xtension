@@ -1,8 +1,8 @@
 const time = [
   {
     id: 1,
-    time: "1 minute",
-    minutes: 1,
+    time: "immediately",
+    minutes: 0,
   },
   {
     id: 2,
@@ -53,6 +53,11 @@ const time = [
     id: 11,
     time: "24 hours",
     minutes: 1440,
+  },
+  {
+    id: 12,
+    time: "None",
+    minutes: null,
   },
 ];
 

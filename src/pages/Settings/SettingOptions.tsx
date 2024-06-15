@@ -78,7 +78,7 @@ const SettingOptions = () => {
         ))}
         <button
           onClick={() => openLogOutModal()}
-          className="p-4 w-full duration-200 rounded-[2rem] bg-card-bg hover:bg-card-bg2 text-white hover:bg-opacity-90 mt-5 mb-20 tracking-wide hover:text-gray-200 "
+          className="p-4 w-full duration-200 rounded-[2rem] bg-red-600 bg-opacity-70 text-white hover:bg-opacity-90 mt-5 mb-20 tracking-wide hover:text-gray-200 "
         >
           Lock wallet
         </button>

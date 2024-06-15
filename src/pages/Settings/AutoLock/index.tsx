@@ -63,19 +63,21 @@ const AutoLock = () => {
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />
 
-      <div className="h-[520px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
+      <div className="h-[530px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
         {time.map((item) => (
           <div
             key={item.minutes}
             onClick={() => {
               setSelectedTime(item.minutes);
-              updateAutoLockTime(item.minutes, item.time);
+              if (selectedTime !== null) {
+                updateAutoLockTime(selectedTime, item.time);
+              }
             }}
             className="flex-grow flex items-center justify-between pl-6 pr-4 text-sm"
           >
             {item.time}
             {selectedTime === item.minutes && (
-              <img src={check} className="h-6" alt="Selected" />
+              <img src={check} className="h-5" />
             )}
           </div>
         ))}

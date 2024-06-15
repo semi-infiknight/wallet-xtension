@@ -1,42 +1,277 @@
-import React from "react";
+import { useState } from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router-dom";
-import checkBadge from "../../../assets/checkBadge.svg";
+import { motion } from "framer-motion";
+import dappConnection from "../../../assets/illustrations/dapp-connection.png";
+import gasless from "../../../assets/illustrations/gasless.png";
+import multichain from "../../../assets/illustrations/multichain.png";
+import smartWallet from "../../../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 
 const WelcomePage = () => {
-  const navigate = useNavigate();
+  const [shiftPressed, setShiftPressed] = useState(false);
+  const [ctrlPressed, setCtrlPressed] = useState(false);
+  const [xPressed, setXPressed] = useState(false);
+
+  const handleKeyDown = (event: any) => {
+    if (event.key === "Shift") {
+      setShiftPressed(true);
+    }
+
+    if (event.key === "Control") {
+      setCtrlPressed(true);
+    }
+
+    if (event.key === "x") {
+      setXPressed(true);
+    }
+  };
+
+  const handleKeyUp = (event: any) => {
+    if (event.key === "Shift") {
+      setShiftPressed(false);
+    }
+
+    if (event.key === "Control") {
+      setCtrlPressed(false);
+    }
+
+    if (event.key === "x") {
+      setXPressed(false);
+    }
+  };
+
+  const imgVariants1 = {
+    hidden: { x: -100 },
+    visible: {
+      x: 0,
+      transition: {
+        duration: 1,
+        ease: "easeInOut",
+      },
+      translateY: [0, 20, -20, 0], // Vertical translation
+      rotate: [0, 10, -10, 10, 0], // Rotation
+    },
+  };
+
+  const imgVariants2 = {
+    hidden: { x: -100, y: -100 },
+    visible: {
+      x: 0,
+      y: 0,
+      transition: {
+        duration: 1,
+        ease: "easeInOut",
+      },
+      rotate: [0, 360], // Rotation
+    },
+  };
+
+  const imgVariants3 = {
+    hidden: { y: -100 },
+    visible: {
+      y: 0,
+      transition: {
+        duration: 1,
+        ease: "easeInOut",
+      },
+      rotate: [0, 20, -30, 360], // Rotation
+    },
+  };
+
+  const imgVariants4 = {
+    hidden: { x: 100, scale: 1.5 },
+    visible: {
+      x: 0,
+      scale: 1,
+      transition: {
+        duration: 1,
+        ease: "easeInOut",
+      },
+      rotate: [-30, 0], // Rotation
+    },
+  };
+
+  const imgVariants5 = {
+    hidden: { x: 40, y: -100 },
+    visible: {
+      x: 0,
+      y: 0,
+      transition: {
+        duration: 1,
+        ease: "easeInOut",
+      },
+    },
+  };
 
   return (
-    <>
-      <div className="bg-black h-full w-full flex flex-col justify-between px-4">
-        <X
-          size={30}
-          className=" place-self-end opacity-80 hover:opacity-100 mt-4"
-        />
-        <div>
-          <div className="w-[90%] max-w-[30rem] flex flex-col items-center mx-auto mb-4 ">
-            <img src={checkBadge} className="h-32" alt="" />
-            <div className="text-white text-center text-xl font-semibold mb-10">
-              Your wallet is ready!
-            </div>
-            <div className="text-white text-center  mt-5">
-              Do Gasless transactions, earn rewards on user dashboard.
-            </div>
-          </div>
-          <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
-            <button
-              onClick={() => navigate("/welcome")}
-              className="p-4 w-full duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80"
-            >
-              Checkout User Dashboard
-            </button>
-            <button className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap">
-              I'll do it later
-            </button>
-          </div>
+    <div
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onKeyUp={handleKeyUp}
+      className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden confetti"
+    >
+      <X
+        size={30}
+        className=" place-self-end opacity-80 hover:opacity-100 mt-4"
+      />
+
+      <div className="flex justify-center items-center gap-1 mt-8">
+        <motion.div
+          animate={{
+            translateY: [0, 5, -5, 0],
+            transition: {
+              delay: 1,
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 3,
+              ease: "easeInOut",
+            },
+          }}
+        >
+          <motion.img
+            src={multichain}
+            alt="multichain"
+            className="h-12 w-12 mt-4"
+            variants={imgVariants1}
+            initial="hidden"
+            animate="visible"
+          />
+        </motion.div>
+        <motion.div
+          animate={{
+            translateY: [0, -5, 5, 0],
+            transition: {
+              delay: 1,
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 3,
+              ease: "easeInOut",
+            },
+          }}
+        >
+          <motion.img
+            src={stateOfArt}
+            alt="stateOfArt"
+            className="h-12 w-12 mb-4"
+            variants={imgVariants2}
+            initial="hidden"
+            animate="visible"
+          />
+        </motion.div>
+        <motion.div
+          animate={{
+            translateY: [0, 5, -5, 0],
+            transition: {
+              delay: 1,
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 3,
+              ease: "easeInOut",
+            },
+          }}
+        >
+          <motion.img
+            src={gasless}
+            alt="gasless"
+            className="h-12 w-12 mt-4"
+            variants={imgVariants3}
+            initial="hidden"
+            animate="visible"
+          />
+        </motion.div>
+
+        <motion.div
+          animate={{
+            translateY: [0, -5, 5, 0],
+            transition: {
+              delay: 1,
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 3,
+              ease: "easeInOut",
+            },
+          }}
+        >
+          <motion.img
+            src={smartWallet}
+            alt="smartWallet"
+            className="h-12 w-12 mb-4"
+            variants={imgVariants4}
+            initial="hidden"
+            animate="visible"
+          />
+        </motion.div>
+
+        <motion.div
+          animate={{
+            translateY: [0, 5, -5, 0],
+            transition: {
+              delay: 1,
+              repeat: Infinity,
+              repeatType: "reverse",
+              duration: 3,
+              ease: "easeInOut",
+            },
+          }}
+        >
+          <motion.img
+            src={dappConnection}
+            alt="dappConnection"
+            className="h-12 w-12 mt-4"
+            variants={imgVariants5}
+            initial="hidden"
+            animate="visible"
+          />
+        </motion.div>
+      </div>
+
+      <p className="text-xl font-semibold text-center mt-12">
+        Your Smart Wallet is ready!🎉
+      </p>
+
+      <p className="text-sm w-[90%] mx-auto text-center my-8">
+        To access your wallet just click WalletX from extension dropdown, or use
+        the speedy keyboard shortcut
+      </p>
+
+      <div className="flex items-center justify-center gap-2 mt-10">
+        <div className="border rounded-2xl">
+          <p
+            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+              shiftPressed
+                ? "bg-white bg-opacity-40 left-0 bottom-0"
+                : "bottom-1 left-1 bg-black"
+            }`}
+          >
+            Shift
+          </p>
+        </div>
+        +
+        <div className="border rounded-2xl">
+          <p
+            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+              ctrlPressed
+                ? "bg-white bg-opacity-40 left-0 bottom-0"
+                : "bottom-1 left-1 bg-black"
+            }`}
+          >
+            CTRL
+          </p>
+        </div>
+        +
+        <div className="border rounded-2xl">
+          <p
+            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+              xPressed
+                ? "bg-white bg-opacity-40 left-0 bottom-0"
+                : "bottom-1 left-1 bg-black"
+            }`}
+          >
+            X
+          </p>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

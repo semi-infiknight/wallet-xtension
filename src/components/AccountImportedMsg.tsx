@@ -1,94 +1,57 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Button } from "./ui/button";
-import home from "../assets/NavBarIcons/home-icon.svg";
-import angleRight from "../assets/angle-right.svg";
-import AccountSelection from "./Modals/AccountSelection";
+import dappConnection from "../assets/illustrations/dapp-connection.png";
+import gasless from "../assets/illustrations/gasless.png";
+import multichain from "../assets/illustrations/multichain.png";
+import smartWallet from "../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../assets/illustrations/state-of-art.png";
 
-const AccountImportedMsg = () => {
-  const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
-    useState<boolean>(false);
-  const navigate = useNavigate();
-
-  const closeAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(false);
-    navigate("/dashboard");
-  };
-
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
-  };
-
-  return (
-    <div className="absolute top-0 left-0 h-full w-full bg-black text-white text-justify">
-      <div className="relative h-full  flex flex-col gap-4 p-4 px-6  text-sm font-semibold">
-        <p className="font-semibold text-center text-md">Account Imported</p>
-
-        <p
-          className="mt-4 text-left
-        "
-        >
-          Congratulations! 🎉 You've successfully imported your{" "}
-          <span className="font-  bold">General EOA Wallet</span>.
-        </p>
-
-        <p className="mt-2 text-center">
-          You can now see your General EOA Wallet here
-        </p>
-        <div
-          onClick={() => openAccountSelectionModal()}
-          className="flex items-center gap-2 bg-white bg-opacity-40 p-2 px-4 mt-2  text-sm rounded w-fit mx-auto"
-        >
-          <div className="flex gap-1">
-            <img src={home} className="h-5 w-5" />
-            <p>Home</p>
-          </div>
-          <img src={angleRight} className="h-5 w-5" />
-          <div className="flex gap-1">
-            <p className="whitespace-nowrap">Account</p>
-          </div>
-        </div>
-
-        <p className="mt-2">
-          To unlock even more powerful features, we've created a{" "}
-          <span className="font-bold">Smart Wallet</span> for you using your EOA
-          Wallet.
-        </p>
-
-        <p className="mt-2">
-          A Smart Wallet offers enhanced features like{" "}
-          <span className="font-bold">
-            Gasless transactions, Batch transactions, and more
-          </span>
-          , improving your WalletX experience.
-        </p>
-
-        <a
-          className="text-center p-1 px-4 border rounded-lg w-fit mx-auto font-semibold"
-          target="_blank"
-          href="https://medium.com/@getwalletx/introduction-to-walletx-revolutionizing-the-web3-experience-with-gasless-transactions-92d480b709a5"
-        >
-          Learn more about Smart Wallet
-        </a>
-
-        <Button
-          variant={"tsxButton"}
-          className="absolute block mx-auto bottom-4"
-          size={"tsx"}
-          onClick={() =>
-            navigate("/dashboard", { state: { from: "save-seedphrase-page" } })
-          }
-        >
-          <span>Okay</span>
-        </Button>
-
-        <AccountSelection
-          isOpen={isAccountSelectionModalOpen}
-          onClose={closeAccountSelectionModal}
-        />
-      </div>
+const AccountImportedMsg = () => (
+  <div className="bg-black px-4 ">
+    <div className="flex justify-center gap-1 mt-20">
+      <img
+        src={multichain}
+        alt="multichain"
+        className="h-12 w-12 mt-4 img-greyscale"
+      />
+      <img
+        src={stateOfArt}
+        alt="stateOfArt"
+        className="h-12 w-12 mb-4 img-greyscale"
+      />
+      <img
+        src={gasless}
+        alt="gasless"
+        className="h-12 w-12 mt-4 img-greyscale"
+      />
+      <img
+        src={smartWallet}
+        alt="smartWallet"
+        className="h-12 w-12 mb-4 img-greyscale"
+      />
+      <img
+        src={dappConnection}
+        alt="dappConnection"
+        className="h-12 w-12 mt-4 img-greyscale"
+      />
     </div>
-  );
-};
+
+    <div className="flex flex-col items-center mt-12">
+      <h1 className="text-white text-lg font-semibold text-center">
+        Account Imported Successfully!
+      </h1>
+      <p className="text-white text-sm font-normal text-center mt-6">
+        Unlock the full potential of WalletX by creating a Smart Wallet from
+        your imported account. Enjoy features like gasless transactions, batch
+        transactions, and more. Learn more here.
+      </p>
+    </div>
+
+    <div className="flex flex-col gap-2 absolute w-full bottom-0 left-0 p-4">
+      <button className="p-4 rounded-full bg-white hover:bg-opacity-80 text-black">
+        Create my Smart Wallet
+      </button>
+      <button className="p-4 rounded-full hover:bg-zinc-800">Cancel</button>
+    </div>
+  </div>
+);
 
 export default AccountImportedMsg;
