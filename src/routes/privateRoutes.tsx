@@ -23,7 +23,6 @@ import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
 import AddressBook from "../pages/Settings/AddressBook";
 import UserSupport from "../pages/Settings/UserSupport";
-import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 import Security from "../pages/Settings/Security";
 import About from "../pages/Settings/AboutWalletX";
 import Password from "../pages/Password";
@@ -32,6 +31,7 @@ import AutoLock from "../pages/Settings/AutoLock";
 import AccountImportedMsg from "../components/AccountImportedMsg";
 import WhatsNew from "../pages/WhatsNew";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
+import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -73,17 +73,17 @@ export default function PrivateRoutes() {
         <Route path="/settings/address-book" element={<AddressBook />} />
         <Route path="/settings/user-support" element={<UserSupport />} />
         <Route path="/settings/security" element={<Security />} />
-        <Route path="/settings/security/password" element={<Password />} />
+        <Route path="/settings/security/add-password" element={<Password />} />
         <Route
           path="/settings/security/update-password"
           element={<UpdatePassword />}
         />
-        <Route path="/settings/security/autolock" element={<AutoLock />} />
+        <Route path="/settings/security/auto-lock" element={<AutoLock />} />
 
         <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
         <Route
-          path="/settings/developeroptions"
+          path="/settings/developer-options"
           element={<DeveloperOptions />}
         />
         <Route

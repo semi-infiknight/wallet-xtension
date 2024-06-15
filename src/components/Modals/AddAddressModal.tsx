@@ -63,9 +63,9 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
             security: {
               autoLockTimer: 0,
               autoLockTimerLabel: "Immediately",
-              authenticationType: DEVICE_AUTH_TYPE.NONE,
+              authenticationType: DEVICE_AUTH_TYPE.PASSKEY,
               password: null,
-              biometrics: null,
+              biometrics: "",
             },
             recoveryPhrase: {
               seedPhraseBackedUp: false,

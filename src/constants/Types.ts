@@ -478,7 +478,7 @@ export type AssetCardType = {
 // src/pages/Settings/AddressBook/index.tsx
 // src/components/Modals/AddAddressModal.tsx
 export type UserSettingsType = {
-  address: string;
+  address: string; // EOA
   walletType: WALLET_TYPE;
   settings: {
     security: {

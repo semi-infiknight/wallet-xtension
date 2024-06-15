@@ -1,20 +1,117 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import localforage from "localforage";
 import { ChevronRight } from "react-feather";
-import fingerPrint from "../../../assets/fingerPrintblack.svg";
 import PageTitle from "../../../../src/components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../../src/constants/Enums";
+import {
+  DEVICE_AUTH_TYPE,
+  PAGE_TITLE_BUTTON_TYPE,
+} from "../../../../src/constants/Enums";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
 import { log } from "../../../../src/utils/helper";
+import ToggleSwitch from "../../../../src/components/ToggleSwitch";
+import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
+import DisableModal from "../../../../src/components/Modal";
 
 const Security = () => {
-  const [passwordAdded, setPasswordAdded] = useState(false);
+  const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
+  const [isPasskeysEnabled, setIsPasskeysEnabled] = useState<boolean>(false);
   const [autoLockTimer, setAutoLockTimer] = useState<string>("");
-  const navigate = useNavigate();
+  const [isPasswordAndPasskeysModalOpen, setIsPasswordAndPasskeysModalOpen] =
+    useState<boolean>(false);
+  const [
+    isDisablePasswordAndPasskeysModalOpen,
+    setIsDisablePasswordAndPasskeysModalOpen,
+  ] = useState<boolean>(false);
+
+  const [modalType, setModalType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.NONE,
+  );
 
   const { EOA } = useConfig();
+
+  const togglePassword = async () => {
+    if (isPasswordEnabled) {
+      setModalType(DEVICE_AUTH_TYPE.PASSWORD);
+      setIsDisablePasswordAndPasskeysModalOpen(true);
+    } else {
+      setModalType(DEVICE_AUTH_TYPE.PASSWORD);
+      setIsPasswordAndPasskeysModalOpen(true);
+    }
+  };
+
+  const togglePasskeys = async () => {
+    if (isPasskeysEnabled) {
+      setModalType(DEVICE_AUTH_TYPE.PASSKEY);
+      setIsDisablePasswordAndPasskeysModalOpen(true);
+    } else {
+      setModalType(DEVICE_AUTH_TYPE.PASSKEY);
+
+      setIsPasswordAndPasskeysModalOpen(true);
+    }
+  };
+
+  const closePasswordAndPasskeysModal = () => {
+    setIsPasswordAndPasskeysModalOpen(false);
+    if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+      setIsPasswordEnabled(!isPasswordEnabled);
+    } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+      setIsPasskeysEnabled(!isPasskeysEnabled);
+    }
+  };
+
+  const closeDisablePasswordAndPasskeysModal = () => {
+    setIsDisablePasswordAndPasskeysModalOpen(false);
+    if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+      setIsPasswordEnabled(!isPasswordEnabled);
+    } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+      setIsPasskeysEnabled(!isPasskeysEnabled);
+    }
+  };
+
+  const handleDisablePasswordAndPasskeys = async () => {
+    try {
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const currentAuthType =
+          usersSettings[userIndex].settings.security.authenticationType;
+
+        if (currentAuthType === DEVICE_AUTH_TYPE.BOTH) {
+          usersSettings[userIndex].settings.security.authenticationType =
+            modalType === DEVICE_AUTH_TYPE.PASSWORD
+              ? DEVICE_AUTH_TYPE.PASSKEY
+              : DEVICE_AUTH_TYPE.PASSWORD;
+        } else {
+          usersSettings[userIndex].settings.security.authenticationType =
+            DEVICE_AUTH_TYPE.NONE;
+        }
+
+        await localforage.setItem("usersSettings", usersSettings);
+
+        const updatedAuthType =
+          usersSettings[userIndex].settings.security.authenticationType;
+
+        setIsPasswordEnabled(
+          updatedAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
+            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
+        );
+        setIsPasskeysEnabled(
+          updatedAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
+            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
+        );
+      }
+
+      setIsDisablePasswordAndPasskeysModalOpen(false);
+    } catch (error) {
+      log("Error disabling password and passkeys:", error);
+    }
+  };
 
   useEffect(() => {
     const fetchSecuritySettings = async () => {
@@ -27,14 +124,20 @@ const Security = () => {
         );
 
         if (userIndex !== -1) {
-          const { autoLockTimerLabel, password } =
+          const { autoLockTimerLabel, authenticationType } =
             usersSettings[userIndex].settings.security;
 
           setAutoLockTimer(autoLockTimerLabel);
-          setPasswordAdded(password !== null);
+          setIsPasswordEnabled(
+            authenticationType === DEVICE_AUTH_TYPE.PASSWORD ||
+              authenticationType === DEVICE_AUTH_TYPE.BOTH,
+          );
+          setIsPasskeysEnabled(
+            authenticationType === DEVICE_AUTH_TYPE.PASSKEY ||
+              authenticationType === DEVICE_AUTH_TYPE.BOTH,
+          );
         } else {
           setAutoLockTimer("15 minutes");
-          setPasswordAdded(false);
         }
       } catch (error) {
         log("Error fetching security settings:", error);
@@ -42,7 +145,7 @@ const Security = () => {
     };
 
     fetchSecuritySettings();
-  }, [EOA]);
+  }, [EOA, isPasskeysEnabled, isPasswordEnabled]);
 
   return (
     <>
@@ -55,7 +158,7 @@ const Security = () => {
         />
         <div className="px-2">
           <Link
-            to="/settings/security/autolock"
+            to="/settings/security/auto-lock"
             className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
             <h1 className="font-medium text-md">Auto-lock Timer</h1>
@@ -64,35 +167,43 @@ const Security = () => {
               <ChevronRight />
             </div>
           </Link>
-          {passwordAdded ? (
-            <div
-              onClick={() => {
-                navigate("/settings/security/password");
-              }}
-              className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
-            >
-              <h1 className="font-medium text-md">Change Password</h1>
-              <ChevronRight />
-            </div>
-          ) : (
-            <div
-              onClick={() => {
-                navigate("/settings/security/update-password");
-              }}
-              className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
-            >
-              <h1 className="font-medium text-md">Add Password</h1>
-              <ChevronRight />
-            </div>
-          )}
           <div
-            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+            className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
-            <h1 className="font-medium text-md"> Add Passkeys</h1>
-            <img className="h-7" src={fingerPrint} alt="finger print added" />
+            <h1 className="font-medium text-md">Password</h1>
+            <ToggleSwitch
+              width={35}
+              value={isPasswordEnabled}
+              onChange={togglePassword}
+            />
+          </div>
+
+          <div
+            className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+          >
+            <h1 className="font-medium text-md">Passkeys</h1>
+            <ToggleSwitch
+              width={35}
+              value={isPasskeysEnabled}
+              onChange={togglePasskeys}
+            />
           </div>
         </div>
       </div>
+      <AddPasswordAndPasskeys
+        isModalOpen={isPasswordAndPasskeysModalOpen}
+        modalType={modalType}
+        onClose={closePasswordAndPasskeysModal}
+      />
+      <DisableModal
+        isOpen={isDisablePasswordAndPasskeysModalOpen}
+        onCancel={closeDisablePasswordAndPasskeysModal}
+        onRemove={handleDisablePasswordAndPasskeys}
+        message={`Do you want to disable ${
+          modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
+        }?`}
+        actionBtnName="Disable"
+      />
     </>
   );
 };

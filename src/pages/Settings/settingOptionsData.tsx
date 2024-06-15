@@ -56,7 +56,7 @@ export const settingOptions: settingOptionsType[] = [
     logo: <Terminal />,
     title: "Developer",
     description: "Testnet , Toggle Ads ",
-    navigateTo: "/settings/developeroptions",
+    navigateTo: "/settings/developer-options",
     shouldNavigate: true,
     hasFunction: false,
   },
