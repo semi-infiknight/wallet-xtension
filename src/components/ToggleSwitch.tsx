@@ -28,7 +28,6 @@ const ToggleSwitch = ({
   const handleClick = () => {
     if (!isDisable) {
       onChange();
-      // cycle();
     }
   };
 

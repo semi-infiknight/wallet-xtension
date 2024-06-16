@@ -21,20 +21,20 @@ const TransactionHistory = ({
 
   return (
     <div
-      className="flex items-center gap-4 mt-2"
+      className="flex items-center gap-2 mt-2 hover:bg-card-bg p-2 rounded-lg cursor-pointer"
       onClick={toggleTransactionDetail}
     >
       {transaction.label === "Received" ? (
         <img
           src={arrow}
-          className={`h-8 p-1 rounded-full rotate-180`}
+          className="h-9 p-1 rounded-full rotate-180"
           style={{ background: accentColor }}
           alt="arrow"
         />
       ) : (
         <img
           src={arrow}
-          className="h-8 p-1 rounded-full "
+          className="h-9 p-1 rounded-full "
           style={{ background: accentColor }}
           alt="arrow"
         />
@@ -67,7 +67,7 @@ const TransactionHistory = ({
       </div>
 
       {showTransactionDetail && (
-        <div className="absolute top-0 left-0 h-full w-full p-2 bg-black bg-opacity-30">
+        <div className="absolute top-0 left-0 h-full w-full p-2 bg-black bg-opacity-90 z-50">
           <TransactionHistoryModal
             txnDetails={transaction}
             onClose={toggleTransactionDetail}

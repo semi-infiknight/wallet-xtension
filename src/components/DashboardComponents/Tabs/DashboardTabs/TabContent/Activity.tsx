@@ -130,7 +130,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="pt-0 px-3 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
+        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
@@ -139,7 +139,7 @@ const Activity = () => {
               .reverse()
               .map((transactionDate, index) => (
                 <div key={index}>
-                  <p className="my-3 border-b border-slate-500">
+                  <p className=" border-b border-slate-500">
                     {formatDateToWords(transactionDate)}
                   </p>
                   {allPreviousTransactions[smartAccountAddress][chainId][
@@ -153,7 +153,7 @@ const Activity = () => {
                 </div>
               ))
           ) : (
-            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl">
+            <div className="flex flex-col gap-2 justify-center items-center  my-auto w-full h-fit px-5 py-6 rounded-2xl">
               <img
                 className="h-14 rounded-xl"
                 src={activity}
