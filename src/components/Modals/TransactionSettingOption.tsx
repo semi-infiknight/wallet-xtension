@@ -24,11 +24,11 @@ const TransactionSettingOption = ({
   let txnType;
 
   if (transactionType === "SIGN") {
-    txnType = "Sign";
+    txnType = "Signature";
   } else if (transactionType === "APPROVE") {
     txnType = "Approve";
   } else {
-    txnType = "Transact";
+    txnType = "Transaction";
   }
 
   return (
@@ -49,13 +49,12 @@ const TransactionSettingOption = ({
             exit={{ translateY: "110%" }}
             transition={{ duration: 0.5 }}
             onClick={stopPropagation}
-            className="flex flex-col gap-4 w-full p-4 pb-6 pt-10 border-t bg-card-bg rounded-t-xl"
+            className="flex flex-col gap-4 w-full p-4 pb-6 pt-4  bg-card-bg rounded-t-xl"
           >
-            <p className="mb-2 text-center font-semibold">
-              Select a verifying method for{" "}
-              <p className=" !capitalize font-semibold">{txnType}</p>
+            <p className=" px-2 text-justify font-semibold">
+              Choose how you'd like to verify your {txnType}
             </p>
-            <p className="text-sm text-gray-400 mb-6">
+            <p className="text-sm text-gray-400 mb-2 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
               By this you are selecting the method to verify that its you.
             </p>
             <button

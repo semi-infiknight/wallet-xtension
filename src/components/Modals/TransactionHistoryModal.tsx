@@ -40,7 +40,7 @@ const TransactionHistoryModal = ({
 
   return (
     <div
-      className="text-sm absolute top-1/2 p-3 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-slate-800 z-10 rounded-xl"
+      className="text-sm absolute top-1/2 p-4 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5  bg-card-bg z-10 rounded-xl"
       ref={modalRef}
     >
       <img
@@ -49,7 +49,7 @@ const TransactionHistoryModal = ({
         className="h-6 w-6 float-right"
         alt="close"
       />
-      <p className="mb-6 font-semibold capitalize text-md">
+      <p className="mb-6 font-semibold text-center capitalize text-md">
         {txnDetails.label}
       </p>
 
@@ -72,7 +72,7 @@ const TransactionHistoryModal = ({
           </p>
         )}
       </div>
-      <div className="flex justify-between gap-2 mb-2">
+      <div className="flex justify-between gap-2 mb-4">
         {txnDetails.status === "1" ? (
           <p className="text-green-500 text-sm">Confirmed</p>
         ) : (
@@ -86,16 +86,16 @@ const TransactionHistoryModal = ({
         </p>
       </div>
 
-      <div>
+      <div className="bg-card-bg2 p-4 rounded-xl mb-4">
         <div className="flex justify-between mb-2">
           <p>From</p>
           <p>To</p>
         </div>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center">
           <p>{getShortDisplayString(txnDetails.from_address)}</p>
           <img
             src={arrow}
-            className="h-8 w-8 border rounded-full p-[6px]"
+            className="h-7 w-7 p-1 border rounded-full"
             alt="arrow"
           />
           <p>{getShortDisplayString(txnDetails.to_address)}</p>
@@ -104,14 +104,14 @@ const TransactionHistoryModal = ({
 
       <div>
         <p className="font-semibold mb-2">Transaction</p>
-        <div className="flex justify-between mb-2 text-slate-400">
+        <div className="flex justify-between mb-1 text-gray-400">
           <p>Nonce</p>
           <p>{txnDetails.nonce}</p>
         </div>
-        <div className="flex justify-between mb-2 text-slate-400">
+        <div className="flex justify-between mb-1 text-gray-400">
           <p>Amount</p>
-          <p className="text-white">
-            <p className="text-white">
+          <p className="text-gray-400">
+            <p>
               {txnDetails.label.includes("Sent")
                 ? `- ${correctAmount(txnDetails.amount)}`
                 : `${correctAmount(txnDetails.amount)}`}
@@ -119,19 +119,19 @@ const TransactionHistoryModal = ({
           </p>
         </div>
         {txnDetails.gas_limit && (
-          <div className="flex justify-between mb-2 text-slate-400">
+          <div className="flex justify-between mb-1 text-gray-400">
             <p>Gas Limit</p>
             <p>{txnDetails.gas_limit}</p>
           </div>
         )}
         {txnDetails.gas_price && (
-          <div className="flex justify-between mb-2 text-slate-400">
+          <div className="flex justify-between mb-1 text-gray-400">
             <p>Gas Price</p>
             <p>{txnDetails.gas_price}</p>
           </div>
         )}
         {txnDetails.gas_used && (
-          <div className="flex justify-between mb-2 text-slate-400">
+          <div className="flex justify-between mb-1 text-gray-400">
             <p>Gas Used</p>
             <p>{txnDetails.gas_used}</p>
           </div>
