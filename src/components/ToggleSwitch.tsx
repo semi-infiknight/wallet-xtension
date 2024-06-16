@@ -18,7 +18,7 @@ const ToggleSwitch = ({
   const height = useMemo(() => width * 0.55, [width]);
 
   useEffect(() => {
-    if (value) {
+    if (value === true) {
       cycle(1);
     } else {
       cycle(0);
@@ -28,7 +28,6 @@ const ToggleSwitch = ({
   const handleClick = () => {
     if (!isDisable) {
       onChange();
-      cycle();
     }
   };
 

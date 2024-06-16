@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import PageTitle from "../../../components/PageTitle";
 import ToggleSwitch from "../../../components/ToggleSwitch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
-import { getDevelopModeData, setDevelopModeData } from "../../../utils/helper";
+import { getDevelopModeData } from "../../../utils/helper";
 
 const DeveloperOptions = () => {
-  const [developerMode, setDeveloperMode] = useState(false);
+  // const [developerMode, setDeveloperMode] = useState(false);
+  const [showTestnet, setShowTestnet] = useState(false);
+  const [turnOffAds, setTurnOffAds] = useState(false);
 
   useEffect(() => {
     async function getDeveloperOptions() {
@@ -16,12 +19,29 @@ const DeveloperOptions = () => {
     getDeveloperOptions();
   });
 
-  const toggleSwitch = async () => {
-    setDevelopModeData(!developerMode);
-    setDeveloperMode(!developerMode);
+  // const toggleSwitch = async () => {
+  //   setDevelopModeData(!developerMode);
+  //   setDeveloperMode(!developerMode);
+  // };
+
+  const toggleTestnet = () => {
+    if (showTestnet === true) {
+      setShowTestnet(false);
+      setTurnOffAds(false);
+    } else {
+      setShowTestnet(true);
+    }
   };
 
-  // write the logic to get the developer mode data from the localforage
+  const toggleAds = () => {
+    if (turnOffAds === true) {
+      setTurnOffAds(false);
+    } else if (showTestnet) {
+      setTurnOffAds(true);
+    } else {
+      toast.error("Ads turned off on testnet");
+    }
+  };
 
   return (
     <div className="relative h-full ">
@@ -40,8 +60,8 @@ const DeveloperOptions = () => {
 
           <ToggleSwitch
             width={35}
-            value={developerMode}
-            onChange={toggleSwitch}
+            value={showTestnet}
+            onChange={toggleTestnet}
           />
         </div>
         <div
@@ -49,11 +69,7 @@ const DeveloperOptions = () => {
         >
           <h1 className="font-medium text-md "> Turn off Ads on testnet</h1>
 
-          <ToggleSwitch
-            width={35}
-            value={developerMode}
-            onChange={toggleSwitch}
-          />
+          <ToggleSwitch width={35} value={turnOffAds} onChange={toggleAds} />
         </div>
       </div>
     </div>
