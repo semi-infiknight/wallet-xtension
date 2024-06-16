@@ -6,8 +6,11 @@ import {
   AdvertiserDetails,
   SupportedChainType,
   Tokens,
+  CompletedTxnAPIType,
 } from "../constants/Types";
 import * as config from "../config/env";
+import MixPanel from "../utils/MixPanel";
+import { MIXPANEL_KEY } from "../constants/Enums";
 
 export const getChains = async (): Promise<[SupportedChainType]> => {
   const data = await axios.get(`${config.BASE_URL}/chains.json`);
@@ -28,4 +31,27 @@ export const getAdvertiserDetails = async (): Promise<AdvertiserDetails> => {
   );
 
   return data?.data;
+};
+
+export const saveCompletedTxn = async ({
+  data,
+  address,
+}: {
+  data: CompletedTxnAPIType;
+  address: string;
+}): Promise<void> => {
+  try {
+    await axios.post(
+      `${config.BASE_API_URL}/user/save-tx-data`,
+      {
+        ...data,
+      },
+      { headers: { address } },
+    );
+  } catch (error) {
+    MixPanel.track(MIXPANEL_KEY.Backend_Update_Failed, {
+      error,
+      data,
+    });
+  }
 };
