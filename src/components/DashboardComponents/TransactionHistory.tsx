@@ -67,7 +67,7 @@ const TransactionHistory = ({
       </div>
 
       {showTransactionDetail && (
-        <div className="absolute top-0 left-0 h-full w-full p-2 bg-blackbg- opacity-80 z-50">
+        <div className="absolute top-0 left-0 h-full w-full p-2 bg-black bg-opacity-90 z-50">
           <TransactionHistoryModal
             txnDetails={transaction}
             onClose={toggleTransactionDetail}
