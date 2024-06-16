@@ -171,7 +171,7 @@ const AccountCard = () => {
             </div>
           </div>
 
-          <div className="flex justify-center text-sm gap-5 items-center mx-auto w-full mb-2">
+          <div className="flex justify-center text-sm gap-1 items-center mx-auto w-full mb-2">
             <div
               onClick={() => navigate("/dashboard/transaction/add-address")}
               className="flex flex-col gap-2 justify-center items-center cursor-pointer"
@@ -179,7 +179,7 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Send"
-                className={`  h-9    rounded-full p-2 `}
+                className={`  h-9    rounded-full p-2 mx-3`}
                 style={{ background: accentColor }}
               />
               <span className="text-gray-200 text-xs  ">Send</span>
@@ -192,7 +192,7 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Receive"
-                className={`  h-9    rounded-full p-2 rotate-180 `}
+                className={`  h-9    rounded-full p-2 rotate-180 mx-3`}
                 style={{ background: accentColor }}
               />
               <span className="text-gray-200 text-xs">Receive</span>
@@ -202,11 +202,14 @@ const AccountCard = () => {
                 <img
                   src={dashboard}
                   alt="Receive"
-                  className={`  h-9    rounded-full p-2 rotate-180 `}
+                  className={`  h-9    rounded-full p-2 rotate-180 mx-3`}
                   style={{ background: accentColor }}
                 />
               </a>
-              <span className="text-gray-200 text-xs ">Dashboard</span>
+              <span className="text-gray-200 text-xs flex items-center">
+                Dashboard
+                <img src={send} alt="Receive" className={`h-3`} />
+              </span>
             </div>
           </div>
         </>
