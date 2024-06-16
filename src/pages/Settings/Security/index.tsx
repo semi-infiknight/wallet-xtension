@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import localforage from "localforage";
-import { ChevronRight } from "react-feather";
+import { ChevronRight, Settings, Trash } from "react-feather";
 import PageTitle from "../../../../src/components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
@@ -12,7 +12,7 @@ import { useConfig } from "../../../context/ConfigProvider";
 import { log } from "../../../../src/utils/helper";
 import ToggleSwitch from "../../../../src/components/ToggleSwitch";
 import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
-import DisableModal from "../../../../src/components/Modal";
+import RemoveModal from "../../../../src/components/Modal";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
@@ -20,14 +20,19 @@ const Security = () => {
   const [autoLockTimer, setAutoLockTimer] = useState<string>("");
   const [isPasswordAndPasskeysModalOpen, setIsPasswordAndPasskeysModalOpen] =
     useState<boolean>(false);
+
+  const [authenticationTypeInDB, setAuthenticationTypeInDB] = useState(
+    DEVICE_AUTH_TYPE.NONE,
+  );
+  const [modalType, setModalType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.NONE,
+  );
   const [
     isDisablePasswordAndPasskeysModalOpen,
     setIsDisablePasswordAndPasskeysModalOpen,
   ] = useState<boolean>(false);
 
-  const [modalType, setModalType] = useState<DEVICE_AUTH_TYPE>(
-    DEVICE_AUTH_TYPE.NONE,
-  );
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
   const { EOA } = useConfig();
 
@@ -47,13 +52,23 @@ const Security = () => {
       setIsDisablePasswordAndPasskeysModalOpen(true);
     } else {
       setModalType(DEVICE_AUTH_TYPE.PASSKEY);
-
       setIsPasswordAndPasskeysModalOpen(true);
     }
   };
 
   const closePasswordAndPasskeysModal = () => {
     setIsPasswordAndPasskeysModalOpen(false);
+    // when the authentication type is NONE then the switch should be off
+    if (authenticationTypeInDB === DEVICE_AUTH_TYPE.NONE) {
+      if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+        setIsPasswordEnabled(false);
+      } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+        setIsPasskeysEnabled(false);
+      }
+
+      return;
+    }
+
     if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
       setIsPasswordEnabled(!isPasswordEnabled);
     } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
@@ -63,6 +78,17 @@ const Security = () => {
 
   const closeDisablePasswordAndPasskeysModal = () => {
     setIsDisablePasswordAndPasskeysModalOpen(false);
+
+    if (authenticationTypeInDB === DEVICE_AUTH_TYPE.NONE) {
+      if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+        setIsPasswordEnabled(false);
+      } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+        setIsPasskeysEnabled(false);
+      }
+
+      return;
+    }
+
     if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
       setIsPasswordEnabled(!isPasswordEnabled);
     } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
@@ -113,6 +139,60 @@ const Security = () => {
     }
   };
 
+  const closeDeleteModal = () => {
+    setIsDeleteModalOpen(false);
+  };
+
+  const deletePasswordAndPasskey = async () => {
+    try {
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+          usersSettings[userIndex].settings.security.password = null;
+
+          if (
+            usersSettings[userIndex].settings.security.authenticationType ===
+            DEVICE_AUTH_TYPE.BOTH
+          ) {
+            usersSettings[userIndex].settings.security.authenticationType =
+              DEVICE_AUTH_TYPE.PASSKEY;
+          } else {
+            usersSettings[userIndex].settings.security.authenticationType =
+              DEVICE_AUTH_TYPE.NONE;
+          }
+
+          setIsPasswordEnabled(!isPasswordEnabled);
+        } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+          usersSettings[userIndex].settings.security.biometrics = null;
+
+          if (
+            usersSettings[userIndex].settings.security.authenticationType ===
+            DEVICE_AUTH_TYPE.BOTH
+          ) {
+            usersSettings[userIndex].settings.security.authenticationType =
+              DEVICE_AUTH_TYPE.PASSWORD;
+          } else {
+            usersSettings[userIndex].settings.security.authenticationType =
+              DEVICE_AUTH_TYPE.NONE;
+          }
+
+          setIsPasskeysEnabled(!isPasskeysEnabled);
+        }
+
+        await localforage.setItem("usersSettings", usersSettings);
+      }
+
+      setIsDeleteModalOpen(false);
+    } catch (error) {
+      log("Error deleting password and passkeys:", error);
+    }
+  };
+
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
@@ -126,6 +206,8 @@ const Security = () => {
         if (userIndex !== -1) {
           const { autoLockTimerLabel, authenticationType } =
             usersSettings[userIndex].settings.security;
+
+          setAuthenticationTypeInDB(authenticationType);
 
           setAutoLockTimer(autoLockTimerLabel);
           setIsPasswordEnabled(
@@ -145,7 +227,16 @@ const Security = () => {
     };
 
     fetchSecuritySettings();
-  }, [EOA, isPasskeysEnabled, isPasswordEnabled]);
+  }, [
+    EOA,
+    isPasskeysEnabled,
+    isPasswordEnabled,
+    isDisablePasswordAndPasskeysModalOpen,
+    isDeleteModalOpen,
+    isPasswordAndPasskeysModalOpen,
+    modalType,
+    authenticationTypeInDB,
+  ]);
 
   return (
     <>
@@ -170,23 +261,71 @@ const Security = () => {
           <div
             className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
-            <h1 className="font-medium text-md">Password</h1>
-            <ToggleSwitch
-              width={35}
-              value={isPasswordEnabled}
-              onChange={togglePassword}
-            />
+            <div className="max-w-[75%]">
+              <h1 className="font-medium text-md">Password</h1>
+              <p className="text-xs text-gray-400">
+                Secure your wallet and also you can use it as an added
+                authentication for your transactions.
+              </p>
+            </div>
+            <div className=" flex flex-col gap-2 justify-between items-center">
+              <ToggleSwitch
+                width={40}
+                value={isPasswordEnabled}
+                onChange={togglePassword}
+              />
+              {
+                // If passkeys is enabled, show the edit and delete icons
+                isPasswordEnabled && (
+                  <div className=" flex gap-2">
+                    <Settings size={16} className="hover:text-blue-500" />
+                    <Trash
+                      onClick={() => {
+                        setIsDeleteModalOpen(true);
+                        setModalType(DEVICE_AUTH_TYPE.PASSWORD);
+                      }}
+                      size={16}
+                      className=" hover:text-red-500 hover:animate-out"
+                    />
+                  </div>
+                )
+              }
+            </div>
           </div>
 
           <div
             className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
-            <h1 className="font-medium text-md">Passkeys</h1>
-            <ToggleSwitch
-              width={35}
-              value={isPasskeysEnabled}
-              onChange={togglePasskeys}
-            />
+            <div className="max-w-[75%]">
+              <h1 className="font-medium text-md">Passkeys</h1>
+              <p className="text-xs text-gray-400">
+                Secure your wallet and also you can use it as an added
+                authentication for your transactions.
+              </p>
+            </div>
+            <div className=" flex flex-col gap-2 justify-between items-center">
+              <ToggleSwitch
+                width={40}
+                value={isPasskeysEnabled}
+                onChange={togglePasskeys}
+              />
+              {
+                // If passkeys is enabled, show the edit and delete icons
+                isPasskeysEnabled && (
+                  <div className=" flex gap-2">
+                    <Settings size={16} className="hover:text-blue-500" />
+                    <Trash
+                      onClick={() => {
+                        setIsDeleteModalOpen(true);
+                        setModalType(DEVICE_AUTH_TYPE.PASSKEY);
+                      }}
+                      size={16}
+                      className=" hover:text-red-500 hover:animate-out"
+                    />
+                  </div>
+                )
+              }
+            </div>
           </div>
         </div>
       </div>
@@ -194,8 +333,10 @@ const Security = () => {
         isModalOpen={isPasswordAndPasskeysModalOpen}
         modalType={modalType}
         onClose={closePasswordAndPasskeysModal}
+        isPasswordEnabled={isPasswordEnabled}
+        isPasskeysEnabled={isPasskeysEnabled}
       />
-      <DisableModal
+      <RemoveModal
         isOpen={isDisablePasswordAndPasskeysModalOpen}
         onCancel={closeDisablePasswordAndPasskeysModal}
         onRemove={handleDisablePasswordAndPasskeys}
@@ -203,6 +344,15 @@ const Security = () => {
           modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
         }?`}
         actionBtnName="Disable"
+      />
+      <RemoveModal
+        isOpen={isDeleteModalOpen}
+        onCancel={() => closeDeleteModal()}
+        onRemove={() => deletePasswordAndPasskey()}
+        message={`Do you want to Delete ${
+          modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
+        }?`}
+        actionBtnName="Delete"
       />
     </>
   );

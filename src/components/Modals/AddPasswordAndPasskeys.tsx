@@ -12,23 +12,42 @@ interface AddPasswordAndPasskeysProps {
   isModalOpen: boolean;
   onClose: () => void;
   modalType: DEVICE_AUTH_TYPE;
+  isPasskeysEnabled: boolean;
+  isPasswordEnabled: boolean;
 }
 
 const AddPasswordAndPasskeys = ({
   isModalOpen,
   onClose,
   modalType,
+  isPasskeysEnabled,
+  isPasswordEnabled,
 }: AddPasswordAndPasskeysProps) => {
   const navigate = useNavigate();
   const { EOA } = useConfig();
 
-  const [isPasswordNull, setIsPasswordNull] = useState<boolean>(false);
-  const [isPasskeysNull, setIsPasskeysNull] = useState<boolean>(false);
+  const [isPasswordNull, setIsPasswordNull] = useState<boolean>(true);
+  const [isPasskeysNull, setIsPasskeysNull] = useState<boolean>(true);
+  const [authType, setAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.NONE,
+  );
 
   const addPasskeys = () => {
     // Implement the logic to add passkeys
     // After adding passkeys, call onClose(true) to close the modal and update the switch state
     onClose();
+  };
+
+  const getButtonText = () => {
+    let buttonText = "";
+
+    if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+      buttonText = isPasswordNull === true ? "Add Password" : "Enable Password";
+    } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+      buttonText = isPasskeysNull === true ? "Add Passkey" : "Enable Passkey";
+    }
+
+    return buttonText;
   };
 
   const handleEnablePasswordAndPasskeys = async () => {
@@ -43,7 +62,10 @@ const AddPasswordAndPasskeys = ({
         const currentAuthType =
           usersSettings[userIndex].settings.security.authenticationType;
 
-        if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+        if (
+          modalType === DEVICE_AUTH_TYPE.PASSWORD &&
+          isPasswordNull === false
+        ) {
           if (currentAuthType === DEVICE_AUTH_TYPE.NONE) {
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.PASSWORD;
@@ -51,7 +73,10 @@ const AddPasswordAndPasskeys = ({
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.BOTH;
           }
-        } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+        } else if (
+          modalType === DEVICE_AUTH_TYPE.PASSKEY &&
+          isPasskeysNull === false
+        ) {
           if (currentAuthType === DEVICE_AUTH_TYPE.NONE) {
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.PASSKEY;
@@ -80,9 +105,10 @@ const AddPasswordAndPasskeys = ({
         );
 
         if (userIndex !== -1) {
-          const { password, biometrics } =
+          const { password, biometrics, authenticationType } =
             usersSettings[userIndex].settings.security;
 
+          setAuthType(authenticationType);
           setIsPasswordNull(password === null);
           setIsPasskeysNull(biometrics === null);
         }
@@ -92,7 +118,15 @@ const AddPasswordAndPasskeys = ({
     };
 
     fetchSecuritySettings();
-  }, [EOA]);
+  }, [
+    EOA,
+    isPasswordNull,
+    isPasskeysNull,
+    authType,
+    modalType,
+    isPasskeysEnabled,
+    isPasswordEnabled,
+  ]);
 
   return (
     <>
@@ -123,13 +157,13 @@ const AddPasswordAndPasskeys = ({
             <Button
               onClick={() => {
                 if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
-                  if (isPasswordNull) {
+                  if (isPasswordNull === true) {
                     navigate("/settings/security/add-password");
                   } else {
                     handleEnablePasswordAndPasskeys();
                   }
                 } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
-                  if (isPasskeysNull) {
+                  if (isPasskeysNull === true) {
                     addPasskeys();
                   } else {
                     handleEnablePasswordAndPasskeys();
@@ -138,18 +172,7 @@ const AddPasswordAndPasskeys = ({
               }}
               className="group w-full transition-transform bg-card-bg2 hover:bg-card-bg2"
             >
-              {modalType === DEVICE_AUTH_TYPE.PASSWORD &&
-                isPasswordNull &&
-                "Add Password"}
-              {modalType === DEVICE_AUTH_TYPE.PASSWORD &&
-                !isPasswordNull &&
-                "Enable Password"}
-              {modalType === DEVICE_AUTH_TYPE.PASSKEY &&
-                isPasskeysNull &&
-                "Add Passkey"}
-              {modalType === DEVICE_AUTH_TYPE.PASSKEY &&
-                !isPasskeysNull &&
-                "Enable Passkey"}
+              {getButtonText()}
             </Button>
           </div>
         </div>
