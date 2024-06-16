@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import localforage from "localforage";
-import { ChevronRight, Settings, Trash } from "react-feather";
+import { ChevronRight } from "react-feather";
+import { motion } from "framer-motion";
 import PageTitle from "../../../../src/components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
@@ -21,6 +22,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../../../src/components/ui/tooltip";
+
+import trashIcon from "../../../assets/trash.svg";
+import settingIcon from "../../../assets/setting.svg";
+import trashIconFilled from "../../../assets/trashFilled.svg";
+import settingIconFilled from "../../../assets/settingFilled.svg";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
@@ -42,6 +48,10 @@ const Security = () => {
   ] = useState<boolean>(false);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
+  const [deleteHovered, setDeleteHovered] = useState<boolean>(false);
+  const [deletePasskeyHovered, setDeletePasskeyHovered] =
+    useState<boolean>(false);
+  const [settingHovered, setSettingHovered] = useState<boolean>(false);
 
   const { EOA } = useConfig();
   const navigate = useNavigate();
@@ -291,12 +301,16 @@ const Security = () => {
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger>
-                          <Settings
+                          <motion.img
+                            onHoverStart={() => setSettingHovered(true)}
+                            onHoverEnd={() => setSettingHovered(false)}
                             onClick={() => {
                               setIsVerifyPasswordModalOpen(true);
                             }}
-                            size={16}
-                            className=" hover:text-blue-500"
+                            src={
+                              settingHovered ? settingIconFilled : settingIcon
+                            }
+                            className="h-4"
                           />
                         </TooltipTrigger>
                         <TooltipContent className="fixed top-5 -right-10 bg-card-bg text-white border-black ">
@@ -304,14 +318,15 @@ const Security = () => {
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
-
-                    <Trash
+                    <motion.img
+                      onHoverStart={() => setDeleteHovered(true)}
+                      onHoverEnd={() => setDeleteHovered(false)}
                       onClick={() => {
                         setIsDeleteModalOpen(true);
                         setModalType(DEVICE_AUTH_TYPE.PASSWORD);
                       }}
-                      size={16}
-                      className=" hover:text-red-500 hover:animate-out"
+                      src={deleteHovered ? trashIconFilled : trashIcon}
+                      className="h-4 w-4"
                     />
                   </div>
                 )
@@ -339,13 +354,15 @@ const Security = () => {
                 // If passkeys is enabled, show the edit and delete icons
                 isPasskeysEnabled && (
                   <div className=" flex gap-2 place-self-end">
-                    <Trash
+                    <motion.img
+                      onHoverStart={() => setDeletePasskeyHovered(true)}
+                      onHoverEnd={() => setDeletePasskeyHovered(false)}
                       onClick={() => {
                         setIsDeleteModalOpen(true);
                         setModalType(DEVICE_AUTH_TYPE.PASSKEY);
                       }}
-                      size={16}
-                      className=" hover:text-red-500 hover:animate-out"
+                      src={deletePasskeyHovered ? trashIconFilled : trashIcon}
+                      className="h-4 w-4"
                     />
                   </div>
                 )
