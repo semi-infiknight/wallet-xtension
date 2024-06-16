@@ -70,10 +70,14 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
             recoveryPhrase: {
               seedPhraseBackedUp: false,
             },
+            transactionSettings: {
+              sign: DEVICE_AUTH_TYPE.NONE,
+              approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
+            },
             addressBook: [_accountDetails],
             developerMode: {
-              showTestNet: false,
-              showTestNetAds: false,
+              showTestnet: false,
+              turnOffAds: false,
             },
           },
         };

@@ -4,6 +4,7 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
 import { UserOperation } from "@biconomy/core-types";
+import localforage from "localforage";
 import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
@@ -24,7 +25,6 @@ import {
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
-  getDevelopModeData,
 } from "../../utils/helper";
 
 import RemoveModal from "../../components/Modal";
@@ -50,6 +50,7 @@ import {
   DeviceType,
   TransactionData,
   TransactionDrawerDetailsType,
+  UserSettingsType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
@@ -75,18 +76,6 @@ const ApproveTransaction = () => {
   const [transactionId, setTransactionId] = useState<string>("");
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
 
-  const [developerMode, setDeveloperMode] = useState(false);
-
-  useEffect(() => {
-    async function getDeveloperOptions() {
-      const isActive: boolean = await getDevelopModeData();
-
-      setDeveloperMode(isActive);
-    }
-
-    getDeveloperOptions();
-  });
-
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
@@ -95,7 +84,28 @@ const ApproveTransaction = () => {
   const devices = getDevicesFromStorage();
 
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+  const { smartAccountProvider, smartAccountAddress, chainId, EOA } =
+    useConfig();
+
+  const [turnOffAds, setTurnOffAds] = useState(false);
+
+  useEffect(() => {
+    async function getDeveloperOptions() {
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const { turnOffAds: turnOffAdsInDB } =
+          usersSettings[userIndex].settings.developerMode;
+
+        setTurnOffAds(turnOffAdsInDB);
+      }
+    }
+    getDeveloperOptions();
+  }, [EOA]);
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
@@ -167,7 +177,7 @@ const ApproveTransaction = () => {
       supportedChains.find((chain) => chain.chainId === chainId) &&
       !supportedChains.find((chain) => chain.chainId === chainId)?.isMainnet
     )
-      if (developerMode) return false;
+      if (turnOffAds) return false;
 
     return true;
   };

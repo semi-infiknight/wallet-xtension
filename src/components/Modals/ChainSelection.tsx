@@ -29,17 +29,24 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.MAINNET);
   const [showTestNet, setShowTestNet] = useState<boolean>(false);
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const { init } = useConfig();
+  const { init, EOA } = useConfig();
 
   useEffect(() => {
     const fetchShowTestNet = async () => {
       try {
-        const userSettings: UserSettingsType | null = await localForage.getItem(
-          "userSettings",
+        const usersSettings: UserSettingsType[] =
+          (await localForage.getItem<UserSettingsType[]>("usersSettings")) ||
+          [];
+
+        const userIndex = usersSettings.findIndex(
+          (user: any) => user.address === EOA,
         );
 
-        if (userSettings && userSettings.settings.developerMode.showTestNet) {
-          setShowTestNet(true);
+        if (userIndex !== -1) {
+          const { showTestnet: showTestnetInDB } =
+            usersSettings[userIndex].settings.developerMode;
+
+          setShowTestNet(showTestnetInDB);
         }
       } catch (error) {
         log("Error fetching showTestNet:", error);
