@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { EyeOff, Eye, X, AlertTriangle } from "react-feather";
+import { EyeOff, Eye, AlertTriangle } from "react-feather";
 import { Button } from "../ui/button";
 
 interface VerifyPasswordProps {
@@ -38,22 +38,19 @@ const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 w-full h-full bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div className="fixed top-0 w-full h-full bg-black bg-opacity-80 z-50 flex justify-center items-center">
           <div className=" relative flex flex-col gap-3 p-4 w-[90%] justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
-            <div className="mb-2">
-              <p className="text-md  tracking-wide">Verify Password</p>
-              <X
-                className="absolute top-4 right-2 hover:opacity-70 "
-                onClick={() => {
-                  onClose(null);
-                }}
-              />
+            <div className="flex flex-col justify-center items-center gap-2">
+              <p className="text-md  tracking-wide">Enter your Password</p>
+              <p className=" text-gray-400 text-sm">
+                Continue with your current password
+              </p>
             </div>
-            <div className=" relative my-5 w-full">
+            <div className=" relative mt-5 mb-2 w-full">
               {showPasswordError && (
-                <div className=" absolute right-2 -top-8 flex justify-end items-center text-sm gap-1 py-2">
+                <div className=" absolute right-2 -top-7 flex justify-end items-center text-sm gap-1 py-2">
                   <AlertTriangle size={14} className="text-red-500 " />
-                  <span className="text-red-500 text-sm">Wrong Password</span>
+                  <span className="text-red-500 text-xs">Wrong Password</span>
                 </div>
               )}
               <div
@@ -63,7 +60,7 @@ const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
               >
                 <input
                   type={showPassword ? "text" : "password"}
-                  placeholder="Enter Password"
+                  placeholder="Password"
                   value={password}
                   onChange={handlePasswordChange}
                   className="bg-transparent focus:outline-none w-full mr-2"
@@ -77,14 +74,24 @@ const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
                 </span>
               </div>
             </div>
-            <Button
-              onClick={() => {
-                handleConfirmClick();
-              }}
-              className="group w-full transition-transform  bg-card-bg2  hover:bg-card-bg2"
-            >
-              Confirm
-            </Button>
+            <div className=" flex w-full justify-center items-center gap-2">
+              <Button
+                onClick={() => {
+                  onClose(null);
+                }}
+                className="group w-full transition-transform  font-semibold tracking-wider bg-card-bg2  hover:bg-red-800"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  handleConfirmClick();
+                }}
+                className="group w-full transition-transform  font-semibold tracking-wider bg-green-600 hover:bg-green-500"
+              >
+                Continue
+              </Button>
+            </div>
           </div>
         </div>
       )}

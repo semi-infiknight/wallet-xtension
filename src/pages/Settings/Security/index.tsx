@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import localforage from "localforage";
 import { ChevronRight, Settings, Trash } from "react-feather";
 import PageTitle from "../../../../src/components/PageTitle";
@@ -13,6 +13,14 @@ import { log } from "../../../../src/utils/helper";
 import ToggleSwitch from "../../../../src/components/ToggleSwitch";
 import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
 import RemoveModal from "../../../../src/components/Modal";
+import VerifyPassword from "../../../../src/components/Modals/VerifyPassword";
+
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../../../src/components/ui/tooltip";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
@@ -20,7 +28,8 @@ const Security = () => {
   const [autoLockTimer, setAutoLockTimer] = useState<string>("");
   const [isPasswordAndPasskeysModalOpen, setIsPasswordAndPasskeysModalOpen] =
     useState<boolean>(false);
-
+  const [isVerifyPasswordModalOpen, setIsVerifyPasswordModalOpen] =
+    useState<boolean>(false);
   const [authenticationTypeInDB, setAuthenticationTypeInDB] = useState(
     DEVICE_AUTH_TYPE.NONE,
   );
@@ -35,6 +44,7 @@ const Security = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
   const { EOA } = useConfig();
+  const navigate = useNavigate();
 
   const togglePassword = async () => {
     if (isPasswordEnabled) {
@@ -277,8 +287,24 @@ const Security = () => {
               {
                 // If passkeys is enabled, show the edit and delete icons
                 isPasswordEnabled && (
-                  <div className=" flex gap-2">
-                    <Settings size={16} className="hover:text-blue-500" />
+                  <div className="  flex gap-2">
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger>
+                          <Settings
+                            onClick={() => {
+                              setIsVerifyPasswordModalOpen(true);
+                            }}
+                            size={16}
+                            className=" hover:text-blue-500"
+                          />
+                        </TooltipTrigger>
+                        <TooltipContent className="fixed top-5 -right-10 bg-card-bg text-white border-black ">
+                          <p className="whitespace-nowrap">Update Password</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+
                     <Trash
                       onClick={() => {
                         setIsDeleteModalOpen(true);
@@ -312,8 +338,7 @@ const Security = () => {
               {
                 // If passkeys is enabled, show the edit and delete icons
                 isPasskeysEnabled && (
-                  <div className=" flex gap-2">
-                    <Settings size={16} className="hover:text-blue-500" />
+                  <div className=" flex gap-2 place-self-end">
                     <Trash
                       onClick={() => {
                         setIsDeleteModalOpen(true);
@@ -353,6 +378,16 @@ const Security = () => {
           modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
         }?`}
         actionBtnName="Delete"
+      />
+      <VerifyPassword
+        isModalOpen={isVerifyPasswordModalOpen}
+        onClose={(_isPassValid: boolean | null) => {
+          if (_isPassValid) {
+            navigate("/settings/security/update-password");
+          } else {
+            setIsVerifyPasswordModalOpen(false);
+          }
+        }}
       />
     </>
   );
