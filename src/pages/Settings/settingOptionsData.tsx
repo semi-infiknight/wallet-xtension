@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { Book, LogOut, Lock, Tool, Maximize2 } from "react-feather";
+import { Book, LogOut, Lock, Tool } from "react-feather";
 
 import customerSupportIcon from "../../assets/customer.svg";
 
@@ -36,13 +36,13 @@ export const settingOptions: settingOptionsType[] = [
     shouldNavigate: true,
     hasFunction: false,
   },
-  {
-    logo: <Maximize2 />,
-    title: "Expand View",
-    navigateTo: "",
-    shouldNavigate: false,
-    hasFunction: true,
-  },
+  // {
+  //   logo: <Maximize2 />,
+  //   title: "Expand View",
+  //   navigateTo: "",
+  //   shouldNavigate: false,
+  //   hasFunction: true,
+  // },
   {
     logo: <Tool />,
     title: "Developer Options",
