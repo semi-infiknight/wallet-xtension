@@ -19,6 +19,7 @@ import {
   AssetType,
   NFT,
   TransferStateType,
+  UserSettingsType,
 } from "../../constants/Types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { ERROR_MESSAGES } from "../../constants/Messages";
@@ -53,11 +54,21 @@ const AddAddresses = () => {
   >([]);
 
   const { execute } = useResolveAddress();
-  const { chainId, provider, smartAccountAddress } = useConfig();
+  const { chainId, provider, smartAccountAddress, EOA } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
   const locationState: NFT = location.state;
   const accentColor = getAccentColor(chainId);
+
+  let placeholderValue;
+
+  if (chainId === 137 || chainId === 80002) {
+    placeholderValue = "Enter an address or OneID / Lens ID";
+  } else if (chainId === 1 || chainId === 11155111 || chainId === 5) {
+    placeholderValue = "Enter an address or OneID / ENS ID";
+  } else {
+    placeholderValue = "Enter an address or OneID";
+  }
 
   const openBackModal = () => {
     if (transferData.length > 0) {
@@ -266,6 +277,7 @@ const AddAddresses = () => {
     navigate("/dashboard/transaction/add-tokens");
   };
 
+  // ggdgdfgdfgsgfdg
   const getUseNameFromAddressBookIfAvailable = (_address: string) => {
     let name = "";
 
@@ -400,11 +412,20 @@ const AddAddresses = () => {
 
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -512,14 +533,7 @@ const AddAddresses = () => {
       >
         <input
           type="text"
-          placeholder={`Enter an address or OneID / ${
-            chainId === 137 || chainId === 80002
-              ? "Lens ID"
-              : `${
-                  (chainId === 1 || chainId === 11155111 || chainId === 5) &&
-                  "ENS ID"
-                }`
-          } `}
+          placeholder={placeholderValue}
           className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
           value={enteredAddresses}
           onChange={handleInputChange}

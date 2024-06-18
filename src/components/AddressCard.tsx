@@ -9,7 +9,11 @@ import {
 } from "../utils/helper";
 import ManageAddressModal from "./Modals/ManageAddressModal";
 import RenameAddressModal from "./Modals/RenameAddressModal";
-import { AddressInAddressBookType, AddressCardType } from "../constants/Types";
+import {
+  AddressInAddressBookType,
+  AddressCardType,
+  UserSettingsType,
+} from "../constants/Types";
 import { useConfig } from "../context/ConfigProvider";
 
 const AddressCard = ({
@@ -33,7 +37,7 @@ const AddressCard = ({
     AddressInAddressBookType[]
   >([]);
 
-  const { smartAccountAddress } = useConfig();
+  const { smartAccountAddress, EOA } = useConfig();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -85,11 +89,20 @@ const AddressCard = ({
 
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
