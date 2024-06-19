@@ -1,6 +1,6 @@
 import React from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Ledger from "../../../assets/Ledger.svg";
 import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
@@ -8,9 +8,10 @@ import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const UseExistingWallet = () => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   return (
-    <PageTransitionWrapper back={true}>
+    <PageTransitionWrapper back={location.state?.back}>
       <div className="bg-primary-bg relative h-full w-full px-4  flex flex-col">
         <div className="flex justify-between  p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide ">

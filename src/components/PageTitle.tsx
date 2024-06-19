@@ -32,7 +32,7 @@ const PageTitle = ({
   const handleLeftButtonClick = () => {
     if (leftDestinationRoute) {
       navigate(leftDestinationRoute, {
-        state: backRouteState && backRouteState,
+        state: { back: backRouteState && backRouteState },
       });
     } else if (onLeftButtonClick) {
       onLeftButtonClick();

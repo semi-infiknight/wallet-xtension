@@ -18,7 +18,6 @@ const Settings = () => {
   const navigate = useNavigate();
 
   const location = useLocation();
-  const { state } = location;
 
   const { logout } = useAuth();
 
@@ -37,7 +36,7 @@ const Settings = () => {
   };
 
   return (
-    <PageTransitionWrapper back={state}>
+    <PageTransitionWrapper back={location.state?.back}>
       <div className=" max-w-[350px] mx-auto  bg-primary-bg relative">
         <PageTitle
           title="Settings"

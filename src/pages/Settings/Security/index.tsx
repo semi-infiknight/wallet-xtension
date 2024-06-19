@@ -45,7 +45,6 @@ const Security = () => {
   );
 
   const location = useLocation();
-  const { state } = location;
 
   const [
     isDisablePasswordAndPasskeysModalOpen,
@@ -264,7 +263,7 @@ const Security = () => {
   ]);
 
   return (
-    <PageTransitonWrapper back={state}>
+    <PageTransitonWrapper back={location.state?.back}>
       <div>
         <PageTitle
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
