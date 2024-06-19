@@ -7,6 +7,7 @@ import gasless from "../../../assets/illustrations/gasless.png";
 import multichain from "../../../assets/illustrations/multichain.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const WelcomePage = () => {
   const [shiftPressed, setShiftPressed] = useState(false);
@@ -110,183 +111,185 @@ const WelcomePage = () => {
   };
 
   return (
-    <div
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onKeyUp={handleKeyUp}
-      className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
-    >
-      <X
-        size={30}
-        className=" place-self-end opacity-80 hover:opacity-100 mt-4"
-      />
-
-      {isExploding && (
-        <ConfettiExplosion
-          particleSize={6}
-          height={600}
-          width={350}
-          className="fixed top-0 left-1/2"
+    <PageTransitionWrapper>
+      <div
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+        onKeyUp={handleKeyUp}
+        className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
+      >
+        <X
+          size={30}
+          className=" place-self-end opacity-80 hover:opacity-100 mt-4"
         />
-      )}
 
-      <div className="flex justify-center items-center gap-1 mt-8">
-        <motion.div
-          animate={{
-            translateY: [0, 5, -5, 0],
-            transition: {
-              delay: 1,
-              repeat: Infinity,
-              repeatType: "reverse",
-              duration: 3,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={multichain}
-            alt="multichain"
-            className="h-12 w-12 mt-4"
-            variants={imgVariants1}
-            initial="hidden"
-            animate="visible"
+        {isExploding && (
+          <ConfettiExplosion
+            particleSize={6}
+            height={600}
+            width={350}
+            className="fixed top-0 left-1/2"
           />
-        </motion.div>
-        <motion.div
-          animate={{
-            translateY: [0, -5, 5, 0],
-            transition: {
-              delay: 1,
-              repeat: Infinity,
-              repeatType: "reverse",
-              duration: 3,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={stateOfArt}
-            alt="stateOfArt"
-            className="h-12 w-12 mb-4"
-            variants={imgVariants2}
-            initial="hidden"
-            animate="visible"
-          />
-        </motion.div>
-        <motion.div
-          animate={{
-            translateY: [0, 5, -5, 0],
-            transition: {
-              delay: 1,
-              repeat: Infinity,
-              repeatType: "reverse",
-              duration: 3,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={gasless}
-            alt="gasless"
-            className="h-12 w-12 mt-4"
-            variants={imgVariants3}
-            initial="hidden"
-            animate="visible"
-          />
-        </motion.div>
+        )}
 
-        <motion.div
-          animate={{
-            translateY: [0, -5, 5, 0],
-            transition: {
-              delay: 1,
-              repeat: Infinity,
-              repeatType: "reverse",
-              duration: 3,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={smartWallet}
-            alt="smartWallet"
-            className="h-12 w-12 mb-4"
-            variants={imgVariants4}
-            initial="hidden"
-            animate="visible"
-          />
-        </motion.div>
+        <div className="flex justify-center items-center gap-1 mt-8">
+          <motion.div
+            animate={{
+              translateY: [0, 5, -5, 0],
+              transition: {
+                delay: 1,
+                repeat: Infinity,
+                repeatType: "reverse",
+                duration: 3,
+                ease: "easeInOut",
+              },
+            }}
+          >
+            <motion.img
+              src={multichain}
+              alt="multichain"
+              className="h-12 w-12 mt-4"
+              variants={imgVariants1}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.div>
+          <motion.div
+            animate={{
+              translateY: [0, -5, 5, 0],
+              transition: {
+                delay: 1,
+                repeat: Infinity,
+                repeatType: "reverse",
+                duration: 3,
+                ease: "easeInOut",
+              },
+            }}
+          >
+            <motion.img
+              src={stateOfArt}
+              alt="stateOfArt"
+              className="h-12 w-12 mb-4"
+              variants={imgVariants2}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.div>
+          <motion.div
+            animate={{
+              translateY: [0, 5, -5, 0],
+              transition: {
+                delay: 1,
+                repeat: Infinity,
+                repeatType: "reverse",
+                duration: 3,
+                ease: "easeInOut",
+              },
+            }}
+          >
+            <motion.img
+              src={gasless}
+              alt="gasless"
+              className="h-12 w-12 mt-4"
+              variants={imgVariants3}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.div>
 
-        <motion.div
-          animate={{
-            translateY: [0, 5, -5, 0],
-            transition: {
-              delay: 1,
-              repeat: Infinity,
-              repeatType: "reverse",
-              duration: 3,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={dappConnection}
-            alt="dappConnection"
-            className="h-12 w-12 mt-4"
-            variants={imgVariants5}
-            initial="hidden"
-            animate="visible"
-          />
-        </motion.div>
+          <motion.div
+            animate={{
+              translateY: [0, -5, 5, 0],
+              transition: {
+                delay: 1,
+                repeat: Infinity,
+                repeatType: "reverse",
+                duration: 3,
+                ease: "easeInOut",
+              },
+            }}
+          >
+            <motion.img
+              src={smartWallet}
+              alt="smartWallet"
+              className="h-12 w-12 mb-4"
+              variants={imgVariants4}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.div>
+
+          <motion.div
+            animate={{
+              translateY: [0, 5, -5, 0],
+              transition: {
+                delay: 1,
+                repeat: Infinity,
+                repeatType: "reverse",
+                duration: 3,
+                ease: "easeInOut",
+              },
+            }}
+          >
+            <motion.img
+              src={dappConnection}
+              alt="dappConnection"
+              className="h-12 w-12 mt-4"
+              variants={imgVariants5}
+              initial="hidden"
+              animate="visible"
+            />
+          </motion.div>
+        </div>
+
+        <p className="text-xl font-semibold text-center mt-12">
+          Your Smart Wallet is ready!🎉
+        </p>
+
+        <p className="text-sm w-[90%] mx-auto text-center my-8">
+          To access your wallet just click WalletX from extension dropdown, or
+          use the speedy keyboard shortcut
+        </p>
+
+        <div className="flex items-center justify-center gap-2 mt-10">
+          <div className="border rounded-2xl">
+            <p
+              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                shiftPressed
+                  ? "bg-white bg-opacity-40 left-0 bottom-0"
+                  : "bottom-1 left-1 bg-black"
+              }`}
+            >
+              Shift
+            </p>
+          </div>
+          +
+          <div className="border rounded-2xl">
+            <p
+              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                ctrlPressed
+                  ? "bg-white bg-opacity-40 left-0 bottom-0"
+                  : "bottom-1 left-1 bg-black"
+              }`}
+            >
+              CTRL
+            </p>
+          </div>
+          +
+          <div className="border rounded-2xl">
+            <p
+              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                xPressed
+                  ? "bg-white bg-opacity-40 left-0 bottom-0"
+                  : "bottom-1 left-1 bg-black"
+              }`}
+            >
+              X
+            </p>
+          </div>
+        </div>
       </div>
-
-      <p className="text-xl font-semibold text-center mt-12">
-        Your Smart Wallet is ready!🎉
-      </p>
-
-      <p className="text-sm w-[90%] mx-auto text-center my-8">
-        To access your wallet just click WalletX from extension dropdown, or use
-        the speedy keyboard shortcut
-      </p>
-
-      <div className="flex items-center justify-center gap-2 mt-10">
-        <div className="border rounded-2xl">
-          <p
-            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-              shiftPressed
-                ? "bg-white bg-opacity-40 left-0 bottom-0"
-                : "bottom-1 left-1 bg-black"
-            }`}
-          >
-            Shift
-          </p>
-        </div>
-        +
-        <div className="border rounded-2xl">
-          <p
-            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-              ctrlPressed
-                ? "bg-white bg-opacity-40 left-0 bottom-0"
-                : "bottom-1 left-1 bg-black"
-            }`}
-          >
-            CTRL
-          </p>
-        </div>
-        +
-        <div className="border rounded-2xl">
-          <p
-            className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-              xPressed
-                ? "bg-white bg-opacity-40 left-0 bottom-0"
-                : "bottom-1 left-1 bg-black"
-            }`}
-          >
-            X
-          </p>
-        </div>
-      </div>
-    </div>
+    </PageTransitionWrapper>
   );
 };
 

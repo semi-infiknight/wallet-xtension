@@ -197,20 +197,24 @@ const AccountCard = () => {
               />
               <span className="text-gray-200 text-xs">Receive</span>
             </div>
-            <div className="flex flex-col gap-2 justify-center items-center group cursor-pointer">
-              <a href={`${Config.USER_DASHBOARD_URL}`} target="_blank">
+            <a
+              href={`${Config.USER_DASHBOARD_URL}`}
+              target="_blank"
+              className="flex flex-col gap-2 justify-center items-center group cursor-pointer"
+            >
+              <div>
                 <img
                   src={dashboard}
                   alt="Receive"
                   className={`  h-9    rounded-full p-2 rotate-180 mx-3`}
                   style={{ background: accentColor }}
                 />
-              </a>
-              <span className="text-gray-200 text-xs flex items-center">
+              </div>
+              <div className="text-gray-200 text-xs flex items-center">
                 Dashboard
                 <img src={send} alt="Receive" className={`h-3`} />
-              </span>
-            </div>
+              </div>
+            </a>
           </div>
         </>
       )}

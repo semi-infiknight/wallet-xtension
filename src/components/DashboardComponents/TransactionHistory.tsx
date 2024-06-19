@@ -5,6 +5,8 @@ import { useConfig } from "../../context/ConfigProvider";
 import arrow from "../../assets/diagonal-right-up-arrow.svg";
 import TransactionHistoryModal from "../Modals/TransactionHistoryModal";
 import { TransactionData } from "../../constants/Types";
+import confirmed from "../../assets/confiremed.png";
+import rejected from "../../assets/failed.png";
 
 const TransactionHistory = ({
   transaction,
@@ -24,21 +26,28 @@ const TransactionHistory = ({
       className="flex items-center gap-2 mt-2 hover:bg-card-bg p-2 rounded-lg cursor-pointer"
       onClick={toggleTransactionDetail}
     >
-      {transaction.label === "Received" ? (
+      <div className="relative">
+        {transaction.label === "Received" ? (
+          <img
+            src={arrow}
+            className="h-9 p-1 rounded-full rotate-180"
+            style={{ background: accentColor }}
+            alt="arrow"
+          />
+        ) : (
+          <img
+            src={arrow}
+            className="h-9 p-1 rounded-full "
+            style={{ background: accentColor }}
+            alt="arrow"
+          />
+        )}
         <img
-          src={arrow}
-          className="h-9 p-1 rounded-full rotate-180"
-          style={{ background: accentColor }}
-          alt="arrow"
+          src={transaction.status === "1" ? confirmed : rejected}
+          className="absolute bottom-[-3px] right-[-3px] h-4 w-4"
+          alt="confirmed"
         />
-      ) : (
-        <img
-          src={arrow}
-          className="h-9 p-1 rounded-full "
-          style={{ background: accentColor }}
-          alt="arrow"
-        />
-      )}
+      </div>
       <div className="flex-grow">
         <div className="flex justify-between ">
           <p className="font-semibold capitalize flex align-center">
@@ -56,13 +65,6 @@ const TransactionHistory = ({
                 ).toFixed(5)
               : Number(transaction.amount).toFixed(5)}
           </p>
-        </div>
-        <div className="flex justify-between">
-          {transaction.status === "1" ? (
-            <p className="text-green-500 text-sm">Confirmed</p>
-          ) : (
-            <p className="text-red-500 text-sm">Rejected</p>
-          )}
         </div>
       </div>
 

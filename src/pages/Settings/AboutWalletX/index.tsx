@@ -15,14 +15,16 @@ import discordLogo from "../../../assets/SocialIcons/discord.svg";
 import mediumLogo from "../../../assets/medium.svg";
 import websiteLogo from "../../../assets/SocialIcons/website.svg";
 import manifest from "../../../manifest/manifest.json";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const About = () => (
-  <div>
+  <PageTransitionWrapper>
     <PageTitle
       leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
       leftDestinationRoute="/dashboard/settings"
       title="About"
       rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+      backRouteState={true}
     />
 
     <div className="flex flex-col">
@@ -93,7 +95,7 @@ const About = () => (
     <p className="text-gray-400  absolute bottom-4 left-1/2 translate-x-[-50%] text-xs text-center">
       Version {manifest.version}
     </p>
-  </div>
+  </PageTransitionWrapper>
 );
 
 export default About;

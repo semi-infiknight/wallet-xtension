@@ -332,6 +332,7 @@ export type PageTitleType = {
   rightButtonToolTipCss?: string;
   isLeftButtonDisabled?: boolean;
   isRightButtonDisabled?: boolean;
+  backRouteState?: boolean;
   onLeftButtonClick?: () => void;
   onRightButtonClick?: () => void;
 };

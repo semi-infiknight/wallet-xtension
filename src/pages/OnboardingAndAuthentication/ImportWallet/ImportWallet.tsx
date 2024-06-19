@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { log } from "../../../../src/utils/helper";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -64,13 +65,15 @@ const ImportWallet = () => {
   };
 
   return (
-    <>
+    <PageTransitionWrapper>
       <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
         <div className="flex justify-between p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide">Import wallet</h1>
 
           <X
-            onClick={() => navigate("/use-existing-wallet")}
+            onClick={() =>
+              navigate("/use-existing-wallet", { state: { back: true } })
+            }
             size={30}
             className="opacity-80 hover:opacity-100"
           />
@@ -106,7 +109,7 @@ const ImportWallet = () => {
           Import Wallet
         </button>
       </div>
-    </>
+    </PageTransitionWrapper>
   );
 };
 
