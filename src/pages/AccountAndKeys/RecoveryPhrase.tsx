@@ -1,18 +1,24 @@
 import { Copy, FileText } from "react-feather";
 import { useLocation, useNavigate } from "react-router-dom";
+import localforage from "localforage";
+import toast from "react-hot-toast";
 
 import { useEffect } from "react";
 import { MIXPANEL_KEY, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
-import { copyToClipboard } from "../../utils/helper";
+import { copyToClipboard, log } from "../../utils/helper";
 import MixPanel from "../../utils/MixPanel";
+
+import { useConfig } from "../../context/ConfigProvider";
+import { UserSettingsType } from "../../../src/constants/Types";
 
 const RecoveryPhrase = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state;
   const mnemonic = locationState.split(" ");
+  const { EOA } = useConfig();
 
   useEffect(() => {
     MixPanel.track(MIXPANEL_KEY.Export_Mnemonic_Successful);
@@ -38,6 +44,30 @@ const RecoveryPhrase = () => {
     return { arr1: array1, arr2: array2, arr3: array3 };
   };
 
+  const handLeBackUpSeedPhrase = async () => {
+    try {
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+
+      const userIndex = usersSettings.findIndex(
+        (user: any) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.recoveryPhrase.seedPhraseBackedUp =
+          true;
+        await localforage.setItem("usersSettings", usersSettings);
+        navigate("/dashboard/settings");
+      } else {
+        toast.error("User settings not found in IndexedDB.");
+      }
+    } catch (error) {
+      log("Error updating recovery phrase backed up status:", error, "error");
+      toast.error(
+        "An error occurred while updating the recovery phrase backed up status.",
+      );
+    }
+  };
   const generateMnemonicView = () => {
     const { arr1, arr2, arr3 } = createArraysOfMnemonic();
 
@@ -118,7 +148,7 @@ const RecoveryPhrase = () => {
         variant={"tsxButton"}
         className="flex gap-2 bottom-4 absolute left-1/2 translate-x-[-50%] "
         size={"tsx"}
-        onClick={() => navigate("/dashboard/settings")}
+        onClick={handLeBackUpSeedPhrase}
       >
         <FileText />
         <span>I've saved these words</span>

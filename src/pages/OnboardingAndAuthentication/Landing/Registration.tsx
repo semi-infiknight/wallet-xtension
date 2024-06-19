@@ -96,10 +96,14 @@ const Registration = () => {
           recoveryPhrase: {
             seedPhraseBackedUp: false,
           },
+          transactionSettings: {
+            sign: DEVICE_AUTH_TYPE.NONE,
+            approveTransaction: DEVICE_AUTH_TYPE.NONE,
+          },
           addressBook: [],
           developerMode: {
-            showTestNet: false,
-            showTestNetAds: false,
+            showTestnet: false,
+            turnOffAds: false,
           },
         },
       },

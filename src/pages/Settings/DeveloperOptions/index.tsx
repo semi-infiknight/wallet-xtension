@@ -1,44 +1,84 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import localforage from "localforage";
 import PageTitle from "../../../components/PageTitle";
 import ToggleSwitch from "../../../components/ToggleSwitch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
-import { getDevelopModeData, log } from "../../../utils/helper";
+import { UserSettingsType } from "../../../constants/Types";
+import { useConfig } from "../../../context/ConfigProvider";
+import { log } from "../../../../src/utils/helper";
 
 const DeveloperOptions = () => {
-  const [developerMode, setDeveloperMode] = useState(false);
   const [showTestnet, setShowTestnet] = useState(false);
   const [turnOffAds, setTurnOffAds] = useState(false);
+  const { EOA } = useConfig();
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean = await getDevelopModeData();
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
 
-      setDeveloperMode(isActive);
+      if (userIndex !== -1) {
+        const { showTestnet: showTestnetInDB, turnOffAds: turnOffAdsInDB } =
+          usersSettings[userIndex].settings.developerMode;
+
+        setShowTestnet(showTestnetInDB);
+        setTurnOffAds(turnOffAdsInDB);
+      }
     }
     getDeveloperOptions();
-  });
+  }, [EOA]);
 
-  const toggleTestnet = () => {
-    if (showTestnet === true) {
-      setShowTestnet(false);
-      setTurnOffAds(false);
-    } else {
-      setShowTestnet(true);
+  const updateUserSettings = async (
+    updatedSettings: Partial<UserSettingsType["settings"]["developerMode"]>,
+  ) => {
+    try {
+      const usersSettings: UserSettingsType[] =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.developerMode = {
+          ...usersSettings[userIndex].settings.developerMode,
+          ...updatedSettings,
+        };
+        await localforage.setItem("usersSettings", usersSettings);
+      }
+    } catch (error) {
+      log("Error updating user settings:", error);
     }
   };
 
-  const toggleAds = () => {
-    if (turnOffAds === true) {
+  const toggleTestnet = async () => {
+    const newValue = !showTestnet;
+
+    setShowTestnet(newValue);
+    if (!newValue) {
       setTurnOffAds(false);
-    } else if (showTestnet) {
-      setTurnOffAds(true);
+      await updateUserSettings({
+        showTestnet: newValue,
+        turnOffAds: false,
+      });
+    } else {
+      await updateUserSettings({ showTestnet: newValue });
+    }
+  };
+
+  const toggleAds = async () => {
+    const newValue = !turnOffAds;
+
+    if (showTestnet) {
+      setTurnOffAds(newValue);
+      await updateUserSettings({ turnOffAds: newValue });
     } else {
       toast.error("Ads turned off on testnet");
     }
   };
-
-  log("Developer Mode", developerMode);
 
   return (
     <div className="relative h-full ">
@@ -53,10 +93,15 @@ const DeveloperOptions = () => {
         <div
           className={`flex justify-between items-center gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
-          <h1 className="font-medium text-md "> Testnet </h1>
+          <div className="max-w-[75%]">
+            <h1 className="font-medium text-md">Testnet</h1>
+            <p className="text-xs text-gray-400">
+              Make testnet visible in the chain selection modal.
+            </p>
+          </div>
 
           <ToggleSwitch
-            width={35}
+            width={40}
             value={showTestnet}
             onChange={toggleTestnet}
           />
@@ -64,10 +109,15 @@ const DeveloperOptions = () => {
         <div
           className={`flex justify-between items-center gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg pl-4  pr-2 py-3  w-full`}
         >
-          <h1 className="font-medium text-md "> Turn off Ads on testnet</h1>
+          <div className="max-w-[75%]">
+            <h1 className="font-medium text-md">Turn Off Ads</h1>
+            <p className="text-xs text-gray-400">
+              Turn Off Ads on testnets for developer experience.
+            </p>
+          </div>
 
           <ToggleSwitch
-            width={35}
+            width={40}
             value={turnOffAds}
             onChange={toggleAds}
             isDisable={!showTestnet}

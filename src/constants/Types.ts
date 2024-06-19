@@ -492,11 +492,30 @@ export type UserSettingsType = {
       seedPhraseBackedUp: boolean;
     };
     addressBook: AddressInAddressBookType[];
+    transactionSettings: {
+      sign: DEVICE_AUTH_TYPE;
+      approveTransaction: DEVICE_AUTH_TYPE;
+    };
     developerMode: {
-      showTestNet: boolean;
-      showTestNetAds: boolean;
+      showTestnet: boolean;
+      turnOffAds: boolean;
     };
   };
+};
+
+// ----- END
+
+// ----- CompletedTxnAPI  ----- //
+// ./src/utils/api.tsx
+export type CompletedTxnAPIType = {
+  address: string;
+  chainId: string;
+  transactionHash?: string;
+  status: string;
+  gasFeeType: string;
+  transactionId: string;
+  receipt?: object;
+  transactions: Array<object>;
 };
 
 // ----- END

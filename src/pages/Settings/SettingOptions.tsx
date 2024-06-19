@@ -10,7 +10,7 @@ const SettingOptions = () => {
 
   return (
     <div className="relative ">
-      <div className=" w-full mx-auto mt-2  flex px-4  flex-col  ">
+      <div className=" w-full mx-auto mt-2  flex px-2  flex-col  ">
         <div className="w-full flex flex-col max-h-[470px] pb-6 overflow-y-scroll ">
           {settingOptions.map((options, index: number) => (
             <div

@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
-// import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-// import supportIcon from "../../assets/customer.svg";
+import localforage from "localforage";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
@@ -14,11 +13,12 @@ import {
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
+  log,
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
-import { SupportedChainType } from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
@@ -48,6 +48,7 @@ export default function Header() {
     useState<boolean>(false);
   const [isSecureYourWalletModalOpen, setIsSecureYourWalletModalOpen] =
     useState<boolean>(false);
+  const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
@@ -56,7 +57,7 @@ export default function Header() {
   const [SCW] = useState(item || null);
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
-  const { init } = useConfig();
+  const { init, EOA } = useConfig();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   const handleAccountChange = (data: any) => {
@@ -202,6 +203,40 @@ export default function Header() {
     storeData.connect_title,
   ]);
 
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] =
+          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
+          [];
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { recoveryPhrase, security } =
+            usersSettings[userIndex].settings;
+
+          if (recoveryPhrase.seedPhraseBackedUp === false) {
+            setIsBackUpWalletModalOpen(true);
+          }
+
+          if (security.password === null && security.biometrics === null) {
+            setIsWalletSecured(false);
+          } else {
+            setIsWalletSecured(true);
+          }
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, []);
+
   return (
     <>
       <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black">
@@ -242,12 +277,14 @@ export default function Header() {
             {/* <button onClick={() => navigate("/dashboard/settings")}>
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
             </button> */}
-            <ShieldOff
-              onClick={showSecureYourWalletModal}
-              size={20}
-              color="red"
-              className="animate-pulse cursor-pointer"
-            />
+            {isWalletSecured === false && (
+              <ShieldOff
+                onClick={showSecureYourWalletModal}
+                size={20}
+                color="red"
+                className="animate-pulse cursor-pointer"
+              />
+            )}
             <img
               onClick={disconnectDapp}
               className="h-[18px] cursor-pointer"

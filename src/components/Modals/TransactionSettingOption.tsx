@@ -1,10 +1,20 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
+import localforage from "localforage";
+import { Lock } from "react-feather";
 import { log } from "../../utils/helper";
+import {
+  TRANSACTION_TYPE,
+  DEVICE_AUTH_TYPE,
+} from "../../../src/constants/Enums";
+import { useConfig } from "../../context/ConfigProvider";
+import { UserSettingsType } from "../../../src/constants/Types";
 
 type TransactionSettingOptionProps = {
   isOpen: boolean;
   onClose: () => void;
-  transactionType: string | null;
+  transactionType: TRANSACTION_TYPE;
 };
 
 const TransactionSettingOption = ({
@@ -12,36 +22,74 @@ const TransactionSettingOption = ({
   onClose,
   transactionType,
 }: TransactionSettingOptionProps) => {
+  const { EOA } = useConfig();
+  const navigate = useNavigate();
+
+  const [currentAuthType, setCurrentAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.NONE,
+  );
+
   const stopPropagation = (event: any) => {
     event.stopPropagation();
   };
 
-  const handleOptionClick = (option: string) => {
+  const handleOptionClick = async (option: DEVICE_AUTH_TYPE) => {
+    try {
+      const usersSettings =
+        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const userIndex = usersSettings.findIndex((user) => user.address === EOA);
+
+      if (userIndex !== -1) {
+        if (transactionType === TRANSACTION_TYPE.SIGN) {
+          usersSettings[userIndex].settings.transactionSettings.sign = option;
+        } else if (transactionType === TRANSACTION_TYPE.APPROVE_TRANSACTION) {
+          usersSettings[
+            userIndex
+          ].settings.transactionSettings.approveTransaction = option;
+        }
+
+        await localforage.setItem("usersSettings", usersSettings);
+      }
+    } catch (error) {
+      log("Error updating transaction settings:", error);
+    }
+
     onClose();
-    log(option);
   };
 
-  let txnType;
+  useEffect(() => {
+    const fetchSecuritySettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] =
+          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
+          [];
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
 
-  if (transactionType === "SIGN") {
-    txnType = "Signature";
-  } else if (transactionType === "APPROVE") {
-    txnType = "Approve";
-  } else {
-    txnType = "Transaction";
-  }
+        if (userIndex !== -1) {
+          const { authenticationType } =
+            usersSettings[userIndex].settings.security;
+
+          setCurrentAuthType(authenticationType);
+        }
+      } catch (error) {
+        log("This is error ", error);
+      }
+    };
+
+    fetchSecuritySettings();
+  }, [currentAuthType]);
 
   return (
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          onClick={() => {
-            onClose();
-          }}
+          onClick={onClose}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed left-0 top-0 h-full w-full bg-black bg-opacity-70 flex items-end"
+          className="fixed left-1/2 translate-x-[-50%] top-0 h-full w-[94%] bg-black bg-opacity-70 flex items-end"
         >
           <motion.div
             initial={{ translateY: "110%" }}
@@ -49,28 +97,73 @@ const TransactionSettingOption = ({
             exit={{ translateY: "110%" }}
             transition={{ duration: 0.5 }}
             onClick={stopPropagation}
-            className="flex flex-col gap-4 w-full p-4 pb-6 pt-4  bg-card-bg rounded-t-xl"
+            className="flex flex-col gap-4 w-full p-4 pb-6 pt-4 bg-card-bg rounded-t-xl"
           >
-            <p className=" px-2 text-justify font-semibold">
-              Choose how you'd like to verify your {txnType}
+            <p className="px-2 text-center font-semibold">
+              {transactionType === TRANSACTION_TYPE.SIGN
+                ? "Sign "
+                : "Approve Transaction "}
+              Settings
             </p>
-            <p className="text-sm text-gray-400 mb-2 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
-              By this you are selecting the method to verify that its you.
+            <p className="text-sm text-gray-400 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
+              Select the authentication method you want to use for
+              {transactionType === TRANSACTION_TYPE.SIGN
+                ? " Sign"
+                : " Approve Transaction"}
+              .
             </p>
+            {currentAuthType === DEVICE_AUTH_TYPE.NONE && (
+              <p className="text-xs text-red-600 font-semibold text-center px-4">
+                Enable authentication method in security
+                <span
+                  className="text-blue-500 font-semibold cursor-pointer"
+                  onClick={() => navigate("/settings/security")}
+                >
+                  {" "}
+                  settings
+                </span>
+              </p>
+            )}
             <button
-              onClick={() => handleOptionClick("passkeys")}
-              className="p-2 rounded-xl bg-card-bg2 hover:bg-green-400 hover:text-black duration-300 hover:font-semibold"
+              disabled={
+                currentAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
+                currentAuthType === DEVICE_AUTH_TYPE.NONE
+              }
+              onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.PASSKEY)}
+              className={`p-2 rounded-xl  flex gap-2 items-center justify-center ${
+                currentAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
+                currentAuthType === DEVICE_AUTH_TYPE.NONE
+                  ? "text-black font-semibold bg-gray-400 cursor-not-allowed"
+                  : "bg-card-bg2 hover:bg-green-400 hover:text-black duration-300 hover:font-semibold"
+              }`}
             >
               Passkeys
+              {(currentAuthType === DEVICE_AUTH_TYPE.NONE ||
+                currentAuthType === DEVICE_AUTH_TYPE.PASSWORD) && (
+                <Lock size={20} />
+              )}
             </button>
             <button
-              onClick={() => handleOptionClick("password")}
-              className="p-2 rounded-xl bg-card-bg2 hover:bg-amber-400 hover:text-black duration-300 hover:font-semibold"
+              disabled={
+                currentAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
+                currentAuthType === DEVICE_AUTH_TYPE.NONE
+              }
+              onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.PASSWORD)}
+              className={`p-2 rounded-xl  flex gap-2 items-center justify-center ${
+                currentAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
+                currentAuthType === DEVICE_AUTH_TYPE.NONE
+                  ? "text-black font-semibold bg-gray-400 cursor-not-allowed"
+                  : "bg-card-bg2 hover:bg-amber-400 hover:text-black duration-300 hover:font-semibold"
+              }`}
             >
               Password
+              {(currentAuthType === DEVICE_AUTH_TYPE.NONE ||
+                currentAuthType === DEVICE_AUTH_TYPE.PASSKEY) && (
+                <Lock size={20} />
+              )}
             </button>
             <button
-              onClick={() => handleOptionClick("none")}
+              onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.NONE)}
               className="p-2 rounded-xl bg-card-bg2 hover:bg-red-400 hover:text-black duration-300 hover:font-semibold"
             >
               None
