@@ -1,12 +1,15 @@
 import { useState, useEffect } from "react";
-import localforage from "localforage";
 import PageTitle from "../../../../src/components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../../src/constants/Enums";
 import check from "../../../assets/check.svg";
 import time from "../../../../src/constants/time";
 import { useConfig } from "../../../context/ConfigProvider";
 import { UserSettingsType } from "../../../../src/constants/Types";
-import { log } from "../../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../../src/utils/helper";
 import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const AutoLock = () => {
@@ -17,9 +20,7 @@ const AutoLock = () => {
   useEffect(() => {
     const fetchAutoLockSettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );
@@ -39,8 +40,7 @@ const AutoLock = () => {
 
   const updateAutoLockTime = async (_time: number, _label: string) => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -48,7 +48,7 @@ const AutoLock = () => {
       if (userIndex !== -1) {
         usersSettings[userIndex].settings.security.autoLockTimer = _time;
         usersSettings[userIndex].settings.security.autoLockTimerLabel = _label;
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
       }
     } catch (error) {
       log("Error updating auto-lock time:", error);

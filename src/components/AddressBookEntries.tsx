@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import localforage from "localforage";
 import { useLocation } from "react-router-dom";
 import { BeatLoader } from "react-spinners";
 import { FolderMinus } from "react-feather";
 
 import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
-import { log } from "../utils/helper";
+import { getUserSettingsData, log } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import AddressCard from "./AddressCard";
 
@@ -26,8 +25,7 @@ const AddressBookEntries = ({
 
   const fetchAddressBookEntries = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,

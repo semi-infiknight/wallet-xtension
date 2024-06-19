@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import localforage from "localforage";
 import { Button } from "../ui/button";
 import { DEVICE_AUTH_TYPE } from "../../../src/constants/Enums";
 import { UserSettingsType } from "../../../src/constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
-import { log } from "../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../src/utils/helper";
 
 interface AddPasswordAndPasskeysProps {
   isModalOpen: boolean;
@@ -52,8 +55,8 @@ const AddPasswordAndPasskeys = ({
 
   const handleEnablePasswordAndPasskeys = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -86,7 +89,7 @@ const AddPasswordAndPasskeys = ({
           }
         }
 
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
         onClose();
       }
     } catch (error) {
@@ -97,9 +100,7 @@ const AddPasswordAndPasskeys = ({
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );

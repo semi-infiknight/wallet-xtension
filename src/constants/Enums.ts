@@ -140,6 +140,7 @@ export enum STORAGE_KEYS {
   OLD_NETWORK = "oldNetwork",
   SMART_ACCOUNT = "smartAccount",
   DEVELOPER_MODE = "DeveloperMode",
+  USER_SETTINGS = "usersSettings",
 }
 
 export enum DEVICE_AUTH_TYPE {

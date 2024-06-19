@@ -7,13 +7,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useResolveAddress } from "@lens-protocol/react-web";
 import { BeatLoader } from "react-spinners";
 import { Users } from "react-feather";
-import localforage from "localforage";
 import Web3 from "web3";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
 import RemoveModal from "../../components/Modal";
-import { getAccentColor, log } from "../../utils/helper";
+import { getAccentColor, getUserSettingsData, log } from "../../utils/helper";
 import {
   AddressInAddressBookType,
   AssetType,
@@ -412,8 +411,7 @@ const AddAddresses = () => {
 
   const fetchAddressBookEntries = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,

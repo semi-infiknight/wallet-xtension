@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import localforage from "localforage";
 import { ChevronRight } from "react-feather";
 import { motion } from "framer-motion";
 import PageTitle from "../../../../src/components/PageTitle";
@@ -10,12 +9,16 @@ import {
 } from "../../../../src/constants/Enums";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
-import { log } from "../../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../../src/utils/helper";
 import ToggleSwitch from "../../../../src/components/ToggleSwitch";
 import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
 import RemoveModal from "../../../../src/components/Modal";
 import VerifyPassword from "../../../../src/components/Modals/VerifyPassword";
-import PageTransitonWrapper from "../../../../src/components/PageTransitionWrapper";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 import {
   Tooltip,
@@ -122,8 +125,7 @@ const Security = () => {
 
   const handleDisablePasswordAndPasskeys = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -173,7 +175,7 @@ const Security = () => {
                   .approveTransaction;
         }
 
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
 
         const updatedAuthType =
           usersSettings[userIndex].settings.security.authenticationType;
@@ -200,8 +202,7 @@ const Security = () => {
 
   const deletePasswordAndPasskey = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -269,7 +270,7 @@ const Security = () => {
           setIsPasskeysEnabled(!isPasskeysEnabled);
         }
 
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
       }
 
       setIsDeleteModalOpen(false);
@@ -281,9 +282,7 @@ const Security = () => {
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );
@@ -324,7 +323,7 @@ const Security = () => {
   ]);
 
   return (
-    <PageTransitonWrapper back={location.state?.back}>
+    <PageTransitionWrapper back={location.state?.back}>
       <div>
         <PageTitle
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
@@ -472,7 +471,7 @@ const Security = () => {
           }
         }}
       />
-    </PageTransitonWrapper>
+    </PageTransitionWrapper>
   );
 };
 

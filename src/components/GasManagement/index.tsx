@@ -286,7 +286,7 @@ const GasManagement = ({
     }
 
     if (isGaslessActive)
-      if (shouldShowAd()) {
+      if (!shouldShowAd || (shouldShowAd && shouldShowAd())) {
         return watchAdButton();
       } else {
         if (isDappTransaction) return dappConfirmButton(true);

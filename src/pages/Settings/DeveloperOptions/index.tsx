@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import localforage from "localforage";
 import PageTitle from "../../../components/PageTitle";
 import ToggleSwitch from "../../../components/ToggleSwitch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
-import { log } from "../../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../../src/utils/helper";
 import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const DeveloperOptions = () => {
@@ -16,8 +19,7 @@ const DeveloperOptions = () => {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -37,8 +39,7 @@ const DeveloperOptions = () => {
     updatedSettings: Partial<UserSettingsType["settings"]["developerMode"]>,
   ) => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );
@@ -48,7 +49,7 @@ const DeveloperOptions = () => {
           ...usersSettings[userIndex].settings.developerMode,
           ...updatedSettings,
         };
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
       }
     } catch (error) {
       log("Error updating user settings:", error);

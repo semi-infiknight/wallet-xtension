@@ -5,6 +5,7 @@ import { MoreVertical, UserPlus } from "react-feather";
 import {
   generateAddressIcon,
   getShortDisplayString,
+  getUserSettingsData,
   log,
 } from "../utils/helper";
 import ManageAddressModal from "./Modals/ManageAddressModal";
@@ -89,8 +90,7 @@ const AddressCard = ({
 
   const fetchAddressBookEntries = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,

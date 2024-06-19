@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import localforage from "localforage";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
@@ -11,7 +10,11 @@ import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import multichain from "../../../assets/illustrations/multichain.png";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
-import { log } from "../../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../../src/utils/helper";
 
 const illustrations = [
   {
@@ -110,10 +113,11 @@ const Registration = () => {
     ];
 
     try {
-      const existingSettings = await localforage.getItem("usersSettings");
+      const existingSettings = await getUserSettingsData();
 
-      if (!existingSettings) {
-        await localforage.setItem("usersSettings", usersSettings);
+      if (!existingSettings || !existingSettings.length) {
+        await setUserSettingsData(usersSettings);
+
         log("Users settings saved to IndexedDB");
       } else {
         log("Users settings already exist in IndexedDB");

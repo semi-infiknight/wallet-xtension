@@ -4,7 +4,6 @@ import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
 import { toast } from "react-hot-toast";
 import { UserOperation } from "@biconomy/core-types";
-import localforage from "localforage";
 import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
@@ -25,6 +24,7 @@ import {
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
+  getUserSettingsData,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
@@ -92,8 +92,7 @@ const ApproveTransaction = () => {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,
       );

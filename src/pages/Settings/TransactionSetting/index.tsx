@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "react-feather";
-import localforage from "localforage";
 import PageTitle from "../../../../src/components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
@@ -10,7 +9,7 @@ import {
 import TransactionSettingOption from "../../../components/Modals/TransactionSettingOption";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
-import { log } from "../../../../src/utils/helper";
+import { getUserSettingsData, log } from "../../../../src/utils/helper";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const TransactionSetting = () => {
@@ -27,9 +26,7 @@ const TransactionSetting = () => {
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );

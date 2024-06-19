@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { X } from "react-feather";
 import toast from "react-hot-toast";
-import localforage from "localforage";
 import { Button } from "../ui/button";
 import {
   DEVICE_AUTH_TYPE,
   INPUT_VALUE,
   WALLET_TYPE,
 } from "../../constants/Enums";
-import { log } from "../../utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../utils/helper";
 import {
   AddressInAddressBookType,
   AddAddressModalType,
@@ -47,8 +50,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
     _EOA: string,
   ) => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: any) => user.address === _EOA,
@@ -118,7 +120,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
         userAddressBook.push(_accountDetails);
       }
 
-      await localforage.setItem("usersSettings", usersSettings);
+      await setUserSettingsData(usersSettings);
 
       toast.success("Address is updated in the address book");
     } catch (error) {

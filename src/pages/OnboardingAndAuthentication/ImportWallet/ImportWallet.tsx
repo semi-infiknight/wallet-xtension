@@ -1,10 +1,13 @@
-import localforage from "localforage";
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
 import { UserSettingsType } from "../../../../src/constants/Types";
-import { log } from "../../../../src/utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../../../src/utils/helper";
 import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const ImportWallet = () => {
@@ -47,10 +50,11 @@ const ImportWallet = () => {
     ];
 
     try {
-      const existingSettings = await localforage.getItem("usersSettings");
+      const existingSettings = await getUserSettingsData();
 
-      if (!existingSettings) {
-        await localforage.setItem("usersSettings", usersSettings);
+      if (!existingSettings || !existingSettings.length) {
+        await setUserSettingsData(usersSettings);
+
         log("Users settings saved to IndexedDB");
       } else {
         log("Users settings already exist in IndexedDB");

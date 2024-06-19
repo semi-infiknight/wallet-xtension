@@ -3,9 +3,13 @@ import toast from "react-hot-toast";
 import { Search, X } from "react-feather";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
-import localForage from "localforage";
 
-import { getItemFromStorage, log, setItemInStorage } from "../../utils/helper";
+import {
+  getItemFromStorage,
+  getUserSettingsData,
+  log,
+  setItemInStorage,
+} from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
@@ -34,9 +38,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   useEffect(() => {
     const fetchShowTestNet = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localForage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
           (user: any) => user.address === EOA,

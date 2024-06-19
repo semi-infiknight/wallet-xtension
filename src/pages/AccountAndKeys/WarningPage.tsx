@@ -8,12 +8,12 @@ import {
   FileText,
   Unlock,
 } from "react-feather";
-import localforage from "localforage";
 
 import {
   generateMnemonicAndEoa,
   getActiveDevice,
   getDevicesFromStorage,
+  getUserSettingsData,
   log,
 } from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
@@ -97,9 +97,8 @@ const WarningPage = () => {
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );

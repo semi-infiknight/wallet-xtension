@@ -29,6 +29,7 @@ import {
   TransferStateType,
   RawTransactionObjectType,
   AssetType,
+  UserSettingsType,
 } from "../constants/Types";
 import { getChains } from "./api";
 import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
@@ -80,6 +81,14 @@ export const getDevelopModeData: any = async () =>
 export const setDevelopModeData: any = async (status: boolean) => {
   await localforage.setItem(STORAGE_KEYS.DEVELOPER_MODE, status);
   setItemInStorage(STORAGE_KEYS.DEVELOPER_MODE, status);
+};
+
+export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
+  (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
+  [];
+
+export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
+  await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, data);
 };
 
 export const getDevicesFromStorage = () =>

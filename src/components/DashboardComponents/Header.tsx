@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
-import localforage from "localforage";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
@@ -10,12 +9,16 @@ import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import {
   generateAddressIcon,
+  getDevelopModeData,
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
+  getUserSettingsData,
+  isAddressSame,
   log,
   setChains,
   setItemInStorage,
+  setUserSettingsData,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
 import { SupportedChainType, UserSettingsType } from "../../constants/Types";
@@ -30,11 +33,15 @@ import {
   ERROR_EVENTS,
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
+  WALLET_TYPE,
+  DEVICE_AUTH_TYPE,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
+import { useAuth } from "../../hooks/system-hooks/useAuth";
 
 export default function Header() {
+  const { logout } = useAuth();
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
@@ -206,11 +213,53 @@ export default function Header() {
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
-        const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+        let usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        if (
+          item &&
+          usersSettings.length === 0 &&
+          deviceName &&
+          deviceName[0]?.signer
+        ) {
+          const isDeveloper = await getDevelopModeData();
+          const data: UserSettingsType = {
+            address: deviceName[0]?.signer, // EOA
+            walletType: WALLET_TYPE.GENERATED,
+            settings: {
+              security: {
+                autoLockTimer: 1440,
+                autoLockTimerLabel: "24 hours",
+                authenticationType: DEVICE_AUTH_TYPE.PASSKEY,
+                password: null,
+                biometrics: "",
+              },
+              recoveryPhrase: {
+                seedPhraseBackedUp: false,
+              },
+              addressBook: [],
+              transactionSettings: {
+                sign: DEVICE_AUTH_TYPE.PASSKEY,
+                approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
+              },
+              developerMode: {
+                showTestnet: isDeveloper,
+                turnOffAds: isDeveloper,
+              },
+            },
+          };
+
+          setUserSettingsData([data]);
+          usersSettings = [data];
+        } else if (
+          usersSettings.length === 0 &&
+          (!item || !deviceName || deviceName[0]?.signer)
+        ) {
+          logout();
+          return;
+        }
+
+        const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+          isAddressSame(user.address || "", EOA || ""),
         );
 
         if (userIndex !== -1) {
@@ -235,7 +284,7 @@ export default function Header() {
     };
 
     fetchUserSettings();
-  }, []);
+  }, [EOA, item, SCW, smartAccountAddress]);
 
   return (
     <>

@@ -1,13 +1,17 @@
 import { Copy, FileText } from "react-feather";
 import { useLocation, useNavigate } from "react-router-dom";
-import localforage from "localforage";
 import toast from "react-hot-toast";
 
 import { useEffect } from "react";
 import { MIXPANEL_KEY, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
-import { copyToClipboard, log } from "../../utils/helper";
+import {
+  copyToClipboard,
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../utils/helper";
 import MixPanel from "../../utils/MixPanel";
 
 import { useConfig } from "../../context/ConfigProvider";
@@ -46,8 +50,7 @@ const RecoveryPhrase = () => {
 
   const handLeBackUpSeedPhrase = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: any) => user.address === EOA,
@@ -56,7 +59,8 @@ const RecoveryPhrase = () => {
       if (userIndex !== -1) {
         usersSettings[userIndex].settings.recoveryPhrase.seedPhraseBackedUp =
           true;
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
+
         navigate("/dashboard/settings");
       } else {
         toast.error("User settings not found in IndexedDB.");

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import localforage from "localforage";
 import PublicRoutes from "./publicRoutes";
 import PrivateRoutes from "./privateRoutes";
 import { useAuth } from "../hooks/system-hooks/useAuth";
 import {
   getItemFromStorage,
+  getUserSettingsData,
   log,
   removeItemFromStorage,
   setItemInStorage,
@@ -35,9 +35,7 @@ function AppRoutes() {
   useEffect(() => {
     const fetchAutoLockTime = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );

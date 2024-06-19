@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Plus } from "react-feather";
-import localforage from "localforage";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import PageTitle from "../../../components/PageTitle";
 import { Button } from "../../../components/ui/button";
@@ -9,7 +8,7 @@ import {
   AddressInAddressBookType,
   UserSettingsType,
 } from "../../../constants/Types";
-import { log } from "../../../utils/helper";
+import { getUserSettingsData, log } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import AddressBookEntries from "../../../components/AddressBookEntries";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
@@ -33,8 +32,7 @@ const AddressBook = () => {
 
   const fetchAddressBookEntries = async () => {
     try {
-      const usersSettings: UserSettingsType[] =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
         (user: UserSettingsType) => user.address === EOA,

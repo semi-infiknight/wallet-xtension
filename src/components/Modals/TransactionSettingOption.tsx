@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import localforage from "localforage";
 import { Lock } from "react-feather";
-import { log } from "../../utils/helper";
+import {
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../utils/helper";
 import {
   TRANSACTION_TYPE,
   DEVICE_AUTH_TYPE,
@@ -35,8 +38,7 @@ const TransactionSettingOption = ({
 
   const handleOptionClick = async (option: DEVICE_AUTH_TYPE) => {
     try {
-      const usersSettings =
-        (await localforage.getItem<UserSettingsType[]>("usersSettings")) || [];
+      const usersSettings = await getUserSettingsData();
       const userIndex = usersSettings.findIndex((user) => user.address === EOA);
 
       if (userIndex !== -1) {
@@ -48,7 +50,7 @@ const TransactionSettingOption = ({
           ].settings.transactionSettings.approveTransaction = option;
         }
 
-        await localforage.setItem("usersSettings", usersSettings);
+        await setUserSettingsData(usersSettings);
       }
     } catch (error) {
       log("Error updating transaction settings:", error);
@@ -60,9 +62,7 @@ const TransactionSettingOption = ({
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
-        const usersSettings: UserSettingsType[] =
-          (await localforage.getItem<UserSettingsType[]>("usersSettings")) ||
-          [];
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
           (user: UserSettingsType) => user.address === EOA,
         );
