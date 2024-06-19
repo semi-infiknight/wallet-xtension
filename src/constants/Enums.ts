@@ -107,6 +107,9 @@ export enum MIXPANEL_KEY {
   Dapp_Transaction_Initiated = "Dapp_Transaction_Initiated",
   Dapp_Transaction_Broadcasted = "Dapp_Transaction_Broadcasted",
   Dapp_Transaction_Completed = "Dapp_Transaction_Completed",
+
+  // BACKEND UPDATE
+  Backend_Update_Failed = "Backend_Update_Failed",
 }
 
 export enum ERROR_EVENTS {
