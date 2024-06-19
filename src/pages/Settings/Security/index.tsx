@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import localforage from "localforage";
 import { ChevronRight } from "react-feather";
 import { motion } from "framer-motion";
@@ -15,6 +15,7 @@ import ToggleSwitch from "../../../../src/components/ToggleSwitch";
 import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
 import RemoveModal from "../../../../src/components/Modal";
 import VerifyPassword from "../../../../src/components/Modals/VerifyPassword";
+import PageTransitonWrapper from "../../../../src/components/PageTransitionWrapper";
 
 import {
   Tooltip,
@@ -42,6 +43,10 @@ const Security = () => {
   const [modalType, setModalType] = useState<DEVICE_AUTH_TYPE>(
     DEVICE_AUTH_TYPE.NONE,
   );
+
+  const location = useLocation();
+  const { state } = location;
+
   const [
     isDisablePasswordAndPasskeysModalOpen,
     setIsDisablePasswordAndPasskeysModalOpen,
@@ -259,11 +264,12 @@ const Security = () => {
   ]);
 
   return (
-    <>
+    <PageTransitonWrapper back={state}>
       <div>
         <PageTitle
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
           leftDestinationRoute="/dashboard/settings"
+          backRouteState={true}
           title="Security"
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         />
@@ -406,7 +412,7 @@ const Security = () => {
           }
         }}
       />
-    </>
+    </PageTransitonWrapper>
   );
 };
 

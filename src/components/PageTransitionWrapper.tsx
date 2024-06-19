@@ -11,7 +11,7 @@ const PageTransitionWrapper = ({ children, back }: any) => {
 
     controls.start({
       translateY: animateY,
-      transition: { duration: 0.1 },
+      transition: { duration: 0.3 },
     });
   }, [controls, location.key, back]);
 

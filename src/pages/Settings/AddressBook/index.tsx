@@ -12,6 +12,7 @@ import {
 import { log } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import AddressBookEntries from "../../../components/AddressBookEntries";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const AddressBook = () => {
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] =
@@ -56,42 +57,45 @@ const AddressBook = () => {
   }, [EOA, addressBookEntries]);
 
   return (
-    <div className="relative h-full ">
-      <PageTitle
-        title="Address Book"
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        leftDestinationRoute="/dashboard/settings"
-      />
+    <PageTransitionWrapper>
+      <div className="relative h-full ">
+        <PageTitle
+          title="Address Book"
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+          leftDestinationRoute="/dashboard/settings"
+          backRouteState={true}
+        />
 
-      <AddressBookEntries
-        onClickOfAddressCard={(_address: string, _name: string) =>
-          log(
-            "this is the clicked address and its name",
-            { _address, _name },
-            "warning",
-          )
-        }
-      />
+        <AddressBookEntries
+          onClickOfAddressCard={(_address: string, _name: string) =>
+            log(
+              "this is the clicked address and its name",
+              { _address, _name },
+              "warning",
+            )
+          }
+        />
 
-      <div className="absolute group bottom-4 w-full flex justify-center items-center   ">
-        <Button
-          onClick={() => openAddAddressModal()}
-          className="gap-3"
-          variant={"tsxButton"}
-          size={"tsx"}
-        >
-          <span className="flex justify-center gap-2 items-center group-hover:scale-105">
-            <Plus />
-            Add Address
-          </span>
-        </Button>
+        <div className="absolute group bottom-4 w-full flex justify-center items-center   ">
+          <Button
+            onClick={() => openAddAddressModal()}
+            className="gap-3"
+            variant={"tsxButton"}
+            size={"tsx"}
+          >
+            <span className="flex justify-center gap-2 items-center group-hover:scale-105">
+              <Plus />
+              Add Address
+            </span>
+          </Button>
+        </div>
+        <AddAddressModal
+          isOpen={isAddAddressModalOpen}
+          onClose={() => closeAddAddressModal()}
+        />
       </div>
-      <AddAddressModal
-        isOpen={isAddAddressModalOpen}
-        onClose={() => closeAddAddressModal()}
-      />
-    </div>
+    </PageTransitionWrapper>
   );
 };
 

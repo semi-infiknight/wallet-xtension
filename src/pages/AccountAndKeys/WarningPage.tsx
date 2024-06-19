@@ -27,6 +27,7 @@ import { DeviceType, UserSettingsType } from "../../constants/Types";
 import { DeviceDefault } from "../../constants/TypesDefaults";
 import { useConfig } from "../../context/ConfigProvider";
 import VerifyPassword from "../../../src/components/Modals/VerifyPassword";
+import PageTransitionWrapper from "../../../src/components/PageTransitionWrapper";
 
 const WarningPage = () => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
@@ -120,12 +121,13 @@ const WarningPage = () => {
   }, []);
 
   return (
-    <>
+    <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         leftDestinationRoute={!fromRoute ? "/dashboard/settings" : "/"}
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+        backRouteState={!fromRoute}
       />
 
       <div className="flex flex-col h-full items-center gap-5 py-4">
@@ -179,7 +181,7 @@ const WarningPage = () => {
         isModalOpen={isVerifyPassModalOpen}
         onClose={closeVerifyPasswordModal}
       />
-    </>
+    </PageTransitionWrapper>
   );
 };
 

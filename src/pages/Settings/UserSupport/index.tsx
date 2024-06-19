@@ -4,6 +4,7 @@ import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import PageTitle from "../../../components/PageTitle";
 import angleDown from "../../../assets/angle-down.svg";
 import faqData from "../../../constants/faqData";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const UserSupport = () => {
   const [showText, setShowText] = useState(Array(faqData.length).fill(false));
@@ -15,12 +16,13 @@ const UserSupport = () => {
   };
 
   return (
-    <>
+    <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         leftDestinationRoute="/dashboard/settings"
         title="Help"
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+        backRouteState={true}
       />
 
       <div className="px-4">
@@ -85,7 +87,7 @@ const UserSupport = () => {
           </div>
         </div>
       </div>
-    </>
+    </PageTransitionWrapper>
   );
 };
 

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../../constants/Enums";
 import SettingOptions from "./SettingOptions";
 import PageTitle from "../../components/PageTitle";
@@ -10,11 +10,15 @@ import Modal from "../../components/Modal";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import MixPanel from "../../utils/MixPanel";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 const Settings = () => {
   const [showLock, setShowLock] = useState<boolean>(false);
   const [isLogOutModalOpen, setIsLogOutModalOpen] = useState<boolean>(false);
   const navigate = useNavigate();
+
+  const location = useLocation();
+  const { state } = location;
 
   const { logout } = useAuth();
 
@@ -33,15 +37,15 @@ const Settings = () => {
   };
 
   return (
-    <>
-      <div className=" max-w-[350px] mx-auto  bg-primary-bg">
+    <PageTransitionWrapper back={state}>
+      <div className=" max-w-[350px] mx-auto  bg-primary-bg relative">
         <PageTitle
           title="Settings"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         />
 
-        <div className=" absolute top-4 right-4">
+        <div className=" absolute top-4 right-2">
           <div className="relative">
             <AnimatePresence>
               {showLock && (
@@ -58,11 +62,12 @@ const Settings = () => {
             </AnimatePresence>
 
             <motion.img
+              layout
               onHoverStart={() => setShowLock(true)}
               onHoverEnd={() => setShowLock(false)}
               src={logoutIcon}
               alt=""
-              className="h-6 w-6 mx-auto group"
+              className="h-6 w-6 mx-auto cursor-pointer"
               onClick={() => {
                 setIsLogOutModalOpen(true);
               }}
@@ -80,7 +85,7 @@ const Settings = () => {
 
         <SettingOptions />
       </div>
-    </>
+    </PageTransitionWrapper>
   );
 };
 

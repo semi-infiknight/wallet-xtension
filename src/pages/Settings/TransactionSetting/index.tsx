@@ -11,6 +11,7 @@ import TransactionSettingOption from "../../../components/Modals/TransactionSett
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
 import { log } from "../../../../src/utils/helper";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const TransactionSetting = () => {
   const [showModal, setShowModal] = useState(false);
@@ -49,11 +50,12 @@ const TransactionSetting = () => {
   }, [authMethodForApproveTransaction, authMethodForSign, EOA, showModal]);
 
   return (
-    <div>
+    <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         leftDestinationRoute="/dashboard/settings"
         title="Transaction Settings"
+        backRouteState={true}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       />
 
@@ -94,7 +96,7 @@ const TransactionSetting = () => {
         onClose={() => setShowModal(false)}
         transactionType={selectedTransactionType}
       />
-    </div>
+    </PageTransitionWrapper>
   );
 };
 

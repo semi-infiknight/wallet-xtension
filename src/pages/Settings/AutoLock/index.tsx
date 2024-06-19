@@ -7,6 +7,7 @@ import time from "../../../../src/constants/time";
 import { useConfig } from "../../../context/ConfigProvider";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import { log } from "../../../../src/utils/helper";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 
 const AutoLock = () => {
   const [selectedTime, setSelectedTime] = useState<null | number>(null);
@@ -55,34 +56,37 @@ const AutoLock = () => {
   };
 
   return (
-    <div className="h-full w-full">
-      <PageTitle
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute="/dashboard/settings"
-        title="Auto Lock"
-        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-      />
+    <PageTransitionWrapper>
+      <div className="h-full w-full">
+        <PageTitle
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          leftDestinationRoute="/settings/security"
+          title="Auto Lock"
+          backRouteState={true}
+          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+        />
 
-      <div className="h-[530px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
-        {time.map((item) => (
-          <div
-            key={item.minutes}
-            onClick={() => {
-              setSelectedTime(item.minutes);
-              if (selectedTime !== null) {
-                updateAutoLockTime(selectedTime, item.time);
-              }
-            }}
-            className="flex-grow flex items-center justify-between pl-6 pr-4 text-sm"
-          >
-            {item.time}
-            {selectedTime === item.minutes && (
-              <img src={check} className="h-5" />
-            )}
-          </div>
-        ))}
+        <div className="h-[530px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
+          {time.map((item) => (
+            <div
+              key={item.minutes}
+              onClick={() => {
+                setSelectedTime(item.minutes);
+                if (selectedTime !== null) {
+                  updateAutoLockTime(selectedTime, item.time);
+                }
+              }}
+              className="flex-grow flex items-center justify-between pl-6 pr-4 text-sm"
+            >
+              {item.time}
+              {selectedTime === item.minutes && (
+                <img src={check} className="h-5" />
+              )}
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
+    </PageTransitionWrapper>
   );
 };
 

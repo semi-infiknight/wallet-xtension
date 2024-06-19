@@ -23,6 +23,7 @@ const PageTitle = ({
   rightButtonToolTipCss,
   isLeftButtonDisabled,
   isRightButtonDisabled,
+  backRouteState,
   onLeftButtonClick,
   onRightButtonClick,
 }: PageTitleType) => {
@@ -30,7 +31,9 @@ const PageTitle = ({
 
   const handleLeftButtonClick = () => {
     if (leftDestinationRoute) {
-      navigate(leftDestinationRoute);
+      navigate(leftDestinationRoute, {
+        state: backRouteState && backRouteState,
+      });
     } else if (onLeftButtonClick) {
       onLeftButtonClick();
     }
