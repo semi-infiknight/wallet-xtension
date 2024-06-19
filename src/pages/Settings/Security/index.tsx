@@ -138,6 +138,37 @@ const Security = () => {
             DEVICE_AUTH_TYPE.NONE;
         }
 
+        // Update transactionSettings
+        if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
+          usersSettings[userIndex].settings.transactionSettings.sign =
+            usersSettings[userIndex].settings.transactionSettings.sign ===
+            DEVICE_AUTH_TYPE.PASSWORD
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings.sign;
+          usersSettings[
+            userIndex
+          ].settings.transactionSettings.approveTransaction =
+            usersSettings[userIndex].settings.transactionSettings
+              .approveTransaction === DEVICE_AUTH_TYPE.PASSWORD
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings
+                  .approveTransaction;
+        } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
+          usersSettings[userIndex].settings.transactionSettings.sign =
+            usersSettings[userIndex].settings.transactionSettings.sign ===
+            DEVICE_AUTH_TYPE.PASSKEY
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings.sign;
+          usersSettings[
+            userIndex
+          ].settings.transactionSettings.approveTransaction =
+            usersSettings[userIndex].settings.transactionSettings
+              .approveTransaction === DEVICE_AUTH_TYPE.PASSKEY
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings
+                  .approveTransaction;
+        }
+
         await localforage.setItem("usersSettings", usersSettings);
 
         const updatedAuthType =
@@ -186,6 +217,21 @@ const Security = () => {
               DEVICE_AUTH_TYPE.NONE;
           }
 
+          // Update transactionSettings
+          usersSettings[userIndex].settings.transactionSettings.sign =
+            usersSettings[userIndex].settings.transactionSettings.sign ===
+            DEVICE_AUTH_TYPE.PASSWORD
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings.sign;
+          usersSettings[
+            userIndex
+          ].settings.transactionSettings.approveTransaction =
+            usersSettings[userIndex].settings.transactionSettings
+              .approveTransaction === DEVICE_AUTH_TYPE.PASSWORD
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings
+                  .approveTransaction;
+
           setIsPasswordEnabled(!isPasswordEnabled);
         } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
           usersSettings[userIndex].settings.security.biometrics = null;
@@ -200,6 +246,21 @@ const Security = () => {
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.NONE;
           }
+
+          // Update transactionSettings
+          usersSettings[userIndex].settings.transactionSettings.sign =
+            usersSettings[userIndex].settings.transactionSettings.sign ===
+            DEVICE_AUTH_TYPE.PASSKEY
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings.sign;
+          usersSettings[
+            userIndex
+          ].settings.transactionSettings.approveTransaction =
+            usersSettings[userIndex].settings.transactionSettings
+              .approveTransaction === DEVICE_AUTH_TYPE.PASSKEY
+              ? DEVICE_AUTH_TYPE.NONE
+              : usersSettings[userIndex].settings.transactionSettings
+                  .approveTransaction;
 
           setIsPasskeysEnabled(!isPasskeysEnabled);
         }
@@ -379,22 +440,22 @@ const Security = () => {
         isPasskeysEnabled={isPasskeysEnabled}
       />
       <RemoveModal
+        actionBtnName="Disable"
         isOpen={isDisablePasswordAndPasskeysModalOpen}
         onCancel={closeDisablePasswordAndPasskeysModal}
         onRemove={handleDisablePasswordAndPasskeys}
         message={`Do you want to disable ${
           modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
         }?`}
-        actionBtnName="Disable"
       />
       <RemoveModal
+        actionBtnName="Delete"
         isOpen={isDeleteModalOpen}
         onCancel={() => closeDeleteModal()}
         onRemove={() => deletePasswordAndPasskey()}
         message={`Do you want to Delete ${
           modalType === DEVICE_AUTH_TYPE.PASSWORD ? "Password" : "Passkeys"
         }?`}
-        actionBtnName="Delete"
       />
       <VerifyPassword
         isModalOpen={isVerifyPasswordModalOpen}

@@ -477,6 +477,11 @@ export type AssetCardType = {
 // src/pages/OnboardingAndAuthentication/Landing/WelcomePage.tsx
 // src/pages/Settings/AddressBook/index.tsx
 // src/components/Modals/AddAddressModal.tsx
+export type TransactionSettingsType = {
+  sign: DEVICE_AUTH_TYPE;
+  approveTransaction: DEVICE_AUTH_TYPE;
+};
+
 export type UserSettingsType = {
   address: string; // EOA
   walletType: WALLET_TYPE;
@@ -492,10 +497,7 @@ export type UserSettingsType = {
       seedPhraseBackedUp: boolean;
     };
     addressBook: AddressInAddressBookType[];
-    transactionSettings: {
-      sign: DEVICE_AUTH_TYPE;
-      approveTransaction: DEVICE_AUTH_TYPE;
-    };
+    transactionSettings: TransactionSettingsType;
     developerMode: {
       showTestnet: boolean;
       turnOffAds: boolean;
