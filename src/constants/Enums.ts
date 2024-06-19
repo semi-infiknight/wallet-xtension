@@ -154,6 +154,7 @@ export enum WALLET_TYPE {
 }
 
 export enum TRANSACTION_TYPE {
+  NONE = "NONE",
   SIGN = "SIGN",
   APPROVE_TRANSACTION = "APPROVE_TRANSACTION",
 }
