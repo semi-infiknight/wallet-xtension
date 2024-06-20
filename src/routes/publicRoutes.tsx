@@ -1,18 +1,18 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import LandingPage from "../pages/LandingPage";
-import Registration from "../pages/Registration";
-import Login from "../pages/Login";
+// import Registration from "../pages/Registration";
+// import Login from "../pages/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
 import { getItemFromStorage } from "../utils/helper";
 import { STORAGE_KEYS } from "../constants/Enums";
-// import Registration from "../pages/OnboardingAndAuthentication/Landing/Registration";
+import Registration from "../pages/OnboardingAndAuthentication/Landing/Registration";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
 import UseExistingWallet from "../pages/OnboardingAndAuthentication/UseExistingWallet";
 import ImportWallet from "../pages/OnboardingAndAuthentication/ImportWallet/ImportWallet";
 import ForgotPassword from "../pages/OnboardingAndAuthentication/Login/ForgotPassword";
 import SignOut from "../pages/OnboardingAndAuthentication/SignOut";
-// import Login from "../pages/OnboardingAndAuthentication/Login";
+import Login from "../pages/OnboardingAndAuthentication/Login";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);

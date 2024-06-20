@@ -8,7 +8,11 @@ import {
   setUserSettingsData,
 } from "../../../utils/helper";
 
-import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
+import {
+  DEVICE_AUTH_TYPE,
+  TIME,
+  WALLET_TYPE,
+} from "../../../../src/constants/Enums";
 import { UserSettingsType } from "../../../../src/constants/Types";
 import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 import GradientBg from "../../../../src/components/GradientBg";
@@ -93,13 +97,13 @@ const ImportWallet = () => {
         </p>
 
         <div className="mt-20">
-          <div className="flex bg-black backdrop:blur-md bg-opacity-30 border rounded-xl pl-3 pr-2 py-5 justify-between items-center">
+          <div className="flex bg-black backdrop:blur-md bg-opacity-30 border rounded-xl justify-between items-center">
             <input
               type="text"
               placeholder="Recovery Phrase"
               value={mnemonic}
               onChange={handleMnemonicChange}
-              className="bg-transparent focus:outline-none w-full mr-2"
+              className="bg-transparent focus:outline-none w-full  pl-3 pr-2 py-5  rounded-xl"
             />
           </div>
           <span className="text-blue-500 text-sm ml-2 ">
