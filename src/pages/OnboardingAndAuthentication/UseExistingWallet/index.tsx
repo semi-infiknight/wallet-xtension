@@ -33,7 +33,7 @@ const UseExistingWallet = () => {
         <div className="flex flex-col gap-5 mt-10">
           <div
             onClick={() => navigate("/login")}
-            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3 border border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
+            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
           >
             <div>
               <p> Login </p>
@@ -45,7 +45,7 @@ const UseExistingWallet = () => {
           </div>
           <div
             onClick={() => navigate("/import-wallet")}
-            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3 border border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
+            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
           >
             <div>
               <p> Enter recovery phrase</p>
@@ -59,7 +59,7 @@ const UseExistingWallet = () => {
               alt="Recovery phrase"
             />
           </div>
-          <div className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
+          <div className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
             <div>
               <p> Connect Ledger wallet</p>
               <p className="text-sm text-gray-400">
