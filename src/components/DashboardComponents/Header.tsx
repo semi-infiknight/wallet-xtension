@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
+import { useLocation } from "react-router-dom";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
@@ -68,6 +69,8 @@ export default function Header() {
 
   const { init, EOA } = useConfig();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+  const location = useLocation();
 
   const handleAccountChange = (data: any) => {
     const tempData: any = Store.getTempState();
@@ -269,7 +272,10 @@ export default function Header() {
           const { recoveryPhrase, security } =
             usersSettings[userIndex].settings;
 
-          if (recoveryPhrase.seedPhraseBackedUp === false) {
+          if (
+            recoveryPhrase.seedPhraseBackedUp === false &&
+            location.state.showBackUpModal === true
+          ) {
             setIsBackUpWalletModalOpen(true);
           }
 

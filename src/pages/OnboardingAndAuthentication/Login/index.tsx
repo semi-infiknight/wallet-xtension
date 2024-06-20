@@ -102,7 +102,7 @@ const LoginPage = () => {
     if (!validatePassword(userPassword)) {
       setShowPasswordError(true);
     } else {
-      navigate("/welcome");
+      navigate("/", { state: { showBackUpModal: true } });
     }
   };
 

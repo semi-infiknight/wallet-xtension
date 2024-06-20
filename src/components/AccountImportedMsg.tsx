@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
 import multichain from "../assets/illustrations/multichain.png";
@@ -8,6 +9,7 @@ import stateOfArt from "../assets/illustrations/state-of-art.png";
 
 const AccountImportedMsg = () => {
   const [exciteImages, setExciteImages] = useState(false);
+  const navigate = useNavigate();
 
   const imgVariants1 = {
     bounce: {
@@ -89,6 +91,7 @@ const AccountImportedMsg = () => {
           onHoverEnd={() => {
             setExciteImages(false);
           }}
+          onClick={() => navigate("/welcome")}
           className="p-4 rounded-full bg-white hover:bg-opacity-80 text-black"
         >
           Create my Smart Wallet
