@@ -385,7 +385,7 @@ const GasManagement = ({
               {transaction.progressBar > 70 && (
                 <motion.div
                   animate={{
-                    translateX: transaction.progressBar < 20 ? [0, -20] : 0,
+                    translateX: transaction.progressBar < 80 ? [0, -20] : 0,
                   }}
                   transition={{
                     delay: 0.4,
