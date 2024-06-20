@@ -5,6 +5,7 @@ import Ledger from "../../../assets/Ledger.svg";
 import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import GradientBg from "../../../components/GradientBg";
 
 const UseExistingWallet = () => {
   const navigate = useNavigate();
@@ -12,7 +13,8 @@ const UseExistingWallet = () => {
 
   return (
     <PageTransitionWrapper back={location.state?.back}>
-      <div className="bg-primary-bg relative h-full w-full px-4  flex flex-col">
+      <GradientBg />
+      <div className=" relative h-full w-full px-4  flex flex-col">
         <div className="flex justify-between  p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide ">
             Use an existing wallet
@@ -31,7 +33,7 @@ const UseExistingWallet = () => {
         <div className="flex flex-col gap-5 mt-10">
           <div
             onClick={() => navigate("/login")}
-            className="flex items-center gap-3 border-2 border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
+            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3 border border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
           >
             <div>
               <p> Login </p>
@@ -43,7 +45,7 @@ const UseExistingWallet = () => {
           </div>
           <div
             onClick={() => navigate("/import-wallet")}
-            className="flex items-center gap-3 border-2 border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
+            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3 border border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
           >
             <div>
               <p> Enter recovery phrase</p>
@@ -57,7 +59,7 @@ const UseExistingWallet = () => {
               alt="Recovery phrase"
             />
           </div>
-          <div className="flex items-center gap-3  border-2 border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
+          <div className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
             <div>
               <p> Connect Ledger wallet</p>
               <p className="text-sm text-gray-400">

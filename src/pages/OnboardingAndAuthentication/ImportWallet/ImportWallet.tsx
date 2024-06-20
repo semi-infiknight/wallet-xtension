@@ -1,15 +1,17 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import { DEVICE_AUTH_TYPE, TIME, WALLET_TYPE } from "../../../constants/Enums";
-import { UserSettingsType } from "../../../constants/Types";
 import {
   getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
 } from "../../../utils/helper";
-import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+
+import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
+import { UserSettingsType } from "../../../../src/constants/Types";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+import GradientBg from "../../../../src/components/GradientBg";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -73,7 +75,8 @@ const ImportWallet = () => {
 
   return (
     <PageTransitionWrapper>
-      <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
+      <GradientBg />
+      <div className="relative h-full w-full px-4 flex flex-col">
         <div className="flex justify-between p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide">Import wallet</h1>
 
@@ -90,7 +93,7 @@ const ImportWallet = () => {
         </p>
 
         <div className="mt-20">
-          <div className="flex border-2 rounded-xl pl-3 pr-2 py-5 justify-between items-center">
+          <div className="flex bg-black backdrop:blur-md bg-opacity-30 border rounded-xl pl-3 pr-2 py-5 justify-between items-center">
             <input
               type="text"
               placeholder="Recovery Phrase"
