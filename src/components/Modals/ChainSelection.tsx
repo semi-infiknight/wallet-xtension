@@ -21,7 +21,7 @@ import {
   TAB_LIST,
 } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
-import { UserSettingsType } from "../../../src/constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 
 type chainSelectionModalParams = {
   isOpen: boolean;

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import PageTitle from "../../../src/components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../src/constants/Enums";
+import PageTitle from "../../components/PageTitle";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import logo from "../../assets/icons/walletX-Full.png";
 import dappConnection from "../../assets/illustrations/dapp-connection.png";
 import gasless from "../../assets/illustrations/gasless.png";

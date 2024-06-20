@@ -19,6 +19,8 @@ import {
   NATIVE_MATIC_ADDRESS,
   STORAGE_KEYS,
   ERROR_TOAST_MESSAGES,
+  TIME,
+  LOCK_TIME,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 import {
@@ -708,3 +710,5 @@ export const getExtensionURL = (route = null, queryString = null) => {
 
   return extensionURL;
 };
+
+export const getTime = (key: TIME) => LOCK_TIME[`${key}`];

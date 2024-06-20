@@ -2,30 +2,30 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ChevronRight } from "react-feather";
 import { motion } from "framer-motion";
-import PageTitle from "../../../../src/components/PageTitle";
+import PageTitle from "../../../components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
   PAGE_TITLE_BUTTON_TYPE,
-} from "../../../../src/constants/Enums";
-import { UserSettingsType } from "../../../../src/constants/Types";
+} from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../../src/utils/helper";
-import ToggleSwitch from "../../../../src/components/ToggleSwitch";
-import AddPasswordAndPasskeys from "../../../../src/components/Modals/AddPasswordAndPasskeys";
-import RemoveModal from "../../../../src/components/Modal";
-import VerifyPassword from "../../../../src/components/Modals/VerifyPassword";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+} from "../../../utils/helper";
+import ToggleSwitch from "../../../components/ToggleSwitch";
+import AddPasswordAndPasskeys from "../../../components/Modals/AddPasswordAndPasskeys";
+import RemoveModal from "../../../components/Modal";
+import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "../../../../src/components/ui/tooltip";
+} from "../../../components/ui/tooltip";
 
 import trashIcon from "../../../assets/trash.svg";
 import settingIcon from "../../../assets/setting.svg";

@@ -3,12 +3,12 @@ import { Menu, AlertTriangle, Eye, EyeOff } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import WalletX from "../../../assets/icons/walletX-Full.png";
 
-import DropDown from "../../../../src/components/ui/dropdown";
+import DropDown from "../../../components/ui/dropdown";
 
-import { DeviceType } from "../../../../src/constants/Types";
+import { DeviceType } from "../../../constants/Types";
 import fingerPrint from "../../../assets/fingerPrintblack.svg";
-import { DEVICE_AUTH_TYPE } from "../../../../src/constants/Enums";
-import { DeviceDefault } from "../../../../src/constants/TypesDefaults";
+import { DEVICE_AUTH_TYPE } from "../../../constants/Enums";
+import { DeviceDefault } from "../../../constants/TypesDefaults";
 import PeekingIllustrations from "../../../components/PeekingIllustrations";
 import LoginScreenOptions from "../../../components/Modals/LoginScreenOptions";
 

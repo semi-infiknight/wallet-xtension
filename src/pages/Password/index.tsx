@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
-import PageTitle from "../../../src/components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../src/constants/Enums";
+import PageTitle from "../../components/PageTitle";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number

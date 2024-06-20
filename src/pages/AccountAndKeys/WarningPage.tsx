@@ -26,8 +26,8 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import { DeviceType, UserSettingsType } from "../../constants/Types";
 import { DeviceDefault } from "../../constants/TypesDefaults";
 import { useConfig } from "../../context/ConfigProvider";
-import VerifyPassword from "../../../src/components/Modals/VerifyPassword";
-import PageTransitionWrapper from "../../../src/components/PageTransitionWrapper";
+import VerifyPassword from "../../components/Modals/VerifyPassword";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 const WarningPage = () => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);

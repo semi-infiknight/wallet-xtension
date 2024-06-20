@@ -6,9 +6,11 @@ import { Button } from "../ui/button";
 import {
   DEVICE_AUTH_TYPE,
   INPUT_VALUE,
+  TIME,
   WALLET_TYPE,
 } from "../../constants/Enums";
 import {
+  getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
@@ -58,13 +60,14 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
 
       if (userIndex === -1) {
         // User not found, create a new entry
+        const time = getTime(TIME.IMMEDIATELY);
         const newUser: UserSettingsType = {
           address: _EOA,
           walletType: WALLET_TYPE.GENERATED,
           settings: {
             security: {
-              autoLockTimer: 0,
-              autoLockTimerLabel: "Immediately",
+              autoLockTimer: time.minutes,
+              autoLockTimerLabel: time.time,
               authenticationType: DEVICE_AUTH_TYPE.BOTH,
               password: "",
               biometrics: "",

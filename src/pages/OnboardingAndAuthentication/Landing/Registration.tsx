@@ -8,13 +8,14 @@ import gasless from "../../../assets/illustrations/gasless.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import multichain from "../../../assets/illustrations/multichain.png";
-import { UserSettingsType } from "../../../../src/constants/Types";
-import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
+import { DEVICE_AUTH_TYPE, TIME, WALLET_TYPE } from "../../../constants/Enums";
 import {
+  getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../../src/utils/helper";
+} from "../../../utils/helper";
 
 const illustrations = [
   {
@@ -84,14 +85,16 @@ const Registration = () => {
   const navigate = useNavigate();
 
   const saveUsersSettings = async () => {
+    const time = getTime(TIME.HOUR_24);
+
     const usersSettings: UserSettingsType[] = [
       {
         address: "", // here it should come the generated EOA address
         walletType: WALLET_TYPE.GENERATED,
         settings: {
           security: {
-            autoLockTimer: 1440,
-            autoLockTimerLabel: "24 hours",
+            autoLockTimer: time.minutes,
+            autoLockTimerLabel: time.time,
             authenticationType: DEVICE_AUTH_TYPE.NONE,
             password: null,
             biometrics: null,

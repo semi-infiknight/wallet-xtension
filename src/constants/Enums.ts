@@ -162,3 +162,81 @@ export enum TRANSACTION_TYPE {
   SIGN = "SIGN",
   APPROVE_TRANSACTION = "APPROVE_TRANSACTION",
 }
+
+export enum TIME {
+  IMMEDIATELY = "IMMEDIATELY",
+  MINUTES_5 = "MINUTES_5",
+  MINUTES_10 = "MINUTES_10",
+  MINUTES_15 = "MINUTES_15",
+  MINUTES_30 = "MINUTES_30",
+  HOUR_1 = "HOUR_1",
+  HOUR_3 = "HOUR_3",
+  HOUR_6 = "HOUR_6",
+  HOUR_8 = "HOUR_8",
+  HOUR_12 = "HOUR_12",
+  HOUR_24 = "HOUR_24",
+  NONE = "NONE",
+}
+
+export const LOCK_TIME = {
+  [TIME.IMMEDIATELY]: {
+    id: 1,
+    time: "immediately",
+    minutes: 0,
+  },
+  [TIME.MINUTES_5]: {
+    id: 2,
+    time: "5 minutes",
+    minutes: 5,
+  },
+  [TIME.MINUTES_10]: {
+    id: 3,
+    time: "10 minutes",
+    minutes: 10,
+  },
+  [TIME.MINUTES_15]: {
+    id: 4,
+    time: "15 minutes",
+    minutes: 15,
+  },
+  [TIME.MINUTES_30]: {
+    id: 5,
+    time: "30 minutes",
+    minutes: 30,
+  },
+  [TIME.HOUR_1]: {
+    id: 6,
+    time: "1 hour",
+    minutes: 60,
+  },
+  [TIME.HOUR_3]: {
+    id: 7,
+    time: "3 hours",
+    minutes: 180,
+  },
+  [TIME.HOUR_6]: {
+    id: 8,
+    time: "6 hours",
+    minutes: 360,
+  },
+  [TIME.HOUR_8]: {
+    id: 9,
+    time: "8 hours",
+    minutes: 480,
+  },
+  [TIME.HOUR_12]: {
+    id: 10,
+    time: "12 hours",
+    minutes: 720,
+  },
+  [TIME.HOUR_24]: {
+    id: 11,
+    time: "24 hours",
+    minutes: 1440,
+  },
+  [TIME.NONE]: {
+    id: 12,
+    time: "None",
+    minutes: -1,
+  },
+};

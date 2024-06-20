@@ -7,12 +7,9 @@ import {
   log,
   setUserSettingsData,
 } from "../../utils/helper";
-import {
-  TRANSACTION_TYPE,
-  DEVICE_AUTH_TYPE,
-} from "../../../src/constants/Enums";
+import { TRANSACTION_TYPE, DEVICE_AUTH_TYPE } from "../../constants/Enums";
 import { useConfig } from "../../context/ConfigProvider";
-import { UserSettingsType } from "../../../src/constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 
 type TransactionSettingOptionProps = {
   isOpen: boolean;

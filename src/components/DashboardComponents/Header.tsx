@@ -13,6 +13,7 @@ import {
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
+  getTime,
   getUserSettingsData,
   isAddressSame,
   log,
@@ -35,6 +36,7 @@ import {
   DAPP_INTERACTION_METHODS,
   WALLET_TYPE,
   DEVICE_AUTH_TYPE,
+  TIME,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
@@ -222,13 +224,14 @@ export default function Header() {
           deviceName[0]?.signer
         ) {
           const isDeveloper = await getDevelopModeData();
+          const time = getTime(TIME.HOUR_24);
           const data: UserSettingsType = {
             address: deviceName[0]?.signer, // EOA
             walletType: WALLET_TYPE.GENERATED,
             settings: {
               security: {
-                autoLockTimer: 1440,
-                autoLockTimerLabel: "24 hours",
+                autoLockTimer: time.minutes,
+                autoLockTimerLabel: time.time,
                 authenticationType: DEVICE_AUTH_TYPE.PASSKEY,
                 password: null,
                 biometrics: "",

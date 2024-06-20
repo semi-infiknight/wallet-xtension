@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import { DEVICE_AUTH_TYPE, WALLET_TYPE } from "../../../../src/constants/Enums";
-import { UserSettingsType } from "../../../../src/constants/Types";
+import { DEVICE_AUTH_TYPE, TIME, WALLET_TYPE } from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
 import {
+  getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../../src/utils/helper";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+} from "../../../utils/helper";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -21,14 +22,16 @@ const ImportWallet = () => {
   const isMnemonicEmpty = mnemonic.trim() === "";
 
   const saveUsersSettings = async () => {
+    const time = getTime(TIME.HOUR_24);
+
     const usersSettings: UserSettingsType[] = [
       {
         address: "", // here it should come the generated EOA address
         walletType: WALLET_TYPE.IMPORTED,
         settings: {
           security: {
-            autoLockTimer: 1440,
-            autoLockTimerLabel: "24 hours",
+            autoLockTimer: time.minutes,
+            autoLockTimerLabel: time.time,
             authenticationType: DEVICE_AUTH_TYPE.NONE,
             password: null,
             biometrics: null,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import TokenForAssetSelection from "./TabContent/TokenForAssetSelection";
 import NftsForAssetSelection from "./TabContent/NftsForAssetSelection";
 import { TAB_LIST } from "../../../constants/Enums";
-import { AssetSelectionType } from "~/src/constants/Types";
+import { AssetSelectionType } from "../../../constants/Types";
 
 const SelectAssets = ({
   transactionUID,

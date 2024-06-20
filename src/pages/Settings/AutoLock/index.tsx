@@ -1,16 +1,16 @@
 import { useState, useEffect } from "react";
-import PageTitle from "../../../../src/components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../../src/constants/Enums";
+import PageTitle from "../../../components/PageTitle";
+import { PAGE_TITLE_BUTTON_TYPE, LOCK_TIME } from "../../../constants/Enums";
 import check from "../../../assets/check.svg";
-import time from "../../../../src/constants/time";
+
 import { useConfig } from "../../../context/ConfigProvider";
-import { UserSettingsType } from "../../../../src/constants/Types";
+import { UserSettingsType } from "../../../constants/Types";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../../src/utils/helper";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+} from "../../../utils/helper";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const AutoLock = () => {
   const [selectedTime, setSelectedTime] = useState<null | number>(null);
@@ -67,7 +67,7 @@ const AutoLock = () => {
         />
 
         <div className="h-[530px] rounded-xl mx-2 bg-card-bg flex flex-col divide-y divide-gray-700">
-          {time.map((item) => (
+          {Object.values(LOCK_TIME).map((item) => (
             <div
               key={item.minutes}
               onClick={() => {

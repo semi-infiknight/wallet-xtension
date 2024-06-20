@@ -1,6 +1,6 @@
 import React from "react";
-import PageTitle from "../../../../src/components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../../../src/constants/Enums";
+import PageTitle from "../../../components/PageTitle";
+import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 
 import logo from "../../../assets/icons/walletX-Full.png";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
@@ -15,7 +15,7 @@ import discordLogo from "../../../assets/SocialIcons/discord.svg";
 import mediumLogo from "../../../assets/medium.svg";
 import websiteLogo from "../../../assets/SocialIcons/website.svg";
 import manifest from "../../../manifest/manifest.json";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const About = () => (
   <PageTransitionWrapper>

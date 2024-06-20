@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { ChevronRight } from "react-feather";
-import PageTitle from "../../../../src/components/PageTitle";
+import PageTitle from "../../../components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
   PAGE_TITLE_BUTTON_TYPE,
   TRANSACTION_TYPE,
-} from "../../../../src/constants/Enums";
+} from "../../../constants/Enums";
 import TransactionSettingOption from "../../../components/Modals/TransactionSettingOption";
-import { UserSettingsType } from "../../../../src/constants/Types";
+import { UserSettingsType } from "../../../constants/Types";
 import { useConfig } from "../../../context/ConfigProvider";
-import { getUserSettingsData, log } from "../../../../src/utils/helper";
+import { getUserSettingsData, log } from "../../../utils/helper";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const TransactionSetting = () => {

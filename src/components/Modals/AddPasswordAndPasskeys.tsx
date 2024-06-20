@@ -1,15 +1,15 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
-import { DEVICE_AUTH_TYPE } from "../../../src/constants/Enums";
-import { UserSettingsType } from "../../../src/constants/Types";
+import { DEVICE_AUTH_TYPE } from "../../constants/Enums";
+import { UserSettingsType } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../src/utils/helper";
+} from "../../utils/helper";
 
 interface AddPasswordAndPasskeysProps {
   isModalOpen: boolean;

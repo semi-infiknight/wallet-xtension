@@ -15,7 +15,7 @@ import {
 import MixPanel from "../../utils/MixPanel";
 
 import { useConfig } from "../../context/ConfigProvider";
-import { UserSettingsType } from "../../../src/constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 
 const RecoveryPhrase = () => {
   const navigate = useNavigate();

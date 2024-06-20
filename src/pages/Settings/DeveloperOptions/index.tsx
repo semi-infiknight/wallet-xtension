@@ -9,8 +9,8 @@ import {
   getUserSettingsData,
   log,
   setUserSettingsData,
-} from "../../../../src/utils/helper";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+} from "../../../utils/helper";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
 const DeveloperOptions = () => {
   const [showTestnet, setShowTestnet] = useState(false);
