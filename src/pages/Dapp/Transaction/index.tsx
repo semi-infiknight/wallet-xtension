@@ -23,7 +23,7 @@ import {
   formatDateFromTimestamp,
   formatUnixTimestamp,
   setTransactionDataInLocal,
-  getDevelopModeData,
+  getDeveloperAdOption,
 } from "../../../utils/helper";
 import {
   SelectedTokenForGasDefault,
@@ -71,6 +71,7 @@ export default function Transaction() {
     smartAccountAddress,
     init,
     provider,
+    EOA,
   } = useConfig();
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
@@ -101,12 +102,10 @@ export default function Transaction() {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean = await getDevelopModeData();
-
-      setDeveloperMode(isActive);
+      setDeveloperMode(await getDeveloperAdOption(EOA));
     }
     getDeveloperOptions();
-  });
+  }, [EOA]);
 
   useEffect(() => {
     const device = getActiveDevice(devices, SCW || smartAccountAddress);

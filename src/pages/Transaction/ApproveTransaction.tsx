@@ -24,7 +24,7 @@ import {
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
-  getUserSettingsData,
+  getDeveloperAdOption,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
@@ -51,7 +51,6 @@ import {
   DeviceType,
   TransactionData,
   TransactionDrawerDetailsType,
-  UserSettingsType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
@@ -92,17 +91,7 @@ const ApproveTransaction = () => {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
-      const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
-      );
-
-      if (userIndex !== -1) {
-        const { turnOffAds: turnOffAdsInDB } =
-          usersSettings[userIndex].settings.developerMode;
-
-        setTurnOffAds(turnOffAdsInDB);
-      }
+      setTurnOffAds(await getDeveloperAdOption(EOA));
     }
     getDeveloperOptions();
   }, [EOA]);

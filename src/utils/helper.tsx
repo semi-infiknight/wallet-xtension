@@ -40,6 +40,9 @@ export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
   new Promise((resolve) => setTimeout(resolve, ms));
 
+export const isAddressSame = (address1: string, address2: string): boolean =>
+  address1.toLowerCase() === address2.toLowerCase();
+
 export const getItemFromStorage: any = (
   key: string,
   storage = "localStorage",
@@ -80,17 +83,27 @@ export const getDevelopModeData: any = async () =>
   getItemFromStorage(STORAGE_KEYS.DEVELOPER_MODE) ||
   false;
 
-export const setDevelopModeData: any = async (status: boolean) => {
-  await localforage.setItem(STORAGE_KEYS.DEVELOPER_MODE, status);
-  setItemInStorage(STORAGE_KEYS.DEVELOPER_MODE, status);
-};
-
 export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
   (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
   [];
 
 export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
   await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, data);
+};
+
+export const getDeveloperAdOption = async (EOA: string): Promise<boolean> => {
+  const usersSettings: UserSettingsType[] = await getUserSettingsData();
+  const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+    isAddressSame(user.address, EOA),
+  );
+
+  if (userIndex !== -1) {
+    return (
+      usersSettings[userIndex]?.settings?.developerMode?.turnOffAds || false
+    );
+  }
+
+  return false;
 };
 
 export const getDevicesFromStorage = () =>
@@ -386,9 +399,6 @@ export const formatDateToWords = (inputDate: string): string => {
 
   return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };
-
-export const isAddressSame = (address1: string, address2: string): boolean =>
-  address1.toLowerCase() === address2.toLowerCase();
 
 export const checkIsNativeToken = (tokenAddress: string): boolean =>
   tokenAddress.toString().toLowerCase() === NATIVE_ADDRESS.toLowerCase() ||

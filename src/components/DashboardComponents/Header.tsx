@@ -234,7 +234,7 @@ export default function Header() {
                 autoLockTimerLabel: time.time,
                 authenticationType: DEVICE_AUTH_TYPE.PASSKEY,
                 password: null,
-                biometrics: "",
+                biometrics: deviceName[0]?.id,
               },
               recoveryPhrase: {
                 seedPhraseBackedUp: false,
