@@ -1,13 +1,15 @@
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import GradientBg from "../../../components/GradientBg";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
 
   return (
     <PageTransitionWrapper>
-      <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col ">
+      <GradientBg />
+      <div className="relative h-full w-full px-4 flex flex-col ">
         <div className="flex justify-between p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide">
             Forgot Password?

@@ -139,7 +139,7 @@ const Activity = () => {
               .reverse()
               .map((transactionDate, index) => (
                 <div key={index} className="mb-4">
-                  <p className=" border-b-2 border-card-bg text-center mb-2">
+                  <p className=" border-b-2 border-card-bg mb-2">
                     {formatDateToWords(transactionDate)}
                   </p>
                   {allPreviousTransactions[smartAccountAddress][chainId][
