@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate, useLocation } from "react-router-dom";
+import { motion } from "framer-motion";
 import Ledger from "../../../assets/Ledger.svg";
 import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
@@ -10,6 +11,7 @@ import GradientBg from "../../../components/GradientBg";
 const UseExistingWallet = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [showComingSoon, setShowComingSoon] = useState(false);
 
   return (
     <PageTransitionWrapper back={location.state?.back}>
@@ -59,15 +61,33 @@ const UseExistingWallet = () => {
               alt="Recovery phrase"
             />
           </div>
-          <div className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2">
-            <div>
+          <motion.div
+            onHoverStart={() => setShowComingSoon(true)}
+            onHoverEnd={() => setShowComingSoon(false)}
+            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2 relative"
+          >
+            <div className={showComingSoon ? "opacity-0 duration-300" : ""}>
               <p> Connect Ledger wallet</p>
               <p className="text-sm text-gray-400">
                 Approve transaction using a ledger device.
               </p>
             </div>
-            <img src={Ledger} className="h-10 opacity-90" alt="Ledger login" />
-          </div>
+            <img
+              src={Ledger}
+              className={`h-10 opacity-90 ${
+                showComingSoon && "!opacity-0 duration-300"
+              }`}
+              alt="Ledger login"
+            />
+            <p
+              className={`${
+                !showComingSoon && "!opacity-0 duration-400 "
+              } absolute top-0 left-0 flex justify-center items-center h-full w-full rounded-xl font-semibold`}
+            >
+              {" "}
+              Coming soon{" "}
+            </p>
+          </motion.div>
         </div>
       </div>
     </PageTransitionWrapper>
