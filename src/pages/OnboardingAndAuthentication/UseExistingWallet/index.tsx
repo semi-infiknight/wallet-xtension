@@ -64,7 +64,7 @@ const UseExistingWallet = () => {
           <motion.div
             onHoverStart={() => setShowComingSoon(true)}
             onHoverEnd={() => setShowComingSoon(false)}
-            className="bg-black backdrop:blur-md bg-opacity-30 flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2 relative"
+            className="bg-white backdrop:blur-md bg-opacity-10  flex items-center gap-3  border border-gray-200  border-opacity-40 hover:border-opacity-100   rounded-xl px-3 p-2 relative"
           >
             <div className={showComingSoon ? "opacity-0 duration-300" : ""}>
               <p> Connect Ledger wallet</p>

@@ -97,7 +97,7 @@ const ImportWallet = () => {
         </p>
 
         <div className="mt-20">
-          <div className="flex bg-black backdrop:blur-md bg-opacity-30 border rounded-xl justify-between items-center">
+          <div className="flex bg-white backdrop:blur-md bg-opacity-10 border rounded-xl justify-between items-center">
             <input
               type="text"
               placeholder="Recovery Phrase"
