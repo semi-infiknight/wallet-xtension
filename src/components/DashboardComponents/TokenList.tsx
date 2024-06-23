@@ -3,11 +3,7 @@ import localforage from "localforage";
 import { Plus } from "react-feather";
 import { useRecoilState } from "recoil";
 import TokenCardTransaction from "../TokenCardTransaction";
-import {
-  generateSHA256Hash,
-  getItemFromStorage,
-  log,
-} from "../../utils/helper";
+import { getItemFromStorage, log } from "../../utils/helper";
 import { getTokens } from "../../utils/api";
 import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
@@ -21,9 +17,7 @@ import { STORAGE_KEYS } from "../../constants/Enums";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [tokens, setTokens] = useRecoilState(tokensState);
-  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
-    [],
-  );
+  const [importedTokens, setImportedTokens] = useState<Token[]>([]);
   const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] =
     useState<boolean>(false);
   const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
@@ -39,28 +33,22 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     setIsImportTokenDrawerOpen(false);
   };
 
-  const getTokenDataForKey = async (key: string): Promise<Token[] | []> => {
+  const getImportedTokens = async () => {
     try {
-      const data: Token[] | null = await localforage.getItem(
-        generateSHA256Hash(key.toString()),
+      const importedTokenData: any[] =
+        (await localforage.getItem("importedTokenData")) || [];
+      const chainTokens = importedTokenData.flatMap((entry) =>
+        entry[chainId] ? entry[chainId] : [],
       );
 
-      setTokenListFromIndexedDB(data || []);
-      return data || [];
+      setImportedTokens(chainTokens);
     } catch (error) {
-      log("Error getting token data:", error, "error");
-      return [];
+      log("Error getting imported token data:", error, "error");
     }
   };
 
   useEffect(() => {
-    async function fetchData() {
-      const retrievedData: Token[] = await getTokenDataForKey(chainId);
-
-      setTokenListFromIndexedDB(retrievedData);
-    }
-
-    if (!tokenListFromIndexedDB.length) fetchData();
+    getImportedTokens();
   }, [chainId]);
 
   useEffect(() => {
@@ -85,36 +73,31 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
               tokenDecimal={token.decimal}
               userAddress={SCW || smartAccountAddress}
               clickedTokenData={() => null}
-              key={index}
+              key={`default-${index}`}
             />
           ))}
-        {tokenListFromIndexedDB &&
-          tokenListFromIndexedDB.map((token: Token, index: number) => (
-            <TokenCardTransaction
-              tokenIcon={token.logo}
-              tokenName={token.name}
-              tokenSymbol={token.symbol}
-              tokenAddress={token.address}
-              tokenDecimal={token.decimal}
-              userAddress={SCW || smartAccountAddress}
-              clickedTokenData={() => null}
-              key={index}
-            />
-          ))}
-        {isImportTokenDrawerAvailable === true ? (
-          <>
-            <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
-              <button
-                onClick={() => openImportTokenModal()}
-                className="flex gap-1 justify-center items-center"
-              >
-                <Plus />
-                <p className=" text-sm font-semibold">Import Tokens</p>
-              </button>
-            </div>
-          </>
-        ) : (
-          <></>
+        {importedTokens.map((token: Token, index: number) => (
+          <TokenCardTransaction
+            tokenIcon={token.logo}
+            tokenName={token.name}
+            tokenSymbol={token.symbol}
+            tokenAddress={token.address}
+            tokenDecimal={token.decimal}
+            userAddress={SCW || smartAccountAddress}
+            clickedTokenData={() => null}
+            key={`imported-${index}`}
+          />
+        ))}
+        {isImportTokenDrawerAvailable && (
+          <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
+            <button
+              onClick={openImportTokenModal}
+              className="flex gap-1 justify-center items-center"
+            >
+              <Plus />
+              <p className=" text-sm font-semibold">Import Tokens</p>
+            </button>
+          </div>
         )}
       </div>
 

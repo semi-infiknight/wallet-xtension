@@ -4,11 +4,7 @@ import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import TokenCardTransaction from "../../../TokenCardTransaction";
 import { useConfig } from "../../../../context/ConfigProvider";
-import {
-  generateSHA256Hash,
-  getItemFromStorage,
-  log,
-} from "../../../../utils/helper";
+import { getItemFromStorage, log } from "../../../../utils/helper";
 import { getTokens } from "../../../../utils/api";
 import { transferState } from "../../../../state/TransferState";
 import { tokensState } from "../../../../state/TokensState";
@@ -29,9 +25,7 @@ const TokenForAssetSelection = ({
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const [tokenListFromIndexedDB, setTokenListFromIndexedDB] = useState<Token[]>(
-    [],
-  );
+  const [importedTokens, setImportedTokens] = useState<Token[]>([]);
 
   const addToken = (token: Token, _balance: any) => {
     const newTransferData = transferData.map(
@@ -124,29 +118,23 @@ const TokenForAssetSelection = ({
     onClose();
   };
 
-  const getTokenDataForKey = async (key: string) => {
+  const getImportedTokens = async () => {
     try {
-      const data: Token[] | null = await localforage.getItem(
-        generateSHA256Hash(key.toString()),
+      const importedTokenData: any[] =
+        (await localforage.getItem("importedTokenData")) || [];
+      const chainTokens = importedTokenData.flatMap((entry) =>
+        entry[chainId] ? entry[chainId] : [],
       );
 
-      setTokenListFromIndexedDB(data || []);
-      return data || [];
+      setImportedTokens(chainTokens);
     } catch (error) {
-      log("Error getting token data:", error, "error");
-      return [];
+      log("Error getting imported token data:", error, "error");
     }
   };
 
   useEffect(() => {
-    async function fetchData() {
-      const retrievedData: Token[] = await getTokenDataForKey(chainId);
-
-      setTokenListFromIndexedDB(retrievedData);
-    }
-
-    if (!tokenListFromIndexedDB.length) fetchData();
-  }, [chainId, tokenListFromIndexedDB.length]);
+    getImportedTokens();
+  }, [chainId]);
 
   useEffect(() => {
     async function fetchTokens() {
@@ -169,10 +157,10 @@ const TokenForAssetSelection = ({
             tokenDecimal={token.decimal}
             userAddress={SCW || smartAccountAddress}
             clickedTokenData={(_balance) => addToken(token, _balance)}
-            key={index}
+            key={`default-${index}`}
           />
         ))}
-        {tokenListFromIndexedDB.map((token: Token, index: number) => (
+        {importedTokens.map((token: Token, index: number) => (
           <TokenCardTransaction
             tokenIcon={token.logo}
             tokenName={token.name}
@@ -181,7 +169,7 @@ const TokenForAssetSelection = ({
             tokenDecimal={token.decimal}
             userAddress={SCW || smartAccountAddress}
             clickedTokenData={(_balance) => addToken(token, _balance)}
-            key={index}
+            key={`imported-${index}`}
           />
         ))}
       </div>

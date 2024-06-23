@@ -58,8 +58,8 @@ const TokenCardTransaction = ({
         className={`flex gap-1 flex-row items-center ${
           balance === null
             ? "opacity-60"
-            : "hover:bg-gray-700  hover:bg-opacity-50"
-        }   px-4 pt-3 pb-4  `}
+            : "hover:bg-card-bg2  hover:bg-opacity-50"
+        }   px-4 pt-3 pb-4 rounded-lg  `}
       >
         <div>
           <img
