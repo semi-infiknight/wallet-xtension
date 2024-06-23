@@ -188,7 +188,7 @@ const LoginPage = () => {
               />
             </button>
           ) : (
-            <div className="w-full max-h-14 flex gap-1 justify-between items-center ">
+            <div className="w-full max-h-14 flex justify-between items-center ">
               <button
                 onClick={handleLoginClick}
                 className="p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
@@ -197,11 +197,11 @@ const LoginPage = () => {
                 Unlock
               </button>
               <button
-                className="rounded-l-md rounded-2xl h-full p-3 bg-white"
+                className="rounded-r-full h-full p-3 bg-white"
                 onClick={handleLoginClick}
               >
                 <img
-                  className="h-[1.95em]"
+                  className="h-[1.95em] ml-[-0.15em]"
                   src={fingerPrint}
                   alt="fingerPrint"
                 />
