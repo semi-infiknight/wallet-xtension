@@ -9,7 +9,7 @@ import { useResolveAddress } from "@lens-protocol/react-web";
 import { BeatLoader } from "react-spinners";
 import { ChevronDown, ChevronUp } from "react-feather";
 import Web3 from "web3";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
@@ -369,6 +369,7 @@ const AddAddresses = () => {
   const handleFocus = () => {
     setSendToAddresses("");
     handleCardClick(null);
+    setIsAddressBookButtonClicked(false);
   };
 
   const addressesAndHandles: any = [];
@@ -503,7 +504,7 @@ const AddAddresses = () => {
               isValid && "opacity-100"
             } ${isAddAddressModalActive === true ? "h-full" : ""}  `}
           >
-            <div className="absolute top-28 w-full z-50">
+            <div className="absolute top-28 w-full z-50 bg-primary-bg">
               {generateAddressCard(cardAddress, userHandle)}
             </div>
           </div>
@@ -527,7 +528,7 @@ const AddAddresses = () => {
           onRightButtonClick={() => goToAddTokens()}
         />
 
-        <div className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg my-4 p-2">
+        <div className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
           <input
             type="text"
             placeholder={placeholderValue}
@@ -537,7 +538,7 @@ const AddAddresses = () => {
             onFocus={handleFocus}
           />
         </div>
-        <div className="w-full h-full">
+        <div className="w-full h-full overflow-hidden">
           <div
             className="w-full h-fit flex items-center justify-center cursor-pointer select-none"
             style={{
@@ -548,52 +549,56 @@ const AddAddresses = () => {
             }
           >
             <p
-              className={`text-md text-center font-semibold tracking-wide 
-              ${isAddressBookButtonClicked ? "text-neutral-500" : "text-white"}
+              className={`w-full text-sm text-right font-semibold tracking-wide 
+              ${isAddressBookButtonClicked ? "text-white" : "text-neutral-500"}
               `}
             >
               Address Book
             </p>
             {isAddressBookButtonClicked ? (
-              <ChevronUp size={20} className={`mx-2 text-neutral-500`} />
+              <ChevronUp size={20} className={`mx-2 text-white`} />
             ) : (
-              <ChevronDown size={20} className="mx-2 text-white" />
+              <ChevronDown size={20} className="mx-2 text-neutral-500" />
             )}
           </div>
-          {!isAddressBookButtonClicked ? (
-            <div className="relative">
-              {showLoaders()}
-              {transferData.length > 0 && (
-                <div
-                  className={`  ${
-                    enteredAddresses !== "" ||
-                    userHandle !== "" ||
-                    isValid === true
-                      ? " translate-y-16"
-                      : ""
-                  } transition duration-[4000]  translate`}
-                >
-                  <p className="text-md text-center font-semibold tracking-wide text-neutral-500 pt-2">
-                    Selected Addresses
-                  </p>
-                  {generateUniqueAddressCards()}
-                </div>
-              )}
-            </div>
-          ) : (
-            <motion.div
-              className="w-full h-full "
-              initial={{ y: -200, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              <AddressBookEntries
-                onClickOfAddressCard={(_address: string, _name: string) => {
-                  handleProceed(_address, _name, "");
-                }}
-              />
-            </motion.div>
-          )}
+          <AnimatePresence mode="wait">
+            {!isAddressBookButtonClicked ? (
+              <div className="relative">
+                {showLoaders()}
+                {transferData.length > 0 && (
+                  <div
+                    className={`  ${
+                      enteredAddresses !== "" ||
+                      userHandle !== "" ||
+                      isValid === true
+                        ? "translate-y-16"
+                        : ""
+                    } transition duration-[4000]  translate`}
+                  >
+                    <p className="text-md text-center font-semibold tracking-wide text-neutral-500 pt-2">
+                      Selected Addresses
+                    </p>
+                    {generateUniqueAddressCards()}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <motion.div
+                key={"addressBook"}
+                className="w-full h-full "
+                initial={{ y: -200, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -150, opacity: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <AddressBookEntries
+                  onClickOfAddressCard={(_address: string, _name: string) => {
+                    handleProceed(_address, _name, "");
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
         <RemoveModal
           isOpen={isBackModalOpen}

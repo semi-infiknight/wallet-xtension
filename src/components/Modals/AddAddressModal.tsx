@@ -221,7 +221,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                     </>
                   ) : (
                     <>
-                      <span> Please enter a valid address</span>
+                      <span>Please enter a valid address</span>
                     </>
                   )}
                 </>
