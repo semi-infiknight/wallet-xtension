@@ -482,7 +482,7 @@ const AddAddresses = () => {
           {errorMessage !== "" ? (
             <>
               <p className="text-red-500 text-center text-md w-[80%] mx-auto">
-                {errorMessage}
+                {enteredAddresses !== "" && errorMessage}
               </p>
             </>
           ) : (
