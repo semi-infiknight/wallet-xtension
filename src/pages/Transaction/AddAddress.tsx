@@ -549,7 +549,7 @@ const AddAddresses = () => {
             }
           >
             <p
-              className={`w-full text-sm text-right font-semibold tracking-wide transition-all duration-150 
+              className={`relative w-full text-sm text-right font-semibold tracking-wide transition-all duration-500 z-10 bg-primary-bg
               ${isAddressBookButtonClicked ? "text-white" : "text-neutral-500"}
               `}
             >
@@ -557,7 +557,7 @@ const AddAddresses = () => {
             </p>
             <ChevronDown
               size={20}
-              className={`mx-2 transition-all duration-150 ${
+              className={`mx-2 transition-all duration-500 ${
                 isAddressBookButtonClicked
                   ? "rotate-180 text-white"
                   : "text-neutral-500"
