@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { BeatLoader } from "react-spinners";
-import { FolderMinus } from "react-feather";
+import { FolderMinus, Plus } from "react-feather";
 
 import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
 import { getUserSettingsData, log } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import AddressCard from "./AddressCard";
+import { Button } from "./ui/button";
+import AddAddressModal from "./Modals/AddAddressModal";
 
 type AddressBookEntriesType = {
   onClickOfAddressCard: (_address: string, _name: string) => void;
@@ -19,9 +21,19 @@ const AddressBookEntries = ({
     AddressInAddressBookType[]
   >([]);
   const [loader, setLoader] = useState<boolean>(true);
+  const [isAddAddressModalOpen, setIsAddAddressModalOpen] =
+    useState<boolean>(false);
   const location = useLocation();
   const currentRoute = location.pathname;
   const { EOA } = useConfig();
+
+  const openAddAddressModal = () => {
+    setIsAddAddressModalOpen(true);
+  };
+
+  const closeAddAddressModal = () => {
+    setIsAddAddressModalOpen(false);
+  };
 
   const fetchAddressBookEntries = async () => {
     try {
@@ -65,17 +77,34 @@ const AddressBookEntries = ({
         <>
           {addressBookEntries && addressBookEntries.length === 0 ? (
             <>
-              <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl mt-28">
+              <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-primary-bg   rounded-2xl mt-28">
                 <FolderMinus size={50} className=" text-neutral-200" />
                 <p className="text-lg text-gray-200 "> No Addresses Found</p>
                 <p className="text-sm text-gray-400 font-medium text-center ">
-                  Your address book is currently empty.
-                  {currentRoute === "/dashboard/transaction/add-address" ? (
-                    <> Go to Address Book in settings and add Addresses.</>
-                  ) : (
-                    <>Click below to add an address.</>
-                  )}
+                  Your address book is currently empty. <br></br>Click below to
+                  add an address
                 </p>
+                {currentRoute !== "/settings/address-book" && (
+                  <>
+                    <div className="absolute group bottom-4 w-full flex justify-center items-center">
+                      <Button
+                        onClick={() => openAddAddressModal()}
+                        className="gap-3"
+                        variant={"tsxButton"}
+                        size={"tsx"}
+                      >
+                        <span className="flex justify-center gap-2 items-center group-hover:scale-105">
+                          <Plus />
+                          Add Address
+                        </span>
+                      </Button>
+                    </div>
+                    <AddAddressModal
+                      isOpen={isAddAddressModalOpen}
+                      onClose={() => closeAddAddressModal()}
+                    />
+                  </>
+                )}
               </div>
             </>
           ) : (
