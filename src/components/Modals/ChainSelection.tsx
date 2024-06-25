@@ -93,7 +93,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const renderChains = (chain: any, index: number) => (
     <div key={index}>
       <div
-        className={`flex w-full mx-auto py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
+        className={`flex w-full mx-auto py-4 hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
           Number(chain.chainId) === Number(storageChainId)
             ? "border-l-4 border-zinc-700 "
             : ""
@@ -127,7 +127,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         <div className="fixed inset-0 bg-black opacity-50"></div>
         <div className="bg-secondary-bg h-full w-full rounded-lg shadow-lg relative">
           <div className="flex justify-between mb-5 px-4 pt-3">
-            <div className="text-lg font-bold m-auto">Select a Network</div>
+            <div className="text-lg font-bold m-auto select-none">
+              Select a Network
+            </div>
             <button
               className="hover:opacity-70 text-xl"
               onClick={() => {

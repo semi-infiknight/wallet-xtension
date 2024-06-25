@@ -29,7 +29,7 @@ const TransactionHistoryModal = ({
   };
 
   return (
-    <div className="absolute top-1/2 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5 ">
+    <div className="absolute top-1/2 translate-y-[-50%] left-1/2 translate-x-[-50%]  w-4/5 cursor-default ">
       <div
         className="text-sm p-4  bg-card-bg z-10 rounded-xl"
         onClick={handleChildClick}
@@ -37,7 +37,7 @@ const TransactionHistoryModal = ({
         <img
           src={close}
           onClick={onClose}
-          className="h-6 w-6 float-right"
+          className="h-6 w-6 float-right cursor-pointer"
           alt="close"
         />
         <p className="mb-6 font-semibold text-center capitalize text-md">
