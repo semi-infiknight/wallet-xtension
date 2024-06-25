@@ -144,7 +144,7 @@ export default function DappConnect() {
       ) : (
         <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
           <div className="flex items-center py-2"></div>
-          <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
+          <p className="p-2 w-fit max-w-full  mx-auto mt-4 text-[18px] truncate text-slate-200 border border-slate-500 rounded-full ">
             {dappData.connect_origin}
           </p>
           <p className="text-center text-lg font-bold mt-4">Connect to</p>
