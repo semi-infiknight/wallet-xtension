@@ -7,7 +7,7 @@ import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useResolveAddress } from "@lens-protocol/react-web";
 import { BeatLoader } from "react-spinners";
-import { ChevronDown, ChevronUp } from "react-feather";
+import { ChevronDown } from "react-feather";
 import Web3 from "web3";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -549,17 +549,20 @@ const AddAddresses = () => {
             }
           >
             <p
-              className={`w-full text-sm text-right font-semibold tracking-wide 
+              className={`w-full text-sm text-right font-semibold tracking-wide transition-all duration-150 
               ${isAddressBookButtonClicked ? "text-white" : "text-neutral-500"}
               `}
             >
               Address Book
             </p>
-            {isAddressBookButtonClicked ? (
-              <ChevronUp size={20} className={`mx-2 text-white`} />
-            ) : (
-              <ChevronDown size={20} className="mx-2 text-neutral-500" />
-            )}
+            <ChevronDown
+              size={20}
+              className={`mx-2 transition-all duration-150 ${
+                isAddressBookButtonClicked
+                  ? "rotate-180 text-white"
+                  : "text-neutral-500"
+              }`}
+            />
           </div>
           <AnimatePresence mode="wait">
             {!isAddressBookButtonClicked ? (
