@@ -59,7 +59,7 @@ const AddAddresses = () => {
   const { chainId, provider, smartAccountAddress, EOA } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState: NFT = location.state;
+  const locationState: NFT = location.state?.nftData;
 
   let placeholderValue;
 

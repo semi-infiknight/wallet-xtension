@@ -225,9 +225,7 @@ const AddTokens = () => {
         <PageTitle
           title="Add Assets"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-          onLeftButtonClick={() => {
-            navigate("/dashboard/transaction/add-address");
-          }}
+          leftDestinationRoute="/dashboard/transaction/add-address"
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
           backRouteState={true}
         />
