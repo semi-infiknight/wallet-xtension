@@ -1,26 +1,27 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
+import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import {
   generateAddressIcon,
   getChainDetails,
-  getDevicesFromStorage,
   getItemFromStorage,
   getShortDisplayString,
   log,
-  getActiveDevice,
   isAddressSame,
   getCoinBalance,
+  getUserSettingsData,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
-import { DeviceDefault } from "../../../constants/TypesDefaults";
-import { DeviceType } from "../../../constants/Types";
+import { UserSettingsType } from "../../../constants/Types";
 import {
   DAPP_INTERACTION_METHODS,
   ERROR_EVENTS,
   ERROR_MESSAGE,
   STORAGE_KEYS,
+  DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
 
@@ -45,8 +46,7 @@ export default function SignatureRequest() {
   });
   const [actualMessage, setActualMessage] = useState("");
   const biometricAuth = validateBiometric();
-  const devices = getDevicesFromStorage();
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+  const [credId, setCredId] = useState<string>("");
 
   const {
     smartAccountProvider,
@@ -54,16 +54,50 @@ export default function SignatureRequest() {
     smartAccountAddress,
     init,
     provider,
+    EOA,
   } = useConfig();
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
   );
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.PASSWORD,
+  );
   const storeData: any = Store.getState();
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
+  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
+    useState<boolean>(false);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { signMsg } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(signMsg);
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, []);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -109,12 +143,6 @@ export default function SignatureRequest() {
     dappData.connect_origin,
   ]);
 
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
-
   const rejectSignRequest = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
   };
@@ -145,13 +173,35 @@ export default function SignatureRequest() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
+  const openVerifyPasswordModal = () => {
+    setIsVerifyPassModalOpen(true);
+  };
+
+  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
+    setIsVerifyPassModalOpen(false);
+    if (_isPassValid === false) {
+      toast.error("Authentication Failed", { id: "auth-failed" });
+    }
+  };
+
   const userSignMessage = async () => {
     if (!isAddressSame(dappData.address, SCW || smartAccountAddress)) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
 
-    const isValid = await biometricAuth(activeDevice.id);
+    let isValid = false;
+
+    if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+      isValid = await biometricAuth(credId);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+      isValid = await biometricAuth(credId);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+      openVerifyPasswordModal();
+      return;
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+      isValid = true;
+    }
 
     if (!isValid) {
       rejectSignRequest("Authentication Failed");
@@ -239,6 +289,10 @@ export default function SignatureRequest() {
           </div>
         </div>
       )}
+      <VerifyPassword
+        isModalOpen={isVerifyPassModalOpen}
+        onClose={closeVerifyPasswordModal}
+      />
     </>
   );
 }

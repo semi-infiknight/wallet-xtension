@@ -17,20 +17,20 @@ import {
   getItemFromStorage,
   log,
   checkIsNativeToken,
-  getActiveDevice,
-  getDevicesFromStorage,
   getNativeAssetGas,
   getExplorerTxUrl,
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
   getDeveloperAdOption,
+  getUserSettingsData,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
+import VerifyPassword from "../../components/Modals/VerifyPassword";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
   MIXPANEL_KEY,
@@ -38,9 +38,9 @@ import {
   STORAGE_KEYS,
   TRANSACTION_ERROR,
   TRANSACTION_STATUS,
+  DEVICE_AUTH_TYPE,
 } from "../../constants/Enums";
 import {
-  DeviceDefault,
   SelectedTokenForGasDefault,
   TransactionDrawerDetailsDefault,
 } from "../../constants/TypesDefaults";
@@ -48,9 +48,9 @@ import {
   TransferStateType,
   SelectedTokenForGasType,
   RawTransactionObjectType,
-  DeviceType,
   TransactionData,
   TransactionDrawerDetailsType,
+  UserSettingsType,
 } from "../../constants/Types";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
@@ -63,7 +63,6 @@ const ApproveTransaction = () => {
   >({ sender: "" });
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
@@ -75,19 +74,50 @@ const ApproveTransaction = () => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState<string>("");
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.PASSWORD,
+  );
+  const [credId, setCredId] = useState<string>("");
+  const [isPasswordValid, setIsPasswordValid] = useState<boolean>(false);
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
   const biometricAuth = validateBiometric();
 
-  const devices = getDevicesFromStorage();
-
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress, chainId, EOA } =
     useConfig();
 
   const [turnOffAds, setTurnOffAds] = useState(false);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { approveTransaction } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(approveTransaction);
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, []);
 
   useEffect(() => {
     async function getDeveloperOptions() {
@@ -102,6 +132,12 @@ const ApproveTransaction = () => {
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
+  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
+    useState<boolean>(false);
+
+  const openVerifyPasswordModal = () => {
+    setIsVerifyPassModalOpen(true);
+  };
 
   useEffect(() => {
     const id = uuidv4();
@@ -137,14 +173,20 @@ const ApproveTransaction = () => {
   }, [fillStarted]);
 
   useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
     // eslint-disable-next-line no-use-before-define
     // getNativeAssetGas(transferDataList);
     getNativeAssetGas(partialTransaction, setNativeAssetGas);
-
-    setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
+
+  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
+    setIsVerifyPassModalOpen(false);
+
+    if (_isPassValid === false) {
+      toast.error("Authentication Failed", { id: "auth-failed" });
+    } else {
+      setIsPasswordValid(true);
+    }
+  };
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -321,6 +363,29 @@ const ApproveTransaction = () => {
     }
   };
 
+  async function authoriseTxn() {
+    let isValid = false;
+
+    if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+      isValid = await biometricAuth(credId);
+      setIsPasswordValid(isValid);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+      isValid = await biometricAuth(credId);
+      setIsPasswordValid(isValid);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+      openVerifyPasswordModal();
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+      isValid = true;
+      setIsPasswordValid(isValid);
+    }
+
+    if (!isValid) {
+      setAuthError("Authentication Failed");
+    }
+
+    return isValid;
+  }
+
   const sendBatchTransaction = async () => {
     try {
       MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
@@ -336,13 +401,6 @@ const ApproveTransaction = () => {
         chainId,
         transactions: transferDataList,
       });
-
-      const isValid = await biometricAuth(activeDevice.id);
-
-      if (!isValid) {
-        setAuthError("Authentication Failed");
-        return;
-      }
 
       setTransactionInProcess(true);
       setFillStarted(true);
@@ -399,13 +457,6 @@ const ApproveTransaction = () => {
         chainId,
         transactions: transferDataList,
       });
-
-      const isValid = await biometricAuth(activeDevice.id);
-
-      if (!isValid) {
-        setAuthError("Authentication Failed");
-        return;
-      }
 
       setTransactionInProcess(true);
       setFillStarted(true);
@@ -578,11 +629,13 @@ const ApproveTransaction = () => {
             isDappTransaction={false}
             transferDataList={transferDataList}
             partialTransaction={partialTransaction}
+            authoriseTxn={authoriseTxn}
             sendGaslessTransaction={sendGaslessTransaction}
             sendBatchTransaction={sendBatchTransaction}
             nativeAssetGas={nativeAssetGas}
             shouldShowAd={shouldShowAd}
             authError={authError}
+            isPasswordValid={isPasswordValid}
           />
         </div>
       </div>
@@ -596,6 +649,11 @@ const ApproveTransaction = () => {
       <TransactionDrawer
         isOpen={isTransactionModalOpen}
         transactionDetails={transactionDrawerDetails}
+      />
+
+      <VerifyPassword
+        isModalOpen={isVerifyPassModalOpen}
+        onClose={closeVerifyPasswordModal}
       />
     </>
   );
