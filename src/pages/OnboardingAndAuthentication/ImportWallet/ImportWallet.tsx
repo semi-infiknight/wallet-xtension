@@ -1,19 +1,6 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import {
-  getTime,
-  getUserSettingsData,
-  log,
-  setUserSettingsData,
-} from "../../../utils/helper";
-
-import {
-  DEVICE_AUTH_TYPE,
-  TIME,
-  WALLET_TYPE,
-} from "../../../../src/constants/Enums";
-import { UserSettingsType } from "../../../../src/constants/Types";
 import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
 import GradientBg from "../../../../src/components/GradientBg";
 
@@ -27,54 +14,11 @@ const ImportWallet = () => {
 
   const isMnemonicEmpty = mnemonic.trim() === "";
 
-  const saveUsersSettings = async () => {
-    const time = getTime(TIME.HOUR_24);
-
-    const usersSettings: UserSettingsType[] = [
-      {
-        address: "", // here it should come the generated EOA address
-        walletType: WALLET_TYPE.IMPORTED,
-        settings: {
-          security: {
-            autoLockTimer: time.minutes,
-            autoLockTimerLabel: time.time,
-            authenticationType: DEVICE_AUTH_TYPE.NONE,
-            password: null,
-            biometrics: null,
-          },
-          recoveryPhrase: {
-            seedPhraseBackedUp: true,
-          },
-          transactionSettings: {
-            sign: DEVICE_AUTH_TYPE.NONE,
-            approveTransaction: DEVICE_AUTH_TYPE.NONE,
-          },
-          addressBook: [],
-          developerMode: {
-            showTestnet: false,
-            turnOffAds: false,
-          },
-        },
-      },
-    ];
-
-    try {
-      const existingSettings = await getUserSettingsData();
-
-      if (!existingSettings || !existingSettings.length) {
-        await setUserSettingsData(usersSettings);
-
-        log("Users settings saved to IndexedDB");
-      } else {
-        log("Users settings already exist in IndexedDB");
-      }
-    } catch (error) {
-      log("Error saving users settings to IndexedDB:", error);
-    }
-  };
-
+  // TODO check for a valid mnemonic phrase or not.
   const importWallet = () => {
-    saveUsersSettings();
+    navigate("/import-wallet/create-smart-wallet", {
+      state: { mnemonic },
+    });
   };
 
   return (

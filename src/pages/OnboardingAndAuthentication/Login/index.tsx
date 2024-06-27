@@ -209,7 +209,7 @@ const LoginPage = () => {
             </div>
           )}
           <button
-            onClick={() => navigate("/landing")}
+            onClick={() => navigate("/register")}
             className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap"
           >
             Create a new wallet

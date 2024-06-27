@@ -59,12 +59,14 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
       );
 
       if (userIndex === -1) {
-        // User not found, create a new entry
+        // TODO delete it before pushing to production and show some error User not found, create a new entry
         const time = getTime(TIME.IMMEDIATELY);
         const newUser: UserSettingsType = {
           address: _EOA,
           walletType: WALLET_TYPE.GENERATED,
+          walletName: "Generated Wallet",
           settings: {
+            accounts: [],
             security: {
               autoLockTimer: time.minutes,
               autoLockTimerLabel: time.time,
@@ -76,7 +78,8 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
               seedPhraseBackedUp: false,
             },
             transactionSettings: {
-              sign: DEVICE_AUTH_TYPE.NONE,
+              connect: DEVICE_AUTH_TYPE.NONE,
+              signMsg: DEVICE_AUTH_TYPE.NONE,
               approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
             },
             addressBook: [_accountDetails],

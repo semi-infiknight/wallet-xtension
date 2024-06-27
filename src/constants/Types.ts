@@ -479,14 +479,23 @@ export type AssetCardType = {
 // src/pages/Settings/AddressBook/index.tsx
 // src/components/Modals/AddAddressModal.tsx
 export type TransactionSettingsType = {
-  sign: DEVICE_AUTH_TYPE;
+  connect: DEVICE_AUTH_TYPE;
+  signMsg: DEVICE_AUTH_TYPE;
   approveTransaction: DEVICE_AUTH_TYPE;
+};
+
+export type AccountType = {
+  address: string;
+  name: string;
+  isSelected: boolean;
 };
 
 export type UserSettingsType = {
   address: string; // EOA
+  walletName: string;
   walletType: WALLET_TYPE;
   settings: {
+    accounts: AccountType[];
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;

@@ -231,21 +231,31 @@ export default function Header() {
           const data: UserSettingsType = {
             address: deviceName[0]?.signer, // EOA
             walletType: WALLET_TYPE.GENERATED,
+            walletName: deviceName[0]?.name,
             settings: {
+              // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+              accounts: [
+                {
+                  address: smartAccountAddress,
+                  name: "Account 1",
+                  isSelected: true,
+                },
+              ],
               security: {
                 autoLockTimer: time.minutes,
                 autoLockTimerLabel: time.time,
-                authenticationType: DEVICE_AUTH_TYPE.PASSKEY,
+                authenticationType: DEVICE_AUTH_TYPE.NONE,
                 password: null,
-                biometrics: deviceName[0]?.id,
+                biometrics: deviceName[0]?.id, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
               },
               recoveryPhrase: {
                 seedPhraseBackedUp: false,
               },
               addressBook: [],
               transactionSettings: {
-                sign: DEVICE_AUTH_TYPE.PASSKEY,
-                approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
+                connect: DEVICE_AUTH_TYPE.NONE,
+                signMsg: DEVICE_AUTH_TYPE.NONE,
+                approveTransaction: DEVICE_AUTH_TYPE.NONE,
               },
               developerMode: {
                 showTestnet: isDeveloper,
