@@ -191,6 +191,7 @@ export type AssetSelectionType = {
   transactionUID: string;
   assetUID: string;
   onClose: () => any;
+  searchValue?: string;
 };
 
 // ----- END

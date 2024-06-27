@@ -94,7 +94,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
 
   const renderChains = (chain: any) => (
     <motion.div
-      layout
+      // layout
       key={chain.chainId} // Use chainId for key instead of index for better animation tracking
     >
       <div
