@@ -1,6 +1,10 @@
 import React, { useState } from "react";
+import CryptoJS from "crypto-js";
 import { EyeOff, Eye, AlertTriangle } from "react-feather";
 import { Button } from "../ui/button";
+import { useConfig } from "../../context/ConfigProvider";
+import { UserSettingsType } from "../../constants/Types";
+import { getUserSettingsData, log } from "../../utils/helper";
 
 interface VerifyPasswordProps {
   isModalOpen: boolean;
@@ -11,6 +15,7 @@ const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showPasswordError, setShowPasswordError] = useState<boolean>(false);
+  const { EOA } = useConfig();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -21,17 +26,43 @@ const VerifyPassword = ({ isModalOpen, onClose }: VerifyPasswordProps) => {
     setShowPassword((prevState) => !prevState);
   };
 
-  const validatePassword = (_password: string): boolean => {
-    const correctPassword = "correctPassword"; // Replace with actual password
+  let passwordFromLocal: string | null = null;
+  const retrieveEncryptedPassword = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-    return _password === correctPassword;
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        passwordFromLocal = usersSettings[userIndex].settings.security.password;
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+    return passwordFromLocal;
+  };
+
+  retrieveEncryptedPassword();
+
+  const decryptPassword = (
+    encryptedAddress: string,
+    userPassword: string,
+    userEOA: string,
+  ) => {
+    const bytes = CryptoJS.AES.decrypt(encryptedAddress, userPassword);
+
+    if (bytes.toString(CryptoJS.enc.Utf8) === userEOA) {
+      onClose(true);
+    } else {
+      setShowPasswordError(true);
+    }
   };
 
   const handleConfirmClick = () => {
-    if (!validatePassword(password)) {
-      setShowPasswordError(true);
-    } else {
-      onClose(true);
+    if (passwordFromLocal !== null) {
+      decryptPassword(passwordFromLocal, password, EOA);
     }
   };
 

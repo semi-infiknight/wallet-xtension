@@ -1,8 +1,20 @@
 import React, { useState } from "react";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
 import { useNavigate } from "react-router-dom";
+import CryptoJS from "crypto-js";
+import toast from "react-hot-toast";
 import PageTitle from "../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import {
+  PAGE_TITLE_BUTTON_TYPE,
+  DEVICE_AUTH_TYPE,
+} from "../../constants/Enums";
+import { useConfig } from "../../context/ConfigProvider";
+import {
+  getUserSettingsData,
+  setUserSettingsData,
+  log,
+} from "../../utils/helper";
+import { UserSettingsType } from "../../constants/Types";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -18,6 +30,7 @@ const UpdatePassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
   const navigate = useNavigate();
+  const { EOA } = useConfig();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -40,11 +53,39 @@ const UpdatePassword = () => {
     setShowConfirmPassword((prevState) => !prevState);
   };
 
+  const encryptPassword = async (
+    walletAddress: string,
+    userPassword: string,
+  ) => {
+    const encryptedAddress = CryptoJS.AES.encrypt(
+      walletAddress,
+      userPassword,
+    ).toString();
+
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.security.password = encryptedAddress;
+        usersSettings[userIndex].settings.security.authenticationType =
+          DEVICE_AUTH_TYPE.PASSWORD;
+        setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
   const handleUpdatePasswordClick = () => {
-    if (isPasswordMatch && isPasswordValid) {
-      // Save the new password to local storage
-      localStorage.setItem("password", password);
-      // Navigate to the desired page after updating the password
+    if (isPasswordMatch) {
+      encryptPassword(EOA, password);
+      setPassword("");
+      setConfirmPassword("");
+      toast.success("Password set successfully");
       navigate("/settings/security");
     }
   };
@@ -139,10 +180,10 @@ const UpdatePassword = () => {
           </div>
         </div>
         <button
-          disabled={!isPasswordMatch || !isPasswordValid}
+          disabled={!isPasswordMatch && password.length >= 8}
           onClick={handleUpdatePasswordClick}
           className={`p-4 w-[90%] absolute left-1/2 translate-x-[-50%] bottom-6 duration-200 rounded-full bg-white text-gray-950 font-semibold tracking-wider mt-3 ${
-            !isPasswordMatch || !isPasswordValid
+            !isPasswordMatch || password === "" || password.length < 8
               ? "opacity-50 cursor-not-allowed"
               : "hover:bg-opacity-80"
           }`}
