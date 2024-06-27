@@ -40,7 +40,8 @@ const TransactionSettingOption = ({
 
       if (userIndex !== -1) {
         if (transactionType === TRANSACTION_TYPE.SIGN) {
-          usersSettings[userIndex].settings.transactionSettings.sign = option;
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            option;
         } else if (transactionType === TRANSACTION_TYPE.APPROVE_TRANSACTION) {
           usersSettings[
             userIndex

@@ -146,11 +146,11 @@ const Security = () => {
 
         // Update transactionSettings
         if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSWORD
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -160,11 +160,11 @@ const Security = () => {
               : usersSettings[userIndex].settings.transactionSettings
                   .approveTransaction;
         } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSKEY
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -223,11 +223,11 @@ const Security = () => {
           }
 
           // Update transactionSettings
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSWORD
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -253,11 +253,11 @@ const Security = () => {
           }
 
           // Update transactionSettings
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSKEY
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
