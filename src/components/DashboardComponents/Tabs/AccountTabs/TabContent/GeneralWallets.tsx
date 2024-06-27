@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
-  generateAddressIcon,
   getShortDisplayString,
   getItemFromStorage,
   getExplorerAddressUrl,
@@ -10,12 +9,15 @@ import {
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
 import visitExplorer from "../../../../../assets/export.svg";
+import Web3AvatarComponent from "../../../../Web3AvatarComponent";
 
 const GeneralWallets = () => {
   const { EOA, balance } = useConfig();
   const [Chains] = useRecoilState(supportedChainsState);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [explorerUrl, setExplorerUrl] = useState("");
+  const smartWalletAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   useEffect(() => {
     const url = getExplorerAddressUrl(chainIDFromStorage, EOA, Chains);
@@ -31,10 +33,9 @@ const GeneralWallets = () => {
         }
       >
         <div>
-          <img
-            src={generateAddressIcon(EOA)}
-            alt="token Logo"
-            className=" w-9 rounded-full object-cover mr-4 border-2"
+          <Web3AvatarComponent
+            address={SCW || smartWalletAddress}
+            className=" w-9 h-9 mr-2"
           />
         </div>
         <div className="w-full flex justify-between items-center">

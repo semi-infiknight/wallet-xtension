@@ -3,7 +3,6 @@ import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
 import {
-  generateAddressIcon,
   getChainDetails,
   getDevicesFromStorage,
   getItemFromStorage,
@@ -23,6 +22,7 @@ import {
   STORAGE_KEYS,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
+import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
 
 type SignatureRequestDataType = {
   address: string;
@@ -179,10 +179,9 @@ export default function SignatureRequest() {
         <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
           <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
             <div className="relative w-fit">
-              <img
-                src={generateAddressIcon(SCW || smartWalletAddress)}
-                alt="pfp"
-                className="h-12"
+              <Web3AvatarComponent
+                address={SCW || smartWalletAddress}
+                className=" w-10 h-10"
               />
               <img
                 src={chainDetails.coinUri}

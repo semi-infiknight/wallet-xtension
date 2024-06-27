@@ -10,7 +10,6 @@ import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   getRawTransactionObject,
-  generateAddressIcon,
   getShortDisplayString,
   constructTransactionData,
   constructFinalUserOp,
@@ -56,6 +55,7 @@ import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
+import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 
 const ApproveTransaction = () => {
   const [partialTransaction, setPartialTransaction] = useState<
@@ -516,10 +516,9 @@ const ApproveTransaction = () => {
                 <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
                   <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
                     <div className="flex justify-center item-center gap-2">
-                      <img
-                        className="h-7 border rounded-lg my-auto"
-                        src={generateAddressIcon(transaction.address)}
-                        alt="generate it from the token"
+                      <Web3AvatarComponent
+                        address={transaction.address}
+                        className=" w-7 h-7 my-auto"
                       />
                       {transaction.name === "" &&
                       transaction.usersDomainName === "" ? (

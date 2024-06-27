@@ -2,7 +2,6 @@
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
 import { UserOperation } from "@biconomy/core-types";
-import { toSvg } from "jdenticon";
 import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
@@ -118,14 +117,6 @@ export const getShortDisplayString: any = (address: string) => {
       {firstFourDigit}...{lastFourDigit}
     </>
   );
-};
-
-export const generateAddressIcon = (address: string) => {
-  const svgString = toSvg(address, 100);
-  const svg = new Blob([svgString], { type: "image/svg+xml" });
-  const url = URL.createObjectURL(svg);
-
-  return url;
 };
 
 let Chains: any[] = [];

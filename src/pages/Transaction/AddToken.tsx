@@ -8,11 +8,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../components/ui/tooltip";
-import {
-  generateAddressIcon,
-  getShortDisplayString,
-  getChainDetails,
-} from "../../utils/helper";
+import { getShortDisplayString, getChainDetails } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
@@ -26,6 +22,7 @@ import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
+import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -234,10 +231,9 @@ const AddTokens = () => {
           <div className="flex gap-2">
             <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-1 justify-center items-center">
-              <img
-                className="h-6 rounded-lg border  border-white"
-                src={generateAddressIcon(smartAccountAddress)}
-                alt="address icon "
+              <Web3AvatarComponent
+                address={smartAccountAddress}
+                className=" w-6 h-6"
               />
               <p className="font-semibold tracking-wide text-sm">
                 {getShortDisplayString(smartAccountAddress)}
@@ -274,10 +270,9 @@ const AddTokens = () => {
               <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
                 <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
                   <div className="flex justify-center item-center gap-2">
-                    <img
-                      className="h-7 border rounded-lg my-auto"
-                      src={generateAddressIcon(transaction.address)}
-                      alt="generate it from the token"
+                    <Web3AvatarComponent
+                      address={transaction.address}
+                      className=" w-7 h-7 my-auto"
                     />
                     {transaction.name === "" &&
                     transaction.usersDomainName === "" ? (

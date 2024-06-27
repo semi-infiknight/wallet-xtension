@@ -6,7 +6,6 @@ import { Button } from "../../../../ui/button";
 import { validateBiometric } from "../../../../../hooks/functional-hooks";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
-  generateAddressIcon,
   getActiveDevice,
   getChainDetails,
   getDevicesFromStorage,
@@ -22,6 +21,7 @@ import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
 import visitExplorer from "../../../../../assets/export.svg";
+import Web3AvatarComponent from "../../../../Web3AvatarComponent";
 
 type SmartWalletsType = {
   onClose: (addressChanged?: boolean) => any;
@@ -45,6 +45,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
 
   const [Chains] = useRecoilState(supportedChainsState);
   const [explorerUrl, setExplorerUrl] = useState("");
+  const { smartWalletAddress } = useConfig();
 
   useEffect(() => {
     const url = getExplorerAddressUrl(
@@ -144,10 +145,9 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
               onClick={() => selectAccount(account)}
             >
               <div>
-                <img
-                  src={generateAddressIcon(account.address)}
-                  alt="token Logo"
-                  className=" w-9 rounded-full object-cover mr-4 border-2"
+                <Web3AvatarComponent
+                  address={SCW || smartWalletAddress}
+                  className=" w-9 h-9 mr-2"
                 />
               </div>
               <div className="w-full flex justify-between items-center">

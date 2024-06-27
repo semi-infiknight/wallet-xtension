@@ -9,7 +9,6 @@ import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import {
-  // generateAddressIcon,
   getDevelopModeData,
   getDevicesFromStorage,
   getItemFromStorage,
@@ -319,11 +318,6 @@ export default function Header() {
           </div>
 
           <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
-            {/* <img
-              className=" w-5 rounded-full object-cover  border-2"
-              src={generateAddressIcon(SCW || smartWalletAddress)}
-              alt="profile icon"
-            /> */}
             <Web3AvatarComponent
               address={SCW || smartWalletAddress}
               className=" w-6 h-6"
