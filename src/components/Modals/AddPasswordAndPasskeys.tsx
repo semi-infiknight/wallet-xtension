@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { client } from "@passwordless-id/webauthn";
+import { v4 } from "uuid";
 import { Button } from "../ui/button";
 import { DEVICE_AUTH_TYPE } from "../../constants/Enums";
 import { UserSettingsType } from "../../constants/Types";
@@ -35,9 +38,49 @@ const AddPasswordAndPasskeys = ({
     DEVICE_AUTH_TYPE.NONE,
   );
 
-  const addPasskeys = () => {
-    // Implement the logic to add passkeys
-    // After adding passkeys, call onClose(true) to close the modal and update the switch state
+  const registerDevice = async () => {
+    try {
+      const challenge = v4();
+      const registration = await client.register(EOA, challenge, {
+        authenticatorType: "both",
+        userVerification: "required",
+        timeout: 60000,
+        attestation: false,
+        debug: false,
+      });
+
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.security.biometrics =
+          registration?.credential.id;
+
+        if (
+          usersSettings[userIndex].settings.security.authenticationType ===
+          DEVICE_AUTH_TYPE.NONE
+        ) {
+          usersSettings[userIndex].settings.security.authenticationType =
+            DEVICE_AUTH_TYPE.PASSKEY;
+        } else if (
+          usersSettings[userIndex].settings.security.authenticationType ===
+          DEVICE_AUTH_TYPE.PASSWORD
+        ) {
+          usersSettings[userIndex].settings.security.authenticationType =
+            DEVICE_AUTH_TYPE.BOTH;
+        }
+
+        await setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      toast.error("The operation either timed out or was not allowed.");
+    }
+  };
+
+  const addPasskeys = async () => {
+    await registerDevice();
     onClose();
   };
 
