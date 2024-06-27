@@ -1,17 +1,53 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { ChevronRight, Search } from "react-feather";
 import toast from "react-hot-toast";
-import { ChevronRight } from "react-feather";
-
-import { getExtensionURL } from "../../utils/helper";
+import { getExtensionURL, generateAddressIcon } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
+import { useConfig } from "../../context/ConfigProvider";
 
 const SettingOptions = () => {
   const navigate = useNavigate();
+  const [searchValue, setSearchValue] = useState<string>("");
+  const { smartAccountAddress } = useConfig();
 
   return (
     <div className="relative ">
       <div className=" w-full mx-auto mt-2  flex px-2  flex-col  ">
         <div className="w-full flex flex-col max-h-[470px] pb-6 overflow-y-scroll ">
+          <div className="flex items-center border border-gray-300 rounded-lg my-2 p-2 text-sm">
+            <button className="min-w-fit  pr-1 opacity-60">
+              <Search className="h-5 mx-auto my-auto" />
+            </button>
+            <input
+              type="text"
+              placeholder="Search..."
+              className="w-full focus:outline-none pl-1 bg-transparent"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+            />
+          </div>
+
+          <div
+            className="flex gap-1 items-center p-2 pl-0"
+            onClick={() => navigate("/dashboard/edit-account")}
+          >
+            <img
+              className="h-8 w-8 mr-2 aspect-square rounded-full object-cover  border-2"
+              src={generateAddressIcon(smartAccountAddress)}
+              alt="profile icon"
+            />
+            <div className="flex-grow w-[80%]">
+              <p>Wallet 1</p>
+              <p className="text-xs">
+                Manage Accounts, Dapp Connection, Theme and more
+              </p>
+            </div>
+            <div className=" flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
+              <ChevronRight />
+            </div>
+          </div>
+
           {settingOptions.map((options, index: number) => (
             <div
               key={index}

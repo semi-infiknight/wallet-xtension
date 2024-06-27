@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
@@ -70,6 +70,8 @@ export default function Header() {
   const { init, EOA } = useConfig();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
+  const navigate = useNavigate();
+
   const location = useLocation();
 
   const handleAccountChange = (data: any) => {
@@ -129,10 +131,6 @@ export default function Header() {
     }
 
     setIsAccountSelectionModalOpen(false);
-  };
-
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
   };
 
   const deviceName = getDevicesFromStorage().filter(
@@ -335,7 +333,8 @@ export default function Header() {
             />
             <p
               className="text-center w-fit max-w-[200px] truncate"
-              onClick={openAccountSelectionModal}
+              // onClick={openAccountSelectionModal}
+              onClick={() => navigate("/dashboard/select-an-address")}
             >
               {deviceName?.[0]?.name}
             </p>
