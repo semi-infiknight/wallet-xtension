@@ -65,6 +65,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
           address: _EOA,
           walletType: WALLET_TYPE.GENERATED,
           walletName: "Generated Wallet",
+          activeSmartAccountAddress: "",
           settings: {
             accounts: [],
             security: {

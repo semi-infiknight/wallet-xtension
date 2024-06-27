@@ -487,11 +487,11 @@ export type TransactionSettingsType = {
 export type AccountType = {
   address: string;
   name: string;
-  isSelected: boolean;
 };
 
 export type UserSettingsType = {
   address: string; // EOA
+  activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
   settings: {

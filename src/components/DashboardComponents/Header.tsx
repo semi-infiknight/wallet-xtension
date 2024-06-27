@@ -232,13 +232,13 @@ export default function Header() {
             address: deviceName[0]?.signer, // EOA
             walletType: WALLET_TYPE.GENERATED,
             walletName: deviceName[0]?.name,
+            activeSmartAccountAddress: smartAccountAddress,
             settings: {
               // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
               accounts: [
                 {
                   address: smartAccountAddress,
                   name: "Account 1",
-                  isSelected: true,
                 },
               ],
               security: {
