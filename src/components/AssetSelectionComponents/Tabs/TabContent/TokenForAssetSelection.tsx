@@ -138,7 +138,7 @@ const TokenForAssetSelection = ({
   };
 
   const renderFilteredTokens = () => {
-    const lowerCaseSearchValue = searchValue.toLowerCase();
+    const lowerCaseSearchValue = searchValue?.toLowerCase();
     const matchingTokens: any = [];
     const nonMatchingTokens: any = [];
 
@@ -147,13 +147,15 @@ const TokenForAssetSelection = ({
       const tokenSymbol = token.symbol.toLowerCase();
       let score = 0;
 
-      // Adjust scoring to give more preference to tokenSymbol matches
-      if (tokenSymbol.includes(lowerCaseSearchValue)) {
-        score += 2; // Higher score for symbol match
-      }
+      if (lowerCaseSearchValue) {
+        // Adjust scoring to give more preference to tokenSymbol matches
+        if (tokenSymbol.includes(lowerCaseSearchValue)) {
+          score += 2; // Higher score for symbol match
+        }
 
-      if (tokenName.includes(lowerCaseSearchValue)) {
-        score += 1; // Lower score for name match
+        if (tokenName.includes(lowerCaseSearchValue)) {
+          score += 1; // Lower score for name match
+        }
       }
 
       if (score > 0) {

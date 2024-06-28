@@ -29,7 +29,6 @@ import { useConfig } from "../../context/ConfigProvider";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 import VerifyPassword from "../../components/Modals/VerifyPassword";
 
-// TODO update this below code and add it to the global.d.ts file
 declare global {
   interface Window {
     verifyPasswordCallback?: {
