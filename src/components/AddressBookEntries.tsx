@@ -81,8 +81,8 @@ const AddressBookEntries = ({
                 <FolderMinus size={50} className=" text-neutral-200" />
                 <p className="text-lg text-gray-200 "> No Addresses Found</p>
                 <p className="text-sm text-gray-400 font-medium text-center ">
-                  Your address book is currently empty. <br></br>Click below to
-                  add an address
+                  Your address book is currently empty. <br />
+                  Click below to add an address
                 </p>
                 {currentRoute !== "/settings/address-book" && (
                   <>
