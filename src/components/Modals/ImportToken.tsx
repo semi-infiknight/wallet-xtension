@@ -6,6 +6,7 @@ type ImportTokenModalParams = {
   onClose: () => void;
 };
 
+// TODO update the state in the TokenList if a new token is added.
 const ImportToken = ({ isOpen, onClose }: ImportTokenModalParams) => {
   const isModalOpen = isOpen;
 

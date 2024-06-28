@@ -40,6 +40,7 @@ const CreateSmartWallet = () => {
   const fingerPrint = FingerprintJS.load();
 
   const [buttonTitle, setButtonTitle] = useState("Create my Smart Wallet");
+  const [eaoAddress, setEaoAddress] = useState<string | null>(null);
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
   const { init } = useConfig();
@@ -64,20 +65,20 @@ const CreateSmartWallet = () => {
     return result.visitorId;
   };
 
-  const saveUsersSettings = async (_EOA: string) => {
+  const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
     const time = getTime(TIME.HOUR_24);
 
     const usersSettings: UserSettingsType[] = [
       {
-        address: _EOA, // here it should come the generated EOA address
+        address: _EOA,
         walletType: WALLET_TYPE.IMPORTED,
-        walletName: deviceName || "",
+        walletName: _deviceName,
+        activeSmartAccountAddress: smartAccountAddress,
         settings: {
           accounts: [
             {
               address: smartAccountAddress,
               name: "Account 1",
-              isSelected: true,
             },
           ],
           security: {
@@ -109,9 +110,9 @@ const CreateSmartWallet = () => {
 
       if (!existingSettings || !existingSettings.length) {
         await setUserSettingsData(usersSettings);
-
         log("Users settings saved to IndexedDB");
       } else {
+        await setUserSettingsData([...existingSettings, ...usersSettings]);
         log("Users settings already exist in IndexedDB");
       }
     } catch (error) {
@@ -121,7 +122,6 @@ const CreateSmartWallet = () => {
 
   const getSmartWalletAddress = async () => {
     await init(defaultChainId, deviceName);
-    log("Import.jsx getSmartWalletAddress");
   };
 
   const generateEOA = async (_mnemonic: any, data: any) => {
@@ -134,21 +134,20 @@ const CreateSmartWallet = () => {
       signer: eoa.address,
     };
 
+    // TODO remove it from the local storage and store this only in user settings data
     if (allDevicesData) {
       setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
     } else {
       setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
     }
 
-    saveUsersSettings(eoa.address);
-
     const provider = new ethers.providers.JsonRpcProvider(
       Config.DEFAULT_NETWORK.RPC,
     );
     const localSigner = eoa.connect(provider);
 
+    setEaoAddress(eoa.address);
     setSigner(localSigner);
-    log("signer execute");
   };
 
   const createNewWallet = async () => {
@@ -178,7 +177,6 @@ const CreateSmartWallet = () => {
           id: uniqueId,
         };
 
-        log("Import wallet and register deviceData", { deviceData });
         MixPanel.track(MIXPANEL_KEY.Successful_Import, {
           name: deviceName?.toString(),
         });
@@ -198,8 +196,10 @@ const CreateSmartWallet = () => {
   }, [signer]);
 
   useEffect(() => {
-    if (smartAccountAddress) {
+    if (smartAccountAddress && deviceName && eaoAddress) {
       setButtonTitle("Done");
+      saveUsersSettings(eaoAddress, deviceName);
+
       login();
       toast.success("Account Imported Successfully !", {
         icon: "🚀",
@@ -207,7 +207,7 @@ const CreateSmartWallet = () => {
       });
       navigate(`/welcome`);
     }
-  }, [smartAccountAddress]);
+  }, [smartAccountAddress, deviceName, eaoAddress]);
 
   const imgVariants1 = {
     bounce: {

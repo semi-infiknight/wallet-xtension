@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { Search, X } from "react-feather";
 import { useRecoilState } from "recoil";
 import { ethers } from "ethers";
+import { motion, AnimatePresence } from "framer-motion";
 
 import {
   getItemFromStorage,
@@ -32,6 +33,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [Chains] = useRecoilState(supportedChainsState);
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.MAINNET);
   const [showTestNet, setShowTestNet] = useState<boolean>(false);
+  const [searchValue, setSearchValue] = useState<string>("");
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const { init, EOA } = useConfig();
 
@@ -90,10 +92,13 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     setActiveTab(tab);
   };
 
-  const renderChains = (chain: any, index: number) => (
-    <div key={index}>
+  const renderChains = (chain: any) => (
+    <motion.div
+      // layout
+      key={chain.chainId} // Use chainId for key instead of index for better animation tracking
+    >
       <div
-        className={`flex w-full mx-auto py-4 hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
+        className={`flex w-full mx-auto py-4 bg-secondary-bg hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
           Number(chain.chainId) === Number(storageChainId)
             ? "border-l-4 border-zinc-700 "
             : ""
@@ -114,8 +119,82 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         </div>
         <h1 className="my-auto text-md">{chain.name}</h1>
       </div>
-    </div>
+    </motion.div>
   );
+
+  function renderFilteredChainsMainnet(value: string) {
+    const valueLower = value.toLowerCase();
+    const matchingChains: any = [];
+    const nonMatchingChains: any = [];
+
+    Chains.forEach((chain) => {
+      if (!chain.isMainnet) return;
+
+      const chainNameLower = chain.name.toLowerCase();
+      let score = 0;
+
+      if (chainNameLower.includes(valueLower)) {
+        // Calculate score only for matching chains
+        score = 1000 - chainNameLower.indexOf(valueLower);
+        if (chain.isEnabled) {
+          score += 100;
+        }
+
+        matchingChains.push({ ...chain, score });
+      } else {
+        // Keep non-matching chains separate without a score
+        nonMatchingChains.push(chain);
+      }
+    });
+
+    // Sort only the matching chains by score in descending order
+    const sortedMatchingChains = matchingChains.sort(
+      (a: any, b: any) => b.score - a.score,
+    );
+
+    // Merge matching and non-matching chains, with matching ones first
+    const finalChains = sortedMatchingChains.concat(nonMatchingChains);
+
+    // Map to renderChains function
+    return finalChains.map((chain: any) => renderChains(chain));
+  }
+
+  function renderFilteredChainsTestnet(value: string) {
+    const valueLower = value.toLowerCase();
+    const matchingChains: any = [];
+    const nonMatchingChains: any = [];
+
+    Chains.forEach((chain) => {
+      if (chain.isMainnet) return;
+
+      const chainNameLower = chain.name.toLowerCase();
+      let score = 0;
+
+      if (chainNameLower.includes(valueLower)) {
+        // Calculate score only for matching chains
+        score = 1000 - chainNameLower.indexOf(valueLower);
+        if (chain.isEnabled) {
+          score += 100;
+        }
+
+        matchingChains.push({ ...chain, score });
+      } else {
+        // Keep non-matching chains separate without a score
+        nonMatchingChains.push(chain);
+      }
+    });
+
+    // Sort only the matching chains by score in descending order
+    const sortedMatchingChains = matchingChains.sort(
+      (a: any, b: any) => b.score - a.score,
+    );
+
+    // Merge matching and non-matching chains, with matching ones first
+    const finalChains = sortedMatchingChains.concat(nonMatchingChains);
+
+    // Map to renderChains function
+    return finalChains.map((chain: any) => renderChains(chain));
+  }
 
   return (
     <>
@@ -148,6 +227,8 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               type="text"
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
 
@@ -185,10 +266,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
                 showTestNet ? "h-[500px]" : "h-[380px]"
               }  overflow-y-scroll`}
             >
-              {Chains.filter((chain) => !chain.isMainnet).map(
-                (chain, index: number) =>
-                  !chain.isEnabled ? null : renderChains(chain, index),
-              )}
+              <AnimatePresence>
+                {renderFilteredChainsTestnet(searchValue)}
+              </AnimatePresence>
             </div>
           ) : (
             <div
@@ -200,10 +280,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
                 .length <= 0 ? (
                 <ComingSoon />
               ) : (
-                Chains.filter((chain) => chain.isMainnet).map(
-                  (chain, index: number) =>
-                    !chain.isEnabled ? null : renderChains(chain, index),
-                )
+                <AnimatePresence>
+                  {renderFilteredChainsMainnet(searchValue)}
+                </AnimatePresence>
               )}
             </div>
           )}

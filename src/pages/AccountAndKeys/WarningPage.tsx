@@ -8,7 +8,7 @@ import {
   FileText,
   Unlock,
 } from "react-feather";
-
+import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   generateMnemonicAndEoa,
   getActiveDevice,
@@ -26,16 +26,23 @@ import { validateBiometric } from "../../hooks/functional-hooks";
 import { DeviceType, UserSettingsType } from "../../constants/Types";
 import { DeviceDefault } from "../../constants/TypesDefaults";
 import { useConfig } from "../../context/ConfigProvider";
-import VerifyPassword from "../../components/Modals/VerifyPassword";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
+import VerifyPassword from "../../components/Modals/VerifyPassword";
+
+declare global {
+  interface Window {
+    verifyPasswordCallback?: {
+      handleVerify: (password: string) => Promise<void>;
+      handleClose: () => void;
+    };
+  }
+}
 
 const WarningPage = () => {
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
     DEVICE_AUTH_TYPE.PASSWORD,
   );
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
   const { SCW, smartAccountAddress, EOA } = useConfig();
   const devices = getDevicesFromStorage();
   const navigate = useNavigate();
@@ -44,23 +51,17 @@ const WarningPage = () => {
   const location = useLocation();
   const fromRoute = location.state?.from;
 
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const generateMnemonicAndNavigate = () => {
     const { mnemonic } = generateMnemonicAndEoa(activeDevice);
 
     navigate("/settings/recoveryphrase-page", { state: mnemonic });
-  };
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-    if (_isPassValid === true) {
-      generateMnemonicAndNavigate();
-    } else if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    }
   };
 
   const verifyAndNavigate = async () => {
@@ -72,8 +73,7 @@ const WarningPage = () => {
       } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
         isValid = await biometricAuth(activeDevice.id);
       } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-        openVerifyPasswordModal();
-        return;
+        isValid = await verifyPassword();
       } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
         isValid = true;
       }
@@ -177,8 +177,9 @@ const WarningPage = () => {
         <span>Show Recovery Phrase</span>
       </Button>
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </PageTransitionWrapper>
   );

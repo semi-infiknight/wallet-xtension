@@ -8,6 +8,7 @@ const SelectAssets = ({
   transactionUID,
   assetUID,
   onClose,
+  searchValue,
 }: AssetSelectionType) => {
   // TODO: uncomment it in later release
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -48,6 +49,7 @@ const SelectAssets = ({
             onClose={onClose}
             transactionUID={transactionUID}
             assetUID={assetUID}
+            searchValue={searchValue}
           />
         )}
         {activeTab === TAB_LIST.NFT && (
@@ -55,6 +57,7 @@ const SelectAssets = ({
             onClose={onClose}
             transactionUID={transactionUID}
             assetUID={assetUID}
+            searchValue={searchValue}
           />
         )}
       </div>
