@@ -99,6 +99,7 @@ const Registration = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const { init } = useConfig();
+  const [eaoAddress, setEaoAddress] = useState<string>("");
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const { login } = useAuth();
 
@@ -115,20 +116,20 @@ const Registration = () => {
   const [shouldStartInterval, setShouldStartInterval] = useState(false);
   const [showClickBtn, setShowClickBtn] = useState(false);
 
-  const saveUsersSettings = async (_EOA: string) => {
+  const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
     const time = getTime(TIME.HOUR_24);
 
     const usersSettings: UserSettingsType[] = [
       {
         address: _EOA,
         walletType: WALLET_TYPE.GENERATED,
-        walletName: deviceName || "",
+        walletName: _deviceName,
+        activeSmartAccountAddress: smartAccountAddress,
         settings: {
           accounts: [
             {
               address: smartAccountAddress,
               name: "Account 1",
-              isSelected: true,
             },
           ],
           security: {
@@ -163,6 +164,7 @@ const Registration = () => {
 
         log("Users settings saved to IndexedDB");
       } else {
+        await setUserSettingsData([...existingSettings, ...usersSettings]);
         log("Users settings already exist in IndexedDB");
       }
     } catch (error) {
@@ -185,13 +187,12 @@ const Registration = () => {
       signer: eoa.address,
     };
 
+    // TODO store these in the user Settings instead and not in the array of the user and the unique id should be generate with the help of userSetting.length
     if (allDevicesData) {
       setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
     } else {
       setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
     }
-
-    saveUsersSettings(eoa.address);
 
     const provider = new ethers.providers.JsonRpcProvider(
       Config.DEFAULT_NETWORK.RPC,
@@ -199,6 +200,7 @@ const Registration = () => {
 
     const localSigner = eoa.connect(provider);
 
+    setEaoAddress(eoa.address);
     setSigner(localSigner);
   };
 
@@ -242,8 +244,10 @@ const Registration = () => {
   }, [signer]);
 
   useEffect(() => {
-    if (smartAccountAddress) {
+    if (smartAccountAddress && deviceName && eaoAddress) {
       setButtonTitle("Done");
+      saveUsersSettings(eaoAddress, deviceName);
+
       login();
 
       if (deviceName) {
@@ -266,7 +270,7 @@ const Registration = () => {
 
       navigate(`/welcome`);
     }
-  }, [smartAccountAddress]);
+  }, [smartAccountAddress, eaoAddress, deviceName]);
 
   const getIllustrationClass = (index: number) => {
     if (selectedIllustration === null) {

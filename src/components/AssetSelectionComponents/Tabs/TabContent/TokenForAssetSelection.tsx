@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import localforage from "localforage";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
+import { motion } from "framer-motion";
+
 import TokenCardTransaction from "../../../TokenCardTransaction";
 import { useConfig } from "../../../../context/ConfigProvider";
 import { getItemFromStorage, log } from "../../../../utils/helper";
@@ -20,12 +22,14 @@ const TokenForAssetSelection = ({
   transactionUID,
   assetUID,
   onClose,
+  searchValue,
 }: AssetSelectionType) => {
   const [tokens, setTokens] = useRecoilState(tokensState);
   const [transferData, setTransferData] = useRecoilState(transferState);
   const { chainId, smartAccountAddress } = useConfig();
   const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [importedTokens, setImportedTokens] = useState<Token[]>([]);
+  const [allTokens, setAllTokens] = useState<Token[]>([]);
 
   const addToken = (token: Token, _balance: any) => {
     const newTransferData = transferData.map(
@@ -127,9 +131,82 @@ const TokenForAssetSelection = ({
       );
 
       setImportedTokens(chainTokens);
+      setAllTokens([...chainTokens, ...tokens[chainId]]);
     } catch (error) {
       log("Error getting imported token data:", error, "error");
     }
+  };
+
+  const renderFilteredTokens = () => {
+    const lowerCaseSearchValue = searchValue?.toLowerCase();
+    const matchingTokens: any = [];
+    const nonMatchingTokens: any = [];
+
+    allTokens.forEach((token: Token) => {
+      const tokenName = token.name.toLowerCase();
+      const tokenSymbol = token.symbol.toLowerCase();
+      let score = 0;
+
+      if (lowerCaseSearchValue) {
+        // Adjust scoring to give more preference to tokenSymbol matches
+        if (tokenSymbol.includes(lowerCaseSearchValue)) {
+          score += 2; // Higher score for symbol match
+        }
+
+        if (tokenName.includes(lowerCaseSearchValue)) {
+          score += 1; // Lower score for name match
+        }
+      }
+
+      if (score > 0) {
+        matchingTokens.push({ ...token, score });
+      } else {
+        nonMatchingTokens.push(token);
+      }
+    });
+
+    // Sort matching tokens first by score, then by closeness to search value for symbols, then names
+    const sortedMatchingTokens = matchingTokens.sort((a: any, b: any) => {
+      if (b.score === a.score) {
+        // If scores are equal, sort by closeness to the search value
+        const symbolA = a.symbol.toLowerCase();
+        const symbolB = b.symbol.toLowerCase();
+        const nameA = a.name.toLowerCase();
+        const nameB = b.name.toLowerCase();
+        const symbolADistance = Math.abs(symbolA.indexOf(lowerCaseSearchValue));
+        const symbolBDistance = Math.abs(symbolB.indexOf(lowerCaseSearchValue));
+        const nameADistance = Math.abs(nameA.indexOf(lowerCaseSearchValue));
+        const nameBDistance = Math.abs(nameB.indexOf(lowerCaseSearchValue));
+
+        // Prioritize symbol closeness over name closeness
+        if (symbolADistance !== symbolBDistance) {
+          return symbolADistance - symbolBDistance;
+        }
+
+        if (nameADistance !== nameBDistance) {
+          return nameADistance - nameBDistance;
+        }
+      }
+
+      return b.score - a.score; // Primary sort by score
+    });
+
+    const finalTokens = sortedMatchingTokens.concat(nonMatchingTokens);
+
+    return finalTokens.map((token: Token) => (
+      <motion.div layout key={token.address}>
+        <TokenCardTransaction
+          tokenIcon={token.logo}
+          tokenName={token.name}
+          tokenSymbol={token.symbol}
+          tokenAddress={token.address}
+          tokenDecimal={token.decimal}
+          userAddress={SCW || smartAccountAddress}
+          clickedTokenData={(_balance) => addToken(token, _balance)}
+          key={token.address}
+        />
+      </motion.div>
+    ));
   };
 
   useEffect(() => {
@@ -141,37 +218,19 @@ const TokenForAssetSelection = ({
       const Tokens: TokensType = await getTokens();
 
       setTokens(Tokens);
+      setAllTokens([...importedTokens, ...Tokens[chainId]]);
     }
     fetchTokens();
   }, [Object.keys(tokens).length]);
 
+  useEffect(() => {
+    renderFilteredTokens();
+  }, [allTokens, searchValue]);
+
   return (
     <>
       <div className="overflow-y-scroll max-h-[315px]">
-        {tokens[chainId]?.map((token: Token, index: number) => (
-          <TokenCardTransaction
-            tokenIcon={token.logo}
-            tokenName={token.name}
-            tokenSymbol={token.symbol}
-            tokenAddress={token.address}
-            tokenDecimal={token.decimal}
-            userAddress={SCW || smartAccountAddress}
-            clickedTokenData={(_balance) => addToken(token, _balance)}
-            key={`default-${index}`}
-          />
-        ))}
-        {importedTokens.map((token: Token, index: number) => (
-          <TokenCardTransaction
-            tokenIcon={token.logo}
-            tokenName={token.name}
-            tokenSymbol={token.symbol}
-            tokenAddress={token.address}
-            tokenDecimal={token.decimal}
-            userAddress={SCW || smartAccountAddress}
-            clickedTokenData={(_balance) => addToken(token, _balance)}
-            key={`imported-${index}`}
-          />
-        ))}
+        {renderFilteredTokens()}
       </div>
     </>
   );

@@ -1,85 +1,47 @@
-import React, { useState } from "react";
+/* eslint-disable no-nested-ternary */
+import React, { useEffect, useState } from "react";
 import { Menu, AlertTriangle, Eye, EyeOff } from "react-feather";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import CryptoJS from "crypto-js";
+
 import WalletX from "../../../assets/icons/walletX-Full.png";
 
 import DropDown from "../../../components/ui/dropdown";
 
-import { DeviceType } from "../../../constants/Types";
+import { UserSettingsType } from "../../../constants/Types";
 import fingerPrint from "../../../assets/fingerPrintblack.svg";
-import { DEVICE_AUTH_TYPE } from "../../../constants/Enums";
-import { DeviceDefault } from "../../../constants/TypesDefaults";
+import {
+  CUSTOM_EVENTS,
+  DEVICE_AUTH_TYPE,
+  MIXPANEL_KEY,
+  STORAGE_KEYS,
+} from "../../../constants/Enums";
 import PeekingIllustrations from "../../../components/PeekingIllustrations";
 import LoginScreenOptions from "../../../components/Modals/LoginScreenOptions";
-
-const listOfDevices: DeviceType[] = [
-  {
-    address: "0x123...abcd",
-    hashCode: "adsfasdf",
-    id: "123",
-    name: "Shakti",
-    signer: "0x123...abcd",
-    mnemonic: "abcd abcd abcd",
-    index: 0,
-    authType: DEVICE_AUTH_TYPE.PASSKEY,
-  },
-  {
-    address: "0x123...abcd",
-    hashCode: "adsfasdf",
-    id: "123",
-    name: "Arjun ",
-    signer: "0x123...abcd",
-    mnemonic: "abcd abcd abcd",
-    index: 0,
-    authType: DEVICE_AUTH_TYPE.PASSKEY,
-  },
-  {
-    address: "0x123...abcd",
-    hashCode: "adsfasdf",
-    id: "123",
-    name: "Suraj ",
-    signer: "0x123...abcd",
-    mnemonic: "abcd abcd abcd",
-    index: 0,
-    authType: DEVICE_AUTH_TYPE.PASSKEY,
-  },
-  {
-    address: "0x123...abcd",
-    hashCode: "adsfasdf",
-    id: "123",
-    name: "Sandeep",
-    signer: "0x123...abcd",
-    mnemonic: "abcd abcd abcd",
-    index: 1,
-    authType: DEVICE_AUTH_TYPE.PASSWORD,
-  },
-  {
-    address: "0x123...abcd",
-    hashCode: "adsfasdf",
-    id: "123",
-    name: "Rohit",
-    signer: "asdf",
-    mnemonic: "abcd abcd abcd",
-    index: 2,
-    authType: DEVICE_AUTH_TYPE.BOTH,
-  },
-];
+import {
+  customEventHandler,
+  getUserSettingsData,
+  log,
+  setItemInStorage,
+} from "../../../../src/utils/helper";
+import { validateBiometric } from "../../../../src/hooks/functional-hooks";
+import { useAuth } from "../../../../src/hooks/system-hooks/useAuth";
+import MixPanel from "../../../../src/utils/MixPanel";
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [listOfDevices, setListOfDevices] = useState<UserSettingsType[]>([]);
   const [userPassword, setUserPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showPasswordError, setShowPasswordError] = useState<boolean>(false);
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [selectedWallet, setSelectedWallet] =
-    useState<DeviceType>(DeviceDefault);
+  const [selectedWallet, setSelectedWallet] = useState<UserSettingsType | null>(
+    null,
+  );
   const [showImages, setShowImages] = useState(true);
-
-  const validatePassword = (password: string): boolean => {
-    const correctPassword = "correctPassword";
-
-    return password === correctPassword;
-  };
+  const biometricAuth = validateBiometric();
+  const { login } = useAuth();
 
   const handleUserPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const password = e.target.value;
@@ -98,17 +60,144 @@ const LoginPage = () => {
     }
   };
 
-  const handleLoginClick = () => {
+  let passwordFromLocal: string | null = null;
+  const retrieveEncryptedPassword = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === selectedWallet?.address,
+      );
+
+      if (userIndex !== -1) {
+        passwordFromLocal = usersSettings[userIndex].settings.security.password;
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+    return passwordFromLocal;
+  };
+
+  retrieveEncryptedPassword();
+
+  const decryptPassword = (
+    encryptedAddress: string,
+    _userPassword: string,
+    userEOA: string,
+  ) => {
+    const bytes = CryptoJS.AES.decrypt(encryptedAddress, _userPassword);
+
+    if (bytes.toString(CryptoJS.enc.Utf8) === userEOA) {
+      return true;
+    }
+
+    return false;
+  };
+
+  const validatePassword = (password: string): boolean => {
+    if (passwordFromLocal && selectedWallet?.address) {
+      return decryptPassword(
+        passwordFromLocal,
+        password,
+        selectedWallet?.address,
+      );
+    }
+
+    return false;
+  };
+
+  const handlePasswordLogin = (): boolean => {
+    if (userPassword === "") {
+      toast.error("Please enter a password", { id: "password-error" });
+      return false;
+    }
+
     if (!validatePassword(userPassword)) {
       setShowPasswordError(true);
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleLoginClick = async (_authenticationType: DEVICE_AUTH_TYPE) => {
+    if (selectedWallet) {
+      try {
+        let isValid = false;
+
+        if (_authenticationType === DEVICE_AUTH_TYPE.PASSKEY) {
+          if (selectedWallet?.settings.security.biometrics) {
+            isValid = await biometricAuth(
+              selectedWallet?.settings.security?.biometrics,
+            );
+          }
+        } else if (_authenticationType === DEVICE_AUTH_TYPE.PASSWORD) {
+          isValid = handlePasswordLogin();
+        } else if (_authenticationType === DEVICE_AUTH_TYPE.NONE) {
+          isValid = true;
+        }
+
+        if (selectedWallet?.address) {
+          setItemInStorage(
+            STORAGE_KEYS.SMART_ACCOUNT,
+            selectedWallet?.activeSmartAccountAddress,
+          );
+          setItemInStorage(STORAGE_KEYS.SIGNER, selectedWallet?.address);
+        } else {
+          toast.error("Some error Occurred !");
+        }
+
+        if (isValid) {
+          login();
+          setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
+
+          MixPanel.identify(selectedWallet?.address);
+
+          MixPanel.register({
+            name: selectedWallet?.walletName,
+            walletAddress: selectedWallet?.address,
+          });
+
+          MixPanel.track(MIXPANEL_KEY.Login_Successful, {
+            name: selectedWallet?.walletName,
+            walletAddress: selectedWallet?.address,
+          });
+
+          customEventHandler(
+            { newAddress: selectedWallet?.address },
+            CUSTOM_EVENTS.ACCOUNT_CHANGE,
+          );
+
+          toast.success("Login Successful !", {
+            icon: "🚀",
+            duration: 3000,
+          });
+        } else {
+          toast.error("Authentication Failed", { id: "auth-failed" });
+        }
+      } catch (e) {
+        log("Error in handleLoginClick", e);
+      }
     } else {
-      navigate("/", { state: { showBackUpModal: true } });
+      toast.error("Please select an option !", {
+        duration: 3000,
+      });
     }
   };
 
   const toggleModal = () => {
     setShowModal(!showModal);
   };
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      const data = await getUserSettingsData();
+
+      setListOfDevices(data);
+    };
+
+    fetchUserSettings();
+  }, []);
 
   return (
     <div className="h-full w-full bg-primary-bg">
@@ -134,51 +223,66 @@ const LoginPage = () => {
               setSelectedWallet={setSelectedWallet}
             />
           </div>
-          {selectedWallet.authType !== DEVICE_AUTH_TYPE.PASSKEY && (
-            <div>
-              {showPasswordError && (
-                <div className=" flex justify-end items-center text-sm gap-1 py-2">
-                  <AlertTriangle size={16} className="text-red-500 " />
-                  <span className="text-red-500">Wrong Password</span>
-                </div>
-              )}
+          {selectedWallet?.settings.security.authenticationType !==
+            DEVICE_AUTH_TYPE.PASSKEY &&
+            selectedWallet?.settings.security.authenticationType !==
+              DEVICE_AUTH_TYPE.NONE && (
+              <div>
+                {showPasswordError && (
+                  <div className=" flex justify-end items-center text-sm gap-1 py-2">
+                    <AlertTriangle size={16} className="text-red-500 " />
+                    <span className="text-red-500">Wrong Password</span>
+                  </div>
+                )}
 
-              <div
-                className={`relative rounded-xl backdrop-blur-lg ${
-                  userPassword ? "opacity-100" : "opacity-60"
-                }`}
-              >
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Password"
-                  value={userPassword}
-                  onChange={handleUserPasswordChange}
-                  className="border-2 rounded-xl bg-transparent focus:outline-none w-full py-5 pl-2 pr-10"
-                  onFocus={() => {
-                    setShowImages(false);
-                  }}
-                  onBlur={() =>
-                    showPassword === true
-                      ? setShowImages(false)
-                      : setShowImages(true)
-                  }
-                />
-
-                <span
-                  onClick={togglePasswordVisibility}
-                  className="transition-opacity duration-300 absolute top-1/2 -translate-y-1/2 right-4"
+                <div
+                  className={`relative rounded-xl backdrop-blur-lg ${
+                    userPassword ? "opacity-100" : "opacity-60"
+                  }`}
                 >
-                  {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
-                </span>
-              </div>
-            </div>
-          )}
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    value={userPassword}
+                    onChange={handleUserPasswordChange}
+                    className="border-2 rounded-xl bg-transparent focus:outline-none w-full py-5 pl-2 pr-10"
+                    onFocus={() => {
+                      setShowImages(false);
+                    }}
+                    onBlur={() =>
+                      showPassword === true
+                        ? setShowImages(false)
+                        : setShowImages(true)
+                    }
+                  />
 
-          {selectedWallet.authType === DEVICE_AUTH_TYPE.PASSKEY ? (
+                  <span
+                    onClick={togglePasswordVisibility}
+                    className="transition-opacity duration-300 absolute top-1/2 -translate-y-1/2 right-4"
+                  >
+                    {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+                  </span>
+                </div>
+              </div>
+            )}
+
+          {selectedWallet?.settings.security.authenticationType ===
+          DEVICE_AUTH_TYPE.NONE ? (
+            <>
+              <button
+                onClick={() => {
+                  handleLoginClick(DEVICE_AUTH_TYPE.NONE);
+                }}
+                className="relative z-20 p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+              >
+                <span>Unlock</span>
+              </button>
+            </>
+          ) : selectedWallet?.settings.security.authenticationType ===
+            DEVICE_AUTH_TYPE.PASSKEY ? (
             <button
-              onClick={handleLoginClick}
+              onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSKEY)}
               className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
-              disabled={userPassword === ""}
             >
               <span>Unlock with</span>
               <img
@@ -187,18 +291,27 @@ const LoginPage = () => {
                 alt="Finger print icon for passkeys"
               />
             </button>
+          ) : selectedWallet?.settings.security.authenticationType ===
+            DEVICE_AUTH_TYPE.PASSWORD ? (
+            <>
+              <button
+                onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSWORD)}
+                className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+              >
+                <span>Unlock</span>
+              </button>
+            </>
           ) : (
             <div className="w-full max-h-14 flex justify-between items-center ">
               <button
-                onClick={handleLoginClick}
-                className="p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
-                disabled={userPassword === ""}
+                onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSWORD)}
+                className="relative p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
               >
                 Unlock
               </button>
               <button
                 className="rounded-r-full h-full p-3 bg-white"
-                onClick={handleLoginClick}
+                onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSKEY)}
               >
                 <img
                   className="h-[1.95em] ml-[-0.15em]"
