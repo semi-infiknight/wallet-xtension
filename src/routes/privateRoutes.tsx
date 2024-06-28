@@ -60,7 +60,7 @@ export default function PrivateRoutes() {
         <Route path="/dashboard/receive" element={<Receive />} />
         <Route path="/dashboard/bridge" element={<Bridge />} />
         <Route path="/dashboard/swap" element={<Swap />} />
-        <Route path="/dashboard/edit-account" element={<EditAccount />} />
+        <Route path="/setting/edit-account" element={<EditAccount />} />
         <Route
           path="/dashboard/select-an-address"
           element={<SelectAnAddress />}
@@ -96,7 +96,7 @@ export default function PrivateRoutes() {
           element={<DeveloperOptions />}
         />
         <Route
-          path="/settings/recovery/warning-page"
+          path="/setting/edit-account/recovery/warning-page"
           element={<WarningPage />}
         />
         <Route
@@ -104,7 +104,7 @@ export default function PrivateRoutes() {
           element={<RecoveryPhrase />}
         />
         <Route
-          path="/settings/transaction-setting"
+          path="/setting/edit-account/transaction-setting"
           element={<TransactionSetting />}
         />
         <Route path="/whats-new" element={<WhatsNew />} />

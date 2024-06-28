@@ -123,7 +123,7 @@ const WarningPage = () => {
     <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute={!fromRoute ? "/dashboard/settings" : "/"}
+        leftDestinationRoute={!fromRoute ? "/setting/edit-account" : "/"}
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         backRouteState={!fromRoute}

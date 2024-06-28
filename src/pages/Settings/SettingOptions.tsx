@@ -30,7 +30,7 @@ const SettingOptions = () => {
 
           <div
             className="flex gap-1 items-center p-2 pl-0"
-            onClick={() => navigate("/dashboard/edit-account")}
+            onClick={() => navigate("/setting/edit-account")}
           >
             <img
               className="h-8 w-8 mr-2 aspect-square rounded-full object-cover  border-2"

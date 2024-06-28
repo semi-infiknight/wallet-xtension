@@ -1,5 +1,6 @@
 import React from "react";
 import { ChevronRight } from "react-feather";
+import { useNavigate } from "react-router";
 import { generateAddressIcon } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
@@ -16,11 +17,11 @@ const editAccountOptions = [
   },
   {
     title: "Secret Recovery Phrase",
-    navigate: "",
+    navigate: "/setting/edit-account/recovery/warning-page",
   },
   {
-    title: "Dapp Connection Settings",
-    navigate: "",
+    title: "DApp Connection Settings",
+    navigate: "/setting/edit-account/transaction-setting",
   },
   {
     title: "Theme",
@@ -31,10 +32,12 @@ const editAccountOptions = [
 const EditAccount = () => {
   const { smartAccountAddress } = useConfig();
 
+  const navigate = useNavigate();
+
   return (
     <div>
       <PageTitle
-        title="Edit Account"
+        title="Account"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         leftDestinationRoute="/dashboard/settings"
@@ -49,6 +52,7 @@ const EditAccount = () => {
         {editAccountOptions.map((option, index) => (
           <div
             key={index}
+            onClick={() => navigate(option.navigate)}
             className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg px-2 py-3  w-full`}
           >
             <div className="w-[80%] px-2 my-auto">
