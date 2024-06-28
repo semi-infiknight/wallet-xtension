@@ -131,7 +131,6 @@ const TokenForAssetSelection = ({
       );
 
       setImportedTokens(chainTokens);
-      setAllTokens([...chainTokens, ...tokens[chainId]]);
     } catch (error) {
       log("Error getting imported token data:", error, "error");
     }
@@ -216,10 +215,17 @@ const TokenForAssetSelection = ({
       const Tokens: TokensType = await getTokens();
 
       setTokens(Tokens);
-      setAllTokens([...importedTokens, ...Tokens[chainId]]);
     }
     fetchTokens();
   }, [Object.keys(tokens).length]);
+
+  useEffect(() => {
+    setAllTokens(
+      importedTokens.length > 0
+        ? [...importedTokens, ...tokens[chainId]]
+        : tokens[chainId],
+    );
+  }, [tokens, importedTokens]);
 
   useEffect(() => {
     renderFilteredTokens();
