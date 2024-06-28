@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import { useConfig } from "../../../context/ConfigProvider";
@@ -18,26 +17,32 @@ import { UserSettingsType } from "../../../constants/Types";
 import { STORAGE_KEYS, DEVICE_AUTH_TYPE } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 
 const SwitchNetwork = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [balance, setBalance] = useState(0);
   const biometricAuth = validateBiometric();
   const [credId, setCredId] = useState<string>("");
-  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
-    DEVICE_AUTH_TYPE.PASSWORD,
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
   );
 
   const { smartAccountAddress, provider, init, smartAccountProvider, EOA } =
     useConfig();
+
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
   );
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
 
   const storeData: any = Store.getTempState();
 
@@ -67,7 +72,7 @@ const SwitchNetwork = () => {
     };
 
     fetchUserSettings();
-  }, []);
+  }, [walletAuthType, EOA]);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -92,17 +97,6 @@ const SwitchNetwork = () => {
     }
   });
 
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-    if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    }
-  };
-
   const handleNetworkSwitch = async () => {
     let isValid = false;
 
@@ -111,7 +105,7 @@ const SwitchNetwork = () => {
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
       isValid = await biometricAuth(credId);
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-      openVerifyPasswordModal();
+      isValid = await verifyPassword();
       return;
     } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
       isValid = true;
@@ -205,8 +199,9 @@ const SwitchNetwork = () => {
         </div>
       )}
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </>
   );

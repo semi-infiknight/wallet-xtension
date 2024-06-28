@@ -250,8 +250,6 @@ export type GasManagementType = {
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
   authError?: string | null;
-  authoriseTxn: () => any;
-  isPasswordValid: boolean;
 };
 
 export type RawTransactionObjectType = {

@@ -50,7 +50,6 @@ const GasManagement = ({
   nativeAssetGas,
   shouldShowAd,
   authError,
-  isPasswordValid,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
   const [adDetails, setAdDetails] = useState<AdvertiserDetails>(
@@ -221,11 +220,7 @@ const GasManagement = ({
       disabled={transaction && transaction.transactionInProcess}
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
-        else {
-          if (!isPasswordValid) return;
-
-          sendBatchTransaction();
-        }
+        else sendBatchTransaction();
       }}
       variant={"tsxButton"}
       size={"tsx"}
@@ -240,11 +235,7 @@ const GasManagement = ({
       disabled={transaction && transaction.transactionInProcess}
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
-        else {
-          if (!isPasswordValid) return;
-
-          sendBatchTransaction();
-        }
+        else sendBatchTransaction();
       }}
       variant={"tsxButton"}
       size={"tsx"}
@@ -443,11 +434,7 @@ const GasManagement = ({
         <div className="flex pt-0 p-4 pb-2 gap-4">
           <Button
             disabled={transaction && transaction.transactionInProcess}
-            onClick={async () => {
-              if (!isPasswordValid) return;
-
-              sendBatchTransaction(true);
-            }}
+            onClick={() => sendBatchTransaction(true)}
             variant={"tsxButton"}
             size={"tsx"}
             style={{ position: "relative" }}

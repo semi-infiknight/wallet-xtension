@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
@@ -15,6 +14,7 @@ import {
   getUserSettingsData,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import { UserSettingsType } from "../../../constants/Types";
 import {
   DAPP_INTERACTION_METHODS,
@@ -46,6 +46,12 @@ export default function SignatureRequest() {
   });
   const [actualMessage, setActualMessage] = useState("");
   const biometricAuth = validateBiometric();
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
   const [credId, setCredId] = useState<string>("");
 
   const {
@@ -61,15 +67,13 @@ export default function SignatureRequest() {
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
   );
-  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
-    DEVICE_AUTH_TYPE.PASSWORD,
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
   );
   const storeData: any = Store.getState();
 
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -97,7 +101,7 @@ export default function SignatureRequest() {
     };
 
     fetchUserSettings();
-  }, []);
+  }, [walletAuthType, EOA]);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -173,17 +177,6 @@ export default function SignatureRequest() {
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-    if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    }
-  };
-
   const userSignMessage = async () => {
     if (!isAddressSame(dappData.address, SCW || smartAccountAddress)) {
       rejectSignRequest("Not the correct signer address");
@@ -197,7 +190,7 @@ export default function SignatureRequest() {
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
       isValid = await biometricAuth(credId);
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-      openVerifyPasswordModal();
+      isValid = await verifyPassword();
       return;
     } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
       isValid = true;
@@ -290,8 +283,9 @@ export default function SignatureRequest() {
         </div>
       )}
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </>
   );

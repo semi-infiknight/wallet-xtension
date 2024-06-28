@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
+import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   getRawTransactionObject,
   generateAddressIcon,
@@ -78,12 +79,18 @@ const ApproveTransaction = () => {
     DEVICE_AUTH_TYPE.PASSWORD,
   );
   const [credId, setCredId] = useState<string>("");
-  const [isPasswordValid, setIsPasswordValid] = useState<boolean>(false);
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
   const biometricAuth = validateBiometric();
+
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress, chainId, EOA } =
@@ -132,12 +139,6 @@ const ApproveTransaction = () => {
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
-
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
 
   useEffect(() => {
     const id = uuidv4();
@@ -177,16 +178,6 @@ const ApproveTransaction = () => {
     // getNativeAssetGas(transferDataList);
     getNativeAssetGas(partialTransaction, setNativeAssetGas);
   }, [SCW, smartAccountAddress]);
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-
-    if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    } else {
-      setIsPasswordValid(true);
-    }
-  };
 
   // Cancel the whole transaction
   const clearAllTransactions = () => {
@@ -363,29 +354,6 @@ const ApproveTransaction = () => {
     }
   };
 
-  async function authoriseTxn() {
-    let isValid = false;
-
-    if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
-      isValid = await biometricAuth(credId);
-      setIsPasswordValid(isValid);
-    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
-      isValid = await biometricAuth(credId);
-      setIsPasswordValid(isValid);
-    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-      openVerifyPasswordModal();
-    } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
-      isValid = true;
-      setIsPasswordValid(isValid);
-    }
-
-    if (!isValid) {
-      setAuthError("Authentication Failed");
-    }
-
-    return isValid;
-  }
-
   const sendBatchTransaction = async () => {
     try {
       MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
@@ -401,6 +369,24 @@ const ApproveTransaction = () => {
         chainId,
         transactions: transferDataList,
       });
+
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+        return;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
+      }
 
       setTransactionInProcess(true);
       setFillStarted(true);
@@ -457,6 +443,23 @@ const ApproveTransaction = () => {
         chainId,
         transactions: transferDataList,
       });
+
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
+
+      if (!isValid) {
+        setAuthError("Authentication Failed");
+        return;
+      }
 
       setTransactionInProcess(true);
       setFillStarted(true);
@@ -629,13 +632,11 @@ const ApproveTransaction = () => {
             isDappTransaction={false}
             transferDataList={transferDataList}
             partialTransaction={partialTransaction}
-            authoriseTxn={authoriseTxn}
             sendGaslessTransaction={sendGaslessTransaction}
             sendBatchTransaction={sendBatchTransaction}
             nativeAssetGas={nativeAssetGas}
             shouldShowAd={shouldShowAd}
             authError={authError}
-            isPasswordValid={isPasswordValid}
           />
         </div>
       </div>
@@ -652,8 +653,9 @@ const ApproveTransaction = () => {
       />
 
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </>
   );

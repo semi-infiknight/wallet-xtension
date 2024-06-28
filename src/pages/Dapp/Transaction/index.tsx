@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { UserOperation } from "@biconomy/core-types";
@@ -32,6 +31,7 @@ import {
   UserSettingsType,
 } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
@@ -63,11 +63,9 @@ export default function Transaction() {
   const biometricAuth = validateBiometric();
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
-  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
-    DEVICE_AUTH_TYPE.PASSWORD,
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
   );
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
 
   const {
     smartAccountProvider,
@@ -104,6 +102,13 @@ export default function Transaction() {
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
 
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
+
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
@@ -130,7 +135,7 @@ export default function Transaction() {
     };
 
     fetchUserSettings();
-  }, []);
+  }, [walletAuthType, EOA]);
 
   useEffect(() => {
     async function getDeveloperOptions() {
@@ -205,17 +210,6 @@ export default function Transaction() {
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
-
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-    if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    }
-  };
 
   const sendTransaction = async (
     finalUserOp: Partial<UserOperation>,
@@ -300,7 +294,7 @@ export default function Transaction() {
       } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
         isValid = await biometricAuth(credId);
       } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-        openVerifyPasswordModal();
+        isValid = await verifyPassword();
         return;
       } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
         isValid = true;
@@ -648,8 +642,9 @@ export default function Transaction() {
         </div>
       )}
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </>
   );

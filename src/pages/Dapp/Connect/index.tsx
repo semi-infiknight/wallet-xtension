@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import {
   getItemFromStorage,
   getShortDisplayString,
@@ -37,6 +37,12 @@ export default function DappConnect() {
     connect_origin: null,
   });
   const biometricAuth = validateBiometric();
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
   const [credId, setCredId] = useState<string>("");
 
   const {
@@ -57,23 +63,9 @@ export default function DappConnect() {
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
   );
-  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
-    DEVICE_AUTH_TYPE.PASSWORD,
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
   );
-
-  const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] =
-    useState<boolean>(false);
-
-  const openVerifyPasswordModal = () => {
-    setIsVerifyPassModalOpen(true);
-  };
-
-  const closeVerifyPasswordModal = (_isPassValid: boolean | null) => {
-    setIsVerifyPassModalOpen(false);
-    if (_isPassValid === false) {
-      toast.error("Authentication Failed", { id: "auth-failed" });
-    }
-  };
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -91,6 +83,7 @@ export default function DappConnect() {
             usersSettings[userIndex].settings.transactionSettings;
 
           setWalletAuthType(connect);
+
           setCredId(biometrics || "");
         } else {
           log("User not found in local storage");
@@ -101,7 +94,7 @@ export default function DappConnect() {
     };
 
     fetchUserSettings();
-  }, []);
+  }, [walletAuthType, EOA]);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -163,8 +156,7 @@ export default function DappConnect() {
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
       isValid = await biometricAuth(credId);
     } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
-      openVerifyPasswordModal();
-      return;
+      isValid = await verifyPassword();
     } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
       isValid = true;
     }
@@ -239,8 +231,9 @@ export default function DappConnect() {
         </div>
       )}
       <VerifyPassword
-        isModalOpen={isVerifyPassModalOpen}
-        onClose={closeVerifyPasswordModal}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </>
   );
