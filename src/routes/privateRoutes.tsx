@@ -33,6 +33,7 @@ import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePag
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 import TransactionSetting from "../pages/Settings/TransactionSetting";
 import EditAccount from "../pages/Settings/EditAccount";
+import SelectAnAddress from "../pages/SelectAnAddress";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -60,6 +61,11 @@ export default function PrivateRoutes() {
         <Route path="/dashboard/bridge" element={<Bridge />} />
         <Route path="/dashboard/swap" element={<Swap />} />
         <Route path="/dashboard/edit-account" element={<EditAccount />} />
+        <Route
+          path="/dashboard/select-an-address"
+          element={<SelectAnAddress />}
+        />
+
         <Route
           path="/dashboard/transaction/add-address"
           element={<AddAddresses />}
