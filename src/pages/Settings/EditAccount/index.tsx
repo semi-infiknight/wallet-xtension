@@ -9,6 +9,7 @@ import { useConfig } from "../../../context/ConfigProvider";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import PageTitle from "../../../components/PageTitle";
 import { Button } from "../../../components/ui/button";
+import ThemeModal from "../../../components/Modals/ThemeModal";
 
 interface RenameModalProps {
   name: string;
@@ -64,6 +65,7 @@ const EditAccount = () => {
   const { smartAccountAddress } = useConfig();
   const [name, setName] = useState<string>("sandeep");
   const [reName, setReName] = useState<string>("");
+  const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
 
   const handleUpdateName = () => {
     setName(reName);
@@ -93,11 +95,12 @@ const EditAccount = () => {
     {
       title: "Theme",
       navigate: "",
+      onclick: () => setShowThemeModal(true),
     },
   ];
 
   return (
-    <div>
+    <div className="h-full">
       <PageTitle
         title="Account"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
@@ -115,7 +118,9 @@ const EditAccount = () => {
           <div
             key={index}
             onClick={
-              index === 0 ? option.onclick : () => navigate(option.navigate)
+              index === 0 || index === 4
+                ? option.onclick
+                : () => navigate(option.navigate)
             }
             className={`flex justify-between gap-1 text-gray-100  hover:bg-card-bg  cursor-pointer rounded-lg px-2 py-3  w-full`}
           >
@@ -136,6 +141,13 @@ const EditAccount = () => {
           onClose={() => setShowRenamebox(false)}
           onRename={setReName}
           onUpdate={handleUpdateName}
+        />
+      )}
+
+      {showThemeModal && (
+        <ThemeModal
+          isOpen={showThemeModal}
+          onClose={() => setShowThemeModal(false)}
         />
       )}
     </div>

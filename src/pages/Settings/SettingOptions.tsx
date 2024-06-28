@@ -29,7 +29,7 @@ const SettingOptions = () => {
           </div>
 
           <div
-            className="flex gap-1 items-center p-2 pl-0"
+            className="flex gap-1 items-center p-2 bg-card-bg hover:bg-card-bg2 rounded-xl pl-2"
             onClick={() => navigate("/setting/edit-account")}
           >
             <img
