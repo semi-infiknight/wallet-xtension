@@ -26,6 +26,7 @@ export type Token = {
   symbol: string;
   balance: number;
   amount?: number;
+  tempBalance?: number;
 };
 
 export type Tokens = {

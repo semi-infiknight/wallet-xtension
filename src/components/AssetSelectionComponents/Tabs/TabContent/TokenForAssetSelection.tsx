@@ -6,7 +6,13 @@ import { motion } from "framer-motion";
 
 import TokenCardTransaction from "../../../TokenCardTransaction";
 import { useConfig } from "../../../../context/ConfigProvider";
-import { getItemFromStorage, log } from "../../../../utils/helper";
+import {
+  getItemFromStorage,
+  log,
+  checkIsNativeToken,
+  getCoinBalance,
+  getTokenBalance,
+} from "../../../../utils/helper";
 import { getTokens } from "../../../../utils/api";
 import { transferState } from "../../../../state/TransferState";
 import { tokensState } from "../../../../state/TokensState";
@@ -26,10 +32,11 @@ const TokenForAssetSelection = ({
 }: AssetSelectionType) => {
   const [tokens, setTokens] = useRecoilState(tokensState);
   const [transferData, setTransferData] = useRecoilState(transferState);
-  const { chainId, smartAccountAddress } = useConfig();
+  const { chainId, smartAccountAddress, provider } = useConfig();
   const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [importedTokens, setImportedTokens] = useState<Token[]>([]);
   const [allTokens, setAllTokens] = useState<Token[]>([]);
+  const userAddress = SCW || smartAccountAddress;
 
   const addToken = (token: Token, _balance: any) => {
     const newTransferData = transferData.map(
@@ -122,6 +129,18 @@ const TokenForAssetSelection = ({
     onClose();
   };
 
+  const getBalance = async (token: any) => {
+    if (provider && token.address) {
+      if (checkIsNativeToken(token.address)) {
+        return getCoinBalance(userAddress, provider);
+      }
+
+      return getTokenBalance(token.address, provider, userAddress);
+    }
+
+    return null; // Add a return statement at the end of the function
+  };
+
   const getImportedTokens = async () => {
     try {
       const importedTokenData: any[] =
@@ -129,17 +148,51 @@ const TokenForAssetSelection = ({
       const chainTokens = importedTokenData.flatMap((entry) =>
         entry[chainId] ? entry[chainId] : [],
       );
+      const tokensWithTempBalances = await Promise.all(
+        chainTokens.map(async (token) => {
+          const tempBalance = await getBalance(token);
 
-      setImportedTokens(chainTokens);
+          return { ...token, tempBalance }; // Add tempBalance instead of modifying balance directly
+        }),
+      );
+
+      setImportedTokens(tokensWithTempBalances);
     } catch (error) {
       log("Error getting imported token data:", error, "error");
     }
   };
 
   const renderFilteredTokens = () => {
-    const lowerCaseSearchValue = searchValue.toLowerCase();
+    const lowerCaseSearchValue = (searchValue || "").toLowerCase();
     const matchingTokens: any = [];
     const nonMatchingTokens: any = [];
+
+    if (!lowerCaseSearchValue) {
+      // Create a shallow copy of allTokens and sort by temporary balance in descending order
+      const sortedTokensByBalance = [...allTokens].sort(
+        (a: Token, b: Token) => {
+          const balanceA = a.tempBalance ?? 0;
+          const balanceB = b.tempBalance ?? 0;
+
+          return balanceB - balanceA;
+        },
+      );
+
+      return sortedTokensByBalance.map((token: Token) => (
+        <motion.div layout key={token.address}>
+          <TokenCardTransaction
+            tokenIcon={token.logo}
+            tokenName={token.name}
+            tokenSymbol={token.symbol}
+            tokenAddress={token.address}
+            tokenDecimal={token.decimal}
+            userAddress={SCW || smartAccountAddress}
+            clickedTokenData={(_balance) => addToken(token, _balance)}
+            key={token.address}
+          />
+        </motion.div>
+      ));
+    }
 
     allTokens.forEach((token: Token) => {
       const tokenName = token.name.toLowerCase();
@@ -214,6 +267,15 @@ const TokenForAssetSelection = ({
     async function fetchTokens() {
       const Tokens: TokensType = await getTokens();
 
+      const tokensWithTempBalance = await Promise.all(
+        Tokens[chainId].map(async (token: Token) => {
+          const tempBalance = await getBalance(token);
+
+          return { ...token, tempBalance };
+        }),
+      );
+
+      Tokens[chainId] = tokensWithTempBalance;
       setTokens(Tokens);
     }
     fetchTokens();
@@ -222,7 +284,7 @@ const TokenForAssetSelection = ({
   useEffect(() => {
     setAllTokens(
       importedTokens.length > 0
-        ? [...importedTokens, ...tokens[chainId]]
+        ? [...tokens[chainId], ...importedTokens]
         : tokens[chainId],
     );
   }, [tokens, importedTokens]);
