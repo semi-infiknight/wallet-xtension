@@ -65,20 +65,6 @@ const TransactionSetting = () => {
         <div
           onClick={() => {
             setShowModal(true);
-            setSelectedTransactionType(TRANSACTION_TYPE.SIGN);
-          }}
-          className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
-        >
-          <h1 className="font-medium text-md">Sign Message</h1>
-          <div className="flex justify-center items-center">
-            <p className="text-gray-300 text-xs">{authMethodForSign}</p>
-            <ChevronRight />
-          </div>
-        </div>
-
-        <div
-          onClick={() => {
-            setShowModal(true);
             setSelectedTransactionType(TRANSACTION_TYPE.CONNECT);
           }}
           className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
@@ -86,6 +72,19 @@ const TransactionSetting = () => {
           <h1 className="font-medium text-md">Connect</h1>
           <div className="flex justify-center items-center">
             <p className="text-gray-300 text-xs">{authMethodForConnect}</p>
+            <ChevronRight />
+          </div>
+        </div>
+        <div
+          onClick={() => {
+            setShowModal(true);
+            setSelectedTransactionType(TRANSACTION_TYPE.SIGN);
+          }}
+          className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+        >
+          <h1 className="font-medium text-md">Sign Message</h1>
+          <div className="flex justify-center items-center">
+            <p className="text-gray-300 text-xs">{authMethodForSign}</p>
             <ChevronRight />
           </div>
         </div>

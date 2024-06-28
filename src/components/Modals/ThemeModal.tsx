@@ -10,14 +10,14 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const [selected, setSelected] = useState<string>("");
   const [defaultTheme, setDefaultTheme] = useState<boolean>(true);
 
-  const handleDefaultTheme = () => {
-    if (defaultTheme === true) {
-      setDefaultTheme(false);
-    } else {
-      setSelected("");
-      setDefaultTheme(true);
-    }
-  };
+  //   const handleDefaultTheme = () => {
+  //     if (defaultTheme === true) {
+  //       setDefaultTheme(false);
+  //     } else {
+  //       setSelected("");
+  //       setDefaultTheme(true);
+  //     }
+  //   };
 
   const handleColorChange = (color: string) => {
     if (defaultTheme === true) {
@@ -103,7 +103,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
           >
             <p className="px-2 text-center font-semibold">Select Theme</p>
 
-            <div className="grid  grid-cols-4 gap-4  mt-4">
+            <div className="grid  grid-cols-3 gap-4  mt-4">
               {colors.map((color) => (
                 <div
                   key={color.name}
@@ -115,7 +115,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                   onClick={() => handleColorChange(color.name)}
                   className={`${
                     selected === color.name ? "border-2 border-white" : ""
-                  } h-10 w-10 mx-auto rounded-full cursor-pointer hover:shadow-lg `}
+                  } h-14 w-14 mx-auto rounded-full cursor-pointer hover:shadow-lg `}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.boxShadow = `0px 0px 14px 2px ${color.color}`;
                   }}
@@ -126,7 +126,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
               ))}
             </div>
 
-            <div className="flex gap-2 justify-end items-center mt-4">
+            {/* <div className="flex gap-2 justify-end items-center mt-4">
               <input
                 onChange={() => handleDefaultTheme()}
                 checked={defaultTheme}
@@ -134,16 +134,16 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 className="h-5 w-5"
               />
               <p>Use Default</p>
-            </div>
+            </div> */}
 
-            <div>
+            {/* <div>
               <button
                 onClick={() => onClose()}
                 className="w-full bg-primary-bg text-white rounded-md p-2"
               >
                 Save
               </button>
-            </div>
+            </div> */}
           </motion.div>
         </motion.div>
       )}
