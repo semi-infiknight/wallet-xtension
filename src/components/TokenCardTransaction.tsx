@@ -55,7 +55,7 @@ const TokenCardTransaction = ({
       className={` mx-auto`}
     >
       <div
-        className={`flex gap-1 flex-row items-center ${
+        className={`flex gap-1 flex-row items-center bg-secondary-bg ${
           balance === null
             ? "opacity-60"
             : "hover:bg-card-bg2  hover:bg-opacity-50"
