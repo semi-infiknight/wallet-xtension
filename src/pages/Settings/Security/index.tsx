@@ -60,8 +60,12 @@ const Security = () => {
   const [settingHovered, setSettingHovered] = useState<boolean>(false);
 
   const { EOA } = useConfig();
-  const { isVerifyPassModalOpen, isVerifying, verifyPassword } =
-    usePasswordVerification();
+  const {
+    isVerifyPassModalOpen,
+    isVerifying,
+    verifyPassword,
+    showPasswordError,
+  } = usePasswordVerification();
   const navigate = useNavigate();
 
   const togglePassword = async () => {
@@ -466,6 +470,7 @@ const Security = () => {
       <VerifyPassword
         isOpen={isVerifyPassModalOpen}
         isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </PageTransitionWrapper>
   );

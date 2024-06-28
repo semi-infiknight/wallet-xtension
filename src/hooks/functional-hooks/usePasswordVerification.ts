@@ -1,4 +1,3 @@
-// hooks/usePasswordVerification.ts
 import { useState } from "react";
 import CryptoJS from "crypto-js";
 import { getUserSettingsData, log } from "../../utils/helper";
@@ -8,15 +7,18 @@ import { useConfig } from "../../context/ConfigProvider";
 export const usePasswordVerification = () => {
   const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [showPasswordError, setShowPasswordError] = useState(false);
   const { EOA } = useConfig();
 
   const verifyPassword = (): Promise<boolean> =>
     new Promise((resolve) => {
       setIsVerifyPassModalOpen(true);
+      setShowPasswordError(false);
 
       const handleVerify = async (password: string) => {
         try {
           setIsVerifying(true);
+          setShowPasswordError(false);
           const usersSettings: UserSettingsType[] = await getUserSettingsData();
           const userIndex = usersSettings.findIndex(
             (user: UserSettingsType) => user.address === EOA,
@@ -30,28 +32,29 @@ export const usePasswordVerification = () => {
               const bytes = CryptoJS.AES.decrypt(encryptedPassword, password);
               const isValid = bytes.toString(CryptoJS.enc.Utf8) === EOA;
 
-              setIsVerifyPassModalOpen(false);
-              setIsVerifying(false);
-              resolve(isValid);
+              if (isValid) {
+                setIsVerifyPassModalOpen(false);
+                resolve(true);
+              } else {
+                setShowPasswordError(true);
+              }
             } else {
-              log("Encrypted password is null");
-              setIsVerifying(false);
-              resolve(false);
+              setShowPasswordError(true);
             }
           } else {
-            setIsVerifying(false);
-            resolve(false);
+            setShowPasswordError(true);
           }
         } catch (error) {
           log("Error verifying password:", error);
+          setShowPasswordError(true);
+        } finally {
           setIsVerifying(false);
-          resolve(false);
         }
       };
 
       const handleClose = () => {
         setIsVerifyPassModalOpen(false);
-        setIsVerifying(false);
+        setShowPasswordError(false);
         resolve(false);
       };
 
@@ -61,6 +64,7 @@ export const usePasswordVerification = () => {
   return {
     isVerifyPassModalOpen,
     isVerifying,
+    showPasswordError,
     verifyPassword,
   };
 };

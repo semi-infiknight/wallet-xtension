@@ -51,8 +51,12 @@ const WarningPage = () => {
   const location = useLocation();
   const fromRoute = location.state?.from;
 
-  const { isVerifyPassModalOpen, verifyPassword, isVerifying } =
-    usePasswordVerification();
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const generateMnemonicAndNavigate = () => {
     const { mnemonic } = generateMnemonicAndEoa(activeDevice);
@@ -175,6 +179,7 @@ const WarningPage = () => {
       <VerifyPassword
         isOpen={isVerifyPassModalOpen}
         isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </PageTransitionWrapper>
   );
