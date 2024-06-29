@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "react-feather";
-import { DeviceType } from "../../constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 import { DEVICE_AUTH_TYPE } from "../../constants/Enums";
 
 interface DropDownProps {
-  listOfWallets: DeviceType[];
-  setSelectedWallet: React.Dispatch<React.SetStateAction<DeviceType>>;
+  listOfWallets: UserSettingsType[];
+  setSelectedWallet: (wallet: UserSettingsType) => void;
 }
 
 const dropdownVariants = {
@@ -19,20 +19,22 @@ const DropDown: React.FC<DropDownProps> = ({
   setSelectedWallet,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedOption, setSelectedOption] = useState<DeviceType | null>(null);
+  const [selectedOption, setSelectedOption] = useState<UserSettingsType | null>(
+    null,
+  );
 
   const toggleDropdown = () => {
     setIsOpen(!isOpen);
   };
 
-  const handleOptionClick = (option: DeviceType) => {
+  const handleOptionClick = (option: UserSettingsType) => {
     setSelectedOption(option);
     setSelectedWallet(option);
     setIsOpen(false);
   };
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full z-30">
       <AnimatePresence>
         <button
           onClick={toggleDropdown}
@@ -41,7 +43,7 @@ const DropDown: React.FC<DropDownProps> = ({
           } `}
           type="button"
         >
-          <span>{selectedOption?.name || "Select a wallet"}</span>
+          <span>{selectedOption?.walletName || "Select a wallet"}</span>
           <ChevronDown />
         </button>
 
@@ -52,7 +54,8 @@ const DropDown: React.FC<DropDownProps> = ({
           exit="closed"
           transition={{ duration: 0.3 }}
           className={`z-10 absolute bg-card-bg divide-y divide-gray-100 rounded-b-lg shadow overflow-y-scroll dropdown-scrollbar  w-[102%] h-fit -ml-1 ${
-            selectedOption?.authType === DEVICE_AUTH_TYPE.PASSKEY
+            selectedOption?.settings.security.authenticationType ===
+            DEVICE_AUTH_TYPE.PASSKEY
               ? "max-h-[8em]"
               : "max-h-[13em]"
           }`}
@@ -65,7 +68,7 @@ const DropDown: React.FC<DropDownProps> = ({
                   className="block px-4 py-2 hover:bg-card-bg2  text-white"
                   onClick={() => handleOptionClick(wallet)}
                 >
-                  {wallet.name}
+                  {wallet.walletName}
                 </a>
               </li>
             ))}

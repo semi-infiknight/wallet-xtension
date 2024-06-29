@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import {
   copyToClipboard,
   getShortDisplayString,
+  getUserSettingsData,
   log,
 } from "../../utils/helper";
 import RenameAddressModal from "./RenameAddressModal";
@@ -12,6 +13,7 @@ import Modal from "../Modal";
 import {
   AddressInAddressBookType,
   ManageAddressModalType,
+  UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 
@@ -26,7 +28,7 @@ const ManageAddressModal = ({
   const [isDeleteAddressModalOpen, setIsDeleteAddressModalOpen] =
     useState<boolean>(false);
   const modal = useRef(null);
-  const { smartAccountAddress } = useConfig();
+  const { EOA } = useConfig();
 
   const openRenameAddressModal = () => {
     setIsRenameAddressModalOpen(true);
@@ -46,27 +48,30 @@ const ManageAddressModal = ({
     setIsDeleteAddressModalOpen(false);
   };
 
-  const deleteAddressFromAddressBook = async (
-    _address: string,
-    _smartAccountAddress: string,
-  ) => {
+  const deleteAddressFromAddressBook = async (_address: string) => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
+      const currentAddressBook: UserSettingsType[] =
+        await getUserSettingsData();
 
-      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
+      const userIndex = currentAddressBook.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
 
-      const updatedAddressBookOfSWA = addressBookOfSWA.filter(
+      const addressBookOfEOA =
+        currentAddressBook[userIndex].settings.addressBook;
+
+      const updatedAddressBookOfEOA = addressBookOfEOA.filter(
         (entry: AddressInAddressBookType) => entry.address !== _address,
       );
 
-      if (updatedAddressBookOfSWA.length === addressBookOfSWA.length) {
+      if (updatedAddressBookOfEOA.length === addressBookOfEOA.length) {
         toast.error("Address not found in the address book.");
         return;
       }
 
-      currentAddressBook[_smartAccountAddress] = updatedAddressBookOfSWA;
-      await localforage.setItem("AddressBook", currentAddressBook);
+      currentAddressBook[userIndex].settings.addressBook =
+        updatedAddressBookOfEOA;
+      await localforage.setItem("usersSettings", currentAddressBook);
 
       toast.success("Address deleted from the address book");
       closeDeleteAddressModal();
@@ -136,9 +141,7 @@ const ManageAddressModal = ({
       <Modal
         isOpen={isDeleteAddressModalOpen}
         onCancel={() => closeDeleteAddressModal()}
-        onRemove={() =>
-          deleteAddressFromAddressBook(address, smartAccountAddress)
-        }
+        onRemove={() => deleteAddressFromAddressBook(address)}
         message="Do you want to delete this address."
         actionBtnName="Delete"
       />

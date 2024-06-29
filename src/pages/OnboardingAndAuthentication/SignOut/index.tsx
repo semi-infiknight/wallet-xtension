@@ -32,7 +32,7 @@ const SignOut = () => {
               </a>
             </div>
           </div>
-          <div className="flex flex-col gap-4 w-full text-md font-semibold p-6 pt-0">
+          <div className="flex flex-col gap-4 w-full text-md font-semibold pb-6">
             <button
               onClick={() => navigate("/forgot-password")}
               className="p-4 w-full duration-200 rounded-[2rem] text-white bg-red-600 hover:bg-opacity-80"

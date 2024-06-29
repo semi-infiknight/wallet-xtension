@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
@@ -14,6 +15,7 @@ const WelcomePage = () => {
   const [ctrlPressed, setCtrlPressed] = useState(false);
   const [xPressed, setXPressed] = useState(false);
   const [isExploding, setIsExploding] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     setIsExploding(true);
@@ -119,6 +121,7 @@ const WelcomePage = () => {
         className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
       >
         <X
+          onClick={() => navigate("/", { state: { showBackUpModal: true } })}
           size={30}
           className=" place-self-end opacity-80 hover:opacity-100 mt-4"
         />

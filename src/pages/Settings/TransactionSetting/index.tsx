@@ -32,10 +32,10 @@ const TransactionSetting = () => {
         );
 
         if (userIndex !== -1) {
-          const { sign, approveTransaction } =
+          const { signMsg, approveTransaction } =
             usersSettings[userIndex].settings.transactionSettings;
 
-          setAuthMethodForSign(sign);
+          setAuthMethodForSign(signMsg);
           setAuthMethodForApproveTransaction(approveTransaction);
         }
       } catch (error) {

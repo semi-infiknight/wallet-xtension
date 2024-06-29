@@ -206,7 +206,7 @@ export default function SignatureRequest() {
               </div>
             </div>
           </div>
-          <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min">
+          <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min max-w-full truncate">
             {storeData?.connect_origin}
           </p>
           <p className="mt-4 text-center text-3xl font-bold">

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import localforage from "localforage";
 import { useLocation } from "react-router-dom";
 import { MoreVertical, UserPlus } from "react-feather";
 import {
@@ -68,17 +67,19 @@ const AddressCard = ({
     }
   };
 
-  const checkAddressInAddressBook = async (
-    _address: string,
-    _smartAccountAddress: string,
-  ) => {
+  const checkAddressInAddressBook = async (_address: string) => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
+      const currentAddressBook: UserSettingsType[] =
+        await getUserSettingsData();
 
-      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
+      const userIndex = currentAddressBook.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
 
-      const addressExists = addressBookOfSWA.some(
+      const addressBookOfEOA =
+        currentAddressBook[userIndex].settings.addressBook;
+
+      const addressExists = addressBookOfEOA.some(
         (entry: AddressInAddressBookType) => entry.address === _address,
       );
 
@@ -113,7 +114,7 @@ const AddressCard = ({
   }, [smartAccountAddress, addressBookEntries]);
 
   useEffect(() => {
-    checkAddressInAddressBook(address, smartAccountAddress);
+    checkAddressInAddressBook(address);
   }, [address, smartAccountAddress, addressBookEntries]);
 
   useEffect(() => {

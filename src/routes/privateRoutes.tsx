@@ -28,7 +28,6 @@ import About from "../pages/Settings/AboutWalletX";
 import Password from "../pages/Password";
 import UpdatePassword from "../pages/Password/UpdatePassword";
 import AutoLock from "../pages/Settings/AutoLock";
-import AccountImportedMsg from "../components/AccountImportedMsg";
 import WhatsNew from "../pages/WhatsNew";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
@@ -52,6 +51,8 @@ export default function PrivateRoutes() {
     <Routes>
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
+        <Route path="/welcome" element={<WelcomePage />} />
+
         <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
@@ -99,9 +100,7 @@ export default function PrivateRoutes() {
           path="/settings/transaction-setting"
           element={<TransactionSetting />}
         />
-        <Route path="/imported-acc-page" element={<AccountImportedMsg />} />
         <Route path="/whats-new" element={<WhatsNew />} />
-        <Route element={<WelcomePage />} path="/welcome" />
 
         {/* DAPP connection routes  */}
         <Route

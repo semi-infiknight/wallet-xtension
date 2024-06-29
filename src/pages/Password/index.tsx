@@ -1,7 +1,20 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
+import CryptoJS from "crypto-js";
+import toast from "react-hot-toast";
+import { useConfig } from "../../context/ConfigProvider";
+import { UserSettingsType } from "../../constants/Types";
+import {
+  PAGE_TITLE_BUTTON_TYPE,
+  DEVICE_AUTH_TYPE,
+} from "../../constants/Enums";
+import {
+  getUserSettingsData,
+  setUserSettingsData,
+  log,
+} from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -16,6 +29,8 @@ const Password = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
+  const { EOA } = useConfig();
+  const navigate = useNavigate();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -36,6 +51,41 @@ const Password = () => {
 
   const toggleShowConfirmPassword = () => {
     setShowConfirmPassword((prevState) => !prevState);
+  };
+
+  const encryptPassword = async (
+    walletAddress: string,
+    userPassword: string,
+  ) => {
+    const encryptedAddress = CryptoJS.AES.encrypt(
+      walletAddress,
+      userPassword,
+    ).toString();
+
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.security.password = encryptedAddress;
+        usersSettings[userIndex].settings.security.authenticationType =
+          DEVICE_AUTH_TYPE.PASSWORD;
+        await setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  const handleSubmit = async () => {
+    await encryptPassword(EOA, password);
+    setPassword("");
+    setConfirmPassword("");
+    toast.success("Password set successfully");
+    navigate("/settings/security");
   };
 
   return (
@@ -134,6 +184,7 @@ const Password = () => {
               ? "opacity-50 cursor-not-allowed"
               : "hover:bg-opacity-80"
           }`}
+          onClick={() => handleSubmit()}
         >
           Submit
         </button>

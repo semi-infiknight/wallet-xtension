@@ -7,11 +7,13 @@ import { Button } from "../ui/button";
 import {
   generateAddressIcon,
   getShortDisplayString,
+  getUserSettingsData,
   log,
 } from "../../utils/helper";
 import {
   AddressInAddressBookType,
   RenameAddressModalType,
+  UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 
@@ -24,21 +26,22 @@ const RenameAddressModal = ({
   const [enteredName, setEnteredName] = useState<string>("");
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { smartAccountAddress } = useConfig();
+  const { EOA } = useConfig();
 
-  const updateNameInAddressBook = async (
-    _name: string,
-    _address: string,
-    _smartAccountAddress: string,
-  ) => {
+  const updateNameInAddressBook = async (_name: string, _address: string) => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
+      const currentAddressBook: UserSettingsType[] =
+        await getUserSettingsData();
 
-      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
+      const userIndex = currentAddressBook.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      const addressBookOfEOA =
+        currentAddressBook[userIndex].settings.addressBook;
 
       // Check if the name is already associated with a different address
-      const existingNameEntry = addressBookOfSWA.find(
+      const existingNameEntry = addressBookOfEOA.find(
         (entry: AddressInAddressBookType) =>
           entry.name === _name && entry.address !== _address,
       );
@@ -50,18 +53,19 @@ const RenameAddressModal = ({
         return;
       }
 
-      const existingAddressIndex = addressBookOfSWA.findIndex(
+      const existingAddressIndex = addressBookOfEOA.findIndex(
         (entry: AddressInAddressBookType) => entry.address === _address,
       );
 
       if (existingAddressIndex !== -1) {
         // Address already exists, update the name
-        const updatedAddressBookOfSWA = [...addressBookOfSWA];
+        const updatedAddressBookOfEOA = [...addressBookOfEOA];
 
-        updatedAddressBookOfSWA[existingAddressIndex].name = _name;
+        updatedAddressBookOfEOA[existingAddressIndex].name = _name;
 
-        currentAddressBook[_smartAccountAddress] = updatedAddressBookOfSWA;
-        await localforage.setItem("AddressBook", currentAddressBook);
+        currentAddressBook[userIndex].settings.addressBook =
+          updatedAddressBookOfEOA;
+        await localforage.setItem("usersSettings", currentAddressBook);
 
         toast.success("Name is updated in the address book");
       } else if (currentRoute === "/dashboard/transaction/add-address") {
@@ -70,11 +74,11 @@ const RenameAddressModal = ({
           address: _address,
         };
 
-        currentAddressBook[_smartAccountAddress] = [
-          ...addressBookOfSWA,
+        currentAddressBook[userIndex].settings.addressBook = [
+          ...addressBookOfEOA,
           newAddressEntry,
         ];
-        await localforage.setItem("AddressBook", currentAddressBook);
+        await localforage.setItem("usersSettings", currentAddressBook);
 
         toast.success("New address added to the address book");
       } else {
@@ -85,15 +89,11 @@ const RenameAddressModal = ({
     }
   };
 
-  const handleSaveBtn = (
-    _name: string,
-    _address: string,
-    _smartAccountAddress: string,
-  ) => {
+  const handleSaveBtn = (_name: string, _address: string) => {
     if (_name === "") {
       toast.error("Please enter a valid Name");
     } else {
-      updateNameInAddressBook(_name, _address, _smartAccountAddress);
+      updateNameInAddressBook(_name, _address);
       onClose();
     }
   };
@@ -149,7 +149,7 @@ const RenameAddressModal = ({
 
             <Button
               onClick={() => {
-                handleSaveBtn(enteredName, address, smartAccountAddress);
+                handleSaveBtn(enteredName, address);
               }}
               disabled={enteredName === ""}
               className={`group w-full transition-transform bg-card-bg2  hover:bg-card-bg2 `}

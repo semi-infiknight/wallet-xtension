@@ -55,11 +55,11 @@ const TokenCardTransaction = ({
       className={` mx-auto`}
     >
       <div
-        className={`flex gap-1 flex-row items-center ${
+        className={`flex gap-1 flex-row items-center bg-secondary-bg ${
           balance === null
             ? "opacity-60"
-            : "hover:bg-gray-700  hover:bg-opacity-50"
-        }   px-4 pt-3 pb-4  `}
+            : "hover:bg-card-bg2  hover:bg-opacity-50"
+        }   px-4 pt-3 pb-4 rounded-lg  `}
       >
         <div>
           <img
@@ -70,12 +70,12 @@ const TokenCardTransaction = ({
         </div>
         <div className="w-full flex justify-between items-center">
           <div>
-            <p className="text-sm ">{tokenName}</p>
-            <p className="text-xs font-semibold overflow-hidden text-gray-500">
+            <p className="text-sm select-none">{tokenName}</p>
+            <p className="text-xs font-semibold overflow-hidden text-gray-500 select-none">
               {tokenSymbol}
             </p>
           </div>
-          <div className="items-end text-sm">
+          <div className="items-end text-sm select-none">
             <p title="current Balance">
               {balance === null ? (
                 <BeatLoader size={5} loading={true} color="#ffffff" />

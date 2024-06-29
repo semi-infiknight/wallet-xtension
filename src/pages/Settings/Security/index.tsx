@@ -31,14 +31,13 @@ import trashIcon from "../../../assets/trash.svg";
 import settingIcon from "../../../assets/setting.svg";
 import trashIconFilled from "../../../assets/trashFilled.svg";
 import settingIconFilled from "../../../assets/settingFilled.svg";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
   const [isPasskeysEnabled, setIsPasskeysEnabled] = useState<boolean>(false);
   const [autoLockTimer, setAutoLockTimer] = useState<string>("");
   const [isPasswordAndPasskeysModalOpen, setIsPasswordAndPasskeysModalOpen] =
-    useState<boolean>(false);
-  const [isVerifyPasswordModalOpen, setIsVerifyPasswordModalOpen] =
     useState<boolean>(false);
   const [authenticationTypeInDB, setAuthenticationTypeInDB] = useState(
     DEVICE_AUTH_TYPE.NONE,
@@ -61,6 +60,12 @@ const Security = () => {
   const [settingHovered, setSettingHovered] = useState<boolean>(false);
 
   const { EOA } = useConfig();
+  const {
+    isVerifyPassModalOpen,
+    isVerifying,
+    verifyPassword,
+    showPasswordError,
+  } = usePasswordVerification();
   const navigate = useNavigate();
 
   const togglePassword = async () => {
@@ -146,11 +151,11 @@ const Security = () => {
 
         // Update transactionSettings
         if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSWORD
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -160,11 +165,11 @@ const Security = () => {
               : usersSettings[userIndex].settings.transactionSettings
                   .approveTransaction;
         } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSKEY
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -223,11 +228,11 @@ const Security = () => {
           }
 
           // Update transactionSettings
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSWORD
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -253,11 +258,11 @@ const Security = () => {
           }
 
           // Update transactionSettings
-          usersSettings[userIndex].settings.transactionSettings.sign =
-            usersSettings[userIndex].settings.transactionSettings.sign ===
+          usersSettings[userIndex].settings.transactionSettings.signMsg =
+            usersSettings[userIndex].settings.transactionSettings.signMsg ===
             DEVICE_AUTH_TYPE.PASSKEY
               ? DEVICE_AUTH_TYPE.NONE
-              : usersSettings[userIndex].settings.transactionSettings.sign;
+              : usersSettings[userIndex].settings.transactionSettings.signMsg;
           usersSettings[
             userIndex
           ].settings.transactionSettings.approveTransaction =
@@ -276,6 +281,14 @@ const Security = () => {
       setIsDeleteModalOpen(false);
     } catch (error) {
       log("Error deleting password and passkeys:", error);
+    }
+  };
+
+  const handleUpdatePassword = async () => {
+    const isValid = await verifyPassword();
+
+    if (isValid) {
+      navigate("/settings/security/update-password");
     }
   };
 
@@ -359,43 +372,36 @@ const Security = () => {
                 value={isPasswordEnabled}
                 onChange={togglePassword}
               />
-              {
-                // If passkeys is enabled, show the edit and delete icons
-                isPasswordEnabled && (
-                  <div className="  flex gap-2">
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger>
-                          <motion.img
-                            onHoverStart={() => setSettingHovered(true)}
-                            onHoverEnd={() => setSettingHovered(false)}
-                            onClick={() => {
-                              setIsVerifyPasswordModalOpen(true);
-                            }}
-                            src={
-                              settingHovered ? settingIconFilled : settingIcon
-                            }
-                            className="h-4"
-                          />
-                        </TooltipTrigger>
-                        <TooltipContent className="fixed top-5 -right-10 bg-card-bg text-white border-black ">
-                          <p className="whitespace-nowrap">Update Password</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                    <motion.img
-                      onHoverStart={() => setDeleteHovered(true)}
-                      onHoverEnd={() => setDeleteHovered(false)}
-                      onClick={() => {
-                        setIsDeleteModalOpen(true);
-                        setModalType(DEVICE_AUTH_TYPE.PASSWORD);
-                      }}
-                      src={deleteHovered ? trashIconFilled : trashIcon}
-                      className="h-4 w-4"
-                    />
-                  </div>
-                )
-              }
+              {isPasswordEnabled && (
+                <div className="flex gap-2">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <motion.img
+                          onHoverStart={() => setSettingHovered(true)}
+                          onHoverEnd={() => setSettingHovered(false)}
+                          onClick={handleUpdatePassword}
+                          src={settingHovered ? settingIconFilled : settingIcon}
+                          className="h-4"
+                        />
+                      </TooltipTrigger>
+                      <TooltipContent className="fixed top-5 -right-10 bg-card-bg text-white border-black ">
+                        <p className="whitespace-nowrap">Update Password</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                  <motion.img
+                    onHoverStart={() => setDeleteHovered(true)}
+                    onHoverEnd={() => setDeleteHovered(false)}
+                    onClick={() => {
+                      setIsDeleteModalOpen(true);
+                      setModalType(DEVICE_AUTH_TYPE.PASSWORD);
+                    }}
+                    src={deleteHovered ? trashIconFilled : trashIcon}
+                    className="h-4 w-4"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
@@ -462,14 +468,9 @@ const Security = () => {
         }?`}
       />
       <VerifyPassword
-        isModalOpen={isVerifyPasswordModalOpen}
-        onClose={(_isPassValid: boolean | null) => {
-          if (_isPassValid) {
-            navigate("/settings/security/update-password");
-          } else {
-            setIsVerifyPasswordModalOpen(false);
-          }
-        }}
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
       />
     </PageTransitionWrapper>
   );

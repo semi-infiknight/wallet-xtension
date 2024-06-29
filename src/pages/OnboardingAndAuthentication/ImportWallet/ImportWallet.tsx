@@ -1,15 +1,8 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import { DEVICE_AUTH_TYPE, TIME, WALLET_TYPE } from "../../../constants/Enums";
-import { UserSettingsType } from "../../../constants/Types";
-import {
-  getTime,
-  getUserSettingsData,
-  log,
-  setUserSettingsData,
-} from "../../../utils/helper";
-import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
+import GradientBg from "../../../../src/components/GradientBg";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -21,59 +14,17 @@ const ImportWallet = () => {
 
   const isMnemonicEmpty = mnemonic.trim() === "";
 
-  const saveUsersSettings = async () => {
-    const time = getTime(TIME.HOUR_24);
-
-    const usersSettings: UserSettingsType[] = [
-      {
-        address: "", // here it should come the generated EOA address
-        walletType: WALLET_TYPE.IMPORTED,
-        settings: {
-          security: {
-            autoLockTimer: time.minutes,
-            autoLockTimerLabel: time.time,
-            authenticationType: DEVICE_AUTH_TYPE.NONE,
-            password: null,
-            biometrics: null,
-          },
-          recoveryPhrase: {
-            seedPhraseBackedUp: true,
-          },
-          transactionSettings: {
-            sign: DEVICE_AUTH_TYPE.NONE,
-            approveTransaction: DEVICE_AUTH_TYPE.NONE,
-          },
-          addressBook: [],
-          developerMode: {
-            showTestnet: false,
-            turnOffAds: false,
-          },
-        },
-      },
-    ];
-
-    try {
-      const existingSettings = await getUserSettingsData();
-
-      if (!existingSettings || !existingSettings.length) {
-        await setUserSettingsData(usersSettings);
-
-        log("Users settings saved to IndexedDB");
-      } else {
-        log("Users settings already exist in IndexedDB");
-      }
-    } catch (error) {
-      log("Error saving users settings to IndexedDB:", error);
-    }
-  };
-
+  // TODO check for a valid mnemonic phrase or not.
   const importWallet = () => {
-    saveUsersSettings();
+    navigate("/import-wallet/create-smart-wallet", {
+      state: { mnemonic },
+    });
   };
 
   return (
     <PageTransitionWrapper>
-      <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
+      <GradientBg />
+      <div className="relative h-full w-full px-4 flex flex-col">
         <div className="flex justify-between p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide">Import wallet</h1>
 
@@ -90,13 +41,13 @@ const ImportWallet = () => {
         </p>
 
         <div className="mt-20">
-          <div className="flex border-2 rounded-xl pl-3 pr-2 py-5 justify-between items-center">
+          <div className="flex bg-white backdrop:blur-md bg-opacity-10 border rounded-xl justify-between items-center">
             <input
               type="text"
               placeholder="Recovery Phrase"
               value={mnemonic}
               onChange={handleMnemonicChange}
-              className="bg-transparent focus:outline-none w-full mr-2"
+              className="bg-transparent focus:outline-none w-full  pl-3 pr-2 py-5  rounded-xl"
             />
           </div>
           <span className="text-blue-500 text-sm ml-2 ">

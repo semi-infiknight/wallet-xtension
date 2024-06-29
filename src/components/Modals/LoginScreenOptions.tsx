@@ -32,7 +32,7 @@ const LoginScreenOptions = ({
           initial={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
           animate={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
           exit={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
-          className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg"
+          className="fixed inset-0 pb-10 z-50 flex items-end justify-center w-full transparent-bg"
           onClick={handleOutsideClick}
         >
           <motion.div
@@ -40,7 +40,7 @@ const LoginScreenOptions = ({
             animate={{ translateY: 0 }}
             exit={{ translateY: "110%" }}
             transition={{ duration: 0.3 }}
-            className=" w-[95%] bg-card-bg rounded-lg px-2 py-4"
+            className=" w-[95%] bg-card-bg rounded-lg px-2 py-6"
           >
             <div className="flex flex-col justify-center items-center gap-6  p-1">
               <div
