@@ -495,8 +495,14 @@ export type UserSettingsType = {
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
+  // walletVersion: string;
   settings: {
     accounts: AccountType[];
+    // preferences: {
+    //   currency: string;
+    //   theme: string; // it will be enum type
+    //   quickSettings: boolean; // it will be another object type with booleans
+    // };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;
