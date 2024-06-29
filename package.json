@@ -64,6 +64,7 @@
     "react-spinners": "^0.13.8",
     "recoil": "^0.7.7",
     "recoil-persist": "^5.1.0",
+    "serve": "^14.2.3",
     "slick-carousel": "^1.8.1",
     "stream-browserify": "^3.0.0",
     "tailwind-merge": "^2.2.1",
@@ -79,6 +80,8 @@
   },
   "scripts": {
     "start": "npm run copy:manifest:dev && npm run copy:connection:dev && react-app-rewired start",
+    "build:web:prod": "npm run copy:connection:prod && react-app-rewired build",
+    "start:web:prod": "serve -s build",
     "build:dev": "npm run copy:connection:dev && npm run webpack:dev",
     "build:qa": "npm run copy:connection:qa && npm run webpack:qa",
     "build:prod": "npm run copy:connection:prod && npm run webpack:prod",
