@@ -9,6 +9,7 @@ import {
   log,
   removeItemFromStorage,
   setItemInStorage,
+  log,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
@@ -29,7 +30,11 @@ function AppRoutes() {
   };
 
   useEffect(() => {
-    EthProvider.init(redirectApp);
+    try {
+      EthProvider.init(redirectApp);
+    } catch (e) {
+      log("Error while initializing EthProvider ", e, "error");
+    }
   });
 
   useEffect(() => {
