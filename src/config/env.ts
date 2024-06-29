@@ -1,0 +1,74 @@
+/* eslint-disable prefer-destructuring */
+
+const ETHEREUM_SEPOLIA: {
+  NAME: string;
+  PAYMASTER: string;
+  BUNDLER: string;
+  CHAIN_ID: number;
+  RPC: string;
+  EXPLORER_URL: string;
+} = {
+  NAME: process.env.REACT_APP_TESTNET_NAME || "",
+  PAYMASTER: process.env.REACT_APP_TESTNET_PAYMASTER || "",
+  BUNDLER: process.env.REACT_APP_TESTNET_BUNDLER || "",
+  CHAIN_ID: Number(process.env.REACT_APP_TESTNET_CHAIN_ID) || 11155111,
+  RPC: process.env.REACT_APP_TESTNET_RPC || "",
+  EXPLORER_URL: process.env.REACT_APP_TESTNET_EXPLORER_URL || "",
+};
+
+const ETHEREUM_MAINNET: {
+  NAME: string;
+  PAYMASTER: string;
+  BUNDLER: string;
+  CHAIN_ID: number;
+  RPC: string;
+  EXPLORER_URL: string;
+} = {
+  NAME: process.env.REACT_APP_MAINNET_NAME || "",
+  PAYMASTER: process.env.REACT_APP_MAINNET_PAYMASTER || "",
+  BUNDLER: process.env.REACT_APP_MAINNET_BUNDLER || "",
+  CHAIN_ID: Number(process.env.REACT_APP_MAINNET_CHAIN_ID) || 1,
+  RPC: process.env.REACT_APP_MAINNET_RPC || "",
+  EXPLORER_URL: process.env.REACT_APP_MAINNET_EXPLORER_URL || "",
+};
+
+export const DEFAULT_NETWORK: {
+  NAME: string;
+  PAYMASTER: string;
+  BUNDLER: string;
+  CHAIN_ID: number;
+  RPC: string;
+  EXPLORER_URL: string;
+} =
+  process.env.NODE_ENV !== "development"
+    ? ETHEREUM_MAINNET || ""
+    : ETHEREUM_SEPOLIA || "";
+
+export const DAPP_CONNECTION_ENV: { WALLET_WORD_SPLIT: string } = {
+  WALLET_WORD_SPLIT: process.env.REACT_APP_WALLET_WORD_SPLIT || "",
+};
+export const SERVICES_ENV: { MORALIS_NFT_API: string } = {
+  MORALIS_NFT_API: process.env.REACT_APP_MORALIS_NFT_API || "",
+};
+export const MIXPANEL_TOKEN: string =
+  process.env.REACT_APP_MIXPANEL_TOKEN || "";
+
+export const NODE_ENV: string = process.env.NODE_ENV || "";
+
+export const BASE_URL: string = process.env.REACT_APP_BASE_URL || "";
+export const BASE_API_URL: string = process.env.REACT_APP_BASE_API_URL || "";
+
+export const DUMMY_AD_URL: string =
+  `${BASE_URL}${process.env.REACT_APP_DUMMY_AD_URL}` || "";
+export const DUMMY_AD_NAME: string = process.env.REACT_APP_DUMMY_AD_NAME || "";
+export const DUMMY_AD_WEBSITE: string =
+  process.env.REACT_APP_DUMMY_AD_WEBSITE || "";
+export const DUMMY_AD_CHAINS: [number] = [
+  Number(process.env.REACT_APP_DUMMY_AD_CHAINS) || 137,
+] || [137];
+
+export const BASE_API_XTENSION_HEADER =
+  process.env.REACT_APP_BASE_API_XTENSION_HEADER;
+
+export const USER_DASHBOARD_URL: string =
+  process.env.REACT_APP_USER_DASHBOARD_URL || "";
