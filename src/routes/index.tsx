@@ -9,7 +9,6 @@ import {
   log,
   removeItemFromStorage,
   setItemInStorage,
-  log,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
