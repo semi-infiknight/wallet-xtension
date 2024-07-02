@@ -54,6 +54,12 @@ module.exports = [
             },
           ],
         },
+        {
+          test: /\.m?js/,
+          resolve: {
+            fullySpecified: false,
+          },
+        },
 
         {
           exclude: /node_modules/,
@@ -65,7 +71,7 @@ module.exports = [
         Buffer: ["buffer", "Buffer"],
       }),
       new webpack.ProvidePlugin({
-        process: "process",
+        process: "process/browser",
       }),
       new CopyPlugin({
         patterns: [{ from: "./src/manifest.json", to: "../manifest.json" }],
@@ -111,8 +117,9 @@ module.exports = [
         https: false,
         stream: require.resolve("stream-browserify"),
         assert: require.resolve("assert/"),
-        crypto: false,
-        "crypto-browserify": require.resolve("crypto-browserify"),
+        crypto: require.resolve("crypto-browserify"),
+        process: require.resolve("process/browser"),
+        buffer: require.resolve("buffer/"),
       },
     },
     output: {

@@ -54,14 +54,31 @@ module.exports = {
       {
         exclude: /node_modules/,
       },
+      {
+        test: /\.m?js/,
+        resolve: {
+          fullySpecified: false,
+        },
+      },
+      {
+        test: /\.(js|mjs)$/,
+        include: [/node_modules\/@biconomy/, /node_modules\/@reduxjs/],
+        use: [
+          {
+            loader: "imports-loader",
+            options: {
+              type: "commonjs",
+              imports: ["single process/browser process"],
+            },
+          },
+        ],
+      },
     ],
   },
   plugins: [
     new webpack.ProvidePlugin({
       Buffer: ["buffer", "Buffer"],
-    }),
-    new webpack.ProvidePlugin({
-      process: "process",
+      process: "process/browser",
     }),
 
     new CopyPlugin({
@@ -94,7 +111,7 @@ module.exports = {
     ...getHtmlPlugins(["index"]),
   ],
   resolve: {
-    extensions: [".tsx", ".ts", ".js", ".jsx"],
+    extensions: [".tsx", ".ts", ".js", ".jsx", ".mjs"],
     fallback: {
       fs: false,
       tls: false,
@@ -105,8 +122,10 @@ module.exports = {
       https: false,
       stream: require.resolve("stream-browserify"),
       assert: require.resolve("assert/"),
-      crypto: false,
+      crypto: require.resolve("crypto-browserify"),
       "crypto-browserify": require.resolve("crypto-browserify"),
+      process: require.resolve("process/browser"),
+      buffer: require.resolve("buffer/"),
     },
   },
   output: {
