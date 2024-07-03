@@ -109,20 +109,22 @@ const AddressBookEntries = ({
             </>
           ) : (
             <>
-              {addressBookEntries.map((entries: AddressInAddressBookType) => (
-                <>
-                  <AddressCard
-                    name={entries.name}
-                    address={entries.address}
-                    getClickedAddress={(_address) => log(_address)}
-                    onClick={() => {
-                      onClickOfAddressCard(entries.address, entries.name);
-                    }}
-                    isSelected={false}
-                    usersDomainName={""}
-                  />
-                </>
-              ))}
+              {addressBookEntries.map(
+                (entries: AddressInAddressBookType, idx: number) => (
+                  <div key={idx}>
+                    <AddressCard
+                      name={entries.name}
+                      address={entries.address}
+                      getClickedAddress={(_address) => log(_address)}
+                      onClick={() => {
+                        onClickOfAddressCard(entries.address, entries.name);
+                      }}
+                      isSelected={false}
+                      usersDomainName={""}
+                    />
+                  </div>
+                ),
+              )}
             </>
           )}
         </>
