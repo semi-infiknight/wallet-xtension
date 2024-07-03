@@ -29,7 +29,11 @@ function AppRoutes() {
   };
 
   useEffect(() => {
-    EthProvider.init(redirectApp);
+    try {
+      EthProvider.init(redirectApp);
+    } catch (e) {
+      log("Error while initializing EthProvider ", e, "error");
+    }
   });
 
   useEffect(() => {
