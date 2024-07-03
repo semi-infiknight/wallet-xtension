@@ -42,7 +42,6 @@ const AddPasswordAndPasskeys = ({
     try {
       const challenge = v4();
       const registration = await client.register(
-        // WHY DO WE HAVE smartAccountAddress and not EOA?
         smartAccountAddress,
         challenge,
         {
