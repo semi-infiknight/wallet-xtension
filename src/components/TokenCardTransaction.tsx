@@ -52,7 +52,7 @@ const TokenCardTransaction = ({
 
         clickedTokenData(balance);
       }}
-      className={` mx-auto`}
+      className={` mx-auto mb-2`}
     >
       <div
         className={`flex gap-1 flex-row items-center bg-secondary-bg ${

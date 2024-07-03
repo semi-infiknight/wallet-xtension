@@ -67,15 +67,15 @@ function LandingPage() {
   return (
     <div className="text-center flex flex-col h-full">
       {/* Check if it's not the last slide */}
-      {currentSlide !== LandingTagLines.length - 1 && (
-        <Button
-          className="place-self-end min-w-fit bg-white bg-opacity-10 text-gray-500 rounded-2xl flex justify-center items-center gap-1  transition duration-500 hover:scale-105 px-1 py-2  mr-5 mt-2"
-          onClick={() => handleSkip()}
-        >
-          <span className="text-xs">Skip</span>
-          <SkipForward size={11} />
-        </Button>
-      )}
+      <Button
+        className={`place-self-end min-w-fit bg-white bg-opacity-10 text-gray-500 rounded-2xl flex justify-center items-center gap-1  transition duration-500 hover:scale-105 px-1 py-2  mr-5 mt-2 ${
+          currentSlide !== LandingTagLines.length - 1 ? " " : " invisible "
+        }`}
+        onClick={() => handleSkip()}
+      >
+        <span className="text-xs">Skip</span>
+        <SkipForward size={11} />
+      </Button>
       <Slider {...settings} className=" h-full flex">
         {LandingTagLines.map((details) => (
           <div
@@ -83,9 +83,7 @@ function LandingPage() {
             className="flex flex-col gap-10  justify-evenly  w-full h-full"
           >
             <h2
-              className={` ${
-                currentSlide !== LandingTagLines.length - 1 ? "mt-5" : "mt-10"
-              } flex justify-center items-center  font-bold text-lg text-white `}
+              className={`mt-5 flex justify-center items-center  font-bold text-lg text-white `}
             >
               {details.title}
             </h2>
@@ -115,16 +113,18 @@ function LandingPage() {
           </div>
         ))}
       </Slider>
-      <div className="flex justify-center items-center gap-1 mb-2">
-        {[0, 1, 2, 3].map((_, index) => (
-          <div
-            key={index}
-            className={`h-1 w-8 rounded-full transition-all duration-500 ${
-              currentSlide >= index ? "bg-black" : "bg-gray-300"
-            } ${animationClass}`}
-          />
-        ))}
-      </div>
+      {currentSlide !== LandingTagLines.length - 1 && (
+        <div className="flex justify-center items-center gap-1 mb-2">
+          {[0, 1, 2, 3].map((_, index) => (
+            <div
+              key={index}
+              className={`h-1 w-8 rounded-full transition-all duration-500 ${
+                currentSlide >= index ? "bg-black" : "bg-gray-300"
+              } ${animationClass}`}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

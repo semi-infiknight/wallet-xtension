@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
+import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   getRawTransactionObject,
   generateAddressIcon,
@@ -17,20 +18,20 @@ import {
   getItemFromStorage,
   log,
   checkIsNativeToken,
-  getActiveDevice,
-  getDevicesFromStorage,
   getNativeAssetGas,
   getExplorerTxUrl,
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
   getDeveloperAdOption,
+  getUserSettingsData,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
+import VerifyPassword from "../../components/Modals/VerifyPassword";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
   MIXPANEL_KEY,
@@ -38,9 +39,9 @@ import {
   STORAGE_KEYS,
   TRANSACTION_ERROR,
   TRANSACTION_STATUS,
+  DEVICE_AUTH_TYPE,
 } from "../../constants/Enums";
 import {
-  DeviceDefault,
   SelectedTokenForGasDefault,
   TransactionDrawerDetailsDefault,
 } from "../../constants/TypesDefaults";
@@ -48,9 +49,9 @@ import {
   TransferStateType,
   SelectedTokenForGasType,
   RawTransactionObjectType,
-  DeviceType,
   TransactionData,
   TransactionDrawerDetailsType,
+  UserSettingsType,
 } from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import GasManagement from "../../components/GasManagement";
@@ -65,7 +66,6 @@ const ApproveTransaction = () => {
   >({ sender: "" });
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
@@ -77,19 +77,56 @@ const ApproveTransaction = () => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState<string>("");
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.PASSWORD,
+  );
+  const [credId, setCredId] = useState<string>("");
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
   const biometricAuth = validateBiometric();
 
-  const devices = getDevicesFromStorage();
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const navigate = useNavigate();
   const { smartAccountProvider, smartAccountAddress, chainId, EOA, provider } =
     useConfig();
 
   const [turnOffAds, setTurnOffAds] = useState(false);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { approveTransaction } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(approveTransaction);
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, []);
 
   useEffect(() => {
     async function getDeveloperOptions() {
@@ -139,13 +176,9 @@ const ApproveTransaction = () => {
   }, [fillStarted]);
 
   useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
     // eslint-disable-next-line no-use-before-define
     // getNativeAssetGas(transferDataList);
     getNativeAssetGas(partialTransaction, setNativeAssetGas);
-
-    setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
 
   // Cancel the whole transaction
@@ -339,7 +372,18 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+        return;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         setAuthError("Authentication Failed");
@@ -402,7 +446,17 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         setAuthError("Authentication Failed");
@@ -616,9 +670,22 @@ const ApproveTransaction = () => {
             message="Do you want to delete all the transactions?"
             actionBtnName="Delete"
           />
+          <RemoveModal
+            isOpen={isCancelAllTransactionModalOpen}
+            onCancel={closeCancelAllTransactionsModal}
+            onRemove={clearAllTransactions}
+            message="Do you want to delete all the transactions?"
+            actionBtnName="Delete"
+          />
           <TransactionDrawer
             isOpen={isTransactionModalOpen}
             transactionDetails={transactionDrawerDetails}
+          />
+
+          <VerifyPassword
+            isOpen={isVerifyPassModalOpen}
+            isVerifying={isVerifying}
+            showPasswordError={showPasswordError}
           />
         </>
       )}

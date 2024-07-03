@@ -56,7 +56,11 @@ const AccountCard = () => {
     );
 
     if (provider)
-      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
+      getCoinBalance(
+        smartAccountAddress || smartWalletAddress || SCW,
+        provider,
+        setBalance,
+      );
   }, [
     provider,
     smartAccountAddress,
@@ -110,7 +114,7 @@ const AccountCard = () => {
 
     if (provider)
       getCoinBalance(
-        smartWalletAddress || SCW || smartAccountAddress,
+        smartAccountAddress || smartWalletAddress || SCW,
         provider,
         setBalance,
       );
