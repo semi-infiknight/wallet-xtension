@@ -1,7 +1,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/no-var-requires */
 /* eslint-disable no-undef */
-import { DAPP_CONNECTION_ENV } from "../../../config/env";
+import { DAPP_CONNECTION_ENV } from "../../../config/env.js";
 import { log } from "../../../utils/helper";
 
 const CryptoJS = require("crypto-js");
@@ -134,7 +134,7 @@ const Store: StoreType = {
     } catch (e) {
       dec = false;
     }
-    return JSON.parse(dec);
+    return JSON.parse(dec || false);
   },
 };
 

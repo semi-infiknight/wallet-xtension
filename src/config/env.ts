@@ -1,13 +1,13 @@
-/* eslint-disable prefer-destructuring */
-
-const ETHEREUM_SEPOLIA: {
+type NETWORK = {
   NAME: string;
   PAYMASTER: string;
   BUNDLER: string;
   CHAIN_ID: number;
   RPC: string;
   EXPLORER_URL: string;
-} = {
+};
+
+const ETHEREUM_SEPOLIA: NETWORK = {
   NAME: process.env.REACT_APP_TESTNET_NAME || "",
   PAYMASTER: process.env.REACT_APP_TESTNET_PAYMASTER || "",
   BUNDLER: process.env.REACT_APP_TESTNET_BUNDLER || "",
@@ -16,14 +16,7 @@ const ETHEREUM_SEPOLIA: {
   EXPLORER_URL: process.env.REACT_APP_TESTNET_EXPLORER_URL || "",
 };
 
-const ETHEREUM_MAINNET: {
-  NAME: string;
-  PAYMASTER: string;
-  BUNDLER: string;
-  CHAIN_ID: number;
-  RPC: string;
-  EXPLORER_URL: string;
-} = {
+const ETHEREUM_MAINNET: NETWORK = {
   NAME: process.env.REACT_APP_MAINNET_NAME || "",
   PAYMASTER: process.env.REACT_APP_MAINNET_PAYMASTER || "",
   BUNDLER: process.env.REACT_APP_MAINNET_BUNDLER || "",
@@ -32,17 +25,8 @@ const ETHEREUM_MAINNET: {
   EXPLORER_URL: process.env.REACT_APP_MAINNET_EXPLORER_URL || "",
 };
 
-export const DEFAULT_NETWORK: {
-  NAME: string;
-  PAYMASTER: string;
-  BUNDLER: string;
-  CHAIN_ID: number;
-  RPC: string;
-  EXPLORER_URL: string;
-} =
-  process.env.NODE_ENV !== "development"
-    ? ETHEREUM_MAINNET || ""
-    : ETHEREUM_SEPOLIA || "";
+export const DEFAULT_NETWORK: NETWORK =
+  process.env.NODE_ENV !== "development" ? ETHEREUM_MAINNET : ETHEREUM_SEPOLIA;
 
 export const DAPP_CONNECTION_ENV: { WALLET_WORD_SPLIT: string } = {
   WALLET_WORD_SPLIT: process.env.REACT_APP_WALLET_WORD_SPLIT || "",
