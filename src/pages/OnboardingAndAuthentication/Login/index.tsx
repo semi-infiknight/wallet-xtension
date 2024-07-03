@@ -218,6 +218,7 @@ const LoginPage = () => {
 
         <div className="w-[90%] absolute left-1/2 translate-x-[-50%] bottom-6 flex flex-col gap-4 text-md font-semibold pt-0">
           <div className="w-full">
+            {/* TODO also pass the device data stored in the local storage for the current users  */}
             <DropDown
               listOfWallets={listOfDevices}
               setSelectedWallet={setSelectedWallet}
