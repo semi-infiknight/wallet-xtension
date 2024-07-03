@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import { BeatLoader } from "react-spinners";
-import toast from "react-hot-toast";
 import { Button } from "../../../../ui/button";
-import { validateBiometric } from "../../../../../hooks/functional-hooks";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
   generateAddressIcon,
@@ -34,7 +32,6 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
     DeviceDefault,
   ]);
   const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
-  const biometricAuth = validateBiometric();
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
@@ -67,12 +64,6 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
   ]);
 
   const addAccount = async () => {
-    const isValid = await biometricAuth(activeDevice.id);
-
-    if (!isValid) {
-      toast.error("Authentication Failed");
-    }
-
     const newData: any = activeDevice;
 
     if (newData.address) delete newData.address;

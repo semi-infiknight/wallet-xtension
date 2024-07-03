@@ -30,7 +30,7 @@ const AddPasswordAndPasskeys = ({
   isPasswordEnabled,
 }: AddPasswordAndPasskeysProps) => {
   const navigate = useNavigate();
-  const { EOA } = useConfig();
+  const { EOA, smartAccountAddress } = useConfig();
 
   const [isPasswordNull, setIsPasswordNull] = useState<boolean>(true);
   const [isPasskeysNull, setIsPasskeysNull] = useState<boolean>(true);
@@ -41,13 +41,18 @@ const AddPasswordAndPasskeys = ({
   const registerDevice = async () => {
     try {
       const challenge = v4();
-      const registration = await client.register(EOA, challenge, {
-        authenticatorType: "both",
-        userVerification: "required",
-        timeout: 60000,
-        attestation: false,
-        debug: false,
-      });
+      const registration = await client.register(
+        // WHY DO WE HAVE smartAccountAddress and not EOA?
+        smartAccountAddress,
+        challenge,
+        {
+          authenticatorType: "both",
+          userVerification: "required",
+          timeout: 60000,
+          attestation: false,
+          debug: false,
+        },
+      );
 
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(

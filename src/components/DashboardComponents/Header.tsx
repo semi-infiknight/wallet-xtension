@@ -282,7 +282,7 @@ export default function Header() {
 
           if (
             recoveryPhrase.seedPhraseBackedUp === false &&
-            location.state.showBackUpModal === true
+            location?.state?.showBackUpModal === true
           ) {
             setIsBackUpWalletModalOpen(true);
           }
