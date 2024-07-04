@@ -24,6 +24,8 @@ const DropDown: React.FC<DropDownProps> = ({
   );
 
   const toggleDropdown = () => {
+    if (listOfWallets.length === 0) return;
+
     setIsOpen(!isOpen);
   };
 
@@ -43,8 +45,12 @@ const DropDown: React.FC<DropDownProps> = ({
           } `}
           type="button"
         >
-          <span>{selectedOption?.walletName || "Select a wallet"}</span>
-          <ChevronDown />
+          <span>
+            {listOfWallets.length === 0
+              ? "No Wallets Found"
+              : selectedOption?.walletName || "Select Wallet"}
+          </span>
+          {listOfWallets.length > 0 && <ChevronDown />}
         </button>
 
         <motion.div

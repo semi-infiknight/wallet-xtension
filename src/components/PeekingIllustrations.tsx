@@ -25,12 +25,12 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={dappConnection}
                 alt="dapp-connection"
-                className=" rotate-[20deg] h-[5rem] w-[5rem]"
+                className=" rotate-[20deg] h-[5rem] w-[5rem] select-none"
               />
             </motion.div>
 
             <motion.div
-              className="absolute top-[37%] left-[10%]"
+              className="absolute top-[37%] left-[10%] select-none"
               initial={{ translateY: -20, translateX: -100, scale: 0.8 }}
               animate={{
                 translateY: 0,
@@ -43,7 +43,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={gasless}
                 alt="dapp-connection"
-                className=" h-12 w-12 rotate-[12deg]"
+                className=" h-12 w-12 rotate-[12deg] select-none"
               />
             </motion.div>
 
@@ -60,12 +60,12 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={smartWallet}
                 alt="dapp-connection"
-                className="h-20 w-20 rotate-[-40deg]"
+                className="h-20 w-20 rotate-[-40deg] select-none"
               />
             </motion.div>
 
             <motion.div
-              className="absolute top-[14%] right-[16%]"
+              className="absolute top-[14%] right-[16%] select-none"
               initial={{ translateY: -40, translateX: 150, scale: 0.6 }}
               animate={{
                 translateY: 0,
@@ -78,7 +78,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={stateOfArt}
                 alt="dapp-connection"
-                className=" h-[3em] w-[3em] "
+                className=" h-[3em] w-[3em] select-none"
               />
             </motion.div>
 
@@ -96,7 +96,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               <img
                 src={multichain}
                 alt="dapmultichainp"
-                className=" rotate-[30deg] h-20 w-20"
+                className=" rotate-[30deg] h-20 w-20 select-none"
               />
             </motion.div>
           </>
