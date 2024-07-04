@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, RefObject } from "react";
 import { X } from "react-feather";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +21,7 @@ const WelcomePage = () => {
     setIsExploding(true);
   }, []);
 
-  const divRef = useRef(null);
+  const divRef: RefObject<HTMLDivElement> = useRef(null);
 
   useEffect(() => {
     const focusInterval = setInterval(() => {
