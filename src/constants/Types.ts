@@ -488,6 +488,7 @@ export type TransactionSettingsType = {
 export type AccountType = {
   address: string;
   name: string;
+  tokenData: Token[];
 };
 
 export type UserSettingsType = {
@@ -496,8 +497,8 @@ export type UserSettingsType = {
   walletName: string;
   walletType: WALLET_TYPE;
   // walletVersion: string;
+  accounts: AccountType[];
   settings: {
-    accounts: AccountType[];
     // preferences: {
     //   currency: string;
     //   theme: string; // it will be enum type
