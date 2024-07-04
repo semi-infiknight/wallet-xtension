@@ -10,14 +10,14 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const [selected, setSelected] = useState<string>("");
   const [defaultTheme, setDefaultTheme] = useState<boolean>(true);
 
-  //   const handleDefaultTheme = () => {
-  //     if (defaultTheme === true) {
-  //       setDefaultTheme(false);
-  //     } else {
-  //       setSelected("");
-  //       setDefaultTheme(true);
-  //     }
-  //   };
+  const handleDefaultTheme = () => {
+    if (defaultTheme === true) {
+      setDefaultTheme(false);
+    } else {
+      setSelected("");
+      setDefaultTheme(true);
+    }
+  };
 
   const handleColorChange = (color: string) => {
     if (defaultTheme === true) {
@@ -126,7 +126,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
               ))}
             </div>
 
-            {/* <div className="flex gap-2 justify-end items-center mt-4">
+            <div className="flex gap-2 justify-end items-center mt-4">
               <input
                 onChange={() => handleDefaultTheme()}
                 checked={defaultTheme}
@@ -134,16 +134,16 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 className="h-5 w-5"
               />
               <p>Use Default</p>
-            </div> */}
+            </div>
 
-            {/* <div>
+            <div>
               <button
                 onClick={() => onClose()}
                 className="w-full bg-primary-bg text-white rounded-md p-2"
               >
                 Save
               </button>
-            </div> */}
+            </div>
           </motion.div>
         </motion.div>
       )}
