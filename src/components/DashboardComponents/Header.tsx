@@ -244,7 +244,9 @@ export default function Header() {
               security: {
                 autoLockTimer: time.minutes,
                 autoLockTimerLabel: time.time,
-                authenticationType: DEVICE_AUTH_TYPE.NONE,
+                authenticationType: deviceName[0]?.id
+                  ? DEVICE_AUTH_TYPE.PASSKEY
+                  : DEVICE_AUTH_TYPE.NONE,
                 password: null,
                 biometrics: deviceName[0]?.id, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
               },
