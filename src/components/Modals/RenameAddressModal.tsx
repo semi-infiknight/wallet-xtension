@@ -5,7 +5,6 @@ import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
 import {
-  generateAddressIcon,
   getShortDisplayString,
   getUserSettingsData,
   log,
@@ -16,6 +15,7 @@ import {
   UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
+import Web3AvatarComponent from "../Web3AvatarComponent";
 
 const RenameAddressModal = ({
   isOpen,
@@ -124,11 +124,7 @@ const RenameAddressModal = ({
             </div>
 
             <div className="flex flex-col gap-2 justify-center items-center">
-              <img
-                src={generateAddressIcon(address)}
-                alt="AddressIcon"
-                className="h-20 rounded-2xl border-2 border-neutral-200 "
-              />
+              <Web3AvatarComponent address={address} className=" w-20 h-20" />
 
               <label className="w-fit flex  flex-col">
                 <input
