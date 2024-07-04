@@ -10,7 +10,6 @@ import {
 import { useRecoilValue } from "recoil";
 import { useNavigate } from "react-router-dom";
 import {
-  generateAddressIcon,
   copyToClipboard,
   getExplorerAddressUrl,
   getItemFromStorage,
@@ -21,6 +20,7 @@ import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../constants/Enums";
 import { supportedChainsState } from "../state/SupportedChainsState";
 import PageTitle from "../components/PageTitle";
 import RenameModal from "../components/Modals/RenameModal";
+import Web3AvatarComponent from "../components/Web3AvatarComponent";
 
 interface ModalOption {
   icon: React.ElementType;
@@ -97,11 +97,7 @@ const AddressCard: React.FC<AddressCardProps> = ({
   explorerUrl,
 }) => (
   <div className="flex relative gap-4 items-center cursor-pointer bg-card-bg p-1 px-2 rounded-xl">
-    <img
-      className="w-10 rounded-full object-cover border-2"
-      src={generateAddressIcon(address)}
-      alt="profile icon"
-    />
+    <Web3AvatarComponent address={address} className=" w-10 h-10" />
     <div className="flex flex-col flex-grow">
       <p className="text-center w-fit max-w-[200px] truncate mb-1">{name}</p>
       <p className="text-sm">{getShortDisplayString(address)}</p>

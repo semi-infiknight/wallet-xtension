@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { ChevronRight, Edit2 } from "react-feather";
 import { useNavigate } from "react-router";
-import { generateAddressIcon } from "../../../utils/helper";
 import { useConfig } from "../../../context/ConfigProvider";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import PageTitle from "../../../components/PageTitle";
 import ThemeModal from "../../../components/Modals/ThemeModal";
 import RenameModal from "../../../components/Modals/RenameModal";
+import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
 
 const EditAccount = () => {
   const [showRenamebox, setShowRenamebox] = useState(false);
@@ -55,10 +55,9 @@ const EditAccount = () => {
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         leftDestinationRoute="/dashboard/settings"
       />
-      <img
-        className="h-16 w-16 mx-auto my-4 aspect-square rounded-full object-scale-down  border-2"
-        src={generateAddressIcon(smartAccountAddress)}
-        alt="profile icon"
+      <Web3AvatarComponent
+        address={smartAccountAddress}
+        className="w-16 h-16 mx-auto my-4"
       />
 
       <div className="px-2">

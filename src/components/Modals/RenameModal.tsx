@@ -1,7 +1,8 @@
 import React from "react";
 import { X } from "react-feather";
 import { Button } from "../ui/button";
-import { generateAddressIcon, getShortDisplayString } from "../../utils/helper";
+import { getShortDisplayString } from "../../utils/helper";
+import Web3AvatarComponent from "../Web3AvatarComponent";
 
 interface RenameModalProps {
   name: string;
@@ -26,11 +27,7 @@ const RenameModal: React.FC<RenameModalProps> = ({
           <X style={{ color: "#FFFFFF", fill: "#FFFFFF" }} />
         </button>
       </div>
-      <img
-        src={generateAddressIcon(address)}
-        alt="AddressIcon"
-        className="h-20 rounded-2xl border-2 border-neutral-200"
-      />
+      <Web3AvatarComponent address={address} className=" w-20 h-20" />
       <input
         onChange={(e) => onRename(e.target.value)}
         className="rounded-md text-md text-center px-2 pt-2 focus:outline-none bg-transparent text-neutral-300"

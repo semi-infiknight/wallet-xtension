@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, Search } from "react-feather";
 import toast from "react-hot-toast";
-import { getExtensionURL, generateAddressIcon } from "../../utils/helper";
+import { getExtensionURL } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 import { useConfig } from "../../context/ConfigProvider";
+import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 
 const SettingOptions = () => {
   const navigate = useNavigate();
@@ -32,10 +33,9 @@ const SettingOptions = () => {
             className="flex gap-1 items-center p-2 bg-card-bg hover:bg-card-bg2 rounded-xl pl-2"
             onClick={() => navigate("/setting/edit-account")}
           >
-            <img
-              className="h-8 w-8 mr-2 aspect-square rounded-full object-cover  border-2"
-              src={generateAddressIcon(smartAccountAddress)}
-              alt="profile icon"
+            <Web3AvatarComponent
+              address={smartAccountAddress}
+              className=" w-8 h-8"
             />
             <div className="flex-grow w-[80%]">
               <p>Wallet 1</p>
