@@ -79,7 +79,7 @@ export default function initiateSmartWallet(
 
       setSmartAccountAddress(smartAccountAdd);
 
-      getCoinBalance(smartAccountAdd, provider, setBalance);
+      await getCoinBalance(smartAccountAdd, provider, setBalance);
 
       setIsConnected(true);
 

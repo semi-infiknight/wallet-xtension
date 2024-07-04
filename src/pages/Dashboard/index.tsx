@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSetRecoilState } from "recoil";
 import {
   customEventHandler,
@@ -23,6 +24,7 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
+import refresh from "../../assets/refresh.svg";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -31,6 +33,7 @@ function Dashboard() {
   const setGasState = useSetRecoilState(gasState);
   const setSupportedChains = useSetRecoilState(supportedChainsState);
 
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
@@ -122,7 +125,17 @@ function Dashboard() {
       <Header />
       <AccountCard />
       <div>
-        <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+        <div className="flex justify-between items-center">
+          <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+          <span className="p-2 bg-gray-500 mr-4 bg-opacity-25 text-gray-200 rounded-full">
+            <img
+              onClick={() => navigate("/dashboard")}
+              className="h-4 m-auto cursor-pointer"
+              src={refresh}
+              alt="refresh btn"
+            />
+          </span>
+        </div>
         <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 
