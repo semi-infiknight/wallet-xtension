@@ -361,23 +361,30 @@ export default function Header() {
           </div>
         </div>
       </nav>
-
-      <ChainSelection
-        isOpen={isChainSelectionModalOpen}
-        onClose={closeChainSelectionModal}
-      />
-      <AccountSelection
-        isOpen={isAccountSelectionModalOpen}
-        onClose={closeAccountSelectionModal}
-      />
-      <BackUpWallet
-        showModal={isBackUpWalletModalOpen}
-        toggleModal={showBackUpWalletModal}
-      />
-      <SecureYourWallet
-        showModal={isSecureYourWalletModalOpen}
-        toggleModal={showSecureYourWalletModal}
-      />
+      {isChainSelectionModalOpen && (
+        <ChainSelection
+          isOpen={isChainSelectionModalOpen}
+          onClose={closeChainSelectionModal}
+        />
+      )}
+      {isAccountSelectionModalOpen && (
+        <AccountSelection
+          isOpen={isAccountSelectionModalOpen}
+          onClose={closeAccountSelectionModal}
+        />
+      )}
+      {isBackUpWalletModalOpen && (
+        <BackUpWallet
+          showModal={isBackUpWalletModalOpen}
+          toggleModal={showBackUpWalletModal}
+        />
+      )}
+      {isSecureYourWalletModalOpen && (
+        <SecureYourWallet
+          showModal={isSecureYourWalletModalOpen}
+          toggleModal={showSecureYourWalletModal}
+        />
+      )}
     </>
   );
 }

@@ -13,7 +13,6 @@ import {
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import copy from "../../assets/copy-blue.svg";
-import refresh from "../../assets/refresh.svg";
 import dashboard from "../../assets/dashboard.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
 import visitExplorer from "../../assets/export.svg";
@@ -50,24 +49,26 @@ const AccountCard = () => {
     setExplorerUrl(
       getExplorerAddressUrl(
         chainIDFromStorage,
-        smartAccountAddress || SCW,
+        smartAccountAddress || smartWalletAddress || SCW,
         Chains,
       ),
     );
+  }, [
+    smartAccountAddress,
+    smartWalletAddress,
+    currentChainLogo,
+    chainIDFromStorage,
+    SCW,
+  ]);
 
+  useEffect(() => {
     if (provider)
       getCoinBalance(
         smartAccountAddress || smartWalletAddress || SCW,
         provider,
         setBalance,
       );
-  }, [
-    provider,
-    smartAccountAddress,
-    smartWalletAddress,
-    currentChainLogo,
-    chainIDFromStorage,
-  ]);
+  }, [provider, smartAccountAddress, smartWalletAddress, SCW]);
 
   useEffect(() => {
     setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
@@ -111,13 +112,6 @@ const AccountCard = () => {
       setCurrentChainLogo(Chains[0]?.chainUri);
       setCurrentCoinName(Chains?.[0]?.nativeAsset);
     }
-
-    if (provider)
-      getCoinBalance(
-        smartAccountAddress || smartWalletAddress || SCW,
-        provider,
-        setBalance,
-      );
   }, [currentChainLogo, chainIDFromStorage, provider, SCW]);
 
   return (
@@ -151,14 +145,6 @@ const AccountCard = () => {
                       alt="Explorer"
                     />
                   </a>
-                </span>
-                <span className=" m-auto">
-                  <img
-                    onClick={() => navigate("/dashboard")}
-                    className="h-4 ml-1 m-auto cursor-pointer"
-                    src={refresh}
-                    alt="refresh btn"
-                  />
                 </span>
               </p>
             </div>

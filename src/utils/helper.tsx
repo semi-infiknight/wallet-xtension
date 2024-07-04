@@ -721,4 +721,10 @@ export const getExtensionURL = (route = null, queryString = null) => {
   return extensionURL;
 };
 
+export const checkExtensionApp = () => {
+  if (window?.location?.origin?.includes("chrome-extension://")) return true;
+
+  return false;
+};
+
 export const getTime = (key: TIME) => LOCK_TIME[`${key}`];

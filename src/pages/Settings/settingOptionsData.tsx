@@ -15,6 +15,7 @@ type settingOptionsType = {
   navigateTo: string;
   shouldNavigate: boolean;
   hasFunction: boolean;
+  shouldExpandView?: boolean;
 };
 
 // eslint-disable-next-line import/prefer-default-export
@@ -50,6 +51,7 @@ export const settingOptions: settingOptionsType[] = [
     navigateTo: "",
     shouldNavigate: false,
     hasFunction: true,
+    shouldExpandView: true,
   },
   {
     logo: <Book />,

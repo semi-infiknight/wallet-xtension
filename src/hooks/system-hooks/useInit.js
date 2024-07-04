@@ -22,8 +22,6 @@ export default function useInit() {
   const [chainId, setChainId] = useState(null);
   const [paymasterApiKey, setPaymasterApiKey] = useState(null);
   const [EOA, setEOA] = useState(null);
-  const [EOABalance, setEOABalance] = useState(null);
-  const [SCWBalance, setSCWBalance] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
@@ -63,14 +61,7 @@ export default function useInit() {
     }
   }
 
-  const getEOA = initiateEOA(
-    device,
-    setSigner,
-    rpcUrl,
-    setProvider,
-    setEOA,
-    setEOABalance,
-  );
+  const getEOA = initiateEOA(device, setSigner, rpcUrl, setProvider, setEOA);
 
   const getSmartWalletHandler = initiateSmartWallet(
     rpcUrl,
@@ -82,7 +73,6 @@ export default function useInit() {
     setSmartAccountProvider,
     setSmartAccountAddress,
     provider,
-    setSCWBalance,
     setIsConnected,
     isInitialized,
     device,
@@ -111,8 +101,6 @@ export default function useInit() {
     init,
     EOA,
     chainId,
-    EOABalance,
-    SCWBalance,
     isConnected,
     isInitialized,
     chainData,

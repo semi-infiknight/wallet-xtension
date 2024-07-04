@@ -6,13 +6,15 @@ import {
   getShortDisplayString,
   getItemFromStorage,
   getExplorerAddressUrl,
+  getCoinBalance,
 } from "../../../../../utils/helper";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
 import visitExplorer from "../../../../../assets/export.svg";
 
 const GeneralWallets = () => {
-  const { EOA, balance } = useConfig();
+  const { EOA, provider } = useConfig();
+  const [balance, setBalance] = useState(0);
   const [Chains] = useRecoilState(supportedChainsState);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [explorerUrl, setExplorerUrl] = useState("");
@@ -21,6 +23,8 @@ const GeneralWallets = () => {
     const url = getExplorerAddressUrl(chainIDFromStorage, EOA, Chains);
 
     setExplorerUrl(url);
+
+    getCoinBalance(EOA, provider, setBalance);
   }, [EOA]);
 
   return (
@@ -54,7 +58,7 @@ const GeneralWallets = () => {
             </p>
           </div>
           <div className="items-end text-md">
-            <p title="current Balance">{Number(balance.EOA).toFixed(5)}</p>
+            <p title="current Balance">{Number(balance).toFixed(5)}</p>
             <p title="balance in dollars"></p>
           </div>
         </div>

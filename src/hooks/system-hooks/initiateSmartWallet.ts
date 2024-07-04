@@ -2,7 +2,6 @@ import { createSmartAccountClient } from "@biconomy/account";
 import {
   setItemInStorage,
   getItemFromStorage,
-  getCoinBalance,
   log,
   getDevicesFromStorage,
   errorHandler,
@@ -20,7 +19,6 @@ export default function initiateSmartWallet(
   setSmartAccountProvider: any,
   setSmartAccountAddress: any,
   provider: any,
-  setBalance: any,
   setIsConnected: any,
   isInitialized: boolean,
   device: DeviceType,
@@ -79,8 +77,6 @@ export default function initiateSmartWallet(
 
       setSmartAccountAddress(smartAccountAdd);
 
-      getCoinBalance(smartAccountAdd, provider, setBalance);
-
       setIsConnected(true);
 
       return;
@@ -110,7 +106,6 @@ export default function initiateSmartWallet(
     setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
     setSmartAccountProvider(smartAccount);
     setSmartAccountAddress(smartAccountAddress);
-    await getCoinBalance(smartAccountAddress, provider, setBalance);
 
     setIsConnected(true);
   };
