@@ -14,6 +14,8 @@ import telegramLogo from "../../../assets/SocialIcons/telegram.svg";
 import discordLogo from "../../../assets/SocialIcons/discord.svg";
 import mediumLogo from "../../../assets/medium.svg";
 import websiteLogo from "../../../assets/SocialIcons/website.svg";
+import dashboardLogo from "../../../assets/dashboard.svg";
+
 import manifest from "../../../manifest/manifest.json";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 
@@ -52,6 +54,14 @@ const About = () => (
         >
           <img className="h-6 mr-1" src={websiteLogo} alt="web" />
           <p>Website</p>
+        </a>
+        <a
+          href="https://user.getwalletx.com/"
+          rel="noopener noreferrer"
+          className="flex items-center bg-zinc-900 p-2 w-full gap-4 rounded-md"
+        >
+          <img className="h-6 mr-1" src={dashboardLogo} alt="web" />
+          <p>User Dashboard</p>
         </a>
         <a
           href="https://getwalletx.medium.com/"
