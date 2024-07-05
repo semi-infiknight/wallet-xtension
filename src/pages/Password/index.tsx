@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
 import CryptoJS from "crypto-js";
@@ -29,6 +29,9 @@ const Password = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
+  const [isPasswordMatch, setIsPasswordMatch] = useState<boolean>(false);
+  const [isPasswordValid, setIsPasswordValid] = useState<boolean>(false);
+
   const { EOA } = useConfig();
   const navigate = useNavigate();
 
@@ -41,9 +44,6 @@ const Password = () => {
   ) => {
     setConfirmPassword(e.target.value);
   };
-
-  const isPasswordMatch = password === confirmPassword;
-  const isPasswordValid = isPasswordStrong(password) && password.length >= 8;
 
   const toggleShowPassword = () => {
     setShowPassword((prevState) => !prevState);
@@ -87,6 +87,13 @@ const Password = () => {
     toast.success("Password set successfully");
     navigate("/settings/security");
   };
+
+  useEffect(() => {
+    setIsPasswordMatch(() => password === confirmPassword);
+    setIsPasswordValid(
+      () => isPasswordStrong(password) && password.length >= 8,
+    );
+  }, [password, confirmPassword]);
 
   return (
     <>
