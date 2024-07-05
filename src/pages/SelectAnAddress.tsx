@@ -113,7 +113,7 @@ const SelectAnAddress: React.FC = () => {
 
       <SearchBar value={searchValue} onChange={setSearchValue} />
 
-      <div className="flex flex-col gap-2 max-h-[400px] overflow-y-auto">
+      <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
         {listOfAccounts.map((account) => (
           <div onClick={() => selectAccount(account)} className="">
             <SwaAddressCard
