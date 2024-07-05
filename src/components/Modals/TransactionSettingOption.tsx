@@ -42,6 +42,9 @@ const TransactionSettingOption = ({
         if (transactionType === TRANSACTION_TYPE.SIGN) {
           usersSettings[userIndex].settings.transactionSettings.signMsg =
             option;
+        } else if (transactionType === TRANSACTION_TYPE.CONNECT) {
+          usersSettings[userIndex].settings.transactionSettings.connect =
+            option;
         } else if (transactionType === TRANSACTION_TYPE.APPROVE_TRANSACTION) {
           usersSettings[
             userIndex
@@ -148,6 +151,7 @@ const TransactionSettingOption = ({
                 <Lock size={20} />
               )}
             </button>
+
             <button
               disabled={
                 currentAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
@@ -167,6 +171,7 @@ const TransactionSettingOption = ({
                 <Lock size={20} />
               )}
             </button>
+
             <button
               onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.NONE)}
               className="p-2 rounded-xl bg-card-bg2 hover:bg-red-400 hover:text-black duration-300 hover:font-semibold"

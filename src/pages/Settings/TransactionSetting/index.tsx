@@ -34,13 +34,11 @@ const TransactionSetting = () => {
         );
 
         if (userIndex !== -1) {
-          const { signMsg, approveTransaction } =
+          const { signMsg, connect, approveTransaction } =
             usersSettings[userIndex].settings.transactionSettings;
 
           setAuthMethodForSign(signMsg);
-
-          // TODO
-          setAuthMethodForConnect(signMsg);
+          setAuthMethodForConnect(connect);
           setAuthMethodForApproveTransaction(approveTransaction);
         }
       } catch (error) {
@@ -49,7 +47,13 @@ const TransactionSetting = () => {
     };
 
     fetchSecuritySettings();
-  }, [authMethodForApproveTransaction, authMethodForSign, EOA, showModal]);
+  }, [
+    authMethodForApproveTransaction,
+    authMethodForSign,
+    authMethodForConnect,
+    EOA,
+    showModal,
+  ]);
 
   return (
     <PageTransitionWrapper>

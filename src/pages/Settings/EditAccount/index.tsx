@@ -37,10 +37,6 @@ const EditAccount = () => {
       navigate: "/setting/edit-account/recovery/warning-page",
     },
     {
-      title: "DApp Connection Settings",
-      navigate: "/setting/edit-account/transaction-setting",
-    },
-    {
       title: "Theme",
       navigate: "",
       onclick: () => setShowThemeModal(true),
