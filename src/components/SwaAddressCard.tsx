@@ -82,6 +82,7 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
 }) => {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showRenameModal, setShowRenameModal] = useState<boolean>(false);
+  const [showLoader, setShowLoader] = useState<boolean>(false);
   const selectedAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
@@ -121,6 +122,28 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
     [onNameChange],
   );
 
+  const showStatus = () => {
+    if (selectedAddress === address) {
+      return (
+        <motion.div
+          className="absolute w-4 h-4 bottom-0 right-0 bg-green-500 rounded-full border-2"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          transition={{ duration: 0.5 }}
+        />
+      );
+    }
+
+    if (showLoader && selectedAddress !== address) {
+      return (
+        <motion.div className="absolute w-4 h-4 bottom-0 right-0 bg-yellow-500 rounded-full border-2 animate-pulse duration-500" />
+      );
+    }
+
+    return null;
+  };
+
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (
@@ -138,21 +161,18 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [showModal]);
 
+  useEffect(() => {
+    setShowLoader(false);
+  }, [selectedAddress]);
+
   return (
-    <div className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl cursor-pointer">
+    <div
+      className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl cursor-pointer"
+      onClick={() => setShowLoader(true)}
+    >
       <div className="w-10 h-10 relative ">
         <Web3AvatarComponent address={address} className="w-full h-full" />
-        <AnimatePresence>
-          {address === selectedAddress && (
-            <motion.div
-              className="absolute w-4 h-4 bottom-0 right-0 bg-green-500 rounded-full border-2"
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0 }}
-              transition={{ duration: 0.5 }}
-            />
-          )}
-        </AnimatePresence>
+        <AnimatePresence>{showStatus()}</AnimatePresence>
       </div>
       <div className="flex flex-col flex-grow">
         <p className="text-center w-fit max-w-[200px] truncate mb-1">{name}</p>
