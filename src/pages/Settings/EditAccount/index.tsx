@@ -1,24 +1,69 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, Edit2 } from "react-feather";
 import { useNavigate } from "react-router";
 import { useConfig } from "../../../context/ConfigProvider";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
 import PageTitle from "../../../components/PageTitle";
 import ThemeModal from "../../../components/Modals/ThemeModal";
 import RenameModal from "../../../components/Modals/RenameModal";
 import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
+import {
+  getUserSettingsData,
+  setUserSettingsData,
+  log,
+} from "../../../utils/helper";
 
 const EditAccount = () => {
   const [showRenamebox, setShowRenamebox] = useState(false);
-  const { smartAccountAddress } = useConfig();
-  const [name, setName] = useState<string>("sandeep");
+  const { smartAccountAddress, EOA } = useConfig();
+  const [name, setName] = useState<string>("");
   const [reName, setReName] = useState<string>("");
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
 
-  const handleUpdateName = () => {
-    setName(reName);
+  // const handleUpdateName = () => {
+  //   // setName(reName);
+  //   setShowRenamebox(false);
+  // };
+
+  const fetchName = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const { walletName } = usersSettings[userIndex];
+
+        setName(walletName);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  const handleUpdateName = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].walletName = reName;
+        await setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+
     setShowRenamebox(false);
   };
+
+  useEffect(() => {
+    fetchName();
+  }, [showRenamebox]);
 
   const navigate = useNavigate();
 
@@ -61,7 +106,7 @@ const EditAccount = () => {
           <div
             key={index}
             onClick={
-              index === 0 || index === 4
+              index === 0 || index === 3
                 ? option.onclick
                 : () => navigate(option.navigate)
             }

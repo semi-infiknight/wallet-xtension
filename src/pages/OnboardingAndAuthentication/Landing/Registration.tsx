@@ -267,11 +267,6 @@ const Registration = () => {
         });
       }
 
-      toast.success("Account Created Successfully !", {
-        icon: "🚀",
-        duration: 3000,
-      });
-
       navigate(`/welcome`);
     }
   }, [smartAccountAddress, eaoAddress, deviceName]);

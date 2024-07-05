@@ -1,16 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, Search } from "react-feather";
 import toast from "react-hot-toast";
-import { getExtensionURL } from "../../utils/helper";
+import { getExtensionURL, getUserSettingsData, log } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 import { useConfig } from "../../context/ConfigProvider";
 import Web3AvatarComponent from "../../components/Web3AvatarComponent";
+import { UserSettingsType } from "../../constants/Types";
 
 const SettingOptions = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>("");
-  const { smartAccountAddress } = useConfig();
+  const [name, setName] = useState<string>("");
+  const { smartAccountAddress, EOA } = useConfig();
+
+  const fetchName = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const { walletName } = usersSettings[userIndex];
+
+        setName(walletName);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchName();
+  }, [EOA]);
 
   return (
     <div className="relative ">
@@ -38,10 +61,8 @@ const SettingOptions = () => {
               className=" min-w-10 min-h-10 aspect-square mr-1"
             />
             <div className="flex-grow">
-              <p>Wallet 1</p>
-              <p className="text-xs">
-                Manage Accounts, Dapp Connection, Theme and more
-              </p>
+              <p>{name}</p>
+              <p className="text-xs">Manage Accounts, Theme and more</p>
             </div>
             <div className=" flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
               <ChevronRight />
