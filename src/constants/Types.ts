@@ -499,11 +499,10 @@ export type UserSettingsType = {
   // walletVersion: string;
   settings: {
     accounts: AccountType[];
-    // preferences: {
-    //   currency: string;
-    //   theme: string; // it will be enum type
-    //   quickSettings: boolean; // it will be another object type with booleans
-    // };
+    preferences: {
+      theme: string; // it will be enum type
+      currency: string | null;
+    };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;

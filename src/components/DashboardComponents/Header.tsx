@@ -233,6 +233,10 @@ export default function Header() {
             activeSmartAccountAddress: smartAccountAddress,
             settings: {
               // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+              preferences: {
+                theme: "default",
+                currency: null,
+              },
               accounts: [
                 {
                   address: smartAccountAddress,

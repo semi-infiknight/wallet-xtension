@@ -37,13 +37,23 @@ const AccountCard = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
-  const accentColor = getAccentColor(chainIdFromConfig);
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const [SCW, setSCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainIdFromConfig);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainIdFromConfig]);
 
   useEffect(() => {
     setExplorerUrl(

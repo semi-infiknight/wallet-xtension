@@ -126,6 +126,10 @@ const Registration = () => {
         walletName: _deviceName,
         activeSmartAccountAddress: smartAccountAddress,
         settings: {
+          preferences: {
+            theme: "default",
+            currency: null,
+          },
           accounts: [
             {
               address: smartAccountAddress,

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -19,7 +20,17 @@ type TransactParam = {
 const TransactDrawer = ({ isOpen }: TransactParam) => {
   const navigate = useNavigate();
   const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainId]);
 
   const menu = [
     {

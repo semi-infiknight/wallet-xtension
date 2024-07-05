@@ -35,7 +35,7 @@ const SettingOptions = () => {
           >
             <Web3AvatarComponent
               address={smartAccountAddress}
-              className=" w-8 h-8"
+              className=" w-8 h-8 aspect-square"
             />
             <div className="flex-grow w-[80%]">
               <p>Wallet 1</p>

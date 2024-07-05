@@ -1,5 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { UserSettingsType } from "../../constants/Types";
+import {
+  getUserSettingsData,
+  setUserSettingsData,
+  log,
+} from "../../utils/helper";
+import { useConfig } from "../../context/ConfigProvider";
+import { THEMECOLOR } from "../../constants/Enums";
 
 type ThemeModalProps = {
   isOpen: boolean;
@@ -7,81 +15,69 @@ type ThemeModalProps = {
 };
 
 const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
-  const [selected, setSelected] = useState<string>("");
-  const [defaultTheme, setDefaultTheme] = useState<boolean>(true);
+  const [selected, setSelected] = useState<THEMECOLOR>(THEMECOLOR.DEFAULT);
+  const { EOA } = useConfig();
 
-  const handleDefaultTheme = () => {
-    if (defaultTheme === true) {
-      setDefaultTheme(false);
-    } else {
-      setSelected("");
-      setDefaultTheme(true);
-    }
+  const handleColorChange = (color: THEMECOLOR) => {
+    setSelected(color);
   };
 
-  const handleColorChange = (color: string) => {
-    if (defaultTheme === true) {
-      setDefaultTheme(false);
-      setSelected(color);
-    } else {
-      setSelected(color);
-    }
-  };
-
-  const stopPropagation = (event: any) => {
+  const stopPropagation = (event: React.MouseEvent) => {
     event.stopPropagation();
   };
 
-  const colors = [
-    {
-      color: "#dc2626",
-      name: "Red",
-    },
-    {
-      color: "#f97316",
-      name: "Orange",
-    },
-    {
-      color: "#fcd34d",
-      name: "Yellow",
-    },
-    {
-      color: "#4ade80",
-      name: "Green",
-    },
-    {
-      color: "#22d3ee",
-      name: "Cyan",
-    },
-    {
-      color: "#3b82f6",
-      name: "Blue",
-    },
-    {
-      color: "#6366f1",
-      name: "Indigo",
-    },
-    {
-      color: "#8b5cf6",
-      name: "Violet",
-    },
-    {
-      color: "#a855f7",
-      name: "Purple",
-    },
-    {
-      color: "#d946ef",
-      name: "Fuchsia",
-    },
-    {
-      color: "#f472b6",
-      name: "Pink",
-    },
-    {
-      color: "#bef264",
-      name: "Lime",
-    },
-  ];
+  const fetchTheme = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userTheme =
+          usersSettings[userIndex].settings.preferences.theme ||
+          THEMECOLOR.DEFAULT;
+
+        setSelected(userTheme as THEMECOLOR);
+      } else {
+        setSelected(THEMECOLOR.DEFAULT);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  const updateTheme = async (theme: THEMECOLOR) => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].settings.preferences.theme = theme;
+      }
+
+      await setUserSettingsData(usersSettings);
+    } catch (error) {
+      log("Error updating theme:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, []);
+
+  useEffect(() => {
+    updateTheme(selected);
+  }, [selected]);
+
+  const colors = Object.entries(THEMECOLOR)
+    .filter(([name]) => name !== "DEFAULT")
+    .map(([name, color]) => ({
+      name: name.charAt(0) + name.slice(1).toLowerCase(),
+      color,
+    }));
 
   return (
     <AnimatePresence>
@@ -103,24 +99,31 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
           >
             <p className="px-2 text-center font-semibold">Select Theme</p>
 
-            <div className="grid  grid-cols-3 gap-4  mt-4">
-              {colors.map((color) => (
+            <div className="grid grid-cols-3 gap-4 mt-4">
+              {colors.map(({ name, color }) => (
                 <div
-                  key={color.name}
+                  key={name}
                   style={{
-                    backgroundColor: color.color,
-                    boxShadow: `0px 0px 0px 0px ${color.color}`,
+                    backgroundColor: color,
+                    boxShadow: `0px 0px 0px 0px ${color}`,
                     transition: "box-shadow 0.1s ease-in-out",
                   }}
-                  onClick={() => handleColorChange(color.name)}
+                  onClick={() =>
+                    handleColorChange(
+                      THEMECOLOR[name.toUpperCase() as keyof typeof THEMECOLOR],
+                    )
+                  }
                   className={`${
-                    selected === color.name ? "border-2 border-white" : ""
-                  } h-14 w-14 mx-auto rounded-full cursor-pointer hover:shadow-lg `}
+                    selected ===
+                    THEMECOLOR[name.toUpperCase() as keyof typeof THEMECOLOR]
+                      ? "border-2 border-white"
+                      : ""
+                  } h-14 w-14 mx-auto rounded-full cursor-pointer hover:shadow-lg`}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = `0px 0px 14px 2px ${color.color}`;
+                    e.currentTarget.style.boxShadow = `0px 0px 14px 2px ${color}`;
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = `0px 0px 0px 0px ${color.color}`;
+                    e.currentTarget.style.boxShadow = `0px 0px 0px 0px ${color}`;
                   }}
                 ></div>
               ))}
@@ -128,21 +131,12 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
 
             <div className="flex gap-2 justify-end items-center mt-4">
               <input
-                onChange={() => handleDefaultTheme()}
-                checked={defaultTheme}
+                onChange={() => handleColorChange(THEMECOLOR.DEFAULT)}
+                checked={selected === THEMECOLOR.DEFAULT}
                 type="checkbox"
                 className="h-5 w-5"
               />
               <p>Use Default</p>
-            </div>
-
-            <div>
-              <button
-                onClick={() => onClose()}
-                className="w-full bg-primary-bg text-white rounded-md p-2"
-              >
-                Save
-              </button>
             </div>
           </motion.div>
         </motion.div>
