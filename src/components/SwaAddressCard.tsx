@@ -127,15 +127,15 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
         modalContentRef.current &&
         !modalContentRef.current.contains(event.target as Node)
       ) {
-        setShowModal(false); // Step 4: If the click is outside, close the modal
+        setShowModal(false);
       }
     };
 
     if (showModal) {
-      document.addEventListener("mousedown", handleOutsideClick); // Step 2: Add event listener when modal is open
+      document.addEventListener("mousedown", handleOutsideClick);
     }
 
-    return () => document.removeEventListener("mousedown", handleOutsideClick); // Step 5: Clean up
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [showModal]);
 
   return (
