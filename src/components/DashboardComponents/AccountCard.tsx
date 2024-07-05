@@ -130,7 +130,7 @@ const AccountCard = () => {
         <Loader />
       ) : (
         <>
-          <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 text-md">
+          <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 text-md select-none">
             <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-gray-500 tracking-wide bg-opacity-25  rounded-2xl ">
               <p className="flex text-sm gap-1 text-gray-200 select-none">
                 {getShortDisplayString(SCW || smartWalletAddress)}
@@ -171,7 +171,7 @@ const AccountCard = () => {
             </div>
           </div>
 
-          <div className="flex justify-center text-sm gap-1 items-center mx-auto w-full mb-2">
+          <div className="flex justify-center text-sm gap-1 items-center mx-auto w-full mb-2 select-none">
             <div
               onClick={() => navigate("/dashboard/transaction/add-address")}
               className="flex flex-col gap-2 justify-center items-center cursor-pointer"

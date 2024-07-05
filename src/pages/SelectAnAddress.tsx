@@ -103,7 +103,7 @@ const SelectAnAddress: React.FC = () => {
   };
 
   return (
-    <div className="h-full">
+    <div className="h-full select-none">
       <PageTitle
         title="Wallets"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

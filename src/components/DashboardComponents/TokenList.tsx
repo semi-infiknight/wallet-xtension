@@ -132,7 +132,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   return (
     <>
-      <div className="max-h-[250px] overflow-y-scroll">
+      <div className="max-h-[250px] overflow-y-scroll select-none">
         {renderSortedTokensByBalance()}
         {isImportTokenDrawerAvailable && (
           <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
