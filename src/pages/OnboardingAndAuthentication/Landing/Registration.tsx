@@ -14,27 +14,30 @@ import gasless from "../../../assets/illustrations/gasless.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import multichain from "../../../assets/illustrations/multichain.png";
-import { UserSettingsType } from "../../../constants/Types";
+import { DeviceType, UserSettingsType } from "../../../constants/Types";
+import { UserSettingsDefault } from "../../../constants/TypesDefaults";
 import {
-  DEVICE_AUTH_TYPE,
+  // DEVICE_AUTH_TYPE,
   MIXPANEL_KEY,
   STORAGE_KEYS,
-  TIME,
-  WALLET_TYPE,
+  // TIME,
+  // WALLET_TYPE,
 } from "../../../constants/Enums";
 import {
+  createUserSettingsFromDevice,
   generateEoaWithCredentialId,
   generateSHA256Hash,
-  getDevicesFromStorage,
+  // getDevicesFromStorage,
   getItemFromStorage,
-  getTime,
+  // getTime,
   getUserSettingsData,
   log,
+  migrateOldDevices,
   setItemInStorage,
   setUserSettingsData,
 } from "../../../utils/helper";
-import { useAuth } from "../../../../src/hooks/system-hooks/useAuth";
-import MixPanel from "../../../../src/utils/MixPanel";
+import { useAuth } from "../../../hooks/system-hooks/useAuth";
+import MixPanel from "../../../utils/MixPanel";
 
 const illustrations = [
   {
@@ -93,7 +96,16 @@ const Registration = () => {
   const navigate = useNavigate();
   const fingerPrint = FingerprintJS.load();
 
-  const allDevicesData = getDevicesFromStorage();
+  const [allDevicesData, setAllDevicesData] = useState<UserSettingsType[]>([
+    UserSettingsDefault,
+  ]);
+
+  async function setDevices() {
+    setAllDevicesData(await getUserSettingsData());
+  }
+  useEffect(() => {
+    setDevices();
+  }, [allDevicesData.length]);
 
   const [signer, setSigner] = useState<any>(null);
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -116,61 +128,65 @@ const Registration = () => {
   const [shouldStartInterval, setShouldStartInterval] = useState(false);
   const [showClickBtn, setShowClickBtn] = useState(false);
 
-  const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
-    const time = getTime(TIME.HOUR_24);
+  useEffect(() => {
+    migrateOldDevices();
+  }, []);
 
-    const usersSettings: UserSettingsType[] = [
-      {
-        address: _EOA,
-        walletType: WALLET_TYPE.GENERATED,
-        walletName: _deviceName,
-        activeSmartAccountAddress: smartAccountAddress,
-        settings: {
-          accounts: [
-            {
-              address: smartAccountAddress,
-              name: "Account 1",
-            },
-          ],
-          security: {
-            autoLockTimer: time.minutes,
-            autoLockTimerLabel: time.time,
-            authenticationType: DEVICE_AUTH_TYPE.NONE,
-            password: null,
-            biometrics: null,
-          },
-          recoveryPhrase: {
-            seedPhraseBackedUp: false,
-          },
-          transactionSettings: {
-            connect: DEVICE_AUTH_TYPE.NONE,
-            signMsg: DEVICE_AUTH_TYPE.NONE,
-            approveTransaction: DEVICE_AUTH_TYPE.NONE,
-          },
-          addressBook: [],
-          developerMode: {
-            showTestnet: false,
-            turnOffAds: false,
-          },
-        },
-      },
-    ];
+  // const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
+  //   const time = getTime(TIME.HOUR_24);
 
-    try {
-      const existingSettings = await getUserSettingsData();
+  //   const usersSettings: UserSettingsType[] = [
+  //     {
+  //       address: _EOA,
+  //       walletType: WALLET_TYPE.GENERATED,
+  //       walletName: _deviceName,
+  //       activeSmartAccountAddress: smartAccountAddress,
+  //       accounts: [
+  //         {
+  //           address: smartAccountAddress,
+  //           name: "Account 1",
+  //         },
+  //       ],
+  //       settings: {
+  //         security: {
+  //           autoLockTimer: time.minutes,
+  //           autoLockTimerLabel: time.time,
+  //           authenticationType: DEVICE_AUTH_TYPE.NONE,
+  //           password: null,
+  //           biometrics: null,
+  //         },
+  //         recoveryPhrase: {
+  //           seedPhraseBackedUp: false,
+  //         },
+  //         transactionSettings: {
+  //           connect: DEVICE_AUTH_TYPE.NONE,
+  //           signMsg: DEVICE_AUTH_TYPE.NONE,
+  //           approveTransaction: DEVICE_AUTH_TYPE.NONE,
+  //         },
+  //         addressBook: [],
+  //         developerMode: {
+  //           showTestnet: false,
+  //           turnOffAds: false,
+  //         },
+  //       },
+  //     },
+  //   ];
 
-      if (!existingSettings || !existingSettings.length) {
-        await setUserSettingsData(usersSettings);
+  //   try {
+  //     const existingSettings = await getUserSettingsData();
 
-        log("Users settings saved to IndexedDB");
-      } else {
-        await setUserSettingsData([...existingSettings, ...usersSettings]);
-        log("Users settings already exist in IndexedDB");
-      }
-    } catch (error) {
-      log("Error saving users settings to IndexedDB:", error);
-    }
-  };
+  //     if (!existingSettings || !existingSettings.length) {
+  //       await setUserSettingsData(usersSettings);
+
+  //       log("Users settings saved to IndexedDB");
+  //     } else {
+  //       await setUserSettingsData([...existingSettings, ...usersSettings]);
+  //       log("Users settings already exist in IndexedDB");
+  //     }
+  //   } catch (error) {
+  //     log("Error saving users settings to IndexedDB:", error);
+  //   }
+  // };
 
   const generateFingerPrint = async () => {
     const fp = await fingerPrint;
@@ -179,19 +195,28 @@ const Registration = () => {
     return result.visitorId;
   };
 
-  const generateEOA = (credentialId: string, data: any) => {
+  const generateEOA = async (credentialId: string, data: any) => {
     setButtonTitle("Creating Wallet...");
     const { eoa } = generateEoaWithCredentialId(credentialId);
-    const newData = {
+    const newData: DeviceType = {
       ...data,
       signer: eoa.address,
     };
+    const newUser = createUserSettingsFromDevice(newData, true, true);
 
-    // TODO store these in the user Settings instead and not in the array of the user and the unique id should be generate with the help of userSetting.length
-    if (allDevicesData) {
-      setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
-    } else {
-      setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
+    try {
+      const existingSettings = await getUserSettingsData();
+
+      if (!existingSettings || !existingSettings.length) {
+        await setUserSettingsData([newUser]);
+
+        log("Users settings saved to IndexedDB");
+      } else {
+        await setUserSettingsData([...existingSettings, newUser]);
+        log("Users settings already exist in IndexedDB");
+      }
+    } catch (error) {
+      log("Error saving users settings to IndexedDB:", error);
     }
 
     const provider = new ethers.providers.JsonRpcProvider(
@@ -212,13 +237,9 @@ const Registration = () => {
     try {
       const fingerPrintID = await generateFingerPrint();
 
-      const uniqueId = `${fingerPrintID}-${
-        allDevicesData.length === 0 ? 1 : allDevicesData.length + 1
-      }`;
+      const uniqueId = `${fingerPrintID}-${allDevicesData.length + 1}`;
 
-      const name = `Wallet ${
-        allDevicesData.length === 0 ? 1 : allDevicesData.length + 1
-      }`;
+      const name = `Wallet ${allDevicesData.length + 1}`;
 
       setDeviceName(name);
 
@@ -230,7 +251,7 @@ const Registration = () => {
         };
 
         setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
-        generateEOA(uniqueId, deviceData);
+        await generateEOA(uniqueId, deviceData);
       }
     } catch (error) {
       toast.error("Error generating fingerprint", { id: "fingerprint-error" });
@@ -246,7 +267,7 @@ const Registration = () => {
   useEffect(() => {
     if (smartAccountAddress && deviceName && eaoAddress) {
       setButtonTitle("Done");
-      saveUsersSettings(eaoAddress, deviceName);
+      // saveUsersSettings(eaoAddress, deviceName);
 
       login();
 

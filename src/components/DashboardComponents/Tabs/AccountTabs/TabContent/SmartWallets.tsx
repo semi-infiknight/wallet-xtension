@@ -5,17 +5,27 @@ import { Button } from "../../../../ui/button";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
   generateAddressIcon,
-  getActiveDevice,
+  // getActiveDevice,
   getChainDetails,
-  getDevicesFromStorage,
   getItemFromStorage,
   getShortDisplayString,
   fixPrecisionToDigits,
   getCoinBalance,
   getExplorerAddressUrl,
+  getUserSettingsData,
+  // isAddressSame,
+  getActiveUserDevice,
 } from "../../../../../utils/helper";
-import { DeviceType } from "../../../../../constants/Types";
-import { DeviceDefault } from "../../../../../constants/TypesDefaults";
+import {
+  AccountType,
+  // DeviceType,
+  UserSettingsType,
+} from "../../../../../constants/Types";
+import {
+  AccountDefault,
+  // DeviceDefault,
+  UserSettingsDefault,
+} from "../../../../../constants/TypesDefaults";
 import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
@@ -25,23 +35,40 @@ type SmartWalletsType = {
   onClose: (addressChanged?: boolean) => any;
 };
 const SmartWallets = ({ onClose }: SmartWalletsType) => {
-  const { init, getSmartWalletHandler, signer, smartAccountAddress, provider } =
-    useConfig();
+  const {
+    init,
+    getSmartWalletHandler,
+    signer,
+    smartAccountAddress,
+    provider,
+    EOA,
+  } = useConfig();
   const [balanceList, setBalanceList] = useState<any[]>([]);
-  const [listOfAccounts, setListOfAccounts] = useState<DeviceType[]>([
-    DeviceDefault,
+  const [listOfAccounts, setListOfAccounts] = useState<AccountType[]>([
+    AccountDefault,
   ]);
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+  const [devices, setDevices] = useState<UserSettingsType[]>([
+    UserSettingsDefault,
+  ]);
+  const [activeDevice, setActiveDevice] =
+    useState<UserSettingsType>(UserSettingsDefault);
+  // const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
 
-  const [devices, setDevices] = useState(getDevicesFromStorage());
-
   const [Chains] = useRecoilState(supportedChainsState);
   const [explorerUrl, setExplorerUrl] = useState("");
+
+  async function setUserDevices() {
+    const userDevices: UserSettingsType[] = await getUserSettingsData();
+
+    setDevices(userDevices);
+
+    setActiveDevice(await getActiveUserDevice(EOA));
+  }
 
   useEffect(() => {
     const url = getExplorerAddressUrl(
@@ -52,22 +79,19 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
 
     setExplorerUrl(url);
 
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+    // const device = getActiveDevice(devices, SCW || smartAccountAddress);
 
-    setActiveDevice(device);
+    // setActiveDevice(device);
+    setUserDevices();
   }, [
     SCW,
     smartAccountAddress,
-    devices.length,
-    listOfAccounts.length,
+    devices?.length,
+    listOfAccounts?.length,
     provider,
   ]);
 
   const addAccount = async () => {
-    const newData: any = activeDevice;
-
-    if (newData.address) delete newData.address;
-
     const chainData = getChainDetails(chainId);
 
     await buildNewSmartAccount(
@@ -76,27 +100,26 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
       chainData.chainId,
       chainData.paymasterApiKey,
       signer,
-      newData,
+      activeDevice,
     );
-
-    setDevices(getDevicesFromStorage());
+    // setIsAccountAdded(!isAccountAdded);
+    // setDevices(await getUserSettingsData());
+    await setUserDevices();
   };
 
   useEffect(() => {
-    const listOfDevices =
-      devices && devices.length
-        ? devices?.filter((d: DeviceType) => d?.id === activeDevice.id)
-        : [];
-
-    setListOfAccounts(listOfDevices.length ? listOfDevices : [DeviceDefault]);
+    setListOfAccounts(activeDevice?.accounts);
 
     async function getBalances() {
       const listOfBalances = [];
 
       // eslint-disable-next-line security-node/detect-unhandled-async-errors
-      for (let i = 0; i < listOfDevices.length; i += 1) {
+      for (let i = 0; i < activeDevice?.accounts?.length; i += 1) {
         // eslint-disable-next-line no-await-in-loop
-        let balance = await getCoinBalance(listOfDevices[i].address, provider);
+        let balance = await getCoinBalance(
+          activeDevice?.accounts[i].address,
+          provider,
+        );
 
         balance = `${fixPrecisionToDigits(Number(balance), 5)}`;
         listOfBalances.push(balance);
@@ -104,7 +127,13 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
       setBalanceList(listOfBalances);
     }
     if (provider) getBalances();
-  }, [activeDevice.address, devices.length, listOfAccounts.length, provider]);
+  }, [
+    activeDevice?.address,
+    activeDevice?.accounts.length,
+    devices?.length,
+    listOfAccounts.length,
+    provider,
+  ]);
 
   const renderBalance = (key: number) => {
     if (balanceList[key]) {
@@ -114,8 +143,8 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
     return <BeatLoader size={5} loading={true} color="#ffffff" />;
   };
 
-  const selectAccount = (device: DeviceType) => {
-    init(chainId, device.name, device.index);
+  const selectAccount = (idx: number) => {
+    init(chainId, activeDevice.walletName, idx);
     getSmartWalletHandler();
     setTimeout(() => {
       onClose(true);
@@ -126,13 +155,13 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
     <>
       <div className="overflow-y-scroll max-h-[315px] cursor-pointer">
         {listOfAccounts &&
-          listOfAccounts.map((account: DeviceType, key: number) => (
+          listOfAccounts.map((account: AccountType, key: number) => (
             <div
               className={
                 "flex gap-1 flex-row items-center hover:bg-gray-700  hover:bg-opacity-50  px-4 pt-3 pb-4  "
               }
               key={key}
-              onClick={() => selectAccount(account)}
+              onClick={() => selectAccount(key)}
             >
               <div>
                 <img
@@ -145,7 +174,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
                 <div>
                   <div className="flex gap-1 items-center ">
                     <span className="text-sm font-semibold">
-                      Account {account.index ? account.index + 1 : 1}
+                      Account {key + 1}
                     </span>
                     <a href={explorerUrl} target="_blank">
                       <img

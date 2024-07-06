@@ -10,20 +10,26 @@ import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import {
   generateAddressIcon,
-  getDevelopModeData,
+  getActiveUserDevice,
+  // getDevelopModeData,
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
-  getTime,
+  // getTime,
   getUserSettingsData,
   isAddressSame,
   log,
   setChains,
   setItemInStorage,
-  setUserSettingsData,
+  // setUserSettingsData,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
-import { SupportedChainType, UserSettingsType } from "../../constants/Types";
+import {
+  // AccountType,
+  // DeviceType,
+  SupportedChainType,
+  UserSettingsType,
+} from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
@@ -35,13 +41,14 @@ import {
   ERROR_EVENTS,
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
-  WALLET_TYPE,
-  DEVICE_AUTH_TYPE,
-  TIME,
+  // WALLET_TYPE,
+  // DEVICE_AUTH_TYPE,
+  // TIME,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
+import { UserSettingsDefault } from "../../constants/TypesDefaults";
 
 export default function Header() {
   const { logout } = useAuth();
@@ -62,6 +69,8 @@ export default function Header() {
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
+  const [activeDevice, setActiveDevice] =
+    useState<UserSettingsType>(UserSettingsDefault);
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
@@ -71,6 +80,14 @@ export default function Header() {
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
   const location = useLocation();
+
+  useEffect(() => {
+    const deviceInStorage = getDevicesFromStorage();
+
+    if (deviceInStorage && deviceInStorage.length) {
+      logout();
+    }
+  }, []);
 
   const handleAccountChange = (data: any) => {
     const tempData: any = Store.getTempState();
@@ -135,9 +152,13 @@ export default function Header() {
     setIsAccountSelectionModalOpen(true);
   };
 
-  const deviceName = getDevicesFromStorage().filter(
-    (dev: any) => dev.address === item,
-  );
+  async function setUserDevices() {
+    setActiveDevice(await getActiveUserDevice(EOA));
+  }
+
+  useEffect(() => {
+    setUserDevices();
+  }, [EOA]);
 
   const getCurrentChainName = () => {
     const currentChain = Chains.find(
@@ -179,6 +200,7 @@ export default function Header() {
 
   useEffect(() => {
     async function initializeSmartWallet() {
+      await getActiveUserDevice(smartAccountAddress);
       if (!smartAccountAddress) {
         init(storageChainId || defaultChainId);
       }
@@ -218,60 +240,9 @@ export default function Header() {
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
-        let usersSettings: UserSettingsType[] = await getUserSettingsData();
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-        if (
-          item &&
-          usersSettings.length === 0 &&
-          deviceName &&
-          deviceName[0]?.signer
-        ) {
-          const isDeveloper = await getDevelopModeData();
-          const time = getTime(TIME.HOUR_24);
-          const data: UserSettingsType = {
-            address: deviceName[0]?.signer, // EOA
-            walletType: WALLET_TYPE.GENERATED,
-            walletName: deviceName[0]?.name,
-            activeSmartAccountAddress: smartAccountAddress,
-            settings: {
-              // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
-              accounts: [
-                {
-                  address: smartAccountAddress,
-                  name: "Account 1",
-                },
-              ],
-              security: {
-                autoLockTimer: time.minutes,
-                autoLockTimerLabel: time.time,
-                authenticationType: deviceName[0]?.id
-                  ? DEVICE_AUTH_TYPE.PASSKEY
-                  : DEVICE_AUTH_TYPE.NONE,
-                password: null,
-                biometrics: deviceName[0]?.id, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
-              },
-              recoveryPhrase: {
-                seedPhraseBackedUp: false,
-              },
-              addressBook: [],
-              transactionSettings: {
-                connect: DEVICE_AUTH_TYPE.NONE,
-                signMsg: DEVICE_AUTH_TYPE.NONE,
-                approveTransaction: DEVICE_AUTH_TYPE.NONE,
-              },
-              developerMode: {
-                showTestnet: isDeveloper,
-                turnOffAds: isDeveloper,
-              },
-            },
-          };
-
-          setUserSettingsData([data]);
-          usersSettings = [data];
-        } else if (
-          usersSettings.length === 0 &&
-          (!item || !deviceName || deviceName[0]?.signer)
-        ) {
+        if (!usersSettings || usersSettings.length === 0) {
           logout();
           return;
         }
@@ -297,7 +268,7 @@ export default function Header() {
             setIsWalletSecured(true);
           }
         } else {
-          log("User not found in local storage");
+          log("HERE User not found in local storage");
         }
       } catch (error) {
         log("Error fetching user settings:", error);
@@ -339,7 +310,7 @@ export default function Header() {
               className="text-center w-fit max-w-[200px] truncate"
               onClick={openAccountSelectionModal}
             >
-              {deviceName?.[0]?.name}
+              {activeDevice?.walletName}
             </p>
           </div>
 

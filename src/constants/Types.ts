@@ -491,13 +491,16 @@ export type AccountType = {
 };
 
 export type UserSettingsType = {
+  id: string;
+  hashCode: string;
   address: string; // EOA
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
+  mnemonic?: string;
   // walletVersion: string;
+  accounts: AccountType[];
   settings: {
-    accounts: AccountType[];
     // preferences: {
     //   currency: string;
     //   theme: string; // it will be enum type

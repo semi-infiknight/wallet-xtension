@@ -1,17 +1,17 @@
 import { ethers } from "ethers";
 import { setItemInStorage, generateMnemonicAndEoa } from "../../utils/helper";
-import { DeviceType } from "../../constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 import { STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateEOA(
-  device: DeviceType,
+  device: UserSettingsType,
   setSigner: any,
   rpc: string,
   setProvider: any,
   setEOA: any,
 ) {
   return () => {
-    if (!device || !device?.id) {
+    if (!device || (!device?.id && !device.address)) {
       return;
     }
 

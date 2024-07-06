@@ -4,12 +4,20 @@ import { useSetRecoilState } from "recoil";
 import {
   customEventHandler,
   getChainDetails,
-  getDevicesFromStorage,
+  // getDevicesFromStorage,
   getItemFromStorage,
+  getUserSettingsData,
+  isAddressSame,
+  log,
   setChains,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
-import { SupportedChainType } from "../../constants/Types";
+import {
+  AccountType,
+  // DeviceType,
+  SupportedChainType,
+  UserSettingsType,
+} from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
@@ -25,6 +33,7 @@ import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 import refresh from "../../assets/refresh.svg";
+import { UserSettingsDefault } from "../../constants/TypesDefaults";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -48,24 +57,54 @@ function Dashboard() {
     init,
     isConnected,
   } = useConfig();
-  const allDevices = getDevicesFromStorage();
+  const [allSettingsDevices, setAllSettingsDevices] = useState<
+    Array<UserSettingsType>
+  >([UserSettingsDefault]);
   const smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainDetails = getChainDetails(chain);
 
+  async function setUserDevices() {
+    const userDevices: UserSettingsType[] = await getUserSettingsData();
+
+    setAllSettingsDevices(userDevices);
+  }
+
   useEffect(() => {
+    setUserDevices();
+  }, []);
+
+  useEffect(() => {
+    if (!allSettingsDevices.length || allSettingsDevices[0].address === "")
+      return;
+
     MixPanel.register({
-      name: allDevices?.filter((d: any) => d.address === smartAddress)?.[0]
-        .name,
+      name: allSettingsDevices?.filter((d: UserSettingsType) =>
+        isAddressSame(d?.activeSmartAccountAddress, smartAddress),
+      )?.[0]?.walletName,
       walletAddress: smartAccountAddress,
     });
 
     async function initializeSmartWallet() {
-      if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
-        const myDevice = allDevices?.filter(
-          (d: any) => d.address === smartAddress,
-        )?.[0];
+      try {
+        if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
+          if (allSettingsDevices.length) {
+            const userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
+              isAddressSame(d?.activeSmartAccountAddress, smartAddress),
+            )?.[0];
 
-        init(chainId, myDevice?.name, myDevice?.index);
+            const data2 = userDev.accounts.find((dd: AccountType) =>
+              isAddressSame(dd.address, smartAddress),
+            );
+
+            let idx = 0;
+
+            if (data2) idx = userDev.accounts.indexOf(data2);
+
+            init(chainId, userDev?.walletName, idx);
+          }
+        }
+      } catch (e) {
+        log("Error while Initializing Smart Wallet");
       }
     }
 
@@ -73,7 +112,7 @@ function Dashboard() {
     initializeSmartWallet();
     getSmartWalletHandler();
     if (provider && smartAccountAddress) setIsLoading(false);
-  }, [smartAccountAddress, smartWalletAddress]);
+  }, [smartAccountAddress, smartWalletAddress, allSettingsDevices.length]);
 
   useEffect(() => {
     setTransferData([]);

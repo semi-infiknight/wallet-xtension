@@ -11,8 +11,9 @@ import {
 import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   generateMnemonicAndEoa,
-  getActiveDevice,
-  getDevicesFromStorage,
+  // getActiveDevice,
+  getActiveUserDevice,
+  // getDevicesFromStorage,
   getUserSettingsData,
   log,
 } from "../../utils/helper";
@@ -23,8 +24,11 @@ import {
 } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import { validateBiometric } from "../../hooks/functional-hooks";
-import { DeviceType, UserSettingsType } from "../../constants/Types";
-import { DeviceDefault } from "../../constants/TypesDefaults";
+import { UserSettingsType } from "../../constants/Types";
+import {
+  // DeviceDefault,
+  UserSettingsDefault,
+} from "../../constants/TypesDefaults";
 import { useConfig } from "../../context/ConfigProvider";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 import VerifyPassword from "../../components/Modals/VerifyPassword";
@@ -39,12 +43,13 @@ declare global {
 }
 
 const WarningPage = () => {
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+  const [activeDevice, setActiveDevice] =
+    useState<UserSettingsType>(UserSettingsDefault);
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
     DEVICE_AUTH_TYPE.PASSWORD,
   );
   const { SCW, smartAccountAddress, EOA } = useConfig();
-  const devices = getDevicesFromStorage();
+  // const devices = getDevicesFromStorage();
   const navigate = useNavigate();
   const biometricAuth = validateBiometric();
 
@@ -88,11 +93,13 @@ const WarningPage = () => {
     }
   };
 
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+  async function setUserDevices() {
+    setActiveDevice(await getActiveUserDevice(EOA));
+  }
 
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
+  useEffect(() => {
+    setUserDevices();
+  }, [SCW, smartAccountAddress, EOA]);
 
   useEffect(() => {
     const fetchUserSettings = async () => {

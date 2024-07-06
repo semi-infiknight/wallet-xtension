@@ -63,11 +63,13 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
         const time = getTime(TIME.IMMEDIATELY);
         const newUser: UserSettingsType = {
           address: _EOA,
+          id: "",
+          hashCode: "",
           walletType: WALLET_TYPE.GENERATED,
           walletName: "Generated Wallet",
           activeSmartAccountAddress: "",
+          accounts: [],
           settings: {
-            accounts: [],
             security: {
               autoLockTimer: time.minutes,
               autoLockTimerLabel: time.time,

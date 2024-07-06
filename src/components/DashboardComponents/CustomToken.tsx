@@ -8,7 +8,7 @@ import { useConfig } from "../../context/ConfigProvider";
 import { getTokenData, getItemFromStorage, log } from "../../utils/helper";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import TokenCardTransaction from "../TokenCardTransaction";
-import { Token } from "../../../src/constants/Types";
+import { Token } from "../../constants/Types";
 
 const CustomToken = ({ onClose }: { onClose: () => void }) => {
   const [isValidAddress, setIsValidAddress] = useState<any>(null);

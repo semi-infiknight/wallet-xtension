@@ -16,6 +16,7 @@ import {
   UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const RenameAddressModal = ({
   isOpen,
@@ -65,7 +66,10 @@ const RenameAddressModal = ({
 
         currentAddressBook[userIndex].settings.addressBook =
           updatedAddressBookOfEOA;
-        await localforage.setItem("usersSettings", currentAddressBook);
+        await localforage.setItem(
+          STORAGE_KEYS.USER_SETTINGS,
+          currentAddressBook,
+        );
 
         toast.success("Name is updated in the address book");
       } else if (currentRoute === "/dashboard/transaction/add-address") {
@@ -78,7 +82,10 @@ const RenameAddressModal = ({
           ...addressBookOfEOA,
           newAddressEntry,
         ];
-        await localforage.setItem("usersSettings", currentAddressBook);
+        await localforage.setItem(
+          STORAGE_KEYS.USER_SETTINGS,
+          currentAddressBook,
+        );
 
         toast.success("New address added to the address book");
       } else {

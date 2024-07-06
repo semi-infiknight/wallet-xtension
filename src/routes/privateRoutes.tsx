@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import localforage from "localforage";
 import Dashboard from "../pages/Dashboard";
@@ -10,7 +10,7 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/Receive";
-import { getDevicesFromStorage } from "../utils/helper";
+import { getUserSettingsData } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
 import AccountAndKeys from "../pages/AccountAndKeys";
@@ -32,20 +32,32 @@ import WhatsNew from "../pages/WhatsNew";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 import TransactionSetting from "../pages/Settings/TransactionSetting";
+import { UserSettingsType } from "../constants/Types";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
-  const devices = getDevicesFromStorage();
+  const [userDevices, setUserDevices] = useState<UserSettingsType[] | null>(
+    null,
+  );
+  // const devices = getDevicesFromStorage();
+
+  async function getUserDevices() {
+    const devices: UserSettingsType[] = await getUserSettingsData();
+
+    setUserDevices(devices);
+  }
 
   // Clear the local storage if you get the error
   useEffect(() => {
-    if (devices.length <= 0) {
+    if (userDevices == null) getUserDevices();
+
+    if (userDevices && userDevices.length <= 0) {
       localforage.clear();
       localStorage.clear();
-      navigate("/login");
+      navigate("/register");
     }
-  }, [devices.length]);
+  }, [userDevices, userDevices?.length]);
 
   return (
     <Routes>

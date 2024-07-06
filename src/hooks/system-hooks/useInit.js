@@ -4,7 +4,8 @@ import initiateSmartWallet from "./initiateSmartWallet";
 import initiateEOA from "./initiateEOA";
 import {
   getChainDetails,
-  getDevicesFromStorage,
+  getUserSettingsData,
+  // getDevicesFromStorage,
   setChains,
   log,
 } from "../../utils/helper";
@@ -25,6 +26,7 @@ export default function useInit() {
   const [isConnected, setIsConnected] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
+  const [accountIndex, setAccountIndex] = useState(0);
 
   const auth = useAuth();
 
@@ -42,15 +44,31 @@ export default function useInit() {
       setPaymasterApiKey(_chainData.paymasterApiKey);
       setChainData(_chainData);
 
-      const devices = getDevicesFromStorage();
-      const filter = devices.filter(
-        (d) =>
-          d.name === _deviceName &&
-          (_deviceIndex ? d.index === Number(_deviceIndex) : true),
-      )?.[0];
+      const userDevices = await getUserSettingsData();
 
-      if (filter?.id) {
-        setDevice(filter);
+      if (userDevices && userDevices.length) {
+        const selectedDevice = userDevices.filter(
+          (d) => d.walletName === _deviceName,
+        )[0];
+
+        if (selectedDevice && selectedDevice.address) {
+          setDevice(selectedDevice);
+          setAccountIndex(_deviceIndex);
+          // } else {
+          //   throw new Error("Invalid device name");
+        }
+        // delete devices from localstorage
+        // } else {
+        //   const devices = getDevicesFromStorage();
+        //   const filter = devices.filter(
+        //     (d) =>
+        //       d.name === _deviceName &&
+        //       (_deviceIndex ? d.index === Number(_deviceIndex) : true),
+        //   )?.[0];
+
+        //   if (filter?.id) {
+        //     setDevice(filter);
+        //   }
       }
     } catch (e) {
       log(
@@ -60,7 +78,6 @@ export default function useInit() {
       );
     }
   }
-
   const getEOA = initiateEOA(device, setSigner, rpcUrl, setProvider, setEOA);
 
   const getSmartWalletHandler = initiateSmartWallet(
@@ -76,6 +93,7 @@ export default function useInit() {
     setIsConnected,
     isInitialized,
     device,
+    accountIndex,
   );
 
   useEffect(() => {
