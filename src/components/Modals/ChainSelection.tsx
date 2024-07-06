@@ -93,10 +93,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   };
 
   const renderChains = (chain: any) => (
-    <motion.div
-      // layout
-      key={chain.chainId} // Use chainId for key instead of index for better animation tracking
-    >
+    <motion.div key={chain.chainId}>
       <div
         className={`flex w-full mx-auto py-4 bg-secondary-bg hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
           Number(chain.chainId) === Number(storageChainId)
@@ -199,7 +196,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   return (
     <>
       <div
-        className={`fixed inset-0 flex items-start justify-center z-50   py-4 px-2 ${
+        className={`fixed inset-0 flex items-start justify-center z-50 py-4 px-2 select-none ${
           isOpen ? "" : "hidden"
         }`}
       >

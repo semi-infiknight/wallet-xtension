@@ -89,7 +89,7 @@ const EditAccount = () => {
   ];
 
   return (
-    <div className="h-full">
+    <div className="h-full select-none">
       <PageTitle
         title="Account"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
