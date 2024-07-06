@@ -203,3 +203,10 @@ input[type="number"] {
 .img-greyscale.transitioning {
   filter: grayscale(0%);
 }
+
+.swiper-slide {
+  display: flex !important;
+  justify-content: center !important;
+  width: 200px !important;
+  overflow: none !important;
+}

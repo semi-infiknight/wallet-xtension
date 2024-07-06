@@ -243,10 +243,10 @@ export const LOCK_TIME = {
 };
 
 export enum THEMECOLOR {
-  RED = "#dc2626",
+  BEARISH_RED = "#dc2626",
   ORANGE = "#f97316",
-  YELLOW = "#fcd34d",
-  GREEN = "#4ade80",
+  BITCOIN_YELLOW = "#fcd34d",
+  BULLISH_GREEN = "#4ade80",
   CYAN = "#22d3ee",
   BLUE = "#3b82f6",
   INDIGO = "#6366f1",

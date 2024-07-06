@@ -1,5 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Swiper, SwiperSlide } from "swiper/react";
+import SwiperCore from "swiper";
+
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
+import "swiper/css/effect-coverflow";
+
+import { EffectCoverflow, Pagination, Navigation } from "swiper/modules";
+import AngleRight from "../../assets/angle-right.svg";
+
 import { UserSettingsType } from "../../constants/Types";
 import {
   getUserSettingsData,
@@ -16,7 +27,10 @@ type ThemeModalProps = {
 
 const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const [selected, setSelected] = useState<THEMECOLOR>(THEMECOLOR.DEFAULT);
+  const [activeIndex, setActiveIndex] = useState<number>(0);
   const { EOA } = useConfig();
+  const swiperRef = useRef<SwiperCore>();
+  const [isSorted, setIsSorted] = useState(false);
 
   const handleColorChange = (color: THEMECOLOR) => {
     setSelected(color);
@@ -64,6 +78,27 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
     }
   };
 
+  const sortColors = (a: any, b: any) => {
+    if (isSorted) return 0;
+
+    setIsSorted(true);
+
+    if (a.color === selected) return -1;
+
+    if (b.color === selected) return 1;
+
+    return 0;
+  };
+
+  const colors = Object.entries(THEMECOLOR)
+    .filter(([name]) => name !== "DEFAULT")
+    .map(([name, color]) => ({
+      name: name.charAt(0) + name.slice(1).toLowerCase(),
+      color,
+      formattedName: name.replace("_", " "),
+    }))
+    .sort(sortColors);
+
   useEffect(() => {
     fetchTheme();
   }, []);
@@ -72,12 +107,12 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
     updateTheme(selected);
   }, [selected]);
 
-  const colors = Object.entries(THEMECOLOR)
-    .filter(([name]) => name !== "DEFAULT")
-    .map(([name, color]) => ({
-      name: name.charAt(0) + name.slice(1).toLowerCase(),
-      color,
-    }));
+  useEffect(() => {
+    // Update the selected color when activeIndex changes
+    const selectedColor = colors[activeIndex].color;
+
+    handleColorChange(selectedColor as THEMECOLOR);
+  }, [activeIndex]);
 
   return (
     <AnimatePresence>
@@ -87,7 +122,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed left-1/2 translate-x-[-50%] top-0 h-full w-[94%] bg-black bg-opacity-70 flex items-end"
+          className="fixed left-1/2 translate-x-[-50%] top-0 h-full w-[94%] bg-black bg-opacity-70 flex items-end select-none"
         >
           <motion.div
             initial={{ translateY: "110%" }}
@@ -98,37 +133,81 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
             className="flex flex-col gap-4 w-full p-4 pb-6 pt-4 bg-card-bg rounded-t-xl"
           >
             <p className="px-2 text-center font-semibold">Select Theme</p>
-
-            <div className="grid grid-cols-3 gap-4 mt-4">
-              {colors.map(({ name, color }) => (
-                <div
-                  key={name}
-                  style={{
-                    backgroundColor: color,
-                    boxShadow: `0px 0px 0px 0px ${color}`,
-                    transition: "box-shadow 0.1s ease-in-out",
-                  }}
-                  onClick={() =>
-                    handleColorChange(
-                      THEMECOLOR[name.toUpperCase() as keyof typeof THEMECOLOR],
-                    )
-                  }
-                  className={`${
-                    selected ===
-                    THEMECOLOR[name.toUpperCase() as keyof typeof THEMECOLOR]
-                      ? "border-2 border-white"
-                      : ""
-                  } h-14 w-14 mx-auto rounded-full cursor-pointer hover:shadow-lg`}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.boxShadow = `0px 0px 14px 2px ${color}`;
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.boxShadow = `0px 0px 0px 0px ${color}`;
-                  }}
-                ></div>
-              ))}
+            <div
+              className="h-52 w-full  flex justify-center items-center"
+              style={{
+                maskImage:
+                  "linear-gradient(to right, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 30%, hsl(0 0% 0% / 1) 70%, hsl(0 0% 0% / 0))",
+              }}
+            >
+              <Swiper
+                onSwiper={(swiper: any) => {
+                  swiperRef.current = swiper;
+                }}
+                modules={[EffectCoverflow, Pagination, Navigation]}
+                effect="coverflow"
+                grabCursor={true}
+                centeredSlides={true}
+                slidesPerView="auto"
+                coverflowEffect={{
+                  rotate: 0,
+                  stretch: 0,
+                  depth: 500,
+                  modifier: 1,
+                  slideShadows: false,
+                }}
+                loop
+                onSlideChange={(swiper: any) =>
+                  setActiveIndex(swiper.realIndex)
+                }
+                initialSlide={colors.findIndex(
+                  (color) => color.color === selected,
+                )}
+              >
+                {colors.map((color, index) => (
+                  <SwiperSlide
+                    key={index}
+                    className="flex flex-col items-center justify-center cursor-grab"
+                    onClick={() => handleColorChange(color.color as THEMECOLOR)}
+                  >
+                    <div
+                      style={{
+                        border:
+                          selected === color.color ? "5px solid white" : "none",
+                        padding: "5px", // Add space between color and border
+                        borderRadius: "50%", // Ensure the outer border is also rounded
+                      }}
+                    >
+                      <div
+                        style={{
+                          backgroundColor: color.color,
+                          width: "130px", // Reduce size to account for padding
+                          height: "130px", // Reduce size to account for padding
+                          borderRadius: "50%",
+                        }}
+                      ></div>
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
             </div>
-
+            <div className="h-12 w-full flex justify-between items-center">
+              <img
+                src={AngleRight}
+                className="h-7 w-7 rotate-180 cursor-pointer"
+                alt="Angle Left"
+                onClick={() => swiperRef.current?.slidePrev()}
+              />
+              <p className="text-center text-white font-semibold">
+                {colors[activeIndex].formattedName}
+              </p>
+              <img
+                src={AngleRight}
+                className="h-7 w-7 cursor-pointer"
+                alt="Angle Right"
+                onClick={() => swiperRef.current?.slideNext()}
+              />
+            </div>
             <div className="flex gap-2 justify-end items-center mt-4">
               <input
                 onChange={() => handleColorChange(THEMECOLOR.DEFAULT)}
