@@ -106,7 +106,7 @@ export default function initiateSmartWallet(
     const smartAccountAddress = await smartAccount.getAccountAddress();
 
     log(
-      "[SmartAccountBuild] Smart Account Address: ",
+      "[InitiateAccountBuild] Smart Account Address: ",
       smartAccountAddress,
       "info",
     );
@@ -192,6 +192,7 @@ export default function initiateSmartWallet(
 
     const updatedDevices = [...otherDevices, newDevice];
 
+    setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
     setUserSettingsData(updatedDevices);
 
     // const index = devices.findIndex(
@@ -209,7 +210,6 @@ export default function initiateSmartWallet(
     //   setItemInStorage(STORAGE_KEYS.DEVICES, devices);
     // }
 
-    setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
     setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
     setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
     setSmartAccountProvider(smartAccount);

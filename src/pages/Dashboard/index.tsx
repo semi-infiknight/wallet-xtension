@@ -10,6 +10,7 @@ import {
   isAddressSame,
   log,
   setChains,
+  setItemInStorage,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import {
@@ -60,7 +61,7 @@ function Dashboard() {
   const [allSettingsDevices, setAllSettingsDevices] = useState<
     Array<UserSettingsType>
   >([UserSettingsDefault]);
-  const smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
   const chainDetails = getChainDetails(chain);
 
   async function setUserDevices() {
@@ -74,6 +75,8 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
+    let smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
     if (!allSettingsDevices.length || allSettingsDevices[0].address === "")
       return;
 
@@ -88,23 +91,34 @@ function Dashboard() {
       try {
         if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
           if (allSettingsDevices.length) {
-            const userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
+            let userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
               isAddressSame(d?.activeSmartAccountAddress, smartAddress),
             )?.[0];
 
-            const data2 = userDev.accounts.find((dd: AccountType) =>
+            if (!userDev) {
+              setItemInStorage(
+                STORAGE_KEYS.SMART_ACCOUNT,
+                allSettingsDevices[0].activeSmartAccountAddress,
+              );
+              smartAddress = allSettingsDevices[0].activeSmartAccountAddress;
+              getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+              [userDev] = allSettingsDevices;
+            }
+
+            const data2 = userDev?.accounts.find((dd: AccountType) =>
               isAddressSame(dd.address, smartAddress),
             );
 
             let idx = 0;
 
-            if (data2) idx = userDev.accounts.indexOf(data2);
+            if (data2) idx = userDev?.accounts.indexOf(data2);
 
             init(chainId, userDev?.walletName, idx);
           }
         }
       } catch (e) {
-        log("Error while Initializing Smart Wallet");
+        log("Error while Initializing Smart Wallet ", e);
       }
     }
 
