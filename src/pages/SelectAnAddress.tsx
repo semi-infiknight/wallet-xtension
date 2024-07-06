@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useLocation } from "react-router";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
 import { useConfig } from "../context/ConfigProvider";
@@ -55,6 +56,8 @@ const SelectAnAddress: React.FC = () => {
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
 
+  const location = useLocation();
+
   useEffect(() => {
     const listOfDevices =
       devices && devices.length
@@ -75,6 +78,8 @@ const SelectAnAddress: React.FC = () => {
   }, [smartAccountAddress, chains]);
 
   const selectAccount = (device: DeviceType) => {
+    if (location.state?.from === "/setting/edit-account") return;
+
     init(chainId, device.name, device.index);
     getSmartWalletHandler();
   };
@@ -105,10 +110,23 @@ const SelectAnAddress: React.FC = () => {
   return (
     <div className="h-full select-none">
       <PageTitle
-        title="Wallets"
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-        rightDestinationRoute="/dashboard"
+        title={
+          location.state?.from === "edit-account"
+            ? "Smart Addresses"
+            : "Wallets"
+        }
+        leftButtonIcon={
+          location.state?.from === "/setting/edit-account"
+            ? PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT
+            : PAGE_TITLE_BUTTON_TYPE.NONE
+        }
+        leftDestinationRoute={location.state?.from || ""}
+        rightButtonIcon={
+          location.state?.from === "/setting/edit-account"
+            ? PAGE_TITLE_BUTTON_TYPE.NONE
+            : PAGE_TITLE_BUTTON_TYPE.X
+        }
+        rightDestinationRoute={location.state?.from || "/dashboard"}
       />
 
       <div className="px-2 ">
@@ -122,6 +140,7 @@ const SelectAnAddress: React.FC = () => {
                 address={account.address}
                 explorerUrl={explorerUrl}
                 onNameChange={handleNameChange}
+                from={location.state?.from}
               />
             </div>
           ))}

@@ -72,6 +72,7 @@ interface SwaAddressCardProps {
   address: string;
   explorerUrl: string;
   onNameChange: (newName: string) => void;
+  from?: string;
 }
 
 const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
@@ -79,6 +80,7 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
   address,
   explorerUrl,
   onNameChange,
+  from,
 }) => {
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showRenameModal, setShowRenameModal] = useState<boolean>(false);
@@ -99,7 +101,7 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
       text: "View QR Code",
       onClick: () =>
         navigate("/dashboard/receive", {
-          state: { address, link: "/dashboard/select-an-address" },
+          state: { address, from: "/dashboard/select-an-address" },
         }),
     },
     {
@@ -167,8 +169,15 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
 
   return (
     <div
-      className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl cursor-pointer"
-      onClick={() => setShowLoader(true)}
+      className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl"
+      onClick={() => {
+        if (from !== "/setting/edit-account") {
+          setShowLoader(true);
+        }
+      }}
+      style={{
+        cursor: from === "/setting/edit-account" ? "default" : "pointer",
+      }}
     >
       <div className="w-10 h-10 relative ">
         <Web3AvatarComponent address={address} className="w-full h-full" />
@@ -183,7 +192,7 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
       <MoreVertical
         size={16}
         onClick={toggleModal}
-        className=" h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500"
+        className=" h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500 cursor-pointer"
       />
       <AnimatePresence>
         {showModal && (

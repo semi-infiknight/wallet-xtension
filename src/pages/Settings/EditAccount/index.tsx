@@ -76,6 +76,10 @@ const EditAccount = () => {
     {
       title: "Smart Addresses",
       navigate: "",
+      onclick: () =>
+        navigate("/dashboard/select-an-address", {
+          state: { from: "/setting/edit-account" },
+        }),
     },
     {
       title: "Secret Recovery Phrase",
@@ -106,7 +110,7 @@ const EditAccount = () => {
           <div
             key={index}
             onClick={
-              index === 0 || index === 3
+              option.navigate === ""
                 ? option.onclick
                 : () => navigate(option.navigate)
             }

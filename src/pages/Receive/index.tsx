@@ -22,7 +22,7 @@ const Receive = () => {
   const location = useLocation();
 
   const passedAddress = location.state ? location.state.address : null;
-  const backLink = location.state ? location.state.link : "/dashboard";
+  const backLink = location.state ? location.state.from : "/dashboard";
 
   const fetchTheme = async () => {
     const theme = await getAccentColor(chainId);
