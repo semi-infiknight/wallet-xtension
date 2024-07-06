@@ -88,7 +88,10 @@ export default function PrivateRoutes() {
           element={<UpdatePassword />}
         />
         <Route path="/settings/security/auto-lock" element={<AutoLock />} />
-
+        <Route
+          path="/setting/security/transaction-setting"
+          element={<TransactionSetting />}
+        />
         <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
         <Route
@@ -102,10 +105,6 @@ export default function PrivateRoutes() {
         <Route
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
-        />
-        <Route
-          path="/setting/edit-account/transaction-setting"
-          element={<TransactionSetting />}
         />
         <Route path="/whats-new" element={<WhatsNew />} />
 

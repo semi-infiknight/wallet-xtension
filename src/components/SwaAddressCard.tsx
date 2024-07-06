@@ -175,8 +175,10 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
         <AnimatePresence>{showStatus()}</AnimatePresence>
       </div>
       <div className="flex flex-col flex-grow">
-        <p className="text-center w-fit max-w-[200px] truncate mb-1">{name}</p>
-        <p className="text-sm">{getShortDisplayString(address)}</p>
+        <p className="text-center w-fit max-w-[200px] truncate">{name}</p>
+        <p className="text-sm text-gray-400">
+          {getShortDisplayString(address)}
+        </p>
       </div>
       <MoreVertical
         size={16}

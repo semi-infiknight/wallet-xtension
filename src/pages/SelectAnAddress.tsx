@@ -111,31 +111,33 @@ const SelectAnAddress: React.FC = () => {
         rightDestinationRoute="/dashboard"
       />
 
-      <SearchBar value={searchValue} onChange={setSearchValue} />
+      <div className="px-2 ">
+        <SearchBar value={searchValue} onChange={setSearchValue} />
 
-      <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
-        {listOfAccounts.map((account) => (
-          <div onClick={() => selectAccount(account)} className="">
-            <SwaAddressCard
-              name={name}
-              address={account.address}
-              explorerUrl={explorerUrl}
-              onNameChange={handleNameChange}
-            />
-          </div>
-        ))}
-      </div>
+        <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
+          {listOfAccounts.map((account) => (
+            <div onClick={() => selectAccount(account)} className="">
+              <SwaAddressCard
+                name={name}
+                address={account.address}
+                explorerUrl={explorerUrl}
+                onNameChange={handleNameChange}
+              />
+            </div>
+          ))}
+        </div>
 
-      <div className="absolute bottom-4 left-4 w-full">
-        <Button
-          onClick={() => {
-            addAccount();
-          }}
-          variant={"tsxButton"}
-          size={"lg"}
-        >
-          Add Address
-        </Button>
+        <div className="absolute bottom-4 left-4 w-full">
+          <Button
+            onClick={() => {
+              addAccount();
+            }}
+            variant={"tsxButton"}
+            size={"lg"}
+          >
+            Add Address
+          </Button>
+        </div>
       </div>
     </div>
   );

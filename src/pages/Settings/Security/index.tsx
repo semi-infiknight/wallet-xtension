@@ -358,7 +358,7 @@ const Security = () => {
           </Link>
 
           <Link
-            to="/setting/edit-account/transaction-setting"
+            to="/setting/security/transaction-setting"
             className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
             <div>

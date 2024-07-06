@@ -53,7 +53,7 @@ const SettingOptions = () => {
           </div>
 
           <div
-            className="flex gap-1 items-center p-2 mb-2 bg-card-bg hover:bg-card-bg2 rounded-xl"
+            className="flex gap-1 items-center p-2 py-3  my-2 bg-card-bg hover:bg-card-bg2 rounded-xl"
             onClick={() => navigate("/setting/edit-account")}
           >
             <Web3AvatarComponent
@@ -62,7 +62,9 @@ const SettingOptions = () => {
             />
             <div className="flex-grow">
               <p>{name}</p>
-              <p className="text-xs">Manage Accounts, Theme and more</p>
+              <p className="text-xs">
+                Manage Accounts, Export Mnemonic, Theme and more
+              </p>
             </div>
             <div className=" flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
               <ChevronRight />
