@@ -112,7 +112,14 @@ function Dashboard() {
     initializeSmartWallet();
     getSmartWalletHandler();
     if (provider && smartAccountAddress) setIsLoading(false);
-  }, [smartAccountAddress, smartWalletAddress, allSettingsDevices.length]);
+  }, [
+    smartAccountAddress,
+    smartWalletAddress,
+    allSettingsDevices.length,
+    allSettingsDevices[0].address,
+    allSettingsDevices[0].id,
+    allSettingsDevices[0].activeSmartAccountAddress,
+  ]);
 
   useEffect(() => {
     setTransferData([]);

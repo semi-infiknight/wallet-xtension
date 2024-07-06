@@ -200,7 +200,6 @@ export default function Header() {
 
   useEffect(() => {
     async function initializeSmartWallet() {
-      await getActiveUserDevice(smartAccountAddress);
       if (!smartAccountAddress) {
         init(storageChainId || defaultChainId);
       }
@@ -276,7 +275,7 @@ export default function Header() {
     };
 
     fetchUserSettings();
-  }, [EOA, item, SCW, smartAccountAddress]);
+  }, [EOA, item, SCW, smartAccountAddress, smartWalletAddress]);
 
   return (
     <>
