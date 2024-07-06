@@ -37,6 +37,7 @@ import {
 } from "../constants/Types";
 import { getChains } from "./api";
 import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
+import manifest from "../manifest/manifest.json";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -875,4 +876,19 @@ export const migrateOldDevices = async () => {
     setUserSettingsData(migratedData);
     removeItemFromStorage(STORAGE_KEYS.DEVICES);
   }
+};
+
+export const setAppVersion = async () => {
+  await localforage.setItem(STORAGE_KEYS.APP_VERSION, manifest.version);
+};
+
+export const getAppVersion = async () => {
+  const version = await localforage.getItem(STORAGE_KEYS.APP_VERSION);
+
+  if (version) {
+    return version;
+  }
+
+  await setAppVersion();
+  return manifest.version;
 };

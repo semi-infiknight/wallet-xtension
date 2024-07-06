@@ -33,6 +33,7 @@ import {
   getUserSettingsData,
   log,
   migrateOldDevices,
+  setAppVersion,
   setItemInStorage,
   setUserSettingsData,
 } from "../../../utils/helper";
@@ -130,6 +131,10 @@ const Registration = () => {
 
   useEffect(() => {
     migrateOldDevices();
+  }, []);
+
+  useEffect(() => {
+    setAppVersion();
   }, []);
 
   // const saveUsersSettings = async (_EOA: string, _deviceName: string) => {

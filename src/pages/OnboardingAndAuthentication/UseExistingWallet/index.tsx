@@ -7,7 +7,7 @@ import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 import GradientBg from "../../../components/GradientBg";
-import { migrateOldDevices } from "../../../utils/helper";
+import { migrateOldDevices, setAppVersion } from "../../../utils/helper";
 
 const UseExistingWallet = () => {
   const navigate = useNavigate();
@@ -16,6 +16,10 @@ const UseExistingWallet = () => {
 
   useEffect(() => {
     migrateOldDevices();
+  }, []);
+
+  useEffect(() => {
+    setAppVersion();
   }, []);
 
   return (
