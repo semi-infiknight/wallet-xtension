@@ -111,7 +111,7 @@ const SelectAnAddress: React.FC = () => {
     <div className="h-full select-none">
       <PageTitle
         title={
-          location.state?.from === "edit-account"
+          location.state?.from === "/setting/edit-account"
             ? "Smart Addresses"
             : "Wallets"
         }
