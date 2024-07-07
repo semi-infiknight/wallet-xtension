@@ -207,6 +207,6 @@ input[type="number"] {
 .swiper-slide {
   display: flex !important;
   justify-content: center !important;
-  width: 200px !important;
+  width: 110px !important;
   overflow: none !important;
 }

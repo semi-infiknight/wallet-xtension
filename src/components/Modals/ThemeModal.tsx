@@ -9,7 +9,8 @@ import "swiper/css/pagination";
 import "swiper/css/effect-coverflow";
 
 import { EffectCoverflow, Pagination, Navigation } from "swiper/modules";
-import AngleRight from "../../assets/angle-right.svg";
+import { ChevronRight } from "react-feather";
+import ToggleSwitch from "../ToggleSwitch";
 
 import { UserSettingsType } from "../../constants/Types";
 import {
@@ -130,11 +131,11 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
             exit={{ translateY: "110%" }}
             transition={{ duration: 0.5 }}
             onClick={stopPropagation}
-            className="flex flex-col gap-4 w-full p-4 pb-6 pt-4 bg-card-bg rounded-t-xl"
+            className="flex flex-col gap-1 w-full p-4 pb-6 pt-4 bg-secondary-bg rounded-t-xl"
           >
             <p className="px-2 text-center font-semibold">Select Theme</p>
             <div
-              className="h-52 w-full  flex justify-center items-center"
+              className="h-44 w-full  flex justify-center items-center"
               style={{
                 maskImage:
                   "linear-gradient(to right, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 30%, hsl(0 0% 0% / 1) 70%, hsl(0 0% 0% / 0))",
@@ -152,7 +153,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 coverflowEffect={{
                   rotate: 0,
                   stretch: 0,
-                  depth: 500,
+                  depth: 100,
                   modifier: 1,
                   slideShadows: false,
                 }}
@@ -163,12 +164,23 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 initialSlide={colors.findIndex(
                   (color) => color.color === selected,
                 )}
+                className="flex justify-center items-center w-full h-full"
               >
                 {colors.map((color, index) => (
                   <SwiperSlide
                     key={index}
                     className="flex flex-col items-center justify-center cursor-grab"
-                    onClick={() => handleColorChange(color.color as THEMECOLOR)}
+                    style={{
+                      filter:
+                        selected === color.color
+                          ? `drop-shadow(0 0 17px${color.color})`
+                          : "none",
+                    }}
+                    onClick={() => {
+                      if (selected === THEMECOLOR.DEFAULT) {
+                        handleColorChange(color.color as THEMECOLOR);
+                      }
+                    }}
                   >
                     <div
                       style={{
@@ -181,9 +193,10 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                       <div
                         style={{
                           backgroundColor: color.color,
-                          width: "130px", // Reduce size to account for padding
-                          height: "130px", // Reduce size to account for padding
+                          width: selected === color.color ? "90px" : "70px",
+                          height: selected === color.color ? "90px" : "70px",
                           borderRadius: "50%",
+                          transition: "all 0.3s ease-in-out",
                         }}
                       ></div>
                     </div>
@@ -192,30 +205,45 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
               </Swiper>
             </div>
             <div className="h-12 w-full flex justify-between items-center">
-              <img
-                src={AngleRight}
-                className="h-7 w-7 rotate-180 cursor-pointer"
-                alt="Angle Left"
+              <ChevronRight
+                className="h-7 w-7 cursor-pointer rotate-180"
+                style={{
+                  color: colors[activeIndex - 1]
+                    ? colors[activeIndex - 1].color
+                    : colors[colors.length - 1].color,
+                  transition: "all 0.3s ease-in-out",
+                }}
                 onClick={() => swiperRef.current?.slidePrev()}
               />
-              <p className="text-center text-white font-semibold">
-                {colors[activeIndex].formattedName}
-              </p>
-              <img
-                src={AngleRight}
+              <AnimatePresence>
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1 }}
+                  className="text-center text-white font-semibold"
+                >
+                  {colors[activeIndex].formattedName}
+                </motion.p>
+              </AnimatePresence>
+              <ChevronRight
                 className="h-7 w-7 cursor-pointer"
-                alt="Angle Right"
+                style={{
+                  color: colors[activeIndex + 1]
+                    ? colors[activeIndex + 1].color
+                    : colors[0].color,
+                  transition: "all 0.3s ease-in-out",
+                }}
                 onClick={() => swiperRef.current?.slideNext()}
               />
             </div>
-            <div className="flex gap-2 justify-end items-center mt-4">
-              <input
-                onChange={() => handleColorChange(THEMECOLOR.DEFAULT)}
-                checked={selected === THEMECOLOR.DEFAULT}
-                type="checkbox"
-                className="h-5 w-5"
-              />
+            <div className="flex w-full gap-2 justify-between items-center mt-4">
               <p>Use Default</p>
+              <ToggleSwitch
+                width={50}
+                value={selected === THEMECOLOR.DEFAULT}
+                onChange={() => handleColorChange(THEMECOLOR.DEFAULT)}
+              />
             </div>
           </motion.div>
         </motion.div>
