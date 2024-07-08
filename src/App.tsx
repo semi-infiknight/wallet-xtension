@@ -9,7 +9,7 @@ import Moralis from "moralis";
 import AppRoutes from "./routes";
 import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
-import { SERVICES_ENV } from "./config/env";
+import { NODE_ENV, SERVICES_ENV } from "./config/env";
 import { setChains } from "./utils/helper";
 
 const lensConfig: LensConfig = {
@@ -22,6 +22,12 @@ function App() {
 
   setChains([]);
 
+  const handleRightClick = (e: any) => {
+    if (NODE_ENV === "development") return;
+
+    e.preventDefault();
+  };
+
   useEffect(() => {
     if (!isMoralisInitialized.current) {
       Moralis.start({
@@ -29,6 +35,12 @@ function App() {
       });
       isMoralisInitialized.current = true;
     }
+
+    window.addEventListener("contextmenu", handleRightClick);
+
+    return () => {
+      window.removeEventListener("contextmenu", handleRightClick);
+    };
   }, []);
 
   return (
