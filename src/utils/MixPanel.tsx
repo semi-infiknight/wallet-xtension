@@ -1,5 +1,6 @@
 import mixpanel from "mixpanel-browser";
 import { MIXPANEL_TOKEN, NODE_ENV } from "../config/env";
+import { getAppVersion } from "./helper";
 
 mixpanel.init(MIXPANEL_TOKEN, {
   debug: true,
@@ -17,14 +18,30 @@ const MixPanel = {
   identify: (id: string) => {
     if (envCheck) mixpanel.identify(id);
   },
-  register: ({ name, walletAddress }: registerTypes) => {
-    if (envCheck) mixpanel.register({ name, walletAddress });
+  register: async ({ name, walletAddress }: registerTypes) => {
+    const version = await getAppVersion();
+
+    if (envCheck)
+      mixpanel.register({
+        name,
+        walletAddress,
+        origin: window.location.origin,
+        version,
+      });
   },
   alias: (id: string) => {
     if (envCheck) mixpanel.alias(id);
   },
-  track: (name: string, props?: { [key: string]: any }) => {
-    if (envCheck) mixpanel.track(name, props);
+  track: async (name: string, props?: { [key: string]: any }) => {
+    const version = await getAppVersion();
+
+    if (envCheck) {
+      mixpanel.track(name, {
+        ...props,
+        origin: window.location.origin,
+        version,
+      });
+    }
   },
   reset: () => {
     if (envCheck) mixpanel.reset();

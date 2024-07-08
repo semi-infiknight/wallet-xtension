@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X } from "react-feather";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -7,11 +7,20 @@ import Login from "../../../assets/login.svg";
 import SeedPhrase from "../../../assets/seedPhrase.svg";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 import GradientBg from "../../../components/GradientBg";
+import { migrateOldDevices, setAppVersion } from "../../../utils/helper";
 
 const UseExistingWallet = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [showComingSoon, setShowComingSoon] = useState(false);
+
+  useEffect(() => {
+    migrateOldDevices();
+  }, []);
+
+  useEffect(() => {
+    setAppVersion();
+  }, []);
 
   return (
     <PageTransitionWrapper back={location.state?.back}>

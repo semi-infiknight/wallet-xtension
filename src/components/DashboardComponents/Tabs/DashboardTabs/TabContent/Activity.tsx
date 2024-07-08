@@ -12,6 +12,7 @@ import {
   TransactionData,
 } from "../../../../../constants/Types";
 import activity from "../../../../../assets/activity.svg";
+import { STORAGE_KEYS } from "../../../../../constants/Enums";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -31,7 +32,7 @@ const Activity = () => {
 
   const previousTransactionsHistory = async () => {
     const previousTransactions: AllPreviousTransactions =
-      (await localforage.getItem("previousTransactions")) || {};
+      (await localforage.getItem(STORAGE_KEYS.PREVIOUS_TRANSACTIONS)) || {};
 
     try {
       previousTransactions[smartAccountAddress] =
@@ -112,7 +113,10 @@ const Activity = () => {
         }
       });
 
-      await localforage.setItem("previousTransactions", previousTransactions);
+      await localforage.setItem(
+        STORAGE_KEYS.PREVIOUS_TRANSACTIONS,
+        previousTransactions,
+      );
       setAllPreviousTransactions(previousTransactions);
     } catch (e) {
       log("Couldn't get previous transactions", e, "error");

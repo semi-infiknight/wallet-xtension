@@ -1,7 +1,12 @@
 import { createSmartAccountClient } from "@biconomy/account";
 
-import { setItemInStorage, log, getDevicesFromStorage } from "./helper";
-import { DeviceType } from "../constants/Types";
+import {
+  setItemInStorage,
+  log,
+  getUserSettingsData,
+  setUserSettingsData,
+} from "./helper";
+import { UserSettingsType } from "../constants/Types";
 import { STORAGE_KEYS } from "../constants/Enums";
 
 // eslint-disable-next-line import/prefer-default-export
@@ -11,11 +16,19 @@ export const buildNewSmartAccount = async (
   chainId: number,
   paymasterApiKey: string,
   signer: any,
-  device: DeviceType,
+  currentDevice: UserSettingsType,
 ) => {
-  let devices = getDevicesFromStorage();
+  const devices: UserSettingsType[] = await getUserSettingsData();
+  // let devices = getDevicesFromStorage();
+  // console.log({ device, devices });
 
-  const total = devices.filter((d: any) => d.id === device?.id);
+  // const currentDevice: UserSettingsType = devices.filter(
+  //   (d: any) => d.walletName === device.name,
+  // )[0];
+
+  const otherDevices: UserSettingsType[] = devices.filter(
+    (d: any) => d.walletName !== currentDevice.walletName,
+  );
 
   // TODO: CONNECT WITH BICONOMY AND CHECK IF THIS MODULE IS REQUIRED OR NOT
   // const module = await MultiChainValidationModule.create({
@@ -28,7 +41,7 @@ export const buildNewSmartAccount = async (
     bundlerUrl,
     biconomyPaymasterApiKey: paymasterApiKey,
     rpcUrl,
-    index: total.length,
+    index: currentDevice.accounts.length,
     // defaultValidationModule: module,
     // activeValidationModule: module,
   };
@@ -45,13 +58,31 @@ export const buildNewSmartAccount = async (
     "info",
   );
 
-  const newDevice = {
-    ...device,
-    address: smartAccountAddress,
-    index: biconomySmartAccountConfig.index,
+  const newDevice: UserSettingsType = {
+    ...currentDevice,
+    activeSmartAccountAddress: smartAccountAddress,
+    accounts: [
+      ...currentDevice.accounts,
+      {
+        address: smartAccountAddress,
+        name: `Account ${biconomySmartAccountConfig.index}`,
+      },
+    ],
   };
 
-  devices = [...devices, newDevice];
-  setItemInStorage(STORAGE_KEYS.DEVICES, devices);
+  const updatedDevices = [...otherDevices, newDevice];
+
+  setUserSettingsData(updatedDevices);
+
   setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
+
+  // const newDevice = {
+  //   ...device,
+  //   address: smartAccountAddress,
+  //   index: biconomySmartAccountConfig.index,
+  // };
+
+  // devices = [...devices, newDevice];
+  // setItemInStorage(STORAGE_KEYS.DEVICES, devices);
+  // setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
 };

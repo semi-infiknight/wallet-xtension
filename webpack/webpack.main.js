@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 const webpack = require("webpack");
 const path = require("path");
+const DotenvWebpack = require("dotenv-webpack");
 const HTMLPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 
@@ -76,6 +77,10 @@ module.exports = {
     ],
   },
   plugins: [
+    new DotenvWebpack({
+      path: "./.env",
+      systemvars: true,
+    }),
     new webpack.ProvidePlugin({
       Buffer: ["buffer", "Buffer"],
       process: "process/browser",

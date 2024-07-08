@@ -24,10 +24,10 @@ import {
   getUserSettingsData,
   log,
   setItemInStorage,
-} from "../../../../src/utils/helper";
-import { validateBiometric } from "../../../../src/hooks/functional-hooks";
-import { useAuth } from "../../../../src/hooks/system-hooks/useAuth";
-import MixPanel from "../../../../src/utils/MixPanel";
+} from "../../../utils/helper";
+import { validateBiometric } from "../../../hooks/functional-hooks";
+import { useAuth } from "../../../hooks/system-hooks/useAuth";
+import MixPanel from "../../../utils/MixPanel";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -191,7 +191,7 @@ const LoginPage = () => {
 
   useEffect(() => {
     const fetchUserSettings = async () => {
-      const data = await getUserSettingsData();
+      const data: UserSettingsType[] = await getUserSettingsData();
 
       setListOfDevices(data);
     };

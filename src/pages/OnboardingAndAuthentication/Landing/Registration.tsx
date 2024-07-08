@@ -110,8 +110,7 @@ const Registration = () => {
       walletType: WALLET_TYPE.GENERATED,
       walletName: _deviceName,
       activeSmartAccountAddress: smartAccountAddress ?? "",
-      isActive: true,
-      credentialId: _credID,
+      id: _credID,
       accounts: [
         {
           address: smartAccountAddress ?? "",

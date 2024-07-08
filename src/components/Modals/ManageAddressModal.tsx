@@ -16,6 +16,7 @@ import {
   UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const ManageAddressModal = ({
   isOpen,
@@ -71,7 +72,7 @@ const ManageAddressModal = ({
 
       currentAddressBook[userIndex].settings.addressBook =
         updatedAddressBookOfEOA;
-      await localforage.setItem("usersSettings", currentAddressBook);
+      await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, currentAddressBook);
 
       toast.success("Address deleted from the address book");
       closeDeleteAddressModal();

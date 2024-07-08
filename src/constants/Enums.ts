@@ -141,6 +141,8 @@ export enum STORAGE_KEYS {
   SMART_ACCOUNT = "smartAccount",
   DEVELOPER_MODE = "DeveloperMode",
   USER_SETTINGS = "usersSettings",
+  PREVIOUS_TRANSACTIONS = "previousTransactions",
+  APP_VERSION = "version",
 }
 
 export enum DEVICE_AUTH_TYPE {

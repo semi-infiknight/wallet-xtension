@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import PageTransitionWrapper from "../../../../src/components/PageTransitionWrapper";
-import GradientBg from "../../../../src/components/GradientBg";
+import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import GradientBg from "../../../components/GradientBg";
 
 const ImportWallet = () => {
   const navigate = useNavigate();

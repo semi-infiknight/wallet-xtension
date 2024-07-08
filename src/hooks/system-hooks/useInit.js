@@ -4,7 +4,8 @@ import initiateSmartWallet from "./initiateSmartWallet";
 import initiateEOA from "./initiateEOA";
 import {
   getChainDetails,
-  getDevicesFromStorage,
+  getUserSettingsData,
+  // getDevicesFromStorage,
   setChains,
   log,
 } from "../../utils/helper";
@@ -22,11 +23,10 @@ export default function useInit() {
   const [chainId, setChainId] = useState(null);
   const [paymasterApiKey, setPaymasterApiKey] = useState(null);
   const [EOA, setEOA] = useState(null);
-  const [EOABalance, setEOABalance] = useState(null);
-  const [SCWBalance, setSCWBalance] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
+  const [accountIndex, setAccountIndex] = useState(0);
 
   const auth = useAuth();
 
@@ -44,15 +44,31 @@ export default function useInit() {
       setPaymasterApiKey(_chainData.paymasterApiKey);
       setChainData(_chainData);
 
-      const devices = getDevicesFromStorage();
-      const filter = devices.filter(
-        (d) =>
-          d.name === _deviceName &&
-          (_deviceIndex ? d.index === Number(_deviceIndex) : true),
-      )?.[0];
+      const userDevices = await getUserSettingsData();
 
-      if (filter?.id) {
-        setDevice(filter);
+      if (userDevices && userDevices.length) {
+        const selectedDevice = userDevices.filter(
+          (d) => d.walletName === _deviceName,
+        )[0];
+
+        if (selectedDevice && selectedDevice.address) {
+          setDevice(selectedDevice);
+          setAccountIndex(_deviceIndex);
+          // } else {
+          //   throw new Error("Invalid device name");
+        }
+        // delete devices from localstorage
+        // } else {
+        //   const devices = getDevicesFromStorage();
+        //   const filter = devices.filter(
+        //     (d) =>
+        //       d.name === _deviceName &&
+        //       (_deviceIndex ? d.index === Number(_deviceIndex) : true),
+        //   )?.[0];
+
+        //   if (filter?.id) {
+        //     setDevice(filter);
+        //   }
       }
     } catch (e) {
       log(
@@ -62,15 +78,7 @@ export default function useInit() {
       );
     }
   }
-
-  const getEOA = initiateEOA(
-    device,
-    setSigner,
-    rpcUrl,
-    setProvider,
-    setEOA,
-    setEOABalance,
-  );
+  const getEOA = initiateEOA(device, setSigner, rpcUrl, setProvider, setEOA);
 
   const getSmartWalletHandler = initiateSmartWallet(
     rpcUrl,
@@ -82,10 +90,10 @@ export default function useInit() {
     setSmartAccountProvider,
     setSmartAccountAddress,
     provider,
-    setSCWBalance,
     setIsConnected,
     isInitialized,
     device,
+    accountIndex,
   );
 
   useEffect(() => {
@@ -111,8 +119,6 @@ export default function useInit() {
     init,
     EOA,
     chainId,
-    EOABalance,
-    SCWBalance,
     isConnected,
     isInitialized,
     chainData,

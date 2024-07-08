@@ -10,11 +10,7 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/Receive";
-import {
-  getDevicesFromStorage,
-  getUserSettingsData,
-  log,
-} from "../utils/helper";
+import { getUserSettingsData } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
 import AccountAndKeys from "../pages/AccountAndKeys";
@@ -40,31 +36,28 @@ import { UserSettingsType } from "../constants/Types";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
-  const devices = getDevicesFromStorage();
 
-  const [existingUserSettings, setExistingUserSettings] = useState<
-    UserSettingsType[]
-  >([]);
-  const fetchAutoLockTime = async () => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+  const [userDevices, setUserDevices] = useState<UserSettingsType[] | null>(
+    null,
+  );
 
-      setExistingUserSettings(usersSettings);
-    } catch (error) {
-      log("Error fetching auto-lock time:", error);
-    }
-  };
+  async function getUserDevices() {
+    const devices: UserSettingsType[] = await getUserSettingsData();
 
-  fetchAutoLockTime();
+    setUserDevices(devices);
+  }
+
   // Clear the local storage if you get the error
   // TODO make it backward compatible with the existing users // some of it is already done but test it.
   useEffect(() => {
-    if (existingUserSettings.length <= 0 || devices.length <= 0) {
+    if (userDevices == null) getUserDevices();
+
+    if (userDevices && userDevices.length <= 0) {
       localforage.clear();
       localStorage.clear();
-      navigate("/login");
+      navigate("/register");
     }
-  }, [existingUserSettings.length, devices.length]);
+  }, [userDevices, userDevices?.length]);
 
   return (
     <Routes>

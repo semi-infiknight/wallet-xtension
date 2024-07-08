@@ -501,14 +501,21 @@ export type AccountType = {
 // walletVersion: string;
 // also add menomic in the recovery object
 export type UserSettingsType = {
+  id: string;
+  hashCode?: string;
   address: string; // EOA
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
+  mnemonic?: string;
+  // walletVersion: string;
   accounts: AccountType[];
-  isActive: boolean;
-  credentialId: string;
   settings: {
+    // preferences: {
+    //   currency: string;
+    //   theme: string; // it will be enum type
+    //   quickSettings: boolean; // it will be another object type with booleans
+    // };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;

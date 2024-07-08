@@ -42,12 +42,14 @@ const DropDown: React.FC<DropDownProps> = ({
             isOpen === true && "rounded-b-none"
           } `}
           type="button"
+          key="buttonToOpenDropdown"
         >
           <span>{selectedOption?.walletName || "Select a wallet"}</span>
           <ChevronDown />
         </button>
 
         <motion.div
+          key="motionDiv"
           variants={dropdownVariants}
           animate={isOpen ? "open" : "closed"}
           initial="closed"
@@ -61,7 +63,7 @@ const DropDown: React.FC<DropDownProps> = ({
           }`}
         >
           <ul className="py-2 text-sm text-gray-700 dark:text-gray-200">
-            {listOfWallets.map((wallet, index) => (
+            {listOfWallets.map((wallet, index: number) => (
               <li key={index}>
                 <a
                   href="#"
