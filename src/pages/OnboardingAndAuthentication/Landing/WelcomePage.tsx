@@ -121,7 +121,7 @@ const WelcomePage = () => {
         className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
       >
         <X
-          onClick={() => navigate("/", { state: { showBackUpModal: true } })}
+          onClick={() => navigate("/")}
           size={30}
           className="place-self-end opacity-80 hover:opacity-100 mt-4"
         />
