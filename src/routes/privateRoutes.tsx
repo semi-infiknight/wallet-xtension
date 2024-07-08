@@ -33,6 +33,8 @@ import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePag
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 import TransactionSetting from "../pages/Settings/TransactionSetting";
 import { UserSettingsType } from "../constants/Types";
+import EditAccount from "../pages/Settings/EditAccount";
+import SelectAnAddress from "../pages/SelectAnAddress";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
@@ -64,13 +66,18 @@ export default function PrivateRoutes() {
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="/welcome" element={<WelcomePage />} />
-
         <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
         <Route path="/dashboard/receive" element={<Receive />} />
         <Route path="/dashboard/bridge" element={<Bridge />} />
         <Route path="/dashboard/swap" element={<Swap />} />
+        <Route path="/setting/edit-account" element={<EditAccount />} />
+        <Route
+          path="/dashboard/select-an-address"
+          element={<SelectAnAddress />}
+        />
+
         <Route
           path="/dashboard/transaction/add-address"
           element={<AddAddresses />}
@@ -93,7 +100,10 @@ export default function PrivateRoutes() {
           element={<UpdatePassword />}
         />
         <Route path="/settings/security/auto-lock" element={<AutoLock />} />
-
+        <Route
+          path="/setting/security/transaction-setting"
+          element={<TransactionSetting />}
+        />
         <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
         <Route
@@ -101,16 +111,12 @@ export default function PrivateRoutes() {
           element={<DeveloperOptions />}
         />
         <Route
-          path="/settings/recovery/warning-page"
+          path="/setting/edit-account/recovery/warning-page"
           element={<WarningPage />}
         />
         <Route
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
-        />
-        <Route
-          path="/settings/transaction-setting"
-          element={<TransactionSetting />}
         />
         <Route path="/whats-new" element={<WhatsNew />} />
 

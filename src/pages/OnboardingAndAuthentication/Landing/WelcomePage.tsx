@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, RefObject } from "react";
 import { X } from "react-feather";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -19,6 +19,18 @@ const WelcomePage = () => {
 
   useEffect(() => {
     setIsExploding(true);
+  }, []);
+
+  const divRef: RefObject<HTMLDivElement> = useRef(null);
+
+  useEffect(() => {
+    const focusInterval = setInterval(() => {
+      if (divRef.current && document.activeElement !== divRef.current) {
+        divRef.current.focus();
+      }
+    }, 100);
+
+    return () => clearInterval(focusInterval);
   }, []);
 
   const handleKeyDown = (event: any) => {
@@ -115,6 +127,8 @@ const WelcomePage = () => {
   return (
     <PageTransitionWrapper>
       <div
+        ref={divRef}
+        autoFocus
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}

@@ -356,6 +356,23 @@ const Security = () => {
               <ChevronRight />
             </div>
           </Link>
+
+          <Link
+            to="/setting/security/transaction-setting"
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+          >
+            <div>
+              <h1 className="font-medium text-md">DApp Connection Settings</h1>
+              <p className="text-xs text-gray-400 w-4/5">
+                Select the authentication method you want to use for dapp
+                interaction
+              </p>
+            </div>
+            <div className="flex justify-center items-center">
+              <ChevronRight />
+            </div>
+          </Link>
+
           <div
             className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { MoreVertical, UserPlus } from "react-feather";
 import {
-  generateAddressIcon,
   getShortDisplayString,
   getUserSettingsData,
   log,
@@ -14,6 +13,7 @@ import {
   AddressCardType,
   UserSettingsType,
 } from "../constants/Types";
+import Web3AvatarComponent from "./Web3AvatarComponent";
 import { useConfig } from "../context/ConfigProvider";
 
 const AddressCard = ({
@@ -136,11 +136,7 @@ const AddressCard = ({
             isSelected ? "border-2 border-solid border-gray-300 " : ""
           }`}
         >
-          <img
-            src={generateAddressIcon(address)}
-            alt="Address Logo"
-            className=" h-10 rounded-xl object-cover  border-2 border-gray-100 "
-          />
+          <Web3AvatarComponent address={address} className=" w-11 h-9" />
 
           <div className="w-full flex justify-between items-center leading-[1.2em]">
             <div>

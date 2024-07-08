@@ -162,6 +162,7 @@ export enum WALLET_TYPE {
 export enum TRANSACTION_TYPE {
   NONE = "NONE",
   SIGN = "SIGN",
+  CONNECT = "CONNECT",
   APPROVE_TRANSACTION = "APPROVE_TRANSACTION",
 }
 
@@ -242,3 +243,19 @@ export const LOCK_TIME = {
     minutes: -1,
   },
 };
+
+export enum THEMECOLOR {
+  BEARISH_RED = "#dc2626",
+  ORANGE = "#f97316",
+  BITCOIN_YELLOW = "#fcd34d",
+  BULLISH_GREEN = "#4ade80",
+  CYAN = "#22d3ee",
+  BLUE = "#3b82f6",
+  INDIGO = "#6366f1",
+  VIOLET = "#8b5cf6",
+  PURPLE = "#a855f7",
+  FUCHSIA = "#d946ef",
+  PINK = "#f472b6",
+  LIME = "#bef264",
+  DEFAULT = "default",
+}

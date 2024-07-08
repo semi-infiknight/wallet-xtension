@@ -26,6 +26,7 @@ export type Token = {
   symbol: string;
   balance: number;
   amount?: number;
+  tempBalance?: number;
 };
 
 export type Tokens = {
@@ -511,11 +512,10 @@ export type UserSettingsType = {
   // walletVersion: string;
   accounts: AccountType[];
   settings: {
-    // preferences: {
-    //   currency: string;
-    //   theme: string; // it will be enum type
-    //   quickSettings: boolean; // it will be another object type with booleans
-    // };
+    preferences: {
+      theme: string; // it will be enum type
+      currency: string | null;
+    };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;

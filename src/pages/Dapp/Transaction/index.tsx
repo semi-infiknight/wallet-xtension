@@ -10,7 +10,6 @@ import { useConfig } from "../../../context/ConfigProvider";
 import {
   checkIsNativeToken,
   constructFinalUserOp,
-  generateAddressIcon,
   getItemFromStorage,
   getShortDisplayString,
   initialSelectedTokenForGas,
@@ -48,6 +47,7 @@ import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
 import Loader from "../../../components/common/Loader";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
 
 export default function Transaction() {
   const [isLoading, setIsLoading] = useState(true);
@@ -516,10 +516,9 @@ export default function Transaction() {
 
           <div className="flex justify-around items-center p-1">
             <div className="flex gap-2 items-center">
-              <img
-                className="h-6 w-6"
-                src={generateAddressIcon(SCW || smartWalletAddress)}
-                alt="profile"
+              <Web3AvatarComponent
+                address={SCW || smartWalletAddress}
+                className=" w-6 h-6"
               />
               <p>{getShortDisplayString(SCW || smartWalletAddress)}</p>
             </div>
@@ -527,10 +526,9 @@ export default function Transaction() {
               <img className="h-4 w-4" src={arrowRight} alt="arrowRight" />
             </div>
             <div className="flex gap-2 items-center">
-              <img
-                className="h-6 w-6"
-                src={generateAddressIcon(transactionData.to)}
-                alt="profile"
+              <Web3AvatarComponent
+                address={transactionData.to}
+                className=" w-6 h-6"
               />
               <p>{getShortDisplayString(transactionData.to)}</p>
             </div>

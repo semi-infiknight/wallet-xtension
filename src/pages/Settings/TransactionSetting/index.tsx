@@ -17,6 +17,8 @@ const TransactionSetting = () => {
   const [authMethodForSign, setAuthMethodForSign] = useState<DEVICE_AUTH_TYPE>(
     DEVICE_AUTH_TYPE.NONE,
   );
+  const [authMethodForConnect, setAuthMethodForConnect] =
+    useState<DEVICE_AUTH_TYPE>(DEVICE_AUTH_TYPE.NONE);
   const [authMethodForApproveTransaction, setAuthMethodForApproveTransaction] =
     useState<DEVICE_AUTH_TYPE>(DEVICE_AUTH_TYPE.NONE);
   const [selectedTransactionType, setSelectedTransactionType] =
@@ -32,10 +34,11 @@ const TransactionSetting = () => {
         );
 
         if (userIndex !== -1) {
-          const { signMsg, approveTransaction } =
+          const { signMsg, connect, approveTransaction } =
             usersSettings[userIndex].settings.transactionSettings;
 
           setAuthMethodForSign(signMsg);
+          setAuthMethodForConnect(connect);
           setAuthMethodForApproveTransaction(approveTransaction);
         }
       } catch (error) {
@@ -44,13 +47,19 @@ const TransactionSetting = () => {
     };
 
     fetchSecuritySettings();
-  }, [authMethodForApproveTransaction, authMethodForSign, EOA, showModal]);
+  }, [
+    authMethodForApproveTransaction,
+    authMethodForSign,
+    authMethodForConnect,
+    EOA,
+    showModal,
+  ]);
 
   return (
     <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute="/dashboard/settings"
+        leftDestinationRoute="/setting/edit-account"
         title="Transaction Settings"
         backRouteState={true}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
@@ -60,11 +69,24 @@ const TransactionSetting = () => {
         <div
           onClick={() => {
             setShowModal(true);
+            setSelectedTransactionType(TRANSACTION_TYPE.CONNECT);
+          }}
+          className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+        >
+          <h1 className="font-medium text-md">Connect</h1>
+          <div className="flex justify-center items-center">
+            <p className="text-gray-300 text-xs">{authMethodForConnect}</p>
+            <ChevronRight />
+          </div>
+        </div>
+        <div
+          onClick={() => {
+            setShowModal(true);
             setSelectedTransactionType(TRANSACTION_TYPE.SIGN);
           }}
           className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
         >
-          <h1 className="font-medium text-md">Sign</h1>
+          <h1 className="font-medium text-md">Sign Message</h1>
           <div className="flex justify-center items-center">
             <p className="text-gray-300 text-xs">{authMethodForSign}</p>
             <ChevronRight />

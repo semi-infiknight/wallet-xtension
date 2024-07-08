@@ -12,7 +12,17 @@ import { useConfig } from "../context/ConfigProvider";
 
 const BottomNavBar = () => {
   const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainId]);
 
   const Menus = [
     {
@@ -66,7 +76,7 @@ const BottomNavBar = () => {
 
   return (
     <>
-      <div className="bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-40  ">
+      <div className="bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-40 select-none">
         <ul className="flex relative">
           <span
             style={{ background: accentColor }}

@@ -2,7 +2,6 @@
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
 import { UserOperation } from "@biconomy/core-types";
-import { toSvg } from "jdenticon";
 import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
@@ -131,14 +130,6 @@ export const getShortDisplayString: any = (address: string) => {
       {firstFourDigit}...{lastFourDigit}
     </>
   );
-};
-
-export const generateAddressIcon = (address: string) => {
-  const svgString = toSvg(address, 100);
-  const svg = new Blob([svgString], { type: "image/svg+xml" });
-  const url = URL.createObjectURL(svg);
-
-  return url;
 };
 
 let Chains: any[] = [];
@@ -468,14 +459,44 @@ export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
   });
 };
 
-export const getAccentColor = (_chainId: any): string => {
-  const currentChainDetails = getChainDetails(_chainId);
+export const getAccentColor = async (_chainId: any): Promise<string> => {
+  const eoa = getItemFromStorage(STORAGE_KEYS.SIGNER);
 
-  if (currentChainDetails) {
-    return currentChainDetails.accentColor;
+  try {
+    const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+    console.log("eoa", eoa);
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoa,
+    );
+
+    if (userIndex !== -1) {
+      const userTheme = usersSettings[userIndex].settings.preferences.theme;
+
+      if (userTheme === "default") {
+        const currentChainDetails = getChainDetails(_chainId);
+
+        if (currentChainDetails) {
+          return currentChainDetails.accentColor;
+        }
+
+        return "#000000";
+      }
+
+      return userTheme;
+    }
+
+    const currentChainDetails = getChainDetails(_chainId);
+
+    if (currentChainDetails) {
+      return currentChainDetails.accentColor;
+    }
+
+    return "#000000";
+  } catch (error) {
+    log("Error fetching address book entries:", error);
+    return "#000000";
   }
-
-  return "#000000";
 };
 
 export const getNativeAssetGas = async (

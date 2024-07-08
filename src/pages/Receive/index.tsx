@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy } from "react-feather";
 import { QRCode } from "react-qrcode-logo";
+import { useLocation } from "react-router";
 import {
   getItemFromStorage,
   copyToClipboard,
@@ -17,7 +18,21 @@ const Receive = () => {
   const walletAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [chainLogo, setChainLogo] = useState("");
   const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
+  const [accentColor, setAccentColor] = useState("#000000");
+  const location = useLocation();
+
+  const passedAddress = location.state ? location.state.address : null;
+  const backLink = location.state ? location.state.from : "/dashboard";
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainId]);
 
   useEffect(() => {
     const currentChainDetails = getChainDetails(chainId);
@@ -29,18 +44,18 @@ const Receive = () => {
 
   return (
     <PageTransitionWrapper>
-      <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white">
+      <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white select-none">
         <PageTitle
           title="Receive"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-          leftDestinationRoute="/dashboard"
+          leftDestinationRoute={backLink}
         />
 
         <div className="flex flex-col gap-4 justify-center items-center mt-6 ">
           <div className="flex justify-center items-center bg-gray-50 p-2 rounded-3xl  shadow-white">
             <QRCode
-              value={`ethereum:${walletAddress}`}
+              value={`ethereum:${passedAddress || walletAddress}`}
               logoImage={chainLogo}
               logoPaddingStyle="circle"
               logoPadding={5}
@@ -54,13 +69,16 @@ const Receive = () => {
           </div>
 
           <div className=" flex flex-col justify-center items-center gap-2 w-full font-semibold text-md tracking-wide">
-            {getShortDisplayString(walletAddress)}
+            {getShortDisplayString(passedAddress || walletAddress)}
 
             <span
               onClick={() =>
-                copyToClipboard(walletAddress, "Address copied successfully")
+                copyToClipboard(
+                  passedAddress || walletAddress,
+                  "Address copied successfully",
+                )
               }
-              className=" flex justify-center gap-2 items-center text-sm font-semibold tracking-wide bg-secondary-bg border-2 border-black rounded-xl px-2 py-1  hover:bg-card-bg  "
+              className=" flex justify-center gap-2 items-center text-sm font-semibold tracking-wide bg-secondary-bg border-2 border-black rounded-xl px-2 py-1  hover:bg-card-bg cursor-pointer"
             >
               <Copy className="hover:scale-105" size={20} />
               Copy address

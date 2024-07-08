@@ -53,6 +53,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
       );
 
       if (userIndex !== -1) {
+        // TODO delete it before pushing to production and show some error User not found, create a new entry
         // User found, update the address book
         const userAddressBook = usersSettings[userIndex].settings.addressBook;
 

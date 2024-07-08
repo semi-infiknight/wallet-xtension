@@ -118,6 +118,10 @@ const Registration = () => {
         },
       ],
       settings: {
+        preferences: {
+          theme: "default",
+          currency: null,
+        },
         security: {
           autoLockTimer: time.minutes,
           autoLockTimerLabel: time.time,
@@ -203,11 +207,6 @@ const Registration = () => {
           name: walletName,
         });
       }
-
-      toast.success("Account Created Successfully!", {
-        icon: "🚀",
-        duration: 3000,
-      });
 
       navigate(`/welcome`);
     }
@@ -299,7 +298,7 @@ const Registration = () => {
   }, [showClickBtn]);
 
   return (
-    <div className="bg-black h-full w-full flex flex-col justify-between">
+    <div className="bg-black h-full w-full flex flex-col justify-between select-none">
       <div
         className={`${
           selectedIllustration || selectedIllustration === 0 ? "hidden" : "flex"
@@ -349,13 +348,21 @@ const Registration = () => {
               {index === 0 && selectedIllustration !== 0 && showClickBtn && (
                 <div className="absolute h-fit w-fit  text-sm top-0  mt-[-3.5em] ml-[-0.5em] rounded-lg text-black">
                   <motion.div
+                    initial={{ y: 10, opacity: 0 }}
                     animate={{
-                      translateY: [0, -10, 0],
-                      transition: {
+                      y: [0, -10, 0],
+                      opacity: 1,
+                    }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      y: {
                         repeat: 2,
                         repeatType: "reverse",
                         duration: 1,
                         ease: "easeInOut",
+                      },
+                      opacity: {
+                        duration: 1, // Adjust opacity animation duration as needed
                       },
                     }}
                     className="relative clickme-btn border-2 border-yellow-400 rounded-lg bg-white"
@@ -401,6 +408,8 @@ const Registration = () => {
                       ? "h-[13rem] pb-0 p-5 mt-10"
                       : "h-[3em]"
                   }`}
+                  key={index}
+                  layout
                 />
               </motion.div>
             )}

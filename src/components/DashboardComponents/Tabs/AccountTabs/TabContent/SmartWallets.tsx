@@ -4,8 +4,6 @@ import { BeatLoader } from "react-spinners";
 import { Button } from "../../../../ui/button";
 import { useConfig } from "../../../../../context/ConfigProvider";
 import {
-  generateAddressIcon,
-  // getActiveDevice,
   getChainDetails,
   getItemFromStorage,
   getShortDisplayString,
@@ -30,6 +28,7 @@ import { buildNewSmartAccount } from "../../../../../utils/SmartAccountBuild";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
 import visitExplorer from "../../../../../assets/export.svg";
+import Web3AvatarComponent from "../../../../Web3AvatarComponent";
 
 type SmartWalletsType = {
   onClose: (addressChanged?: boolean) => any;
@@ -61,6 +60,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
 
   const [Chains] = useRecoilState(supportedChainsState);
   const [explorerUrl, setExplorerUrl] = useState("");
+  const { smartWalletAddress } = useConfig();
 
   async function setUserDevices() {
     const userDevices: UserSettingsType[] = await getUserSettingsData();
@@ -164,10 +164,9 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
               onClick={() => selectAccount(key)}
             >
               <div>
-                <img
-                  src={generateAddressIcon(account.address)}
-                  alt="token Logo"
-                  className=" w-9 rounded-full object-cover mr-4 border-2"
+                <Web3AvatarComponent
+                  address={SCW || smartWalletAddress}
+                  className=" w-9 h-9 mr-2"
                 />
               </div>
               <div className="w-full flex justify-between items-center">

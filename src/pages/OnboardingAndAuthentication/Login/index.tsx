@@ -200,7 +200,7 @@ const LoginPage = () => {
   }, []);
 
   return (
-    <div className="h-full w-full bg-primary-bg">
+    <div className="h-full w-full bg-primary-bg select-none">
       <div className="bg-primary-bg relative h-full w-full px-4 flex flex-col">
         <PeekingIllustrations toggleImages={showImages} />
         <div className="flex justify-end p-2 mt-4">

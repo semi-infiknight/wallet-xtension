@@ -184,7 +184,7 @@ function Dashboard() {
     <>
       <Header />
       <AccountCard />
-      <div>
+      <div className="select-none">
         <div className="flex justify-between items-center">
           <p className="font-semibold text-lg pl-4 py-2">Assets</p>
           <span className="p-2 bg-gray-500 mr-4 bg-opacity-25 text-gray-200 rounded-full">

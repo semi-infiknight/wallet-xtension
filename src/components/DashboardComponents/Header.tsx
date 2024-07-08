@@ -2,16 +2,14 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import {
-  generateAddressIcon,
   getActiveUserDevice,
-  // getDevelopModeData,
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
@@ -49,6 +47,7 @@ import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { UserSettingsDefault } from "../../constants/TypesDefaults";
+import Web3AvatarComponent from "../Web3AvatarComponent";
 
 export default function Header() {
   const { logout } = useAuth();
@@ -78,6 +77,8 @@ export default function Header() {
 
   const { init, EOA } = useConfig();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+  const navigate = useNavigate();
 
   const location = useLocation();
 
@@ -148,9 +149,9 @@ export default function Header() {
     setIsAccountSelectionModalOpen(false);
   };
 
-  const openAccountSelectionModal = () => {
-    setIsAccountSelectionModalOpen(true);
-  };
+  // const openAccountSelectionModal = () => {
+  //   setIsAccountSelectionModalOpen(true);
+  // };
 
   async function setUserDevices() {
     setActiveDevice(await getActiveUserDevice(EOA));
@@ -279,7 +280,7 @@ export default function Header() {
 
   return (
     <>
-      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black">
+      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black select-none">
         <div className="flex items-center w-full px-1 py-2">
           <div
             className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
@@ -300,14 +301,14 @@ export default function Header() {
           </div>
 
           <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
-            <img
-              className=" w-5 rounded-full object-cover  border-2"
-              src={generateAddressIcon(SCW || smartWalletAddress)}
-              alt="profile icon"
+            <Web3AvatarComponent
+              address={SCW || smartWalletAddress}
+              className=" w-6 h-6"
             />
             <p
               className="text-center w-fit max-w-[200px] truncate"
-              onClick={openAccountSelectionModal}
+              // onClick={openAccountSelectionModal}
+              onClick={() => navigate("/dashboard/select-an-address")}
             >
               {activeDevice?.walletName}
             </p>

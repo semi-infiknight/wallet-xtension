@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { getAccentColor } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
@@ -14,8 +14,19 @@ const TransactionHistory = ({
   transaction: TransactionData;
 }) => {
   const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
   const [showTransactionDetail, setShowTransactionDetail] = useState(false);
+
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainId]);
 
   const toggleTransactionDetail = () => {
     setShowTransactionDetail(!showTransactionDetail);

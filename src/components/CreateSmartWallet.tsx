@@ -66,63 +66,6 @@ const CreateSmartWallet = () => {
     return result.visitorId;
   };
 
-  // const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
-  //   const time = getTime(TIME.HOUR_24);
-
-  //   const usersSettings: UserSettingsType[] = [
-  //     {
-  //       id:
-  //       hashCode:
-  //       address: _EOA,
-  //       walletType: WALLET_TYPE.IMPORTED,
-  //       walletName: _deviceName,
-  //       activeSmartAccountAddress: smartAccountAddress,
-  //       accounts: [
-  //         {
-  //           address: smartAccountAddress,
-  //           name: "Account 1",
-  //         },
-  //       ],
-  //       settings: {
-  //         security: {
-  //           autoLockTimer: time.minutes,
-  //           autoLockTimerLabel: time.time,
-  //           authenticationType: DEVICE_AUTH_TYPE.NONE,
-  //           password: null,
-  //           biometrics: null,
-  //         },
-  //         recoveryPhrase: {
-  //           seedPhraseBackedUp: true,
-  //         },
-  //         transactionSettings: {
-  //           connect: DEVICE_AUTH_TYPE.NONE,
-  //           signMsg: DEVICE_AUTH_TYPE.NONE,
-  //           approveTransaction: DEVICE_AUTH_TYPE.NONE,
-  //         },
-  //         addressBook: [],
-  //         developerMode: {
-  //           showTestnet: false,
-  //           turnOffAds: false,
-  //         },
-  //       },
-  //     },
-  //   ];
-
-  //   try {
-  //     const existingSettings = await getUserSettingsData();
-
-  //     if (!existingSettings || !existingSettings.length) {
-  //       await setUserSettingsData(usersSettings);
-  //       log("Users settings saved to IndexedDB");
-  //     } else {
-  //       await setUserSettingsData([...existingSettings, ...usersSettings]);
-  //       log("Users settings already exist in IndexedDB");
-  //     }
-  //   } catch (error) {
-  //     log("Error saving users settings to IndexedDB:", error);
-  //   }
-  // };
-
   const getSmartWalletAddress = async () => {
     await init(defaultChainId, deviceName);
   };
