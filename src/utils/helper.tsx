@@ -850,7 +850,7 @@ export const createUserSettingsFromDevice = (
             : DEVICE_AUTH_TYPE.PASSKEY,
 
         password: null,
-        biometrics: isNewRegistration || !data?.id ? "" : data?.id || "", // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
+        biometrics: isNewRegistration || !data?.id ? null : data?.id || null, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
       },
       recoveryPhrase: {
         seedPhraseBackedUp: false,

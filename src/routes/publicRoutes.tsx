@@ -23,7 +23,7 @@ function PublicRoutes() {
       <Route element={<PublicLayout />}>
         <Route
           // element={!devices || !devices.length ? <LandingPage /> : <Login />}
-          element={<LandingPage />}
+          element={<Registration />}
           path="/"
         />
         <Route element={<Login />} path="/login" />
