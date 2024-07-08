@@ -780,6 +780,7 @@ export const setupMigrationData = async (): Promise<UserSettingsType[]> => {
       address: devices[0]?.signer, // EOA
       walletType: WALLET_TYPE.GENERATED,
       walletName: devices[0]?.name,
+      mnemonic: devices[0]?.mnemonic || "",
       activeSmartAccountAddress: devices[0]?.address,
       accounts: [],
       settings: {
@@ -836,6 +837,7 @@ export const createUserSettingsFromDevice = (
     walletType: isGenerated ? WALLET_TYPE.GENERATED : WALLET_TYPE.IMPORTED,
     walletName: data.name,
     activeSmartAccountAddress: isNewRegistration ? "" : data?.address || "",
+    mnemonic: data.mnemonic || "",
     accounts: [],
     settings: {
       // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage

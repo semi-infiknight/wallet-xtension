@@ -261,7 +261,7 @@ export default function Header() {
             setIsBackUpWalletModalOpen(true);
           }
 
-          if (security.password === null && security.biometrics === null) {
+          if (!security.password && !security.biometrics) {
             setIsWalletSecured(false);
           } else {
             setIsWalletSecured(true);
