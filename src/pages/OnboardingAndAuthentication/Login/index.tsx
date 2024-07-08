@@ -172,6 +172,7 @@ const LoginPage = () => {
             icon: "🚀",
             duration: 3000,
           });
+          navigate("/", { state: { showBackUpModal: true } });
         } else {
           toast.error("Authentication Failed", { id: "auth-failed" });
         }

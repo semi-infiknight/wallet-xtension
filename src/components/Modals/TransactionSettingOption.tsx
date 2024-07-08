@@ -42,6 +42,9 @@ const TransactionSettingOption = ({
         if (transactionType === TRANSACTION_TYPE.SIGN) {
           usersSettings[userIndex].settings.transactionSettings.signMsg =
             option;
+        } else if (transactionType === TRANSACTION_TYPE.CONNECT) {
+          usersSettings[userIndex].settings.transactionSettings.connect =
+            option;
         } else if (transactionType === TRANSACTION_TYPE.APPROVE_TRANSACTION) {
           usersSettings[
             userIndex
@@ -55,6 +58,19 @@ const TransactionSettingOption = ({
     }
 
     onClose();
+  };
+
+  const getTransactionTypeText = (type: TRANSACTION_TYPE): string => {
+    switch (type) {
+      case TRANSACTION_TYPE.SIGN:
+        return "Sign";
+
+      case TRANSACTION_TYPE.CONNECT:
+        return "Connect";
+
+      default:
+        return "Approve Transaction";
+    }
   };
 
   useEffect(() => {
@@ -98,17 +114,11 @@ const TransactionSettingOption = ({
             className="flex flex-col gap-4 w-full p-4 pb-6 pt-4 bg-card-bg rounded-t-xl"
           >
             <p className="px-2 text-center font-semibold">
-              {transactionType === TRANSACTION_TYPE.SIGN
-                ? "Sign "
-                : "Approve Transaction "}
-              Settings
+              {getTransactionTypeText(transactionType)} Settings
             </p>
             <p className="text-sm text-gray-400 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
-              Select the authentication method you want to use for
-              {transactionType === TRANSACTION_TYPE.SIGN
-                ? " Sign"
-                : " Approve Transaction"}
-              .
+              Select the authentication method you want to use for{" "}
+              {getTransactionTypeText(transactionType)}.
             </p>
             {currentAuthType === DEVICE_AUTH_TYPE.NONE && (
               <p className="text-xs text-red-600 font-semibold text-center px-4">
@@ -141,6 +151,7 @@ const TransactionSettingOption = ({
                 <Lock size={20} />
               )}
             </button>
+
             <button
               disabled={
                 currentAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
@@ -160,6 +171,7 @@ const TransactionSettingOption = ({
                 <Lock size={20} />
               )}
             </button>
+
             <button
               onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.NONE)}
               className="p-2 rounded-xl bg-card-bg2 hover:bg-red-400 hover:text-black duration-300 hover:font-semibold"

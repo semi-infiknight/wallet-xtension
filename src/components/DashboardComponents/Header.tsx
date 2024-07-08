@@ -261,13 +261,13 @@ export default function Header() {
             setIsBackUpWalletModalOpen(true);
           }
 
-          if (!security.password && !security.biometrics) {
+          if (security.password === null && security.biometrics === null) {
             setIsWalletSecured(false);
           } else {
             setIsWalletSecured(true);
           }
         } else {
-          log("HERE User not found in local storage");
+          log("User not found in local storage");
         }
       } catch (error) {
         log("Error fetching user settings:", error);
