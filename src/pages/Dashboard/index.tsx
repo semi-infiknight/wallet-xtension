@@ -186,7 +186,7 @@ function Dashboard() {
       <div className="overflow-y-scroll">
         <AccountCard />
         <div className="select-none">
-          <div className="flex items-center gap-4">
+          <div className="sticky float-left top-10 flex items-center gap-4 w-full bg-black">
             <p className="font-semibold text-lg pl-4 py-2">Assets</p>
             <span className="p-2 bg-gray-500 bg-opacity-25 text-gray-200 rounded-full">
               <img

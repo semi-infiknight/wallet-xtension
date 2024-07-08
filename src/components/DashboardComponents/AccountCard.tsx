@@ -120,7 +120,7 @@ const AccountCard = () => {
         <Loader />
       ) : (
         <>
-          <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 text-md">
+          <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 text-md bg-black">
             <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-gray-500 tracking-wide bg-opacity-25  rounded-2xl ">
               <p className="flex text-sm gap-1 text-gray-200 select-none">
                 {getShortDisplayString(SCW || smartWalletAddress)}
@@ -182,7 +182,7 @@ const AccountCard = () => {
               <img
                 src={send}
                 alt="Receive"
-                className={`  h-9    rounded-full p-2 rotate-180 mx-3`}
+                className={`h-9 rounded-full p-2 rotate-180 mx-3`}
                 style={{ background: accentColor }}
               />
               <span className="text-gray-200 text-xs">Receive</span>
