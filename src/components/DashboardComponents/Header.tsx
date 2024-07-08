@@ -233,14 +233,15 @@ export default function Header() {
             walletType: WALLET_TYPE.GENERATED,
             walletName: deviceName[0]?.name,
             activeSmartAccountAddress: smartAccountAddress,
+            accounts: [
+              {
+                address: smartAccountAddress,
+                name: "Account 1",
+              },
+            ],
             settings: {
               // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
-              accounts: [
-                {
-                  address: smartAccountAddress,
-                  name: "Account 1",
-                },
-              ],
+
               security: {
                 autoLockTimer: time.minutes,
                 autoLockTimerLabel: time.time,

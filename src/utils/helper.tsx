@@ -542,6 +542,8 @@ export const generateEoaWithCredentialId = (
   return { mnemonic, eoa };
 };
 
+// TODO this function can be removed as we will not be using it.
+// update it in the recover phrase page as well
 export const generateMnemonicAndEoa = (
   device: DeviceType,
 ): { eoa: any; mnemonic: any } => {

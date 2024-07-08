@@ -1,87 +1,236 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { ethers } from "ethers";
+import { createSmartAccountClient } from "@biconomy/account";
+import {
+  setItemInStorage,
+  getItemFromStorage,
+  getCoinBalance,
+  getChainDetails,
+  setChains,
+  generateEoaWithCredentialId,
+  removeItemFromStorage,
+  getUserSettingsData,
+  log,
+} from "../../../utils/helper";
+import { STORAGE_KEYS, DEFAULT_CHAIN_ID } from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
 
-interface Balance {
-  EOA: string | null;
-  SCW: string | null;
+interface AuthState {
+  isLoggedIn: boolean;
 }
 
 interface WalletState {
-  smartAccountProvider: any | null;
+  chainData: any;
+  eoaAddress: string | null;
+  eoaBalance: string | null;
+  eoaPrivateKey: string | null;
   smartAccountAddress: string | null;
-  provider: any | null;
-  isLoggedIn: boolean;
-  EOA: string | null;
-  chainId: number | null;
-  balance: Balance;
+  smartAccountBalance: string | null;
   isConnected: boolean;
   isInitialized: boolean;
-  signer: any | null;
+  userSettings: UserSettingsType | null;
+  auth: AuthState;
+  activeSmartAccountIndex: number;
 }
 
 const initialState: WalletState = {
-  smartAccountProvider: null,
+  chainData: null,
+  eoaAddress: null,
+  eoaBalance: null,
+  eoaPrivateKey: null,
   smartAccountAddress: null,
-  provider: null,
-  isLoggedIn: false,
-  EOA: null,
-  chainId: null,
-  balance: {
-    EOA: null,
-    SCW: null,
-  },
+  smartAccountBalance: null,
   isConnected: false,
   isInitialized: false,
-  signer: null,
+  userSettings: null,
+  activeSmartAccountIndex: 0,
+  auth: {
+    isLoggedIn: !!getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN),
+  },
 };
+
+export const initializeWallet = createAsyncThunk(
+  "wallet/initialize",
+  async ({
+    chainId,
+    walletName,
+  }: {
+    chainId?: number;
+    walletName?: string;
+  }) => {
+    const chainData = getChainDetails(chainId || DEFAULT_CHAIN_ID);
+
+    await setChains([]);
+    const existingUserSettings = await getUserSettingsData();
+    const userSettings = existingUserSettings.find(
+      (setting) => setting.walletName === walletName,
+    );
+    let activeSmartAccountIndex = 0;
+
+    if (userSettings) {
+      const { accounts } = userSettings;
+
+      activeSmartAccountIndex = accounts.findIndex(
+        (account) => account.address === userSettings.activeSmartAccountAddress,
+      );
+    }
+
+    return { chainData, userSettings, activeSmartAccountIndex };
+  },
+);
+
+// credId is necessary when registering a new user
+export const initializeEOA = createAsyncThunk(
+  "wallet/initializeEOA",
+  async ({ credentialId }: { credentialId?: string }, { getState }) => {
+    const state = getState() as { wallet: WalletState };
+    const { chainData, userSettings } = state.wallet;
+    const credID = credentialId || userSettings?.credentialId || "";
+    const { eoa } = generateEoaWithCredentialId(credID);
+    const provider = new ethers.providers.JsonRpcProvider(chainData.rpc);
+    const balance = await getCoinBalance(eoa.address, provider);
+
+    setItemInStorage(STORAGE_KEYS.SIGNER, eoa.address);
+
+    return {
+      eoaAddress: eoa.address,
+      eoaPrivateKey: eoa.privateKey,
+      balance,
+      credentialId: credID,
+    };
+  },
+);
+
+// if the smartAccountIndex is not provided and if the userSettings are not null then it will default to 0 or it will fetch the smartAccountIndex of the activeSmartAccount from the userSettings.
+export const initializeSmartWallet = createAsyncThunk(
+  "wallet/initializeSmartWallet",
+  async (
+    { smartAccountIndex }: { smartAccountIndex?: number },
+    { getState },
+  ) => {
+    const state = getState() as { wallet: WalletState };
+    const { chainData, eoaPrivateKey, activeSmartAccountIndex } = state.wallet;
+
+    const provider = new ethers.providers.JsonRpcProvider(chainData.rpc);
+
+    if (!eoaPrivateKey || !provider) {
+      log("Signer or provider not initialized");
+      return null;
+    }
+
+    try {
+      const signer = new ethers.Wallet(eoaPrivateKey, provider);
+
+      const biconomySmartAccountConfig: any = {
+        signer,
+        chainId: chainData.chainId,
+        rpcUrl: chainData.rpc,
+        bundlerUrl: chainData.bundlerUrl,
+        biconomyPaymasterApiKey: chainData.paymasterApiKey,
+      };
+
+      if (smartAccountIndex !== undefined) {
+        biconomySmartAccountConfig.index = smartAccountIndex;
+      } else {
+        biconomySmartAccountConfig.index = activeSmartAccountIndex;
+      }
+
+      const smartAccount = await createSmartAccountClient(
+        biconomySmartAccountConfig,
+      );
+      const smartAccountAddress = await smartAccount.getAccountAddress();
+      const smartAccountBalance = await getCoinBalance(
+        smartAccountAddress,
+        provider,
+      );
+
+      return { smartAccountAddress, smartAccountBalance };
+    } catch (error) {
+      log("Error initializing smart wallet:", error);
+      return null;
+    }
+  },
+);
+export const login = createAsyncThunk(
+  "wallet/login",
+  async (_, { dispatch }) => {
+    setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
+    // eslint-disable-next-line no-use-before-define
+    dispatch(setIsLoggedIn(true));
+  },
+);
+
+export const logout = createAsyncThunk(
+  "wallet/logout",
+  async (_, { dispatch }) => {
+    await removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+    await removeItemFromStorage(STORAGE_KEYS.SIGNER);
+    await removeItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN);
+    // TODO also set the active wallet to null
+    // eslint-disable-next-line no-use-before-define
+    dispatch(setIsLoggedIn(false));
+  },
+);
 
 const walletSlice = createSlice({
   name: "wallet",
   initialState,
   reducers: {
-    setSmartAccountProvider: (state, action: PayloadAction<any>) => {
-      state.smartAccountProvider = action.payload;
-    },
-    setSmartAccountAddress: (state, action: PayloadAction<string>) => {
-      state.smartAccountAddress = action.payload;
-    },
-    setProvider: (state, action: PayloadAction<any>) => {
-      state.provider = action.payload;
-    },
-    setIsLoggedIn: (state, action: PayloadAction<boolean>) => {
-      state.isLoggedIn = action.payload;
-    },
-    setEOA: (state, action: PayloadAction<string>) => {
-      state.EOA = action.payload;
-    },
-    setChainId: (state, action: PayloadAction<number>) => {
-      state.chainId = action.payload;
-    },
-    setBalance: (state, action: PayloadAction<Balance>) => {
-      state.balance = action.payload;
-    },
     setIsConnected: (state, action: PayloadAction<boolean>) => {
       state.isConnected = action.payload;
     },
-    setIsInitialized: (state, action: PayloadAction<boolean>) => {
-      state.isInitialized = action.payload;
+    setUserSettings: (state, action: PayloadAction<UserSettingsType>) => {
+      state.userSettings = action.payload;
+    }, // call this function in the dashboard once to get all the data in the user settings object once and then don't fetch it again and again from the storage.
+    setIsLoggedIn: (state, action: PayloadAction<boolean>) => {
+      state.auth.isLoggedIn = action.payload;
     },
-    setSigner: (state, action: PayloadAction<any>) => {
-      state.signer = action.payload;
-    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(initializeWallet.fulfilled, (state, action) => {
+        state.chainData = action.payload.chainData;
+        state.userSettings = action.payload.userSettings ?? null;
+        state.activeSmartAccountIndex = action.payload.activeSmartAccountIndex;
+      })
+      .addCase(initializeEOA.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.eoaAddress = action.payload.eoaAddress;
+          state.eoaPrivateKey = action.payload.eoaPrivateKey;
+          state.eoaBalance = action.payload.balance;
+          state.isInitialized = true;
+        }
+      })
+      .addCase(initializeSmartWallet.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.smartAccountAddress = action.payload.smartAccountAddress;
+          state.smartAccountBalance = action.payload.smartAccountBalance;
+          state.isConnected = true;
+        } else {
+          log("Failed to initialize smart wallet");
+        }
+      })
+      .addCase(initializeSmartWallet.rejected, (state, action) => {
+        log("Smart wallet initialization rejected:", action.error);
+      })
+      .addCase(login.fulfilled, (state) => {
+        state.auth.isLoggedIn = true;
+      })
+      .addCase(logout.fulfilled, (state) => {
+        state.auth.isLoggedIn = false;
+        state.smartAccountAddress = null;
+        state.eoaAddress = null;
+        state.userSettings = null;
+        state.eoaPrivateKey = null;
+        state.eoaBalance = null;
+        state.smartAccountBalance = null;
+        state.isConnected = false;
+        state.isInitialized = false;
+      });
   },
 });
 
-export const {
-  setSmartAccountProvider,
-  setSmartAccountAddress,
-  setProvider,
-  setIsLoggedIn,
-  setEOA,
-  setChainId,
-  setBalance,
-  setIsConnected,
-  setIsInitialized,
-  setSigner,
-} = walletSlice.actions;
+export const { setIsConnected, setUserSettings, setIsLoggedIn } =
+  walletSlice.actions;
 
 export default walletSlice.reducer;

@@ -7,9 +7,9 @@ const ConfigProvider = ({ children }) => {
   const initParams = useInit();
 
   const providerValues = {
-    smartAccountProvider: initParams.smartAccountProvider,
+    provider: initParams.provider, // pass it from the useWalletHook
+    smartAccountProvider: initParams.smartAccountProvider, // pass it from the useWalletHook
     smartAccountAddress: initParams.smartAccountAddress,
-    provider: initParams.provider,
     getSmartWalletHandler: initParams.getSmartWalletHandler,
     getEOA: initParams.getEOA,
     isLoggedIn: initParams.isLoggedIn,

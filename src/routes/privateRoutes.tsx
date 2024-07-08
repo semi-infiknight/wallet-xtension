@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import localforage from "localforage";
 import Dashboard from "../pages/Dashboard";
@@ -10,7 +10,11 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/Receive";
-import { getDevicesFromStorage } from "../utils/helper";
+import {
+  getDevicesFromStorage,
+  getUserSettingsData,
+  log,
+} from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
 import AccountAndKeys from "../pages/AccountAndKeys";
@@ -32,20 +36,35 @@ import WhatsNew from "../pages/WhatsNew";
 import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
 import DeveloperOptions from "../pages/Settings/DeveloperOptions";
 import TransactionSetting from "../pages/Settings/TransactionSetting";
+import { UserSettingsType } from "../constants/Types";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
-
   const devices = getDevicesFromStorage();
 
+  const [existingUserSettings, setExistingUserSettings] = useState<
+    UserSettingsType[]
+  >([]);
+  const fetchAutoLockTime = async () => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+      setExistingUserSettings(usersSettings);
+    } catch (error) {
+      log("Error fetching auto-lock time:", error);
+    }
+  };
+
+  fetchAutoLockTime();
   // Clear the local storage if you get the error
+  // TODO make it backward compatible with the existing users // some of it is already done but test it.
   useEffect(() => {
-    if (devices.length <= 0) {
+    if (existingUserSettings.length <= 0 || devices.length <= 0) {
       localforage.clear();
       localStorage.clear();
       navigate("/login");
     }
-  }, [devices.length]);
+  }, [existingUserSettings.length, devices.length]);
 
   return (
     <Routes>

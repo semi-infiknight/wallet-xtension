@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PublicRoutes from "./publicRoutes";
 import PrivateRoutes from "./privateRoutes";
-import { useAuth } from "../hooks/system-hooks/useAuth";
 import {
   getItemFromStorage,
   getUserSettingsData,
@@ -14,10 +13,11 @@ import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
 import { STORAGE_KEYS } from "../constants/Enums";
 import { UserSettingsType } from "../constants/Types";
+import useWallet from "../lib/store/hooks/useWallet";
 
 function AppRoutes() {
   const navigate = useNavigate();
-  const { isLoggedIn, logout } = useAuth();
+  const { auth, logout } = useWallet();
   const { setSigner, EOA } = useConfig();
   const [autoLockTime, setAutoLockTime] = useState<number | null>(null);
 
@@ -69,7 +69,7 @@ function AppRoutes() {
     }
   }, [autoLockTime, storedTime]);
 
-  return isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
+  return auth.isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
 }
 
 export default AppRoutes;

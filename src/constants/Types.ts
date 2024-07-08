@@ -488,22 +488,27 @@ export type TransactionSettingsType = {
 export type AccountType = {
   address: string;
   name: string;
-  tokenData: Token[];
+  tokenData?: Token[];
 };
 
+// TODO - Add the missing types credID and the id of the fingerPrint
+// activeEOAAddress: string; // this will be used if we enable EOA in the app and also for the gasless transaction.
+// preferences: {
+//   currency: string;
+//   theme: string; // it will be enum type
+//   quickSettings: boolean; // it will be another object type with booleans
+// };
+// walletVersion: string;
+// also add menomic in the recovery object
 export type UserSettingsType = {
   address: string; // EOA
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
-  // walletVersion: string;
   accounts: AccountType[];
+  isActive: boolean;
+  credentialId: string;
   settings: {
-    // preferences: {
-    //   currency: string;
-    //   theme: string; // it will be enum type
-    //   quickSettings: boolean; // it will be another object type with booleans
-    // };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;

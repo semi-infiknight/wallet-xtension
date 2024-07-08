@@ -55,7 +55,7 @@ const SmartWallets = ({ onClose }: SmartWalletsType) => {
 
     setExplorerUrl(url);
 
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+    const device = getActiveDevice(devices, SCW || smartAccountAddress); // get active wallet from indexedDB
 
     setActiveDevice(device);
   }, [

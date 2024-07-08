@@ -3,14 +3,8 @@ import { ethers } from "ethers";
 import { X } from "react-feather";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
+import { INPUT_VALUE } from "../../constants/Enums";
 import {
-  DEVICE_AUTH_TYPE,
-  INPUT_VALUE,
-  TIME,
-  WALLET_TYPE,
-} from "../../constants/Enums";
-import {
-  getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
@@ -58,42 +52,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
         (user: any) => user.address === _EOA,
       );
 
-      if (userIndex === -1) {
-        // TODO delete it before pushing to production and show some error User not found, create a new entry
-        const time = getTime(TIME.IMMEDIATELY);
-        const newUser: UserSettingsType = {
-          address: _EOA,
-          walletType: WALLET_TYPE.GENERATED,
-          walletName: "Generated Wallet",
-          activeSmartAccountAddress: "",
-          settings: {
-            accounts: [],
-            security: {
-              autoLockTimer: time.minutes,
-              autoLockTimerLabel: time.time,
-              authenticationType: DEVICE_AUTH_TYPE.BOTH,
-              password: "",
-              biometrics: "",
-            },
-            recoveryPhrase: {
-              seedPhraseBackedUp: false,
-            },
-            transactionSettings: {
-              connect: DEVICE_AUTH_TYPE.NONE,
-              signMsg: DEVICE_AUTH_TYPE.NONE,
-              approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
-            },
-            addressBook: [_accountDetails],
-            developerMode: {
-              showTestnet: false,
-              turnOffAds: false,
-            },
-          },
-        };
-
-        usersSettings.push(newUser);
-        log("EOA address might not be generated properly ");
-      } else {
+      if (userIndex !== -1) {
         // User found, update the address book
         const userAddressBook = usersSettings[userIndex].settings.addressBook;
 

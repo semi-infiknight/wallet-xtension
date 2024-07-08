@@ -57,6 +57,7 @@ function Dashboard() {
     });
 
     async function initializeSmartWallet() {
+      // TODO get the device name from the indexedDB of the active wallet
       if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
         const myDevice = allDevices?.filter(
           (d: any) => d.address === smartAddress,
