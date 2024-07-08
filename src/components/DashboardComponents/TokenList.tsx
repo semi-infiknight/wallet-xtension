@@ -47,47 +47,65 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     }
   };
 
+  const renderSortedTokensByBalance = () => {
+    const sortedTokensByBalance = [...allTokens].sort((a: Token, b: Token) => {
+      const balanceA = a.tempBalance ?? 0;
+      const balanceB = b.tempBalance ?? 0;
+
+      return balanceB - balanceA;
+    });
+
+    return sortedTokensByBalance.map((token: Token, index) => (
+      <motion.div layout key={token.address}>
+        <TokenCardTransaction
+          tokenIcon={token.logo}
+          tokenName={token.name}
+          tokenSymbol={token.symbol}
+          tokenAddress={token.address}
+          tokenDecimal={token.decimal}
+          userAddress={SCW || smartAccountAddress}
+          clickedTokenData={() => null}
+          key={`default-${index}`}
+        />
+      </motion.div>
+    ));
+  };
+
   useEffect(() => {
     getImportedTokens();
-  }, [chainId]);
+  }, [chainId, provider]);
 
   useEffect(() => {
     async function fetchTokens() {
       const Tokens: TokensType = await getTokens();
+      const tokensWithTempBalance = await Promise.all(
+        Tokens[chainId].map(async (token: Token) => {
+          const tempBalance = await getBalance(token);
 
+          return { ...token, tempBalance };
+        }),
+      );
+
+      Tokens[chainId] = tokensWithTempBalance;
       setTokens(Tokens);
     }
     fetchTokens();
-  }, [Object.keys(tokens).length]);
+  }, [Object.keys(tokens).length, provider]);
+
+  useEffect(() => {
+    setAllTokens(
+      tokens[chainId] ? tokens[chainId].concat(importedTokens) : importedTokens,
+    );
+  }, [tokens, importedTokens]);
+
+  useEffect(() => {
+    renderSortedTokensByBalance();
+  }, [allTokens]);
 
   return (
     <>
-      <div className="max-h-[250px] overflow-y-scroll">
-        {tokens[chainId] &&
-          tokens[chainId]?.map((token: Token, index: number) => (
-            <TokenCardTransaction
-              tokenIcon={token.logo}
-              tokenName={token.name}
-              tokenSymbol={token.symbol}
-              tokenAddress={token.address}
-              tokenDecimal={token.decimal}
-              userAddress={SCW || smartAccountAddress}
-              clickedTokenData={() => null}
-              key={`default-${index}`}
-            />
-          ))}
-        {importedTokens.map((token: Token, index: number) => (
-          <TokenCardTransaction
-            tokenIcon={token.logo}
-            tokenName={token.name}
-            tokenSymbol={token.symbol}
-            tokenAddress={token.address}
-            tokenDecimal={token.decimal}
-            userAddress={SCW || smartAccountAddress}
-            clickedTokenData={() => null}
-            key={`imported-${index}`}
-          />
-        ))}
+      <div className="max-h-[250px] select-none pb-10">
+        {renderSortedTokensByBalance()}
         {isImportTokenDrawerAvailable && (
           <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
             <button
@@ -99,12 +117,11 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
             </button>
           </div>
         )}
+        <ImportToken
+          isOpen={isImportTokenDrawerOpen}
+          onClose={closeImportTokenDrawer}
+        />
       </div>
-
-      <ImportToken
-        isOpen={isImportTokenDrawerOpen}
-        onClose={closeImportTokenDrawer}
-      />
     </>
   );
 };

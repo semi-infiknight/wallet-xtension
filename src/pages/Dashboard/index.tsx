@@ -183,20 +183,22 @@ function Dashboard() {
   return (
     <>
       <Header />
-      <AccountCard />
-      <div>
-        <div className="flex justify-between items-center">
-          <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-          <span className="p-2 bg-gray-500 mr-4 bg-opacity-25 text-gray-200 rounded-full">
-            <img
-              onClick={() => navigate("/dashboard")}
-              className="h-4 m-auto cursor-pointer"
-              src={refresh}
-              alt="refresh btn"
-            />
-          </span>
+      <div className="overflow-y-scroll">
+        <AccountCard />
+        <div className="select-none">
+          <div className="flex items-center gap-4">
+            <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+            <span className="p-2 bg-gray-500 bg-opacity-25 text-gray-200 rounded-full">
+              <img
+                onClick={() => navigate("/dashboard")}
+                className="h-3 m-auto cursor-pointer"
+                src={refresh}
+                alt="refresh btn"
+              />
+            </span>
+          </div>
+          <TokenList isImportTokenDrawerAvailable={true} />
         </div>
-        <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 
       {isLoading || !isConnected ? <Loader /> : <></>}

@@ -61,7 +61,7 @@ const RecoveryPhrase = () => {
           true;
         await setUserSettingsData(usersSettings);
 
-        navigate("/dashboard/settings");
+        navigate("/settings/security");
       } else {
         toast.error("User settings not found in IndexedDB.");
       }

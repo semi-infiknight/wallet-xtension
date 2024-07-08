@@ -123,7 +123,7 @@ const WelcomePage = () => {
         <X
           onClick={() => navigate("/", { state: { showBackUpModal: true } })}
           size={30}
-          className=" place-self-end opacity-80 hover:opacity-100 mt-4"
+          className="place-self-end opacity-80 hover:opacity-100 mt-4"
         />
 
         {isExploding && (
@@ -245,7 +245,7 @@ const WelcomePage = () => {
           </motion.div>
         </div>
 
-        <p className="text-xl font-semibold text-center mt-12">
+        <p className="text-xl font-semibold text-center mt-10">
           Your Smart Wallet is ready!🎉
         </p>
 
@@ -254,7 +254,7 @@ const WelcomePage = () => {
           use the speedy keyboard shortcut
         </p>
 
-        <div className="flex items-center justify-center gap-2 mt-10">
+        <div className="flex items-center justify-center gap-2 mt-2">
           <div className="border rounded-2xl">
             <p
               className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
@@ -291,6 +291,15 @@ const WelcomePage = () => {
             </p>
           </div>
         </div>
+        <button
+          onClick={() => navigate("/")}
+          className="p-2 w-[70%] mx-auto duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80 mt-10"
+        >
+          Continue
+        </button>
+        <p className="text-xs w-[90%] mx-auto text-center mt-6">
+          Shortcut is only usable in browser extension
+        </p>
       </div>
     </PageTransitionWrapper>
   );
