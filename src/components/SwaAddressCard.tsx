@@ -14,15 +14,18 @@ import {
 } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { BeatLoader } from "react-spinners";
 
 import {
   copyToClipboard,
   getShortDisplayString,
   getItemFromStorage,
+  getCoinBalance,
 } from "../utils/helper";
 import Web3AvatarComponent from "../components/Web3AvatarComponent";
 import RenameModal from "../components/Modals/RenameModal";
 import { STORAGE_KEYS } from "../constants/Enums";
+import { useConfig } from "../context/ConfigProvider";
 
 interface ModalOption {
   icon: React.ElementType;
@@ -85,9 +88,11 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
   const [showModal, setShowModal] = useState<boolean>(false);
   const [showRenameModal, setShowRenameModal] = useState<boolean>(false);
   const [showLoader, setShowLoader] = useState<boolean>(false);
+  const [balance, setBalance] = useState<any>(null);
   const selectedAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { provider } = useConfig();
 
   const handleRename = useCallback(() => {
     setShowRenameModal(true);
@@ -163,13 +168,23 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, [showModal]);
 
+  const coinBalance = async () => {
+    setBalance(await getCoinBalance(address, provider));
+  };
+
   useEffect(() => {
     setShowLoader(false);
   }, [selectedAddress]);
 
+  useEffect(() => {
+    if (address && provider) {
+      coinBalance();
+    }
+  }, [address, provider]);
+
   return (
     <div
-      className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl"
+      className="flex relative gap-4 items-center bg-card-bg py-2 px-2 rounded-xl"
       onClick={() => {
         if (from !== "/setting/edit-account") {
           setShowLoader(true);
@@ -183,35 +198,46 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
         <Web3AvatarComponent address={address} className="w-full h-full" />
         <AnimatePresence>{showStatus()}</AnimatePresence>
       </div>
-      <div className="flex flex-col flex-grow">
-        <p className="text-center w-fit max-w-[200px] truncate">{name}</p>
+      <div className="flex flex-col flex-grow h-full gap-1 ">
+        <p className="text-center w-fit max-w-[70%] truncate text-ellipsis">
+          {name}
+        </p>
         <p className="text-sm text-gray-400">
           {getShortDisplayString(address)}
         </p>
       </div>
-      <MoreVertical
-        size={16}
-        onClick={toggleModal}
-        className=" h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500 cursor-pointer"
-      />
-      <AnimatePresence>
-        {showModal && (
-          <ModalContent
-            options={modalOptions}
-            explorerUrl={explorerUrl}
-            ref={modalContentRef}
+      <div className="flex flex-col h-full w-fit gap-1">
+        <MoreVertical
+          size={16}
+          onClick={toggleModal}
+          className=" h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500 cursor-pointer rotate-90 self-end"
+        />
+        <AnimatePresence>
+          {showModal && (
+            <ModalContent
+              options={modalOptions}
+              explorerUrl={explorerUrl}
+              ref={modalContentRef}
+            />
+          )}
+        </AnimatePresence>
+        {showRenameModal && (
+          <RenameModal
+            name={name}
+            address={address}
+            onClose={() => setShowRenameModal(false)}
+            onRename={handleUpdateName}
+            onUpdate={() => handleUpdateName(name)}
           />
         )}
-      </AnimatePresence>
-      {showRenameModal && (
-        <RenameModal
-          name={name}
-          address={address}
-          onClose={() => setShowRenameModal(false)}
-          onRename={handleUpdateName}
-          onUpdate={() => handleUpdateName(name)}
-        />
-      )}
+        <div className="pr-1 text-[1rem] w-full">
+          {balance === null ? (
+            <BeatLoader size={5} loading={true} color="#ffffff" />
+          ) : (
+            Number(balance).toFixed(4)
+          )}
+        </div>
+      </div>
     </div>
   );
 };

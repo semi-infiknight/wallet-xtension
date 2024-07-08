@@ -107,6 +107,19 @@ const SelectAnAddress: React.FC = () => {
     setDevices(getDevicesFromStorage());
   };
 
+  const renderListOfAccounts = () =>
+    listOfAccounts.map((account) => (
+      <div onClick={() => selectAccount(account)} className="">
+        <SwaAddressCard
+          name={name}
+          address={account.address}
+          explorerUrl={explorerUrl}
+          onNameChange={handleNameChange}
+          from={location.state?.from}
+        />
+      </div>
+    ));
+
   return (
     <div className="h-full select-none">
       <PageTitle
@@ -133,17 +146,7 @@ const SelectAnAddress: React.FC = () => {
         <SearchBar value={searchValue} onChange={setSearchValue} />
 
         <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
-          {listOfAccounts.map((account) => (
-            <div onClick={() => selectAccount(account)} className="">
-              <SwaAddressCard
-                name={name}
-                address={account.address}
-                explorerUrl={explorerUrl}
-                onNameChange={handleNameChange}
-                from={location.state?.from}
-              />
-            </div>
-          ))}
+          {renderListOfAccounts()}
         </div>
 
         <div className="absolute bottom-4 left-4 w-full">
