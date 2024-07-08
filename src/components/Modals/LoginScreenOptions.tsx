@@ -50,8 +50,9 @@ const LoginScreenOptions = ({
                 <div className="w-[10%] flex items-start justify-center">
                   <User className="opacity-50" size={20} />
                 </div>
-                <p className="ml-2  text-sm tracking-wide font-medium">
-                  Forgot password?
+                <p className="ml-2 flex flex-col  text-sm tracking-wide font-medium">
+                  <span>Forgot Password? </span>
+                  <span>Recover your wallet</span>
                 </p>
                 <ChevronRight className="opacity-50 ml-auto" size={20} />
               </div>
