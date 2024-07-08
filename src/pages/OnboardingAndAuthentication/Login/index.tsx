@@ -172,7 +172,12 @@ const LoginPage = () => {
             icon: "🚀",
             duration: 3000,
           });
-          navigate("/", { state: { showBackUpModal: true } });
+
+          navigate("/", {
+            state: {
+              showBackUpModal: _authenticationType === DEVICE_AUTH_TYPE.NONE,
+            },
+          });
         } else {
           toast.error("Authentication Failed", { id: "auth-failed" });
         }

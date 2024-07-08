@@ -9,7 +9,7 @@
 
   "action": {
     "default_popup": "js/index.html",
-    "default_title": "WalletX | Dev",
+    "default_title": "WalletX | A Gasless Smart Wallet",
     "default_icon": "icons/dev/icon16.png"
   }
 }

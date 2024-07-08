@@ -44,7 +44,7 @@ const LoginScreenOptions = ({
           >
             <div className="flex flex-col justify-center items-center gap-6  p-1">
               <div
-                onClick={() => navigate("/forgot-password")}
+                onClick={() => navigate("/import-wallet")}
                 className="flex items-center w-full"
               >
                 <div className="w-[10%] flex items-start justify-center">
