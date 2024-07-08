@@ -172,6 +172,13 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
     setBalance(await getCoinBalance(address, provider));
   };
 
+  const redirectToDashboard = () => {
+    const timeout = setTimeout(() => {
+      navigate("/dashboard");
+      clearTimeout(timeout);
+    }, 1500);
+  };
+
   useEffect(() => {
     setShowLoader(false);
   }, [selectedAddress]);
@@ -188,6 +195,7 @@ const SwaAddressCard: React.FC<SwaAddressCardProps> = ({
       onClick={() => {
         if (from !== "/setting/edit-account") {
           setShowLoader(true);
+          redirectToDashboard();
         }
       }}
       style={{
