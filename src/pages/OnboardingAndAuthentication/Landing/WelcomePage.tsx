@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { X } from "react-feather";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
@@ -118,14 +117,8 @@ const WelcomePage = () => {
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
-        className="bg-black h-full w-full flex flex-col px-4  focus:outline-none overflow-hidden"
+        className="bg-black h-full w-full flex flex-col px-4 pt-6  focus:outline-none overflow-hidden"
       >
-        <X
-          onClick={() => navigate("/")}
-          size={30}
-          className="place-self-end opacity-80 hover:opacity-100 mt-4"
-        />
-
         {isExploding && (
           <ConfettiExplosion
             particleSize={6}
@@ -297,7 +290,7 @@ const WelcomePage = () => {
         >
           Continue
         </button>
-        <p className="text-xs w-[90%] mx-auto text-center mt-6">
+        <p className="text-xs w-[90%] mx-auto text-center mt-2">
           Shortcut is only usable in browser extension
         </p>
       </div>

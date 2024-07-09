@@ -121,7 +121,7 @@ const AccountCard = () => {
       ) : (
         <>
           <div className=" flex flex-col gap-3 mb-2 mt-20 pt-2 text-md bg-black">
-            <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-gray-500 tracking-wide bg-opacity-25  rounded-2xl ">
+            <div className="max-w-fit px-3 py-1 flex flex-col items-center justify-center mx-auto bg-secondary-bg tracking-wide rounded-2xl ">
               <p className="flex text-sm gap-1 text-gray-200 select-none">
                 {getShortDisplayString(SCW || smartWalletAddress)}
                 <span className=" m-auto">

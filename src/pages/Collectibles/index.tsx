@@ -11,8 +11,10 @@ const Collectables = () => (
       leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
       rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
     />
+    <div className="h-full pb-[50%]">
+      <ComingSoon />
+    </div>
 
-    <ComingSoon />
     {/* <Nfts /> */}
   </div>
 );

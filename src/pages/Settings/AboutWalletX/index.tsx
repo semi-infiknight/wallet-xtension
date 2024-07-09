@@ -48,6 +48,7 @@ const About = () => (
         <a
           href="https://getwalletx.com/"
           rel="noopener noreferrer"
+          target="_blank"
           className="flex items-center bg-zinc-900 p-2 w-full gap-4 rounded-md"
         >
           <img className="h-6 mr-1" src={websiteLogo} alt="web" />
@@ -56,6 +57,7 @@ const About = () => (
         <a
           href="https://getwalletx.medium.com/"
           rel="noopener noreferrer"
+          target="_blank"
           className="flex items-center bg-zinc-900 p-2 w-full gap-4 rounded-md"
         >
           <img className="h-6 mr-1" src={mediumLogo} alt="web" />

@@ -183,15 +183,15 @@ function Dashboard() {
   return (
     <>
       <Header />
-      <div className="overflow-y-scroll">
+      <div className="overflow-y-scroll bg-black">
         <AccountCard />
         <div className="select-none">
-          <div className="sticky float-left top-10 flex items-center gap-4 w-full bg-black">
+          <div className="flex items-center gap-2 w-full bg-black">
             <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-            <span className="p-2 bg-gray-500 bg-opacity-25 text-gray-200 rounded-full">
+            <span className=" text-gray-200 rounded-full">
               <img
                 onClick={() => navigate("/dashboard")}
-                className="h-3 m-auto cursor-pointer"
+                className="h-4 m-auto cursor-pointer"
                 src={refresh}
                 alt="refresh btn"
               />

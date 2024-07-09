@@ -199,12 +199,12 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   return (
     <>
       <div
-        className={`fixed inset-0 flex items-start justify-center z-50   py-4 px-2 ${
+        className={`fixed inset-0 flex items-start justify-center z-50   py-2 px-2  rounded-lg ${
           isOpen ? "" : "hidden"
         }`}
       >
-        <div className="fixed inset-0 bg-black opacity-50"></div>
-        <div className="bg-secondary-bg h-full w-full rounded-lg shadow-lg relative">
+        <div className="fixed inset-0 bg-black opacity-50 "></div>
+        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">
           <div className="flex justify-between mb-5 px-4 pt-3">
             <div className="text-lg font-bold m-auto select-none">
               Select a Network

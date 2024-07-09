@@ -40,7 +40,7 @@ import { useAuth } from "../hooks/system-hooks/useAuth";
 const CreateSmartWallet = () => {
   const fingerPrint = FingerprintJS.load();
 
-  const [buttonTitle, setButtonTitle] = useState("Create my Smart Wallet");
+  const [buttonTitle, setButtonTitle] = useState("Continue with Smart Wallet");
   const [eaoAddress, setEaoAddress] = useState<string | null>(null);
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
@@ -251,7 +251,7 @@ const CreateSmartWallet = () => {
 
   return (
     <div className="bg-black px-4 h-full ">
-      <div className="flex justify-center gap-1 pt-20">
+      <div className="flex justify-center gap-1 pt-12">
         <motion.img
           src={multichain}
           alt="multichain"
@@ -289,16 +289,31 @@ const CreateSmartWallet = () => {
           animate={exciteImages ? "bounce" : ""}
         />
       </div>
-      <div className="flex flex-col items-center mt-12 px-2">
+
+      <div className="flex flex-col items-center mt-8">
         <h1 className="text-white text-lg font-semibold text-center">
           Account Imported Successfully!
         </h1>
-        <p className="text-white text-sm font-normal text-center mt-6">
-          Unlock the full potential of WalletX by creating a Smart Wallet from
-          your imported account. Enjoy features like gasless transactions, batch
-          transactions, and more.
-          <br />
-          Learn more <span className="text-blue-500"> here </span>.
+        <p className="flex flex-col gap-3 text-white text-sm font-normal mt-4 px-2 text-justify">
+          <span>
+            Congratulations! You've imported your wallet using your seedphrase.
+          </span>
+          <span>
+            WalletX has created your 'Smart Wallet' enabling magical features
+            like gasless transactions.{" "}
+          </span>
+          <span>
+            If you're from legacy wallets like Metamask, your address may
+            differ, but your tokens are safe and accessible via Metamask.{" "}
+            <a
+              href="https://getwalletx.medium.com/explained-i-just-imported-my-metamask-wallet-to-walletx-but-i-cannot-see-my-crypto-bf981f43d66d"
+              target="_blank"
+              className="text-blue-500"
+            >
+              Learn More
+            </a>
+            .
+          </span>
         </p>
       </div>
       <div className="flex flex-col gap-2 absolute w-full bottom-0 left-0 p-4">
@@ -310,11 +325,11 @@ const CreateSmartWallet = () => {
             setExciteImages(false);
           }}
           onClick={() => createNewWallet()}
-          className="p-4 rounded-full bg-white hover:bg-opacity-80 text-black"
+          className="p-3 rounded-full bg-white hover:bg-opacity-80 text-black"
         >
           {buttonTitle}
         </motion.button>
-        <button className="p-4 rounded-full hover:bg-zinc-800">Cancel</button>
+        <button className="p-3 rounded-full hover:bg-zinc-800">Go Back</button>
       </div>
     </div>
   );
