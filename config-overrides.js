@@ -2,8 +2,9 @@
 const webpack = require("webpack");
 
 module.exports = function override(config, env) {
-  config.resolve.fallback = {
-    ...config.resolve.fallback,
+  const fallback = config.resolve.fallback || {};
+
+  Object.assign(fallback, {
     crypto: require.resolve("crypto-browserify"),
     stream: require.resolve("stream-browserify"),
     assert: require.resolve("assert"),
@@ -12,7 +13,8 @@ module.exports = function override(config, env) {
     os: require.resolve("os-browserify"),
     url: require.resolve("url"),
     "process/browser": require.resolve("process/browser"),
-  };
+  });
+
   config.resolve.fallback = fallback;
   config.plugins = (config.plugins || []).concat([
     new webpack.ProvidePlugin({

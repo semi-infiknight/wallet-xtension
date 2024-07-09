@@ -125,11 +125,10 @@ export const UserSettingsDefault: UserSettingsType = {
   // walletVersion: "string",
   accounts: [AccountDefault],
   settings: {
-    // preferences: {
-    //   currency: string,
-    //   theme: string, // it will be enum type
-    //   quickSettings: boolean, // it will be another object type with booleans
-    // },
+    preferences: {
+      theme: "", // it will be enum type
+      currency: "",
+    },
     security: {
       autoLockTimer: 0,
       autoLockTimerLabel: "",

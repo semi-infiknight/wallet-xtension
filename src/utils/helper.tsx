@@ -808,6 +808,10 @@ export const setupMigrationData = async (): Promise<UserSettingsType[]> => {
       accounts: [],
       settings: {
         // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+        preferences: {
+          theme: "default",
+        },
+
         security: {
           autoLockTimer: time.minutes,
           autoLockTimerLabel: time.time,
@@ -863,6 +867,9 @@ export const createUserSettingsFromDevice = (
     mnemonic: data.mnemonic || "",
     accounts: [],
     settings: {
+      preferences: {
+        theme: "default",
+      },
       // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
       security: {
         autoLockTimer: time.minutes,

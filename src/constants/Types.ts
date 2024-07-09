@@ -514,7 +514,7 @@ export type UserSettingsType = {
   settings: {
     preferences: {
       theme: string; // it will be enum type
-      currency: string | null;
+      currency?: string | null;
     };
     security: {
       autoLockTimer: number;
