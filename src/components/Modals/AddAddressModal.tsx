@@ -208,9 +208,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 enteredAddress === ""
                   ? "bg-card-bg2  hover:bg-card-bg2 "
                   : ` ${
-                      isValid === true
-                        ? "bg-card-bg2  hover:bg-card-bg2 "
-                        : "bg-red-600"
+                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-600"
                     }
                   `
               }  `}
@@ -221,7 +219,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 </>
               ) : (
                 <>
-                  {isValid === true ? (
+                  {isValid ? (
                     <>
                       <span className="group-hover:scale-110">Save</span>
                     </>

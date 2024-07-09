@@ -289,7 +289,11 @@ const Registration = () => {
         });
       }
 
-      navigate(`/welcome`);
+      navigate(`/welcome`, {
+        state: {
+          showWelcome: true,
+        },
+      });
     }
   }, [smartAccountAddress, eaoAddress, deviceName]);
 

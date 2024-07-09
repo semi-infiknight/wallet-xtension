@@ -223,7 +223,11 @@ const CreateSmartWallet = () => {
         icon: "🚀",
         duration: 3000,
       });
-      navigate(`/welcome`);
+      navigate(`/welcome`, {
+        state: {
+          showWelcome: true,
+        },
+      });
     }
   }, [smartAccountAddress, deviceName, eaoAddress]);
 

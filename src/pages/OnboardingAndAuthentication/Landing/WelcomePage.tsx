@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { X } from "react-feather";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
@@ -17,8 +17,11 @@ const WelcomePage = () => {
   const [isExploding, setIsExploding] = useState(false);
   const navigate = useNavigate();
 
+  const location = useLocation();
+
   useEffect(() => {
-    setIsExploding(true);
+    if (location.state && location.state.showWelcome) setIsExploding(true);
+    else navigate("/");
   }, []);
 
   const handleKeyDown = (event: any) => {
@@ -129,9 +132,10 @@ const WelcomePage = () => {
         {isExploding && (
           <ConfettiExplosion
             particleSize={6}
-            height={600}
+            height={597}
             width={350}
             className="fixed top-0 left-1/2"
+            onComplete={() => setIsExploding(false)}
           />
         )}
 

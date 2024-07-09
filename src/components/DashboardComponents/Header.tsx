@@ -311,7 +311,7 @@ export default function Header() {
             {/* <button onClick={() => navigate("/dashboard/settings")}>
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
             </button> */}
-            {isWalletSecured === false && (
+            {!isWalletSecured && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
                 size={20}
