@@ -9,11 +9,7 @@ import * as Config from "../../../config/env";
 import { useConfig } from "../../../context/ConfigProvider";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
-import dappConnection from "../../../assets/illustrations/dapp-connection.png";
-import gasless from "../../../assets/illustrations/gasless.png";
-import smartWallet from "../../../assets/illustrations/smart-wallets.png";
-import stateOfArt from "../../../assets/illustrations/state-of-art.png";
-import multichain from "../../../assets/illustrations/multichain.png";
+
 import { DeviceType, UserSettingsType } from "../../../constants/Types";
 import { UserSettingsDefault } from "../../../constants/TypesDefaults";
 import {
@@ -39,44 +35,7 @@ import {
 } from "../../../utils/helper";
 import { useAuth } from "../../../hooks/system-hooks/useAuth";
 import MixPanel from "../../../utils/MixPanel";
-
-const illustrations = [
-  {
-    src: multichain,
-    alt: "X",
-    title: "Multichain",
-    description:
-      "Multi-Chain Wallet manages, swaps, bridges assets across EVM chains seamlessly.",
-  },
-  {
-    src: gasless,
-    alt: "X",
-    title: "1st Gasless Wallet",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: stateOfArt,
-    alt: "X",
-    title: "State of Art",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: smartWallet,
-    alt: "X",
-    title: "Smart Wallets",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: dappConnection,
-    alt: "dapp-connection",
-    title: "DApp Connection",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-];
+import illustrations from "../../../constants/RegistrationIconData";
 
 const features = [
   {
@@ -423,9 +382,12 @@ const Registration = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: 3.4, duration: 0.5 } }}
-        className={`flex w-fit mx-auto ${
+        className={`flex w-full justify-center ${
           selectedIllustration === null ? "gap-2" : ""
         }`}
+        onClick={() =>
+          selectedIllustration !== null && setSelectedIllustration(null)
+        }
       >
         {illustrations.map((illustration, index) => (
           <div key={index} className="relative">
@@ -479,7 +441,7 @@ const Registration = () => {
                   onClick={() => handleIllustrationClick(index)}
                   className={`w-fit cursor-pointer ${
                     selectedIllustration === index
-                      ? "h-[13rem] pb-0 p-5 mt-12"
+                      ? "h-[10rem] pb-0 p-5 mt-16"
                       : "h-[3em]"
                   }`}
                 />
@@ -495,7 +457,7 @@ const Registration = () => {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1 }}
-          className="px-6 text-center mt-[-2em]"
+          className="px-8 text-center"
         >
           {illustrations[selectedIllustration].description}
         </motion.div>
