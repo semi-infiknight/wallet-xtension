@@ -325,7 +325,7 @@ const CreateSmartWallet = () => {
             setExciteImages(false);
           }}
           onClick={() => createNewWallet()}
-          className="p-3 rounded-full bg-white hover:bg-opacity-80 text-black"
+          className="p-3 rounded-full text-sm bg-white hover:bg-opacity-80 text-black"
         >
           {buttonTitle}
         </motion.button>
