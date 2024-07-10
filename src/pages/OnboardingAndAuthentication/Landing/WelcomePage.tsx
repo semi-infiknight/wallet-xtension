@@ -132,7 +132,7 @@ const WelcomePage = () => {
           />
         )}
 
-        <div className="flex justify-center items-center gap-1 mt-8">
+        <div className="flex justify-center items-center gap-1 mt-5">
           <motion.div
             animate={{
               translateY: [0, 5, -5, 0],
@@ -290,11 +290,11 @@ const WelcomePage = () => {
         </div>
         <button
           onClick={() => navigate("/")}
-          className="p-2 w-[70%] mx-auto duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80 mt-10"
+          className="p-4 w-full mx-auto duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80 mt-10"
         >
           Continue
         </button>
-        <p className="text-xs w-[90%] mx-auto text-center mt-2">
+        <p className="text-xs w-[90%] mx-auto text-center mt-11">
           Shortcut is only usable in browser extension
         </p>
       </div>
