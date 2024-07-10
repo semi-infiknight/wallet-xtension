@@ -286,6 +286,7 @@ export type TokenCardTransactionType = {
   tokenDecimal?: number;
   userAddress: string;
   clickedTokenData: (data?: any) => any;
+  tempBalance?: number;
 };
 
 export type TokenListType = {

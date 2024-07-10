@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";
 
+import { useLocation } from "react-router";
+
 import {
   checkIsNativeToken,
   fixPrecisionToDigits,
@@ -19,34 +21,59 @@ const TokenCardTransaction = ({
   tokenAddress,
   userAddress,
   clickedTokenData,
+  tempBalance,
 }: TokenCardTransactionType) => {
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW, setSCW] = useState(item || null);
-  const [balance, setBalance] = useState<any>(null);
+  const [balance, setCardBalance] = useState<any>(null);
   const { provider, smartAccountAddress } = useConfig();
+
+  const location = useLocation();
 
   function getBalance() {
     if (provider && tokenAddress) {
       if (checkIsNativeToken(tokenAddress)) {
-        getCoinBalance(userAddress, provider, setBalance);
+        getCoinBalance(userAddress, provider, setCardBalance);
       } else {
-        getTokenBalance(tokenAddress, provider, userAddress, setBalance);
+        getTokenBalance(tokenAddress, provider, userAddress, setCardBalance);
       }
     }
   }
 
   useEffect(() => {
-    getBalance();
-  }, [provider, SCW, smartAccountAddress]);
-
-  useEffect(() => {
     setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
   }, [smartAccountAddress]);
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      getBalance();
+    }
+  }, [provider, SCW, smartAccountAddress]);
+
+  const renderBalance = () => {
+    if (location.pathname === "/") {
+      if (tempBalance === null) {
+        return <BeatLoader size={5} loading={true} color="#ffffff" />;
+      }
+
+      return `${fixPrecisionToDigits(Number(tempBalance), 5)}`;
+    }
+
+    if (location.pathname !== "/") {
+      if (balance === null) {
+        return <BeatLoader size={5} loading={true} color="#ffffff" />;
+      }
+
+      return balance;
+    }
+
+    return null;
+  };
 
   const renderData = () => (
     <div
       onClick={() => {
-        if (balance === null) {
+        if (tempBalance === null) {
           return;
         }
 
@@ -56,7 +83,7 @@ const TokenCardTransaction = ({
     >
       <div
         className={`flex gap-1 flex-row items-center ${
-          balance === null
+          tempBalance === null
             ? "opacity-60"
             : "hover:bg-card-bg2  hover:bg-opacity-50"
         }   px-4 pt-3 pb-4 rounded-lg  `}
@@ -76,13 +103,7 @@ const TokenCardTransaction = ({
             </p>
           </div>
           <div className="items-end text-sm select-none">
-            <p title="current Balance">
-              {balance === null ? (
-                <BeatLoader size={5} loading={true} color="#ffffff" />
-              ) : (
-                `${fixPrecisionToDigits(Number(balance), 5)}`
-              )}
-            </p>
+            <p title="current Balance">{renderBalance()}</p>
           </div>
         </div>
       </div>

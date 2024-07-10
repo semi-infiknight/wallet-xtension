@@ -221,7 +221,7 @@ const TokenForAssetSelection = ({
       setAllTokens([...importedTokens, ...Tokens[chainId]]);
     }
     fetchTokens();
-  }, [Object.keys(tokens).length]);
+  }, [Object.keys(tokens).length, importedTokens.length]);
 
   useEffect(() => {
     renderFilteredTokens();
