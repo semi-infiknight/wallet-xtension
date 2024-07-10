@@ -13,14 +13,14 @@ import {
   log,
 } from "../../../utils/helper";
 import { STORAGE_KEYS, DEFAULT_CHAIN_ID } from "../../../constants/Enums";
-import { UserSettingsType } from "../../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../../constants/Types";
 
 interface AuthState {
   isLoggedIn: boolean;
 }
 
 interface WalletState {
-  chainData: any;
+  chainData: SupportedChainType | null;
   eoaAddress: string | null;
   eoaBalance: string | null;
   eoaPrivateKey: string | null;
@@ -58,21 +58,28 @@ export const initializeWallet = createAsyncThunk(
     chainId?: number;
     walletName?: string;
   }) => {
+    await setChains([]);
     const chainData = getChainDetails(chainId || DEFAULT_CHAIN_ID);
 
-    await setChains([]);
-    const existingUserSettings = await getUserSettingsData();
-    const userSettings = existingUserSettings.find(
-      (setting) => setting.walletName === walletName,
-    );
     let activeSmartAccountIndex = 0;
+    let userSettings: UserSettingsType | null = null;
 
-    if (userSettings) {
-      const { accounts } = userSettings;
+    if (!walletName) {
+      const existingUserSettings = await getUserSettingsData();
 
-      activeSmartAccountIndex = accounts.findIndex(
-        (account) => account.address === userSettings.activeSmartAccountAddress,
-      );
+      userSettings =
+        existingUserSettings.find(
+          (setting) => setting.walletName === walletName,
+        ) ?? null;
+
+      if (userSettings) {
+        const { accounts } = userSettings;
+
+        activeSmartAccountIndex = accounts.findIndex(
+          (account) =>
+            account.address === userSettings?.activeSmartAccountAddress,
+        );
+      }
     }
 
     return { chainData, userSettings, activeSmartAccountIndex };
@@ -80,6 +87,7 @@ export const initializeWallet = createAsyncThunk(
 );
 
 // credId is necessary when registering a new user
+// take the mnemonic phrase from the userSettings object and generate the EOA
 export const initializeEOA = createAsyncThunk(
   "wallet/initializeEOA",
   async ({ credentialId }: { credentialId?: string }, { getState }) => {
@@ -87,7 +95,7 @@ export const initializeEOA = createAsyncThunk(
     const { chainData, userSettings } = state.wallet;
     const credID = credentialId || userSettings?.id || "";
     const { eoa } = generateEoaWithCredentialId(credID);
-    const provider = new ethers.providers.JsonRpcProvider(chainData.rpc);
+    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
     const balance = await getCoinBalance(eoa.address, provider);
 
     setItemInStorage(STORAGE_KEYS.SIGNER, eoa.address);
@@ -111,7 +119,7 @@ export const initializeSmartWallet = createAsyncThunk(
     const state = getState() as { wallet: WalletState };
     const { chainData, eoaPrivateKey, activeSmartAccountIndex } = state.wallet;
 
-    const provider = new ethers.providers.JsonRpcProvider(chainData.rpc);
+    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
 
     if (!eoaPrivateKey || !provider) {
       log("Signer or provider not initialized");
@@ -123,10 +131,10 @@ export const initializeSmartWallet = createAsyncThunk(
 
       const biconomySmartAccountConfig: any = {
         signer,
-        chainId: chainData.chainId,
-        rpcUrl: chainData.rpc,
-        bundlerUrl: chainData.bundlerUrl,
-        biconomyPaymasterApiKey: chainData.paymasterApiKey,
+        chainId: chainData?.chainId,
+        rpcUrl: chainData?.rpc,
+        bundlerUrl: chainData?.bundlerUrl,
+        biconomyPaymasterApiKey: chainData?.paymasterApiKey,
       };
 
       if (smartAccountIndex !== undefined) {
@@ -143,6 +151,8 @@ export const initializeSmartWallet = createAsyncThunk(
         smartAccountAddress,
         provider,
       );
+
+      setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
 
       return { smartAccountAddress, smartAccountBalance };
     } catch (error) {

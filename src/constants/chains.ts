@@ -1,4 +1,6 @@
-const supportedChains: any = [
+import { SupportedChainType } from "./Types";
+
+const supportedChains: SupportedChainType[] = [
   {
     name: "Ethereum",
     chainId: 1,

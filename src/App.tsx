@@ -7,7 +7,6 @@ import { bindings } from "@lens-protocol/wagmi";
 import { Toaster } from "react-hot-toast";
 import Moralis from "moralis";
 import AppRoutes from "./routes";
-import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
 import { NODE_ENV, SERVICES_ENV } from "./config/env";
 import { setChains } from "./utils/helper";
@@ -46,24 +45,22 @@ function App() {
   return (
     <ConfigProvider>
       <BrowserRouter>
-        <AuthProvider>
-          <RecoilRoot>
-            <LensProvider config={lensConfig}>
-              <AppRoutes />
-              <Toaster
-                toastOptions={{
-                  style: {
-                    border: "1px solid white",
-                    color: "white",
-                    background: "#030712",
-                    padding: "5px 8px",
-                    fontSize: "1rem",
-                  },
-                }}
-              />
-            </LensProvider>
-          </RecoilRoot>
-        </AuthProvider>
+        <RecoilRoot>
+          <LensProvider config={lensConfig}>
+            <AppRoutes />
+            <Toaster
+              toastOptions={{
+                style: {
+                  border: "1px solid white",
+                  color: "white",
+                  background: "#030712",
+                  padding: "5px 8px",
+                  fontSize: "1rem",
+                },
+              }}
+            />
+          </LensProvider>
+        </RecoilRoot>
       </BrowserRouter>
     </ConfigProvider>
   );

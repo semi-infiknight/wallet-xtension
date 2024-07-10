@@ -8,21 +8,21 @@ import activityIcon from "../assets/NavBarIcons/activity-icon.svg";
 import settingsIcon from "../assets/NavBarIcons/settings-icon.svg";
 import TransactDrawer from "./TransactDrawer";
 import { getAccentColor } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
+import useWallet from "../lib/store/hooks/useWallet";
 
 const BottomNavBar = () => {
-  const { chainId } = useConfig();
+  const { chainData } = useWallet();
   const [accentColor, setAccentColor] = useState("#000000");
 
   const fetchTheme = async () => {
-    const theme = await getAccentColor(chainId);
+    const theme = await getAccentColor(chainData?.chainId);
 
     setAccentColor(theme);
   };
 
   useEffect(() => {
     fetchTheme();
-  }, [chainId]);
+  }, [chainData?.chainId]);
 
   const Menus = [
     {

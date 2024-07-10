@@ -49,10 +49,8 @@ export default function PrivateRoutes() {
     setUserDevices(devices);
   }
 
-  // Clear the local storage if you get the error
-  // TODO make it backward compatible with the existing users // some of it is already done but test it.
   useEffect(() => {
-    if (userDevices == null) getUserDevices();
+    if (userDevices) getUserDevices();
 
     if (userDevices && userDevices.length <= 0) {
       localforage.clear();

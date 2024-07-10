@@ -85,6 +85,7 @@ export type SupportedChainType = {
   isGaslessEnabled: boolean;
   explorerUrl: string;
   accentColor: string;
+  paymasterApiKey: string;
 };
 
 // ----- END

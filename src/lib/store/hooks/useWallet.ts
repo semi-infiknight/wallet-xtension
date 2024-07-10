@@ -19,12 +19,17 @@ const useWallet = () => {
   const wallet = useSelector((state: RootState) => state.wallet);
 
   const init = useCallback(
-    async (
-      walletName: string,
-      credentialId?: string,
-      smartAccountIndex?: number,
-      chainId?: number,
-    ) => {
+    async ({
+      walletName,
+      credentialId,
+      smartAccountIndex,
+      chainId,
+    }: {
+      walletName?: string;
+      credentialId?: string;
+      smartAccountIndex?: number;
+      chainId?: number;
+    }) => {
       await dispatch(initializeWallet({ chainId, walletName }));
       await dispatch(initializeEOA({ credentialId }));
       await dispatch(initializeSmartWallet({ smartAccountIndex }));
@@ -89,7 +94,7 @@ const useWallet = () => {
     return null;
   }, [dispatch, wallet.smartAccountAddress]);
 
-  const getWalletDetails = useCallback(async () => {
+  const getWalletProviders = useCallback(async () => {
     const provider = getProvider();
     const signer = getSigner();
     const smartAccountProvider = await getSmartAccountProvider();
@@ -113,7 +118,7 @@ const useWallet = () => {
     updateUserSettings,
     login: handleLogin,
     logout: handleLogout,
-    getWalletDetails,
+    getWalletProviders,
   };
 };
 

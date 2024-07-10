@@ -2,13 +2,10 @@ import { useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import LandingPage from "../pages/LandingPage";
-// import Registration from "../pages/Registration";
-// import Login from "../pages/Login";
 import Registration from "../pages/OnboardingAndAuthentication/Landing/Registration";
 import Login from "../pages/OnboardingAndAuthentication/Login";
 import PublicLayout from "../pages/Layout/PublicLayout";
-import { getItemFromStorage, getUserSettingsData, log } from "../utils/helper";
-import { STORAGE_KEYS } from "../constants/Enums";
+import { getUserSettingsData, log } from "../utils/helper";
 import UseExistingWallet from "../pages/OnboardingAndAuthentication/UseExistingWallet";
 import ImportWallet from "../pages/OnboardingAndAuthentication/ImportWallet/ImportWallet";
 import ForgotPassword from "../pages/OnboardingAndAuthentication/Login/ForgotPassword";
@@ -21,7 +18,6 @@ import { UserSettingsType } from "../constants/Types";
 // take the length of the userSetting Devices.
 
 function PublicRoutes() {
-  const devices = getItemFromStorage(STORAGE_KEYS.DEVICES);
   const [existingUserSettings, setExistingUserSettings] = useState<
     UserSettingsType[]
   >([]);
@@ -42,16 +38,12 @@ function PublicRoutes() {
       <Route element={<PublicLayout />}>
         <Route
           element={
-            !devices ||
-            !devices.length ||
-            !existingUserSettings ||
-            !existingUserSettings.length ? (
+            !existingUserSettings || !existingUserSettings.length ? (
               <LandingPage />
             ) : (
               <Login />
             )
           }
-          // element={<LandingPage />}
           path="/"
         />
         <Route element={<Login />} path="/login" />

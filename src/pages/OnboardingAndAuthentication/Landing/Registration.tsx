@@ -83,7 +83,8 @@ const fpPromise = FingerprintJS.load();
 
 const Registration = () => {
   const navigate = useNavigate();
-  const { init, login, smartAccountAddress, eoaAddress } = useWallet();
+  const { init, login, smartAccountAddress, eoaAddress, isConnected } =
+    useWallet();
 
   const [walletName, setWalletName] = useState<string | null>(null);
   const [credId, setCredId] = useState<string | null>(null);
@@ -183,7 +184,11 @@ const Registration = () => {
       if (fingerPrintID) {
         setButtonTitle("Creating Wallet...");
         // Initialize wallet with the new uniqueId as credentialId
-        await init(name, uniqueId, defaultChainId);
+        await init({
+          walletName: name,
+          credentialId: uniqueId,
+          chainId: defaultChainId,
+        });
       }
     } catch (error) {
       toast.error("Error generating fingerprint", { id: "fingerprint-error" });
@@ -193,6 +198,7 @@ const Registration = () => {
   useEffect(() => {
     if (smartAccountAddress && walletName && credId && eoaAddress) {
       setButtonTitle("Done");
+
       saveUsersSettings(walletName, credId);
 
       login();
@@ -208,9 +214,9 @@ const Registration = () => {
         });
       }
 
-      navigate(`/welcome`);
+      navigate("/welcome");
     }
-  }, [smartAccountAddress, eoaAddress, walletName]);
+  }, [smartAccountAddress, eoaAddress, walletName, isConnected]);
 
   const getIllustrationClass = (index: number) => {
     if (selectedIllustration === null) {
