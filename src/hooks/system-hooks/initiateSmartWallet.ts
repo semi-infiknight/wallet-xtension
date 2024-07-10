@@ -114,7 +114,7 @@ export default function initiateSmartWallet(
     const smartAccountAdd: any = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
     if (
-      isInitialized === false &&
+      !isInitialized &&
       storageChainId &&
       storageChainId === chainId &&
       smartAccountAdd &&
