@@ -1,6 +1,7 @@
 /* eslint-disable security-node/detect-crlf */
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
+import { AuthType } from "@passwordless-id/webauthn/dist/esm/types";
 import { UserOperation } from "@biconomy/core-types";
 import { toSvg } from "jdenticon";
 import { BigNumber, ethers } from "ethers";
@@ -893,4 +894,17 @@ export const getAppVersion = async () => {
 
   await setAppVersion();
   return manifest.version;
+};
+
+export const getPassKeyAuthenticatorType = async (
+  client: any,
+): Promise<AuthType> => {
+  const authenticator = client.isAvailable();
+  const localAuthenticator = await client.isLocalAuthenticator();
+
+  if (localAuthenticator) return "auto";
+
+  if (authenticator) return "roaming";
+
+  return "both";
 };

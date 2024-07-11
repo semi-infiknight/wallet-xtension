@@ -185,20 +185,24 @@ function Dashboard() {
       <Header />
       <div className="overflow-y-scroll bg-black">
         <AccountCard />
-        <div className="select-none">
-          <div className="sticky float-left w-full top-12  flex items-center gap-2 bg-black">
-            <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-            <span className=" text-gray-200 rounded-full">
-              <img
-                onClick={() => navigate("/dashboard")}
-                className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
-                src={refresh}
-                alt="refresh btn"
-              />
-            </span>
+        {isLoading || !isConnected ? (
+          <></>
+        ) : (
+          <div className="select-none">
+            <div className="sticky float-left w-full top-12  flex items-center gap-2 bg-black">
+              <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+              <span className=" text-gray-200 rounded-full">
+                <img
+                  onClick={() => navigate("/dashboard")}
+                  className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
+                  src={refresh}
+                  alt="refresh btn"
+                />
+              </span>
+            </div>
+            <TokenList isImportTokenDrawerAvailable={true} />
           </div>
-          <TokenList isImportTokenDrawerAvailable={true} />
-        </div>
+        )}
       </div>
 
       {isLoading || !isConnected ? <Loader /> : <></>}
