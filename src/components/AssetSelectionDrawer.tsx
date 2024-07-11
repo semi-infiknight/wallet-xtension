@@ -31,7 +31,7 @@ const AssetSelectionDrawer = ({
       ref={drawer}
       className={`${
         isOpen ? "bottom-0" : " translate-y-full"
-      } ${transactionUID}  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  py-5 transition duration-500  transform z-50 `}
+      } ${transactionUID}  fixed bottom-0 left-1/2 translate-x-[-50%]  w-[350px] h-[455px] bg-secondary-bg  text-white  rounded-t-3xl  mt-10  py-5 transition duration-500  transform z-50 `}
     >
       <h1 className="text-center font-semibold text-md">Select Asset</h1>
 

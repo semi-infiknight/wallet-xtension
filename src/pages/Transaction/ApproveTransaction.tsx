@@ -27,6 +27,7 @@ import {
   getUserSettingsData,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
@@ -567,126 +568,129 @@ const ApproveTransaction = () => {
         <Loader />
       ) : (
         <>
-          <div
-            className={` ${
-              isTransactionModalOpen ? "opacity-60" : ""
-            } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
-          >
-            <PageTitle
-              title="Review"
-              leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-              leftButtonToolTip="Edit"
-              leftButtonToolTipCss="fixed top-2 left-5 bg-secondary-bg text-white border-black "
-              leftDestinationRoute="/dashboard/transaction/add-tokens"
-              isLeftButtonDisabled={transactionInProcess}
-              rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-              rightButtonToolTip="Cancel"
-              rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
-              isRightButtonDisabled={transactionInProcess}
-              onRightButtonClick={() => openCancelAllTransactionsModal()}
-            />
+          <PageTransitionWrapper>
+            <div
+              className={` ${
+                isTransactionModalOpen ? "opacity-60" : ""
+              } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
+            >
+              <PageTitle
+                title="Review"
+                leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+                leftButtonToolTip="Edit"
+                leftButtonToolTipCss="fixed top-2 left-5 bg-secondary-bg text-white border-black "
+                leftDestinationRoute="/dashboard/transaction/add-tokens"
+                isLeftButtonDisabled={transactionInProcess}
+                rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
+                rightButtonToolTip="Cancel"
+                rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
+                isRightButtonDisabled={transactionInProcess}
+                onRightButtonClick={() => openCancelAllTransactionsModal()}
+              />
 
-            <div className=" max-w-[325px] mx-auto">
-              <div className=" overflow-y-scroll  max-h-[415px] px-2">
-                {transferDataList.map((transaction) => (
-                  <div className="my-2" key={transaction.uid}>
-                    <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
-                      <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
-                        <div className="flex justify-center item-center gap-2">
-                          <img
-                            className="h-7 border rounded-lg my-auto"
-                            src={generateAddressIcon(transaction.address)}
-                            alt="generate it from the token"
-                          />
-                          {transaction.name === "" &&
-                          transaction.usersDomainName === "" ? (
-                            <p className="font-medium">
-                              {getShortDisplayString(transaction.address)}
-                            </p>
-                          ) : (
-                            <div className="flex  gap-3 font-medium">
-                              <p>
-                                {transaction.name !== ""
-                                  ? transaction.name
-                                  : transaction.usersDomainName}
+              <div className=" max-w-[325px] mx-auto">
+                <div className=" overflow-y-scroll  max-h-[415px] px-2">
+                  {transferDataList.map((transaction) => (
+                    <div className="my-2" key={transaction.uid}>
+                      <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
+                        <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
+                          <div className="flex justify-center item-center gap-2">
+                            <img
+                              className="h-7 border rounded-lg my-auto"
+                              src={generateAddressIcon(transaction.address)}
+                              alt="generate it from the token"
+                            />
+                            {transaction.name === "" &&
+                            transaction.usersDomainName === "" ? (
+                              <p className="font-medium">
+                                {getShortDisplayString(transaction.address)}
                               </p>
-                              <p className="text-sm my-auto">
-                                ({getShortDisplayString(transaction.address)})
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {transaction.assets && transaction.assets.length > 0 && (
-                        <>
-                          <div>
-                            {transaction.assets.map((asset) => (
-                              <>
-                                <AssetCard
-                                  asset={asset}
-                                  transactionUID={transaction.uid}
-                                  isProceedEnable={(bool: boolean) => {
-                                    log(`Proceeding ${bool}`);
-                                  }}
-                                />
-                              </>
-                            ))}
+                            ) : (
+                              <div className="flex  gap-3 font-medium">
+                                <p>
+                                  {transaction.name !== ""
+                                    ? transaction.name
+                                    : transaction.usersDomainName}
+                                </p>
+                                <p className="text-sm my-auto">
+                                  ({getShortDisplayString(transaction.address)})
+                                </p>
+                              </div>
+                            )}
                           </div>
-                        </>
-                      )}
+                        </div>
+
+                        {transaction.assets &&
+                          transaction.assets.length > 0 && (
+                            <>
+                              <div>
+                                {transaction.assets.map((asset) => (
+                                  <>
+                                    <AssetCard
+                                      asset={asset}
+                                      transactionUID={transaction.uid}
+                                      isProceedEnable={(bool: boolean) => {
+                                        log(`Proceeding ${bool}`);
+                                      }}
+                                    />
+                                  </>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
+              </div>
+
+              <div
+                className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
+              >
+                <GasManagement
+                  transaction={{
+                    transactionId,
+                    transactionInProcess,
+                    progressBar: progress,
+                  }}
+                  selectedTokenForGas={selectedTokenForGas}
+                  setSelectedTokenForGas={setSelectedTokenForGas}
+                  isDappTransaction={false}
+                  transferDataList={transferDataList}
+                  partialTransaction={partialTransaction}
+                  sendGaslessTransaction={sendGaslessTransaction}
+                  sendBatchTransaction={sendBatchTransaction}
+                  nativeAssetGas={nativeAssetGas}
+                  shouldShowAd={shouldShowAd}
+                  authError={authError}
+                />
               </div>
             </div>
+            <RemoveModal
+              isOpen={isCancelAllTransactionModalOpen}
+              onCancel={closeCancelAllTransactionsModal}
+              onRemove={clearAllTransactions}
+              message="Do you want to delete all the transactions?"
+              actionBtnName="Delete"
+            />
+            <RemoveModal
+              isOpen={isCancelAllTransactionModalOpen}
+              onCancel={closeCancelAllTransactionsModal}
+              onRemove={clearAllTransactions}
+              message="Do you want to delete all the transactions?"
+              actionBtnName="Delete"
+            />
+            <TransactionDrawer
+              isOpen={isTransactionModalOpen}
+              transactionDetails={transactionDrawerDetails}
+            />
 
-            <div
-              className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
-            >
-              <GasManagement
-                transaction={{
-                  transactionId,
-                  transactionInProcess,
-                  progressBar: progress,
-                }}
-                selectedTokenForGas={selectedTokenForGas}
-                setSelectedTokenForGas={setSelectedTokenForGas}
-                isDappTransaction={false}
-                transferDataList={transferDataList}
-                partialTransaction={partialTransaction}
-                sendGaslessTransaction={sendGaslessTransaction}
-                sendBatchTransaction={sendBatchTransaction}
-                nativeAssetGas={nativeAssetGas}
-                shouldShowAd={shouldShowAd}
-                authError={authError}
-              />
-            </div>
-          </div>
-          <RemoveModal
-            isOpen={isCancelAllTransactionModalOpen}
-            onCancel={closeCancelAllTransactionsModal}
-            onRemove={clearAllTransactions}
-            message="Do you want to delete all the transactions?"
-            actionBtnName="Delete"
-          />
-          <RemoveModal
-            isOpen={isCancelAllTransactionModalOpen}
-            onCancel={closeCancelAllTransactionsModal}
-            onRemove={clearAllTransactions}
-            message="Do you want to delete all the transactions?"
-            actionBtnName="Delete"
-          />
-          <TransactionDrawer
-            isOpen={isTransactionModalOpen}
-            transactionDetails={transactionDrawerDetails}
-          />
-
-          <VerifyPassword
-            isOpen={isVerifyPassModalOpen}
-            isVerifying={isVerifying}
-            showPasswordError={showPasswordError}
-          />
+            <VerifyPassword
+              isOpen={isVerifyPassModalOpen}
+              isVerifying={isVerifying}
+              showPasswordError={showPasswordError}
+            />
+          </PageTransitionWrapper>
         </>
       )}
     </>

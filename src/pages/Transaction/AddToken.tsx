@@ -215,6 +215,7 @@ const AddTokens = () => {
 
   useEffect(() => {
     validateTransferDetails(transferData);
+    setIsProceedEnable(validateTransferDetails(transferData));
   }, [transferData]);
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
@@ -406,6 +407,9 @@ const AddTokens = () => {
             }}
             size={"tsx"}
             variant={"tsxButton"}
+            style={{
+              opacity: isProceedEnable ? 1 : 0.5,
+            }}
           >
             Proceed
           </Button>
