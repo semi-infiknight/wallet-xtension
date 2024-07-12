@@ -5,7 +5,6 @@ import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
-import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
 import {
@@ -13,21 +12,12 @@ import {
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
-  // getTime,
   getUserSettingsData,
   isAddressSame,
   log,
-  setChains,
   setItemInStorage,
-  // setUserSettingsData,
 } from "../../utils/helper";
-import { getChains } from "../../utils/api";
-import {
-  // AccountType,
-  // DeviceType,
-  SupportedChainType,
-  UserSettingsType,
-} from "../../constants/Types";
+import { UserSettingsType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
@@ -45,14 +35,12 @@ import {
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
-import { useAuth } from "../../hooks/system-hooks/useAuth";
-import { UserSettingsDefault } from "../../constants/TypesDefaults";
+// import { UserSettingsDefault } from "../../constants/TypesDefaults";
 import Web3AvatarComponent from "../Web3AvatarComponent";
+import useWallet from "../../../src/lib/store/hooks/useWallet";
 
 export default function Header() {
-  const { logout } = useAuth();
   const [storeData, setStoreData] = useState<any>(Store.getState());
-  const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
@@ -67,21 +55,23 @@ export default function Header() {
   const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
+  const [Chains] = useRecoilState(supportedChainsState);
 
-  const [activeDevice, setActiveDevice] =
-    useState<UserSettingsType>(UserSettingsDefault);
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const [activeWallet, setActiveWallet] = useState<UserSettingsType | null>(
+    null,
+  );
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [SCW] = useState(item || null);
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
-  const { init, EOA } = useConfig();
+  const { eoaAddress, init, logout } = useWallet();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const signerAccountAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
 
   const navigate = useNavigate();
 
   const location = useLocation();
 
+  // TODO - Remove this useEffect after 3 versions are released
   useEffect(() => {
     const deviceInStorage = getDevicesFromStorage();
 
@@ -96,7 +86,7 @@ export default function Header() {
     if (!Object.keys(tempData).length)
       EthProvider.extensionResponseForChangeAddress({
         method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
-        newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
+        newAddress: data?.detail?.newAddress || smartAccountAddress,
       });
   };
 
@@ -107,7 +97,8 @@ export default function Header() {
       Config.DEFAULT_NETWORK.CHAIN_ID;
 
     await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
-    init(newChain);
+
+    init({ walletName: activeWallet?.walletName, chainId: newChain });
 
     if (newChain !== errorChainId)
       toast.error(getNetworkErrorMessage(errorChainId, newChain));
@@ -143,7 +134,7 @@ export default function Header() {
 
   const closeAccountSelectionModal = (addressChanged?: boolean) => {
     if (addressChanged) {
-      handleAccountChange({ detail: SCW || smartAccountAddress });
+      handleAccountChange({ detail: smartAccountAddress });
     }
 
     setIsAccountSelectionModalOpen(false);
@@ -153,13 +144,21 @@ export default function Header() {
   //   setIsAccountSelectionModalOpen(true);
   // };
 
-  async function setUserDevices() {
-    setActiveDevice(await getActiveUserDevice(EOA));
-  }
+  const setUserDevices = async () => {
+    const addressToUse = eoaAddress || signerAccountAddress;
+
+    if (!addressToUse) {
+      return;
+    }
+
+    const activeWalletInUserSettings = await getActiveUserDevice(addressToUse);
+
+    setActiveWallet(activeWalletInUserSettings);
+  };
 
   useEffect(() => {
     setUserDevices();
-  }, [EOA]);
+  }, [eoaAddress, signerAccountAddress]);
 
   const getCurrentChainName = () => {
     const currentChain = Chains.find(
@@ -178,16 +177,6 @@ export default function Header() {
   }, [storageChainId]);
 
   useEffect(() => {
-    async function getSupportedChains() {
-      const chainsData: [SupportedChainType] = await getChains();
-
-      setSupportedChains(chainsData);
-      await setChains(chainsData);
-    }
-    getSupportedChains();
-  }, [Chains.length]);
-
-  useEffect(() => {
     if (storageChainId) {
       const currentChain = Chains.filter((ch) => ch.chainId === storageChainId);
 
@@ -202,11 +191,14 @@ export default function Header() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(storageChainId || defaultChainId);
+        init({
+          walletName: activeWallet?.walletName,
+          chainId: storageChainId || defaultChainId,
+        });
       }
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
+    setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
@@ -219,7 +211,7 @@ export default function Header() {
         1,
         {
           method: DAPP_INTERACTION_METHODS.DISCONNECT,
-          params: [SCW || smartAccountAddress],
+          params: [smartAccountAddress],
         },
         DAPP_INTERACTION_METHODS.DISCONNECT,
       );
@@ -248,7 +240,7 @@ export default function Header() {
         }
 
         const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
-          isAddressSame(user.address || "", EOA || ""),
+          isAddressSame(user.address || "", eoaAddress || ""),
         );
 
         if (userIndex !== -1) {
@@ -276,7 +268,7 @@ export default function Header() {
     };
 
     fetchUserSettings();
-  }, [EOA, item, SCW, smartAccountAddress, smartWalletAddress]);
+  }, [eoaAddress, smartAccountAddress, smartWalletAddress]);
 
   return (
     <>
@@ -300,17 +292,19 @@ export default function Header() {
             </span>
           </div>
 
-          <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
+          <div
+            className="mx-auto font-bold flex gap-1 items-center cursor-pointer "
+            onClick={() => navigate("/dashboard/select-an-address")}
+          >
             <Web3AvatarComponent
-              address={SCW || smartWalletAddress}
+              address={smartWalletAddress}
               className=" w-6 h-6"
             />
             <p
               className="text-center w-fit max-w-[200px] truncate"
               // onClick={openAccountSelectionModal}
-              onClick={() => navigate("/dashboard/select-an-address")}
             >
-              {activeDevice?.walletName}
+              {activeWallet?.walletName}
             </p>
           </div>
 

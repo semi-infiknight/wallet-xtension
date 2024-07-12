@@ -8,9 +8,9 @@ import {
   getItemFromStorage,
   getTokenBalance,
 } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
 import { TokenCardTransactionType } from "../constants/Types";
 import { STORAGE_KEYS } from "../constants/Enums";
+import useWallet from "../lib/store/hooks/useWallet";
 
 const TokenCardTransaction = ({
   tokenIcon,
@@ -21,9 +21,12 @@ const TokenCardTransaction = ({
   clickedTokenData,
 }: TokenCardTransactionType) => {
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const [SCW, setSCW] = useState(item || null);
+  const [smartAccountAddressInStorage, setSmartAccountAddressInStorage] =
+    useState(item || null);
   const [balance, setBalance] = useState<any>(null);
-  const { provider, smartAccountAddress } = useConfig();
+
+  const { smartAccountAddress, getProvider } = useWallet();
+  const provider = getProvider();
 
   function getBalance() {
     if (provider && tokenAddress) {
@@ -37,10 +40,12 @@ const TokenCardTransaction = ({
 
   useEffect(() => {
     getBalance();
-  }, [provider, SCW, smartAccountAddress]);
+  }, [smartAccountAddressInStorage, smartAccountAddress]);
 
   useEffect(() => {
-    setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
+    setSmartAccountAddressInStorage(
+      getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT),
+    );
   }, [smartAccountAddress]);
 
   const renderData = () => (

@@ -35,7 +35,7 @@ import {
 } from "../constants/Enums";
 import MixPanel from "../utils/MixPanel";
 import { useConfig } from "../context/ConfigProvider";
-import { useAuth } from "../hooks/system-hooks/useAuth";
+import useWallet from "../lib/store/hooks/useWallet";
 
 const CreateSmartWallet = () => {
   const fingerPrint = FingerprintJS.load();
@@ -45,7 +45,7 @@ const CreateSmartWallet = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
   const { init } = useConfig();
-  const { login } = useAuth();
+  const { login } = useWallet();
 
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);

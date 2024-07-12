@@ -7,6 +7,7 @@ import {
   initializeWallet,
   initializeEOA,
   initializeSmartWallet,
+  addNewSmartAccount,
   setUserSettings,
   login,
   logout,
@@ -36,6 +37,14 @@ const useWallet = () => {
     },
     [dispatch],
   );
+
+  const addNewAccount = useCallback(async () => {
+    try {
+      await dispatch(addNewSmartAccount());
+    } catch (error) {
+      log("Error adding new smart account:", error);
+    }
+  }, [dispatch]);
 
   const updateUserSettings = useCallback(
     (settings: UserSettingsType) => {
@@ -115,9 +124,11 @@ const useWallet = () => {
   return {
     ...wallet,
     init,
+    addNewAccount,
     updateUserSettings,
     login: handleLogin,
     logout: handleLogout,
+    getProvider,
     getWalletProviders,
   };
 };

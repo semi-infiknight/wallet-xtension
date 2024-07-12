@@ -1,30 +1,34 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { useLocation } from "react-router";
+import React, { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
-import { useConfig } from "../context/ConfigProvider";
-import { DeviceDefault } from "../constants/TypesDefaults";
+import {
+  AccountDefault,
+  UserSettingsDefault,
+} from "../constants/TypesDefaults";
 import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../constants/Enums";
-import { DeviceType } from "../constants/Types";
+import { AccountType, UserSettingsType } from "../constants/Types";
 import { supportedChainsState } from "../state/SupportedChainsState";
 import PageTitle from "../components/PageTitle";
 import {
   getExplorerAddressUrl,
   getItemFromStorage,
-  getChainDetails,
-  getDevicesFromStorage,
-  getActiveDevice,
+  getUserSettingsData,
+  getActiveUserDevice,
+  getCoinBalance,
+  fixPrecisionToDigits,
+  log,
 } from "../utils/helper";
 import SwaAddressCard from "../components/SwaAddressCard";
 import { Button } from "../components/ui/button";
-import { buildNewSmartAccount } from "../utils/SmartAccountBuild";
+import useWallet from "../lib/store/hooks/useWallet";
 
 interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ value, onChange }) => (
+const SearchBar = ({ value, onChange }: SearchBarProps) => (
   <div className="flex items-center border border-gray-300 rounded-lg my-4 p-2 text-sm">
     <Search className="h-5 mx-auto my-auto opacity-60" />
     <input
@@ -39,72 +43,105 @@ const SearchBar: React.FC<SearchBarProps> = ({ value, onChange }) => (
 
 const SelectAnAddress: React.FC = () => {
   const [searchValue, setSearchValue] = useState<string>("");
-  const [name, setName] = useState<string>("sandeep");
   const [explorerUrl, setExplorerUrl] = useState<string>("");
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
-  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [chainId] = useState(chainIDFromStorage || null);
-  const [devices, setDevices] = useState(getDevicesFromStorage());
-  const [listOfAccounts, setListOfAccounts] = useState<DeviceType[]>([
-    DeviceDefault,
+  const [activeWallet, setActiveWallet] =
+    useState<UserSettingsType>(UserSettingsDefault);
+  // const [devices, setDevices] = useState(getDevicesFromStorage());
+  const [allWallets, setAllWallets] = useState<UserSettingsType[]>([
+    UserSettingsDefault,
   ]);
+  const [listOfAccounts, setListOfAccounts] = useState<AccountType[]>([
+    AccountDefault,
+  ]);
+  const [balanceList, setBalanceList] = useState<any[]>([]);
 
-  const { init, getSmartWalletHandler, signer, smartAccountAddress } =
-    useConfig();
+  log("balanceList", balanceList);
+  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const eoaAddressInStorage = getItemFromStorage(STORAGE_KEYS.SIGNER);
+
+  const { eoaAddress, smartAccountAddress, getProvider, init, addNewAccount } =
+    useWallet();
+  const provider = getProvider();
+
   const chains = useRecoilValue(supportedChainsState);
 
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const [SCW] = useState(item || null);
-
   const location = useLocation();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    const listOfDevices =
-      devices && devices.length
-        ? devices?.filter((d: DeviceType) => d?.id === activeDevice.id)
-        : [];
+  const setAllWalletsFromUserSettings = async () => {
+    const allWalletsInStorage: UserSettingsType[] = await getUserSettingsData();
 
-    setListOfAccounts(listOfDevices.length ? listOfDevices : [DeviceDefault]);
-  }, [activeDevice.address, devices.length, listOfAccounts.length]);
+    setAllWallets(allWalletsInStorage);
+
+    const activeWalletInStorage = await getActiveUserDevice(
+      eoaAddress || eoaAddressInStorage,
+    );
+
+    setActiveWallet(activeWalletInStorage);
+  };
 
   useEffect(() => {
     setExplorerUrl(
-      getExplorerAddressUrl(chainIDFromStorage, smartAccountAddress, chains),
+      getExplorerAddressUrl(
+        chainIDFromStorage,
+        smartAccountAddress || smartAccountAddressInStorage,
+        chains,
+      ),
     );
 
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
+    setAllWalletsFromUserSettings();
+  }, [
+    smartAccountAddress,
+    smartAccountAddressInStorage,
+    chains,
+    listOfAccounts.length,
+    allWallets.length,
+  ]);
 
-    setActiveDevice(device);
-  }, [smartAccountAddress, chains]);
+  useEffect(() => {
+    setListOfAccounts(activeWallet.accounts);
 
-  const selectAccount = (device: DeviceType) => {
-    if (location.state?.from === "/setting/edit-account") return;
+    const getBalances = async () => {
+      const listOfBalances = [];
 
-    init(chainId, device.name, device.index);
-    getSmartWalletHandler();
+      // eslint-disable-next-line security-node/detect-unhandled-async-errors
+      for (let i = 0; i < activeWallet?.accounts?.length; i += 1) {
+        // eslint-disable-next-line no-await-in-loop
+        let balance = await getCoinBalance(
+          activeWallet?.accounts[i].address,
+          provider,
+        );
+
+        balance = `${fixPrecisionToDigits(Number(balance), 5)}`;
+        listOfBalances.push(balance);
+      }
+      setBalanceList(listOfBalances);
+    };
+
+    if (provider) getBalances();
+  }, [
+    activeWallet.address,
+    activeWallet.accounts.length,
+    allWallets.length,
+    listOfAccounts.length,
+  ]);
+
+  const selectAccount = (idx: number) => {
+    init({
+      chainId: chainIDFromStorage,
+      walletName: activeWallet.walletName,
+      smartAccountIndex: idx,
+    });
+
+    navigate("/");
   };
 
-  const handleNameChange = useCallback((newName: string) => {
-    setName(newName);
-  }, []);
-
   const addAccount = async () => {
-    const newData: any = activeDevice;
-
-    if (newData.address) delete newData.address;
-
-    const chainData = getChainDetails(chainId);
-
-    await buildNewSmartAccount(
-      chainData.rpc,
-      chainData.bundlerUrl,
-      chainData.chainId,
-      chainData.paymasterApiKey,
-      signer,
-      newData,
-    );
-
-    setDevices(getDevicesFromStorage());
+    await addNewAccount();
+    await setAllWalletsFromUserSettings();
   };
 
   return (
@@ -133,13 +170,12 @@ const SelectAnAddress: React.FC = () => {
         <SearchBar value={searchValue} onChange={setSearchValue} />
 
         <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
-          {listOfAccounts.map((account) => (
-            <div onClick={() => selectAccount(account)} className="">
+          {listOfAccounts.map((account, index) => (
+            <div key={index} onClick={() => selectAccount(index)} className="">
               <SwaAddressCard
-                name={name}
+                name={account.name}
                 address={account.address}
                 explorerUrl={explorerUrl}
-                onNameChange={handleNameChange}
                 from={location.state?.from}
               />
             </div>
@@ -148,7 +184,7 @@ const SelectAnAddress: React.FC = () => {
 
         <div className="absolute bottom-4 left-4 w-full">
           <Button
-            onClick={() => {
+            onClick={async () => {
               addAccount();
             }}
             variant={"tsxButton"}

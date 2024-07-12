@@ -37,6 +37,7 @@ import {
 import { getChains } from "./api";
 import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
 import manifest from "../manifest/manifest.json";
+import { UserSettingsDefault } from "../constants/TypesDefaults";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -96,11 +97,13 @@ export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
 export const getActiveUserDevice = async (
   EOA: string,
 ): Promise<UserSettingsType> => {
-  const userDevices: UserSettingsType[] = await getUserSettingsData();
+  const userWallets: UserSettingsType[] = await getUserSettingsData();
 
-  return userDevices.filter((device: UserSettingsType) =>
-    isAddressSame(device.address, EOA),
-  )[0];
+  const activeWallet = userWallets.find((wallet) =>
+    isAddressSame(wallet.address, EOA),
+  );
+
+  return activeWallet || UserSettingsDefault;
 };
 
 export const getDeveloperAdOption = async (EOA: string): Promise<boolean> => {

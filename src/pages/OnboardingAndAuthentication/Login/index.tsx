@@ -26,8 +26,8 @@ import {
   setItemInStorage,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
-import { useAuth } from "../../../hooks/system-hooks/useAuth";
 import MixPanel from "../../../utils/MixPanel";
+import useWallet from "../../../lib/store/hooks/useWallet";
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -41,7 +41,7 @@ const LoginPage = () => {
   );
   const [showImages, setShowImages] = useState(true);
   const biometricAuth = validateBiometric();
-  const { login } = useAuth();
+  const { login } = useWallet();
 
   const handleUserPasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const password = e.target.value;

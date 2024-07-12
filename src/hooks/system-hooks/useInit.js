@@ -9,7 +9,6 @@ import {
   setChains,
   log,
 } from "../../utils/helper";
-import { useAuth } from "./useAuth";
 import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
 
 export default function useInit() {
@@ -27,10 +26,6 @@ export default function useInit() {
   const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
   const [accountIndex, setAccountIndex] = useState(0);
-
-  const auth = useAuth();
-
-  const { isLoggedIn } = auth;
 
   async function init(_chainId, _deviceName, _deviceIndex) {
     try {
@@ -86,7 +81,6 @@ export default function useInit() {
     chainId,
     paymasterApiKey,
     signer,
-    auth.login,
     setSmartAccountProvider,
     setSmartAccountAddress,
     provider,
@@ -110,7 +104,6 @@ export default function useInit() {
   }, [provider]);
 
   return {
-    isLoggedIn,
     smartAccountProvider,
     smartAccountAddress,
     provider,

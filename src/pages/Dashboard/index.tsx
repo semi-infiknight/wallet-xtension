@@ -4,7 +4,6 @@ import { useSetRecoilState } from "recoil";
 import {
   customEventHandler,
   getChainDetails,
-  // getDevicesFromStorage,
   getItemFromStorage,
   getUserSettingsData,
   isAddressSame,
@@ -12,129 +11,101 @@ import {
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
-import {
-  AccountType,
-  // DeviceType,
-  SupportedChainType,
-  UserSettingsType,
-} from "../../constants/Types";
-import Loader from "../../components/common/Loader";
-import AccountCard from "../../components/DashboardComponents/AccountCard";
-import Header from "../../components/DashboardComponents/Header";
+import { UserSettingsType } from "../../constants/Types";
 import { transferState } from "../../state/TransferState";
+import Loader from "../../components/common/Loader";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
-import { supportedChainsState } from "../../state/SupportedChainsState";
+
+// import AccountCard from "../../components/DashboardComponents/AccountCard";
+import Header from "../../components/DashboardComponents/Header";
 import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
-import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 import refresh from "../../assets/refresh.svg";
-import { UserSettingsDefault } from "../../constants/TypesDefaults";
+import useWallet from "../../../src/lib/store/hooks/useWallet";
 
 function Dashboard() {
-  const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const setTransferData = useSetRecoilState(transferState);
   const setAmountAndBalanceState = useSetRecoilState(amountAndBalanceState);
   const setGasState = useSetRecoilState(gasState);
-  const setSupportedChains = useSetRecoilState(supportedChainsState);
 
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [SCW] = useState(item || null);
-  const [chainId] = useState(chain || null);
+  const smartAccountFromStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const chainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const {
-    getSmartWalletHandler,
-    smartAccountAddress,
-    provider,
-    init,
-    isConnected,
-  } = useConfig();
-  const [allSettingsDevices, setAllSettingsDevices] = useState<
-    Array<UserSettingsType>
-  >([UserSettingsDefault]);
+  const { smartAccountAddress, init, isConnected, isInitialized, eoaAddress } =
+    useWallet();
 
-  const chainDetails = getChainDetails(chain);
+  const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
-  async function setUserDevices() {
-    const userDevices: UserSettingsType[] = await getUserSettingsData();
-
-    setAllSettingsDevices(userDevices);
-  }
+  const chainDetails = getChainDetails(chainId);
 
   useEffect(() => {
-    setUserDevices();
+    const getAllWalletsFromIndexedDB = async () => {
+      const allWalletsInIndexedDB: UserSettingsType[] =
+        await getUserSettingsData();
+
+      setAllWallets(allWalletsInIndexedDB);
+    };
+
+    getAllWalletsFromIndexedDB();
   }, []);
 
   useEffect(() => {
-    let smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+    const initializeSmartWallet = async () => {
+      if (!allWallets || allWallets.length === 0) return;
 
-    if (!allSettingsDevices.length || allSettingsDevices[0].address === "")
-      return;
+      const storedSmartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
-    MixPanel.register({
-      name: allSettingsDevices?.filter((d: UserSettingsType) =>
-        isAddressSame(d?.activeSmartAccountAddress, smartAddress),
-      )?.[0]?.walletName,
-      walletAddress: smartAccountAddress,
-    });
+      // Find active wallet or use the first one
+      const activeWallet =
+        allWallets.find((wallet) =>
+          isAddressSame(wallet.activeSmartAccountAddress, storedSmartAddress),
+        ) || allWallets[0];
 
-    async function initializeSmartWallet() {
-      try {
-        if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
-          if (allSettingsDevices.length) {
-            let userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
-              isAddressSame(d?.activeSmartAccountAddress, smartAddress),
-            )?.[0];
-
-            if (!userDev) {
-              setItemInStorage(
-                STORAGE_KEYS.SMART_ACCOUNT,
-                allSettingsDevices[0].activeSmartAccountAddress,
-              );
-              smartAddress = allSettingsDevices[0].activeSmartAccountAddress;
-              getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-
-              [userDev] = allSettingsDevices;
-            }
-
-            const data2 = userDev?.accounts.find((dd: AccountType) =>
-              isAddressSame(dd.address, smartAddress),
-            );
-
-            let idx = 0;
-
-            if (data2) idx = userDev?.accounts.indexOf(data2);
-
-            init(chainId, userDev?.walletName, idx);
-          }
-        }
-      } catch (e) {
-        log("Error while Initializing Smart Wallet ", e);
+      // Update storage if needed
+      if (
+        !isAddressSame(
+          activeWallet.activeSmartAccountAddress,
+          storedSmartAddress,
+        )
+      ) {
+        setItemInStorage(
+          STORAGE_KEYS.SMART_ACCOUNT,
+          activeWallet.activeSmartAccountAddress,
+        );
       }
-    }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
-    initializeSmartWallet();
-    getSmartWalletHandler();
-    if (provider && smartAccountAddress) setIsLoading(false);
-  }, [
-    smartAccountAddress,
-    smartWalletAddress,
-    allSettingsDevices.length,
-    allSettingsDevices[0].address,
-    allSettingsDevices[0].id,
-    allSettingsDevices[0].activeSmartAccountAddress,
-  ]);
+      // Initialize wallet
+      if (isInitialized && isConnected) {
+        setIsLoading(false);
+        return;
+      }
 
+      await init({
+        walletName: activeWallet.walletName,
+        chainId,
+      });
+
+      // Register with MixPanel
+      MixPanel.register({
+        name: activeWallet.walletName || "",
+        walletAddress: activeWallet.activeSmartAccountAddress || "",
+      });
+    };
+
+    initializeSmartWallet().catch((error) =>
+      log("Error while Initializing Smart Wallet", error),
+    );
+  }, [allWallets, chainId, isConnected, isInitialized]);
   useEffect(() => {
     setTransferData([]);
     setAmountAndBalanceState([]);
@@ -149,7 +120,7 @@ function Dashboard() {
       if (tempData?.shouldNotRedirect) {
         const data = {
           chainId,
-          addresses: [SCW || smartAccountAddress],
+          addresses: [smartAccountFromStorage || smartAccountAddress],
           nodeUri: chainDetails.rpc,
           method: tempData?.method,
         };
@@ -158,17 +129,7 @@ function Dashboard() {
       }
     }
     dappConnect();
-  }, [chainId, SCW, smartAccountAddress]);
-
-  useEffect(() => {
-    async function getSupportedChains() {
-      const chainsData: [SupportedChainType] = await getChains();
-
-      setSupportedChains(chainsData);
-      await setChains(chainsData);
-    }
-    getSupportedChains();
-  }, []);
+  }, [chainId, smartAccountFromStorage, smartAccountAddress]);
 
   useEffect(() => {
     const tempData: any = Store.getTempState();
@@ -183,7 +144,9 @@ function Dashboard() {
   return (
     <>
       <Header />
-      <AccountCard />
+      {/* <AccountCard /> */}
+      <p>{eoaAddress}</p>
+      <p>{smartAccountAddress}</p>
       <div className="select-none">
         <div className="flex justify-between items-center">
           <p className="font-semibold text-lg pl-4 py-2">Assets</p>
@@ -199,7 +162,7 @@ function Dashboard() {
         <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 
-      {isLoading || !isConnected ? <Loader /> : <></>}
+      {isLoading ? <Loader /> : <></>}
     </>
   );
 }

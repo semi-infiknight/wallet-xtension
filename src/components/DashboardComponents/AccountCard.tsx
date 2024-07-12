@@ -6,12 +6,10 @@ import {
   getShortDisplayString,
   copyToClipboard,
   fixPrecisionToDigits,
-  getCoinBalance,
   getAccentColor,
   getExplorerAddressUrl,
 } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
-import { useConfig } from "../../context/ConfigProvider";
 import copy from "../../assets/copy-blue.svg";
 import dashboard from "../../assets/dashboard.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
@@ -19,19 +17,19 @@ import visitExplorer from "../../assets/export.svg";
 import Loader from "../common/Loader";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import * as Config from "../../config/env";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 const AccountCard = () => {
   const {
-    getSmartWalletHandler,
     smartAccountAddress,
-    provider,
+    isConnected,
     init,
-    chainId: chainIdFromConfig,
-  } = useConfig();
+    chainData,
+    smartAccountBalance,
+  } = useWallet();
 
   const [Chains] = useRecoilState(supportedChainsState);
   const [explorerUrl, setExplorerUrl] = useState<string>("");
-  const [balance, setBalance] = useState<string>("");
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const navigate = useNavigate();
@@ -46,14 +44,14 @@ const AccountCard = () => {
   const [accentColor, setAccentColor] = useState("#000000");
 
   const fetchTheme = async () => {
-    const theme = await getAccentColor(chainIdFromConfig);
+    const theme = await getAccentColor(chainData?.chainId);
 
     setAccentColor(theme);
   };
 
   useEffect(() => {
     fetchTheme();
-  }, [chainIdFromConfig]);
+  }, [chainData?.chainId]);
 
   useEffect(() => {
     setExplorerUrl(
@@ -72,29 +70,19 @@ const AccountCard = () => {
   ]);
 
   useEffect(() => {
-    if (provider)
-      getCoinBalance(
-        smartAccountAddress || smartWalletAddress || SCW,
-        provider,
-        setBalance,
-      );
-  }, [provider, smartAccountAddress, smartWalletAddress, SCW]);
-
-  useEffect(() => {
     setSCW(getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT));
 
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId);
+        init({ chainId });
       }
     }
 
     setSmartWalletAddress(SCW || smartAccountAddress);
 
     initializeSmartWallet();
-    getSmartWalletHandler();
 
-    if (provider && smartAccountAddress) setIsLoading(false);
+    if (isConnected && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
   useEffect(() => {
@@ -122,7 +110,7 @@ const AccountCard = () => {
       setCurrentChainLogo(Chains[0]?.chainUri);
       setCurrentCoinName(Chains?.[0]?.nativeAsset);
     }
-  }, [currentChainLogo, chainIDFromStorage, provider, SCW]);
+  }, [currentChainLogo, chainIDFromStorage, SCW]);
 
   return (
     <>
@@ -161,10 +149,10 @@ const AccountCard = () => {
 
             <div className="text-center text-2xl select-none">
               <>
-                {balance && Number(balance) > 0 ? (
-                  <>{fixPrecisionToDigits(Number(balance), 4)} </>
+                {smartAccountBalance && Number(smartAccountBalance) > 0 ? (
+                  <>{fixPrecisionToDigits(Number(smartAccountBalance), 4)} </>
                 ) : (
-                  <>{fixPrecisionToDigits(Number(balance), 4)} </>
+                  <>{fixPrecisionToDigits(Number(smartAccountBalance), 4)} </>
                 )}
                 {currentCoinName}
               </>

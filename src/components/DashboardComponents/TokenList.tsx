@@ -12,7 +12,6 @@ import {
   getTokenBalance,
 } from "../../utils/helper";
 import { getTokens } from "../../utils/api";
-import { useConfig } from "../../context/ConfigProvider";
 import ImportToken from "../Modals/ImportToken";
 import {
   Token,
@@ -21,6 +20,7 @@ import {
 } from "../../constants/Types";
 import { tokensState } from "../../state/TokensState";
 import { STORAGE_KEYS } from "../../constants/Enums";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const [tokens, setTokens] = useRecoilState(tokensState);
@@ -31,7 +31,8 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const chainId = chain?.toString();
 
-  const { smartAccountAddress, provider } = useConfig();
+  const { smartAccountAddress, getProvider } = useWallet();
+  const provider = getProvider();
   const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const userAddress = SCW || smartAccountAddress;
 
@@ -101,24 +102,29 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   useEffect(() => {
     getImportedTokens();
-  }, [chainId, provider]);
+  }, [chainId]);
+
+  const fetchTokens = async () => {
+    const Tokens: TokensType = await getTokens();
+    const tokensWithTempBalance = await Promise.all(
+      Tokens[chainId].map(async (token: Token) => {
+        const tempBalance = await getBalance(token);
+
+        return { ...token, tempBalance };
+      }),
+    );
+
+    Tokens[chainId] = tokensWithTempBalance;
+    setTokens(Tokens);
+  };
 
   useEffect(() => {
-    async function fetchTokens() {
-      const Tokens: TokensType = await getTokens();
-      const tokensWithTempBalance = await Promise.all(
-        Tokens[chainId].map(async (token: Token) => {
-          const tempBalance = await getBalance(token);
-
-          return { ...token, tempBalance };
-        }),
-      );
-
-      Tokens[chainId] = tokensWithTempBalance;
-      setTokens(Tokens);
+    if (chainId) {
+      fetchTokens();
+    } else {
+      log("chainId not found");
     }
-    fetchTokens();
-  }, [Object.keys(tokens).length, provider]);
+  }, [Object.keys(tokens).length, chainId]);
 
   useEffect(() => {
     setAllTokens(

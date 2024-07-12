@@ -11,6 +11,7 @@ import {
   removeItemFromStorage,
   getUserSettingsData,
   log,
+  setUserSettingsData,
 } from "../../../utils/helper";
 import { STORAGE_KEYS, DEFAULT_CHAIN_ID } from "../../../constants/Enums";
 import { SupportedChainType, UserSettingsType } from "../../../constants/Types";
@@ -64,7 +65,7 @@ export const initializeWallet = createAsyncThunk(
     let activeSmartAccountIndex = 0;
     let userSettings: UserSettingsType | null = null;
 
-    if (!walletName) {
+    if (walletName) {
       const existingUserSettings = await getUserSettingsData();
 
       userSettings =
@@ -99,6 +100,7 @@ export const initializeEOA = createAsyncThunk(
     const balance = await getCoinBalance(eoa.address, provider);
 
     setItemInStorage(STORAGE_KEYS.SIGNER, eoa.address);
+    setItemInStorage(STORAGE_KEYS.NETWORK, chainData?.chainId);
 
     return {
       eoaAddress: eoa.address,
@@ -114,10 +116,11 @@ export const initializeSmartWallet = createAsyncThunk(
   "wallet/initializeSmartWallet",
   async (
     { smartAccountIndex }: { smartAccountIndex?: number },
-    { getState },
+    { getState, dispatch },
   ) => {
     const state = getState() as { wallet: WalletState };
-    const { chainData, eoaPrivateKey, activeSmartAccountIndex } = state.wallet;
+    const { chainData, eoaPrivateKey, activeSmartAccountIndex, userSettings } =
+      state.wallet;
 
     const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
 
@@ -154,6 +157,31 @@ export const initializeSmartWallet = createAsyncThunk(
 
       setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
 
+      if (userSettings) {
+        const allUserSettings = await getUserSettingsData();
+        const currentUserSettingsIndex = allUserSettings.findIndex(
+          (settings) => settings.walletName === userSettings.walletName,
+        );
+
+        if (currentUserSettingsIndex !== -1) {
+          const updatedUserSettings = {
+            ...userSettings,
+            activeSmartAccountAddress: smartAccountAddress,
+          };
+
+          const updatedAllUserSettings = [
+            ...allUserSettings.slice(0, currentUserSettingsIndex),
+            updatedUserSettings,
+            ...allUserSettings.slice(currentUserSettingsIndex + 1),
+          ];
+
+          await setUserSettingsData(updatedAllUserSettings);
+
+          // eslint-disable-next-line no-use-before-define
+          dispatch(setUserSettings(updatedUserSettings));
+        }
+      }
+
       return { smartAccountAddress, smartAccountBalance };
     } catch (error) {
       log("Error initializing smart wallet:", error);
@@ -161,6 +189,80 @@ export const initializeSmartWallet = createAsyncThunk(
     }
   },
 );
+
+export const addNewSmartAccount = createAsyncThunk(
+  "wallet/addNewSmartAccount",
+  async (_, { getState, dispatch }) => {
+    const state = getState() as { wallet: WalletState };
+    const { chainData, eoaPrivateKey, userSettings } = state.wallet;
+
+    if (!chainData || !eoaPrivateKey || !userSettings) {
+      throw new Error("Required wallet data is missing");
+    }
+
+    const signer = new ethers.Wallet(
+      eoaPrivateKey,
+      new ethers.providers.JsonRpcProvider(chainData.rpc),
+    );
+
+    const newSmartAccountIndex = userSettings.accounts.length;
+
+    const biconomySmartAccountConfig = {
+      signer,
+      chainId: chainData.chainId,
+      rpcUrl: chainData.rpc,
+      bundlerUrl: chainData.bundlerUrl,
+      biconomyPaymasterApiKey: chainData.paymasterApiKey,
+      index: newSmartAccountIndex,
+    };
+
+    const smartAccount = await createSmartAccountClient(
+      biconomySmartAccountConfig,
+    );
+    const smartAccountAddress = await smartAccount.getAccountAddress();
+
+    const newAccount = {
+      address: smartAccountAddress,
+      name: `Account ${newSmartAccountIndex + 1}`,
+    };
+
+    // Get all existing user settings
+    const allUserSettings = await getUserSettingsData();
+
+    // Find the index of the current user settings
+    const currentUserSettingsIndex = allUserSettings.findIndex(
+      (settings) => settings.walletName === userSettings.walletName,
+    );
+
+    if (currentUserSettingsIndex === -1) {
+      throw new Error("Current user settings not found");
+    }
+
+    // Update only the current user's settings
+    const updatedUserSettings: UserSettingsType = {
+      ...userSettings,
+      activeSmartAccountAddress: smartAccountAddress,
+      accounts: [...userSettings.accounts, newAccount],
+    };
+
+    // Create a new array with the updated user settings
+    const updatedAllUserSettings = [
+      ...allUserSettings.slice(0, currentUserSettingsIndex),
+      updatedUserSettings,
+      ...allUserSettings.slice(currentUserSettingsIndex + 1),
+    ];
+
+    // Save all user settings back to storage
+    await setUserSettingsData(updatedAllUserSettings);
+    setItemInStorage(STORAGE_KEYS.NETWORK, chainData.chainId);
+
+    // eslint-disable-next-line no-use-before-define
+    dispatch(setUserSettings(updatedUserSettings));
+
+    return { smartAccountAddress, newAccountIndex: newSmartAccountIndex };
+  },
+);
+
 export const login = createAsyncThunk(
   "wallet/login",
   async (_, { dispatch }) => {
@@ -223,6 +325,16 @@ const walletSlice = createSlice({
       .addCase(initializeSmartWallet.rejected, (state, action) => {
         log("Smart wallet initialization rejected:", action.error);
       })
+      .addCase(addNewSmartAccount.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.smartAccountAddress = action.payload.smartAccountAddress;
+          state.activeSmartAccountIndex = action.payload.newAccountIndex;
+        }
+      })
+      .addCase(addNewSmartAccount.rejected, (state, action) => {
+        log("Smart wallet initialization rejected:", action.error);
+      })
+
       .addCase(login.fulfilled, (state) => {
         state.auth.isLoggedIn = true;
       })
