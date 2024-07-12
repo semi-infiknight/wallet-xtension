@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Edit2, ExternalLink, Maximize } from "react-feather";
-import { useNavigate } from "react-router";
+import { useNavigate } from "react-router-dom";
 import { copyToClipboard } from "../../utils/helper";
 import RenameSmartAddress from "./RenameSmartAddress";
 
@@ -71,12 +71,13 @@ const ManageSmartAddress = ({
   });
 
   return (
-    <>
+    <div>
       <div
         ref={modal}
+        onClick={(e) => e.stopPropagation()}
         className={` ${
           isOpen ? "" : "hidden"
-        } absolute top-10 right-4 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}
+        } absolute top-10 right-8 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}
       >
         {manageOptions.map(({ icon: Icon, text, onClick }, index) => (
           <button
@@ -89,7 +90,12 @@ const ManageSmartAddress = ({
           </button>
         ))}
         <hr className="border border-neutral-500 my-1 w-[95%] mx-auto" />
-        <a href={explorerUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          href={explorerUrl}
+          className="w-full"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <button className="group flex w-full justify-start items-center gap-2 hover:bg-card-bg2 px-3 py-2 rounded-lg">
             <ExternalLink size={16} className="group-hover:scale-110" />
             <span>Explorer</span>
@@ -103,7 +109,7 @@ const ManageSmartAddress = ({
         address={address}
         name={name}
       />
-    </>
+    </div>
   );
 };
 

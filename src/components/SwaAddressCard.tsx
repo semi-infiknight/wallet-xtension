@@ -57,7 +57,7 @@ const SwaAddressCard = ({
   }, [selectedAddress]);
 
   return (
-    <>
+    <div className="relative ">
       <div
         className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl"
         onClick={() => {
@@ -92,7 +92,7 @@ const SwaAddressCard = ({
         explorerUrl={explorerUrl}
         name={name}
       />
-    </>
+    </div>
   );
 };
 

@@ -3,9 +3,18 @@ import { X } from "react-feather";
 import toast from "react-hot-toast";
 
 import { Button } from "../ui/button";
-import { getShortDisplayString, log } from "../../utils/helper";
+import {
+  getShortDisplayString,
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../utils/helper";
 
 import Web3AvatarComponent from "../Web3AvatarComponent";
+import { UserSettingsType } from "../../constants/Types";
+
+import useWallet from "../../lib/store/hooks/useWallet";
+import { setUserSettings } from "../../lib/store/slices/walletSlice";
 
 type RenameSmartAddressProps = {
   isOpen: boolean;
@@ -21,17 +30,32 @@ const RenameSmartAddress = ({
   name,
 }: RenameSmartAddressProps) => {
   const [enteredName, setEnteredName] = useState<string>("");
+  const { eoaAddress } = useWallet();
 
-  const updateNameInUserSettings = (_name: string, _address: string) => {
-    // update the name in the user settings
-    log("Updating name in user settings", { _name, _address });
+  const updateNameInUserSettings = async (_name: string, _address: string) => {
+    const usersSettings: UserSettingsType[] = await getUserSettingsData();
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
+
+    if (userIndex !== -1) {
+      usersSettings[userIndex].accounts.forEach((smartAccount) => {
+        if (smartAccount.address === _address) {
+          smartAccount.name = _name;
+        }
+      });
+      setUserSettings(usersSettings[userIndex]);
+      await setUserSettingsData(usersSettings);
+    } else {
+      log("User not found");
+    }
   };
 
-  const handleSaveBtn = (_name: string, _address: string) => {
+  const handleSaveBtn = async (_name: string, _address: string) => {
     if (_name === "") {
       toast.error("Please enter a valid Name");
     } else {
-      updateNameInUserSettings(_name, _address);
+      await updateNameInUserSettings(_name, _address);
       onClose();
     }
   };
@@ -45,7 +69,10 @@ const RenameSmartAddress = ({
   return (
     <>
       {isOpen && (
-        <div className="fixed top-0 left-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="fixed top-0 left-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center"
+        >
           <div className=" flex flex-col gap-3 p-4 w-[85%]  justify-center items-center  rounded-xl shadow-lg bg-secondary-bg ">
             <div className="relative w-full text-center m-auto">
               <span className=" text-md font-bold text-neutral-200 ">
