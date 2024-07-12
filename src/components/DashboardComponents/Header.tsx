@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
+import { motion } from "framer-motion";
+
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
+import copy from "../../assets/copy-blue.svg";
+import send from "../../assets/diagonal-right-up-arrow.svg";
+import dashboard from "../../assets/dashboard.svg";
+import angleDown from "../../assets/angle-down.svg";
 import {
   generateAddressIcon,
   getActiveUserDevice,
@@ -20,6 +27,8 @@ import {
   log,
   setChains,
   setItemInStorage,
+  copyToClipboard,
+  // getAccentColor,
   // setUserSettingsData,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
@@ -49,7 +58,7 @@ import SecureYourWallet from "../Modals/SecureYourWallet";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { UserSettingsDefault } from "../../constants/TypesDefaults";
 
-export default function Header() {
+export default function Header({ scrollPosition }: any) {
   const { logout } = useAuth();
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
@@ -77,6 +86,9 @@ export default function Header() {
 
   const { init, EOA } = useConfig();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+  // const accentColor = getAccentColor(storageChainId);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const deviceInStorage = getDevicesFromStorage();
@@ -271,46 +283,80 @@ export default function Header() {
     fetchUserSettings();
   }, [EOA, item, SCW, smartAccountAddress, smartWalletAddress]);
 
+  const interpolate = (start: number, end: number, speed = 1) => {
+    const clampedScrollPosition = Math.min(Math.max(scrollPosition, 0), 200);
+    const adjustedScrollPosition = clampedScrollPosition * speed;
+    const clampedAdjustedScrollPosition = Math.min(adjustedScrollPosition, 200);
+    const ratio = clampedAdjustedScrollPosition / 200;
+
+    return start + (end - start) * ratio;
+  };
+
   return (
     <>
-      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full bg-secondary-bg shadow-md shadow-black select-none z-10">
-        <div className="flex items-center w-full px-1 py-2">
+      <nav className="flex flex-col items-center justify-between py-3 text-white rounded-b-xl w-full h-64 bg-secondary-bg shadow-md shadow-black select-none ">
+        <div
+          className="absolute top-0 mx-2 w-[100%]  h-14 bg-secondary-bg z-20 rounded-b-xl"
+          style={{
+            opacity: `${interpolate(0, 1, 2)}`,
+          }}
+        ></div>
+        <motion.div className="absolute top-0 left-0 flex items-center w-full h-fit px-4 pt-3 z-20">
           <div
-            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
+            className="group flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 self-start cursor-pointer"
             onClick={() => {
               openChainSelectionModal();
             }}
           >
             <img
-              className="h-5 rounded-full "
+              className="h-5 rounded-full"
               src={currentChainLogo || worldIcon}
               alt={`${currentCoinName} logo`}
             />
-            {/* <ChevronDown size={23} className="ml-2" /> */}
-            <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
+            <span className="flex flex-col justify-center items-center absolute bottom-[69px] left-5 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
               {currentChainName}
               <span className="text-xs">(click to change)</span>
             </span>
           </div>
 
-          <div className="mx-auto font-bold flex gap-1 items-center cursor-pointer ">
-            <img
-              className=" w-5 rounded-full object-cover  border-2"
+          <div
+            className="mx-auto w-60 h-fit font-bold flex flex-col gap-3 borders items-center z-20"
+            style={{
+              paddingTop: `${interpolate(3, 0.5)}rem`,
+            }}
+            onClick={openAccountSelectionModal}
+          >
+            <motion.img
+              style={{
+                height: "70px",
+                scale: interpolate(1, 0, 2.5),
+                y: `${interpolate(0, -55)}px`,
+              }}
+              className="rounded-full object-cover  border-2 cursor-pointer"
               src={generateAddressIcon(SCW || smartWalletAddress)}
               alt="profile icon"
             />
-            <p
-              className="text-center w-fit max-w-[200px] truncate"
-              onClick={openAccountSelectionModal}
+            <motion.p
+              style={{
+                y: `${interpolate(0, -85)}px`,
+                x: `${interpolate(-3, 0)}px`,
+              }}
+              className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
             >
+              <img
+                src={generateAddressIcon(SCW || smartWalletAddress)}
+                className="h-5 rounded-full border-2 mr-2"
+                style={{
+                  scale: `${interpolate(0.8, 1)}`,
+                  opacity: `${interpolate(0, 1)}`,
+                }}
+              />
               {activeDevice?.walletName}
-            </p>
+              <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
+            </motion.p>
           </div>
 
-          <div className="justify-end fixed right-3 flex gap-3 items-center ">
-            {/* <button onClick={() => navigate("/dashboard/settings")}>
-              <img className="h-[22px]" src={supportIcon} alt="support icon" />
-            </button> */}
+          <div className="justify-end right-3 flex gap-3 items-center self-start mt-2">
             {!isWalletSecured && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
@@ -326,6 +372,43 @@ export default function Header() {
               alt="connect dapp icon"
             />
           </div>
+        </motion.div>
+
+        <div className="pr-3">Account 1</div>
+        <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
+        <div className="flex justify-center items-center gap-5 mb-4">
+          <img
+            onClick={() =>
+              copyToClipboard(
+                SCW || smartAccountAddress,
+                "Address copied successfully",
+              )
+            }
+            className="h-8 cursor-pointer scale-x-[-1] z-0"
+            src={copy}
+            alt="copy and paste"
+          />
+          <img
+            src={send}
+            alt="Send"
+            className={`h-10 cursor-pointer rounded-full p-1 border-2`}
+            onClick={() => navigate("/dashboard/transaction/add-address")}
+          />
+          <img
+            src={send}
+            alt="Receive"
+            className={`h-10 cursor-pointer rounded-full p-1 rotate-180 border-2`}
+            style={{ border: `2px solid white` }}
+            onClick={() => navigate("/dashboard/receive")}
+          />
+          <img
+            src={dashboard}
+            alt="Dashboard"
+            className={`cursor-pointer h-9`}
+            onClick={() =>
+              window.open(`${Config.USER_DASHBOARD_URL}`, "_blank")
+            }
+          />
         </div>
       </nav>
       {isChainSelectionModalOpen && (
