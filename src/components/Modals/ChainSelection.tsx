@@ -12,7 +12,6 @@ import {
   setItemInStorage,
 } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
-import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
 import {
   ERROR_MESSAGE,
@@ -23,10 +22,11 @@ import {
 } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
 import { UserSettingsType } from "../../constants/Types";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
-  onClose: () => any;
+  onClose: () => void;
 };
 
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
@@ -35,7 +35,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [showTestNet, setShowTestNet] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string>("");
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const { init, EOA } = useConfig();
+  const { init, eoaAddress, userSettings } = useWallet();
 
   useEffect(() => {
     const fetchShowTestNet = async () => {
@@ -43,7 +43,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: any) => user.address === EOA,
+          (user: any) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -78,7 +78,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     }
 
     await setItemInStorage(STORAGE_KEYS.OLD_NETWORK, storageChainId);
-    init(chainId);
+    init({ chainId, walletName: userSettings?.walletName });
 
     MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
       chainId,

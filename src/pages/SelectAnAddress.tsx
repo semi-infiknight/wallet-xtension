@@ -55,6 +55,7 @@ const SelectAnAddress: React.FC = () => {
   ]);
   const [balanceList, setBalanceList] = useState<any[]>([]);
 
+  // TODO - Kunal: Remove this log
   log("balanceList", balanceList);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const smartAccountAddressInStorage = getItemFromStorage(
@@ -101,6 +102,7 @@ const SelectAnAddress: React.FC = () => {
     allWallets.length,
   ]);
 
+  // TODO - Kunal: Remove this useEffect and fetch the balance in the SwaAddressCard
   useEffect(() => {
     setListOfAccounts(activeWallet.accounts);
 

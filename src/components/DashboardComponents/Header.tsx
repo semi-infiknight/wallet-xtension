@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
-import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
-import { supportedChainsState } from "../../state/SupportedChainsState";
 
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
@@ -18,7 +16,6 @@ import {
   setItemInStorage,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
-import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
 
@@ -35,17 +32,15 @@ import {
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";
-// import { UserSettingsDefault } from "../../constants/TypesDefaults";
+
 import Web3AvatarComponent from "../Web3AvatarComponent";
 import useWallet from "../../../src/lib/store/hooks/useWallet";
+import SwitchNetwork from "./SwitchNetwork";
 
 export default function Header() {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
-  const [currentCoinName, setCurrentCoinName] = useState<string>("");
-  const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
-    useState<boolean>(false);
+
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
@@ -55,17 +50,18 @@ export default function Header() {
   const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
-  const [Chains] = useRecoilState(supportedChainsState);
 
   const [activeWallet, setActiveWallet] = useState<UserSettingsType | null>(
     null,
   );
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
   const { eoaAddress, init, logout } = useWallet();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const signerAccountAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
+  const [activeSmartAccountName, setActiveSmartAccountName] = useState<
+    string | null
+  >(null);
 
   const navigate = useNavigate();
 
@@ -114,15 +110,7 @@ export default function Header() {
         handleAccountChange,
       );
     };
-  });
-
-  const openChainSelectionModal = () => {
-    setIsChainSelectionModalOpen(true);
-  };
-
-  const closeChainSelectionModal = () => {
-    setIsChainSelectionModalOpen(false);
-  };
+  }, []);
 
   const showBackUpWalletModal = () => {
     setIsBackUpWalletModalOpen(!isBackUpWalletModalOpen);
@@ -140,10 +128,6 @@ export default function Header() {
     setIsAccountSelectionModalOpen(false);
   };
 
-  // const openAccountSelectionModal = () => {
-  //   setIsAccountSelectionModalOpen(true);
-  // };
-
   const setUserDevices = async () => {
     const addressToUse = eoaAddress || signerAccountAddress;
 
@@ -151,42 +135,20 @@ export default function Header() {
       return;
     }
 
-    const activeWalletInUserSettings = await getActiveUserDevice(addressToUse);
+    const activeWalletInUserSettings: UserSettingsType =
+      await getActiveUserDevice(addressToUse);
 
+    const activeSmartAccName = activeWalletInUserSettings?.accounts.find(
+      (acc) => acc.address === smartAccountAddress,
+    )?.name;
+
+    setActiveSmartAccountName(activeSmartAccName ?? null);
     setActiveWallet(activeWalletInUserSettings);
   };
 
   useEffect(() => {
     setUserDevices();
-  }, [eoaAddress, signerAccountAddress]);
-
-  const getCurrentChainName = () => {
-    const currentChain = Chains.find(
-      (chain) => chain.chainId === storageChainId,
-    );
-
-    if (currentChain && currentChain.name) {
-      setCurrentChainName(currentChain.name);
-    } else {
-      setCurrentChainName("");
-    }
-  };
-
-  useEffect(() => {
-    getCurrentChainName();
-  }, [storageChainId]);
-
-  useEffect(() => {
-    if (storageChainId) {
-      const currentChain = Chains.filter((ch) => ch.chainId === storageChainId);
-
-      setCurrentChainLogo(currentChain?.[0]?.chainUri);
-      setCurrentCoinName(currentChain?.[0]?.nativeAsset);
-    } else {
-      setCurrentChainLogo(Chains[0]?.chainUri);
-      setCurrentCoinName(Chains?.[0]?.nativeAsset);
-    }
-  }, [storageChainId]);
+  }, [eoaAddress, signerAccountAddress, smartAccountAddress]);
 
   useEffect(() => {
     async function initializeSmartWallet() {
@@ -203,6 +165,7 @@ export default function Header() {
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
 
+  // Dapp Connection Methods
   const disconnectDapp = () => {
     if (storeData?.connect_origin) {
       Store.saveState({ connect_title: false, connect_origin: false });
@@ -229,6 +192,7 @@ export default function Header() {
     storeData.connect_title,
   ]);
 
+  // Backwards Compatibility for old users
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
@@ -274,24 +238,7 @@ export default function Header() {
     <>
       <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black select-none">
         <div className="flex items-center w-full px-1 py-2">
-          <div
-            className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
-            onClick={() => {
-              openChainSelectionModal();
-            }}
-          >
-            <img
-              className="h-5 rounded-full "
-              src={currentChainLogo || worldIcon}
-              alt={`${currentCoinName} logo`}
-            />
-            {/* <ChevronDown size={23} className="ml-2" /> */}
-            <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
-              {currentChainName}
-              <span className="text-xs">(click to change)</span>
-            </span>
-          </div>
-
+          <SwitchNetwork />
           <div
             className="mx-auto font-bold flex gap-1 items-center cursor-pointer "
             onClick={() => navigate("/dashboard/select-an-address")}
@@ -300,18 +247,12 @@ export default function Header() {
               address={smartWalletAddress}
               className=" w-6 h-6"
             />
-            <p
-              className="text-center w-fit max-w-[200px] truncate"
-              // onClick={openAccountSelectionModal}
-            >
-              {activeWallet?.walletName}
+            <p className="text-center w-fit max-w-[200px] truncate">
+              {activeSmartAccountName}
             </p>
           </div>
 
           <div className="justify-end fixed right-3 flex gap-3 items-center ">
-            {/* <button onClick={() => navigate("/dashboard/settings")}>
-              <img className="h-[22px]" src={supportIcon} alt="support icon" />
-            </button> */}
             {isWalletSecured === false && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
@@ -329,12 +270,7 @@ export default function Header() {
           </div>
         </div>
       </nav>
-      {isChainSelectionModalOpen && (
-        <ChainSelection
-          isOpen={isChainSelectionModalOpen}
-          onClose={closeChainSelectionModal}
-        />
-      )}
+
       {isAccountSelectionModalOpen && (
         <AccountSelection
           isOpen={isAccountSelectionModalOpen}

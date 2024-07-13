@@ -11,7 +11,7 @@ import {
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
-import { UserSettingsType } from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import { transferState } from "../../state/TransferState";
 import Loader from "../../components/common/Loader";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
@@ -26,12 +26,15 @@ import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 import refresh from "../../assets/refresh.svg";
-import useWallet from "../../../src/lib/store/hooks/useWallet";
+import useWallet from "../../lib/store/hooks/useWallet";
+import { getChains } from "../../utils/api";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 
 function Dashboard() {
   const setTransferData = useSetRecoilState(transferState);
   const setAmountAndBalanceState = useSetRecoilState(amountAndBalanceState);
   const setGasState = useSetRecoilState(gasState);
+  const setSupportedChains = useSetRecoilState(supportedChainsState);
 
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -47,6 +50,16 @@ function Dashboard() {
   const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
   const chainDetails = getChainDetails(chainId);
+
+  useEffect(() => {
+    async function getSupportedChains() {
+      const chainsData: [SupportedChainType] = await getChains();
+
+      setSupportedChains(chainsData);
+      await setChains(chainsData);
+    }
+    getSupportedChains();
+  }, []);
 
   useEffect(() => {
     const getAllWalletsFromIndexedDB = async () => {

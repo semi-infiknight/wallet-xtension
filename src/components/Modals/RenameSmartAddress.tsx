@@ -14,7 +14,6 @@ import Web3AvatarComponent from "../Web3AvatarComponent";
 import { UserSettingsType } from "../../constants/Types";
 
 import useWallet from "../../lib/store/hooks/useWallet";
-import { setUserSettings } from "../../lib/store/slices/walletSlice";
 
 type RenameSmartAddressProps = {
   isOpen: boolean;
@@ -30,7 +29,7 @@ const RenameSmartAddress = ({
   name,
 }: RenameSmartAddressProps) => {
   const [enteredName, setEnteredName] = useState<string>("");
-  const { eoaAddress } = useWallet();
+  const { eoaAddress, updateUserSettings } = useWallet();
 
   const updateNameInUserSettings = async (_name: string, _address: string) => {
     const usersSettings: UserSettingsType[] = await getUserSettingsData();
@@ -44,8 +43,8 @@ const RenameSmartAddress = ({
           smartAccount.name = _name;
         }
       });
-      setUserSettings(usersSettings[userIndex]);
       await setUserSettingsData(usersSettings);
+      updateUserSettings(usersSettings[userIndex]);
     } else {
       log("User not found");
     }
