@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { X } from "react-feather";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 import GradientBg from "../../../components/GradientBg";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const currentState = location.state;
   const [mnemonic, setMnemonic] = useState<string>("");
 
   const handleMnemonicChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -29,9 +31,13 @@ const ImportWallet = () => {
           <h1 className="text-lg font-semibold tracking-wide">Import wallet</h1>
 
           <X
-            onClick={() =>
-              navigate("/use-existing-wallet", { state: { back: true } })
-            }
+            onClick={() => {
+              if (currentState && currentState.from === "login") {
+                navigate("/login");
+              } else {
+                navigate("/use-existing-wallet", { state: { back: true } });
+              }
+            }}
             size={30}
             className="opacity-80 hover:opacity-100"
           />

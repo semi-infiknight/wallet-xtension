@@ -281,7 +281,7 @@ const TokenForAssetSelection = ({
       setTokens(Tokens);
     }
     fetchTokens();
-  }, [Object.keys(tokens).length]);
+  }, [Object.keys(tokens).length, importedTokens.length]);
 
   useEffect(() => {
     setAllTokens(

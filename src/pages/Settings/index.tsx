@@ -37,7 +37,7 @@ const Settings = () => {
 
   return (
     <PageTransitionWrapper back={location.state?.back}>
-      <div className=" max-w-[350px] mx-auto  bg-primary-bg relative select-none">
+      <div className=" max-w-[350px] mx-auto  bg-black relative select-none">
         <PageTitle
           title="Settings"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

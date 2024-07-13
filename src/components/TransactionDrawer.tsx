@@ -19,7 +19,8 @@ const TransactionDrawer = ({
   const navigate = useNavigate();
   const { chainId } = useConfig();
   const [explorer, setExplorer] = useState<string>();
-  const [isTransactionHashCopied, setIsTransactionHashCopied] = useState(false);
+  const [isTransactionHashCopied, setIsTransactionHashCopied] =
+    useState<boolean>(false);
   const [supportedChains] = useRecoilState(supportedChainsState);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ const TransactionDrawer = ({
               }}
               className="flex justify-center items-center gap-2 rounded-xl px-2 py-2 bg-card-bg2 cursor-pointer text-sm hover:scale-105"
             >
-              {isTransactionHashCopied === false ? (
+              {!isTransactionHashCopied ? (
                 <>
                   <Copy size={18} />
                   <p> Copy Transaction Hash</p>

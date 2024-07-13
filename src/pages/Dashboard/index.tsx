@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSetRecoilState } from "recoil";
 import {
@@ -11,13 +11,16 @@ import {
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
-import { SupportedChainType, UserSettingsType } from "../../constants/Types";
-import { transferState } from "../../state/TransferState";
+import {
+  // DeviceType,
+  SupportedChainType,
+  UserSettingsType,
+} from "../../constants/Types";
 import Loader from "../../components/common/Loader";
+import { transferState } from "../../state/TransferState";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
 
-// import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
 import TokenList from "../../components/DashboardComponents/TokenList";
 
@@ -44,8 +47,9 @@ function Dashboard() {
   );
   const chainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const { smartAccountAddress, init, isConnected, isInitialized, eoaAddress } =
-    useWallet();
+  const { smartAccountAddress, init, isConnected, isInitialized } = useWallet();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollPosition, setScrollPosition] = useState<any>(0);
 
   const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
@@ -154,25 +158,38 @@ function Dashboard() {
       );
   }, [smartAccountAddress]);
 
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.addEventListener("scroll", () => {
+        setScrollPosition(scrollRef.current?.scrollTop);
+      });
+    }
+  }, [scrollRef]);
+
   return (
     <>
-      <Header />
-      {/* <AccountCard /> */}
-      <p>{eoaAddress}</p>
-      <p>{smartAccountAddress}</p>
-      <div className="select-none">
-        <div className="flex justify-between items-center">
-          <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-          <span className="p-2 bg-gray-500 mr-4 bg-opacity-25 text-gray-200 rounded-full">
-            <img
-              onClick={() => navigate("/dashboard")}
-              className="h-4 m-auto cursor-pointer"
-              src={refresh}
-              alt="refresh btn"
-            />
-          </span>
+      <div className="overflow-hidden">
+        <div ref={scrollRef} className="overflow-y-scroll h-[600px] bg-black">
+          <Header scrollPosition={scrollPosition} />
+          {isLoading || !isConnected ? (
+            <></>
+          ) : (
+            <div className="select-none">
+              <div className="sticky float-left top-14 w-full flex items-center gap-2 bg-black rounded-b-xl z-30">
+                <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+                <span className=" text-gray-200 rounded-full">
+                  <img
+                    onClick={() => navigate("/dashboard")}
+                    className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
+                    src={refresh}
+                    alt="refresh btn"
+                  />
+                </span>
+              </div>
+              <TokenList isImportTokenDrawerAvailable={true} />
+            </div>
+          )}
         </div>
-        <TokenList isImportTokenDrawerAvailable={true} />
       </div>
 
       {isLoading ? <Loader /> : <></>}

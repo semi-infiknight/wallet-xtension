@@ -85,7 +85,13 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     });
 
     return sortedTokensByBalance.map((token: Token, index) => (
-      <motion.div layout key={token.address}>
+      <motion.div
+        layout
+        key={token.address}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
         <TokenCardTransaction
           tokenIcon={token.logo}
           tokenName={token.name}
@@ -95,6 +101,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           userAddress={SCW || smartAccountAddress}
           clickedTokenData={() => null}
           key={`default-${index}`}
+          tempBalance={token.tempBalance || 0}
         />
       </motion.div>
     ));
@@ -102,7 +109,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   useEffect(() => {
     getImportedTokens();
-  }, [chainId]);
+  }, [chainId, provider]);
 
   const fetchTokens = async () => {
     const Tokens: TokensType = await getTokens();
@@ -138,7 +145,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   return (
     <>
-      <div className="max-h-[250px] overflow-y-scroll select-none">
+      <div className="max-h-[1000px] pb-9 select-none">
         {renderSortedTokensByBalance()}
         {isImportTokenDrawerAvailable && (
           <div className="flex flex-col gap-2 my-5 mb-10 pb-6">

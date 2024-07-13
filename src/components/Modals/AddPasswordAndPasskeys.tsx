@@ -41,6 +41,25 @@ const AddPasswordAndPasskeys = ({
   const registerDevice = async () => {
     try {
       const challenge = v4();
+      // // navigator.credentials.create()
+
+      // const authenticatorType: AuthType = await getPassKeyAuthenticatorType(
+      //   client,
+      // );
+
+      // console.log({ authenticatorType });
+
+      // if (authenticatorType === "both") {
+      //   toast.error(
+      //     "Passkeys not supported for this device. Please opt for password.",
+      //   );
+      //   return;
+      // }
+
+      // // "auto" | "local" | "extern" | "roaming" | "both"
+      // const val = "auto";
+      // console.log({ val });
+
       const registration = await client.register(
         smartAccountAddress,
         challenge,
@@ -79,7 +98,9 @@ const AddPasswordAndPasskeys = ({
         await setUserSettingsData(usersSettings);
       }
     } catch (error) {
-      toast.error("The operation either timed out or was not allowed.");
+      toast.error(
+        "The operation either timed out or was not allowed. Please authenticate with password.",
+      );
     }
   };
 
@@ -92,9 +113,9 @@ const AddPasswordAndPasskeys = ({
     let buttonText = "";
 
     if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
-      buttonText = isPasswordNull === true ? "Add Password" : "Enable Password";
+      buttonText = isPasswordNull ? "Add Password" : "Enable Password";
     } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
-      buttonText = isPasskeysNull === true ? "Add Passkey" : "Enable Passkey";
+      buttonText = isPasskeysNull ? "Add Passkey" : "Enable Passkey";
     }
 
     return buttonText;
@@ -112,10 +133,7 @@ const AddPasswordAndPasskeys = ({
         const currentAuthType =
           usersSettings[userIndex].settings.security.authenticationType;
 
-        if (
-          modalType === DEVICE_AUTH_TYPE.PASSWORD &&
-          isPasswordNull === false
-        ) {
+        if (modalType === DEVICE_AUTH_TYPE.PASSWORD && !isPasswordNull) {
           if (currentAuthType === DEVICE_AUTH_TYPE.NONE) {
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.PASSWORD;
@@ -123,10 +141,7 @@ const AddPasswordAndPasskeys = ({
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.BOTH;
           }
-        } else if (
-          modalType === DEVICE_AUTH_TYPE.PASSKEY &&
-          isPasskeysNull === false
-        ) {
+        } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY && !isPasskeysNull) {
           if (currentAuthType === DEVICE_AUTH_TYPE.NONE) {
             usersSettings[userIndex].settings.security.authenticationType =
               DEVICE_AUTH_TYPE.PASSKEY;
@@ -157,8 +172,8 @@ const AddPasswordAndPasskeys = ({
             usersSettings[userIndex].settings.security;
 
           setAuthType(authenticationType);
-          setIsPasswordNull(password === null);
-          setIsPasskeysNull(biometrics === null);
+          setIsPasswordNull(!password);
+          setIsPasskeysNull(!biometrics);
         }
       } catch (error) {
         log("Error fetching security settings:", error);
@@ -205,13 +220,13 @@ const AddPasswordAndPasskeys = ({
             <Button
               onClick={() => {
                 if (modalType === DEVICE_AUTH_TYPE.PASSWORD) {
-                  if (isPasswordNull === true) {
+                  if (isPasswordNull) {
                     navigate("/settings/security/add-password");
                   } else {
                     handleEnablePasswordAndPasskeys();
                   }
                 } else if (modalType === DEVICE_AUTH_TYPE.PASSKEY) {
-                  if (isPasskeysNull === true) {
+                  if (isPasskeysNull) {
                     addPasskeys();
                   } else {
                     handleEnablePasswordAndPasskeys();

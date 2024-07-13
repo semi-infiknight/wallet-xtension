@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff } from "react-feather";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
+import copy from "../../assets/copy-blue.svg";
+import send from "../../assets/diagonal-right-up-arrow.svg";
+import dashboard from "../../assets/dashboard.svg";
+import angleDown from "../../assets/angle-down.svg";
 import {
   getActiveUserDevice,
   getDevicesFromStorage,
@@ -14,6 +19,9 @@ import {
   isAddressSame,
   log,
   setItemInStorage,
+  copyToClipboard,
+  // getAccentColor,
+  // setUserSettingsData,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
 import AccountSelection from "../Modals/AccountSelection";
@@ -37,7 +45,7 @@ import Web3AvatarComponent from "../Web3AvatarComponent";
 import useWallet from "../../../src/lib/store/hooks/useWallet";
 import SwitchNetwork from "./SwitchNetwork";
 
-export default function Header() {
+export default function Header({ scrollPosition }: any) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
 
@@ -63,9 +71,8 @@ export default function Header() {
     string | null
   >(null);
 
+  // const accentColor = getAccentColor(storageChainId);
   const navigate = useNavigate();
-
-  const location = useLocation();
 
   // TODO - Remove this useEffect after 3 versions are released
   useEffect(() => {
@@ -211,10 +218,7 @@ export default function Header() {
           const { recoveryPhrase, security } =
             usersSettings[userIndex].settings;
 
-          if (
-            recoveryPhrase.seedPhraseBackedUp === false &&
-            location?.state?.showBackUpModal === true
-          ) {
+          if (!recoveryPhrase.seedPhraseBackedUp) {
             setIsBackUpWalletModalOpen(true);
           }
 
@@ -224,7 +228,7 @@ export default function Header() {
             setIsWalletSecured(true);
           }
         } else {
-          log("HERE User not found in local storage");
+          log("User not found in local storage");
         }
       } catch (error) {
         log("Error fetching user settings:", error);
@@ -234,26 +238,71 @@ export default function Header() {
     fetchUserSettings();
   }, [eoaAddress, smartAccountAddress, smartWalletAddress]);
 
+  const interpolate = (start: number, end: number, speed = 1) => {
+    const clampedScrollPosition = Math.min(Math.max(scrollPosition, 0), 200);
+    const adjustedScrollPosition = clampedScrollPosition * speed;
+    const clampedAdjustedScrollPosition = Math.min(adjustedScrollPosition, 200);
+    const ratio = clampedAdjustedScrollPosition / 200;
+
+    return start + (end - start) * ratio;
+  };
+
   return (
     <>
-      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black select-none">
-        <div className="flex items-center w-full px-1 py-2">
+      <nav className="flex flex-col items-center justify-between py-3 text-white rounded-b-xl w-full h-64 bg-secondary-bg shadow-md shadow-black select-none ">
+        <div
+          className="absolute top-0 mx-2 w-[100%]  h-14 bg-secondary-bg z-20 rounded-b-xl"
+          style={{
+            opacity: `${interpolate(0, 1, 2)}`,
+          }}
+        ></div>
+        <motion.div className="absolute top-0 left-0 flex items-center w-full h-fit px-4 pt-3 z-20">
           <SwitchNetwork />
+
           <div
-            className="mx-auto font-bold flex gap-1 items-center cursor-pointer "
+            className="mx-auto w-60 h-fit font-bold flex flex-col gap-3 borders items-center z-20"
+            style={{
+              paddingTop: `${interpolate(3, 0.5)}rem`,
+            }}
             onClick={() => navigate("/dashboard/select-an-address")}
           >
-            <Web3AvatarComponent
-              address={smartWalletAddress}
-              className=" w-6 h-6"
-            />
-            <p className="text-center w-fit max-w-[200px] truncate">
+            <motion.div
+              style={{
+                height: "70px",
+                scale: interpolate(1, 0, 2.5),
+                y: `${interpolate(0, -55)}px`,
+              }}
+            >
+              <Web3AvatarComponent
+                className="rounded-full object-cover  border-2 cursor-pointer"
+                address={smartAccountAddress || smartWalletAddress}
+              />
+            </motion.div>
+            <motion.p
+              style={{
+                y: `${interpolate(0, -85)}px`,
+                x: `${interpolate(-3, 0)}px`,
+              }}
+              className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
+            >
+              <motion.div
+                className="h-5 rounded-full border-2 mr-2"
+                style={{
+                  scale: `${interpolate(0.8, 1)}`,
+                  opacity: `${interpolate(0, 1)}`,
+                }}
+              >
+                <Web3AvatarComponent
+                  address={smartAccountAddress || smartWalletAddress}
+                />
+              </motion.div>
               {activeSmartAccountName}
-            </p>
+              <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
+            </motion.p>
           </div>
 
-          <div className="justify-end fixed right-3 flex gap-3 items-center ">
-            {isWalletSecured === false && (
+          <div className="justify-end right-3 flex gap-3 items-center self-start mt-2">
+            {!isWalletSecured && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
                 size={20}
@@ -268,6 +317,43 @@ export default function Header() {
               alt="connect dapp icon"
             />
           </div>
+        </motion.div>
+
+        <div className="pr-3">Account 1</div>
+        <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
+        <div className="flex justify-center items-center gap-5 mb-4">
+          <img
+            onClick={() =>
+              copyToClipboard(
+                smartWalletAddress || smartAccountAddress,
+                "Address copied successfully",
+              )
+            }
+            className="h-8 cursor-pointer scale-x-[-1] z-0"
+            src={copy}
+            alt="copy and paste"
+          />
+          <img
+            src={send}
+            alt="Send"
+            className={`h-10 cursor-pointer rounded-full p-1 border-2`}
+            onClick={() => navigate("/dashboard/transaction/add-address")}
+          />
+          <img
+            src={send}
+            alt="Receive"
+            className={`h-10 cursor-pointer rounded-full p-1 rotate-180 border-2`}
+            style={{ border: `2px solid white` }}
+            onClick={() => navigate("/dashboard/receive")}
+          />
+          <img
+            src={dashboard}
+            alt="Dashboard"
+            className={`cursor-pointer h-9`}
+            onClick={() =>
+              window.open(`${Config.USER_DASHBOARD_URL}`, "_blank")
+            }
+          />
         </div>
       </nav>
 

@@ -447,7 +447,7 @@ const AddAddresses = () => {
   ]);
 
   useEffect(() => {
-    if (isValid === true) {
+    if (isValid) {
       setSendToAddresses(cardAddress);
       setLoader(false);
       setErrorMessage("");
@@ -498,7 +498,7 @@ const AddAddresses = () => {
 
     return (
       <>
-        {isValid === true && (
+        {isValid && (
           <div
             className={`fixed top-0 left-0 w-full  transform transition-opacity duration-1000 ease-in opacity-0 z-20  ${
               isValid && "opacity-100"

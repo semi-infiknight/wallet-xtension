@@ -7,11 +7,7 @@ import * as Config from "../../../config/env";
 import useWallet from "../../../lib/store/hooks/useWallet";
 import mainLogox from "../../../assets/icons/main-logox.png";
 import wallet from "../../../assets/icons/waleltfull.png";
-import dappConnection from "../../../assets/illustrations/dapp-connection.png";
-import gasless from "../../../assets/illustrations/gasless.png";
-import smartWallet from "../../../assets/illustrations/smart-wallets.png";
-import stateOfArt from "../../../assets/illustrations/state-of-art.png";
-import multichain from "../../../assets/illustrations/multichain.png";
+
 import { UserSettingsType } from "../../../constants/Types";
 import {
   DEVICE_AUTH_TYPE,
@@ -25,45 +21,8 @@ import {
   log,
   setUserSettingsData,
 } from "../../../utils/helper";
-import MixPanel from "../../../../src/utils/MixPanel";
-
-const illustrations = [
-  {
-    src: multichain,
-    alt: "X",
-    title: "Multichain",
-    description:
-      "Multi-Chain Wallet manages, swaps, bridges assets across EVM chains seamlessly.",
-  },
-  {
-    src: gasless,
-    alt: "X",
-    title: "1st Gasless Wallet",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: stateOfArt,
-    alt: "X",
-    title: "State of Art",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: smartWallet,
-    alt: "X",
-    title: "Smart Wallets",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-  {
-    src: dappConnection,
-    alt: "dapp-connection",
-    title: "DApp Connection",
-    description:
-      "Perform transaction without worrying about gas fees. Pay for gas in the token of your choice",
-  },
-];
+import MixPanel from "../../../utils/MixPanel";
+import illustrations from "../../../constants/RegistrationIconData";
 
 const features = [
   {
@@ -214,7 +173,11 @@ const Registration = () => {
         });
       }
 
-      navigate("/welcome");
+      navigate(`/welcome`, {
+        state: {
+          showWelcome: true,
+        },
+      });
     }
   }, [smartAccountAddress, eoaAddress, walletName, isConnected]);
 
@@ -305,48 +268,55 @@ const Registration = () => {
 
   return (
     <div className="bg-black h-full w-full flex flex-col justify-between select-none">
-      <div
-        className={`${
-          selectedIllustration || selectedIllustration === 0 ? "hidden" : "flex"
-        } justify-center items-center w-full `}
-      >
-        {showWalletLogo && (
+      {selectedIllustration === null && (
+        <motion.div
+          className="flex justify-center items-center w-full"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          {showWalletLogo && (
+            <motion.img
+              key="wallet-logo"
+              src={wallet}
+              alt="full"
+              className="w-fit max-h-[4rem] p-3 pr-0 mt-[20%]"
+              {...(runOneTime === 0 && { layout: true })}
+              initial={{ translateX: runOneTime === 0 ? 200 : 0 }}
+              animate={{ translateX: 0 }}
+              transition={{ type: "spring", damping: 20, stiffness: 100 }}
+            />
+          )}
           <motion.img
-            key="wallet-logo"
-            src={wallet}
-            alt="full"
-            className="w-fit max-h-[4rem] p-3 pr-0 mt-[20%]"
             {...(runOneTime === 0 && { layout: true })}
-            initial={{ translateX: runOneTime === 0 ? 200 : 0 }}
-            animate={{ translateX: 0 }}
-            transition={{ type: "spring", damping: 20, stiffness: 100 }}
+            src={mainLogox}
+            alt="X"
+            initial={{
+              opacity: runOneTime === 0 ? 1 : 0,
+              scale: runOneTime === 0 ? 0.5 : 1,
+            }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{
+              type: "spring",
+              damping: 10,
+              stiffness: 100,
+              duration: 0.5,
+            }}
+            className={logoClass}
           />
-        )}
-        <motion.img
-          {...(runOneTime === 0 && { layout: true })}
-          src={mainLogox}
-          alt="X"
-          initial={{
-            opacity: runOneTime === 0 ? 1 : 0,
-            scale: runOneTime === 0 ? 0.5 : 1,
-          }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{
-            type: "spring",
-            damping: 10,
-            stiffness: 100,
-            duration: 0.5,
-          }}
-          className={logoClass}
-        />
-      </div>
+        </motion.div>
+      )}
 
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1, transition: { delay: 3.4, duration: 0.5 } }}
-        className={`flex w-fit mx-auto ${
+        className={`flex w-full justify-center ${
           selectedIllustration === null ? "gap-2" : ""
         }`}
+        onClick={() =>
+          selectedIllustration !== null && setSelectedIllustration(null)
+        }
       >
         {illustrations.map((illustration, index) => (
           <div key={index} className="relative">
@@ -379,43 +349,39 @@ const Registration = () => {
                 </div>
               )}
             </AnimatePresence>
+
+            <AnimatePresence>
+              {selectedIllustration !== null && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="top-5 left-0 w-full fixed text-center font-semibold"
+                >
+                  {illustrations[Number(selectedIllustration)].title}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             {(selectedIllustration === null ||
               selectedIllustration === index) && (
               <motion.div
-                layout
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className={getIllustrationClass(index)}
               >
-                {selectedIllustration !== null && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.5 }}
-                    className="top-5 left-0 w-full fixed text-center font-semibold"
-                  >
-                    {illustration.title}
-                  </motion.div>
-                )}
                 <motion.img
                   src={illustration.src}
                   alt={illustration.alt}
+                  layout
+                  transition={{ duration: 0.3 }}
                   onClick={() => handleIllustrationClick(index)}
-                  className={`w-fit
-                    ${
-                      selectedIllustration !== index ||
-                      selectedIllustration === null
-                        ? "hover:scale-[1.2]"
-                        : ""
-                    } 
-                  duration-300 cursor-pointer ${
+                  className={`w-fit cursor-pointer ${
                     selectedIllustration === index
-                      ? "h-[13rem] pb-0 p-5 mt-10"
+                      ? "h-[10rem] pb-0 p-5 mt-16"
                       : "h-[3em]"
                   }`}
                   key={index}
-                  layout
                 />
               </motion.div>
             )}
@@ -424,9 +390,15 @@ const Registration = () => {
       </motion.div>
 
       {selectedIllustration !== null && (
-        <div className="px-6 text-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1 }}
+          className="px-8 text-center"
+        >
           {illustrations[selectedIllustration].description}
-        </div>
+        </motion.div>
       )}
 
       <div>

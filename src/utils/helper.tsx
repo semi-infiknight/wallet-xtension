@@ -1,6 +1,7 @@
 /* eslint-disable security-node/detect-crlf */
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
+import { AuthType } from "@passwordless-id/webauthn/dist/esm/types";
 import { UserOperation } from "@biconomy/core-types";
 import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
@@ -883,7 +884,7 @@ export const createUserSettingsFromDevice = (
             : DEVICE_AUTH_TYPE.PASSKEY,
 
         password: null,
-        biometrics: isNewRegistration || !data?.id ? "" : data?.id || "", // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
+        biometrics: isNewRegistration || !data?.id ? null : data?.id || null, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
       },
       recoveryPhrase: {
         seedPhraseBackedUp: false,
@@ -926,4 +927,17 @@ export const getAppVersion = async () => {
 
   await setAppVersion();
   return manifest.version;
+};
+
+export const getPassKeyAuthenticatorType = async (
+  client: any,
+): Promise<AuthType> => {
+  const authenticator = client.isAvailable();
+  const localAuthenticator = await client.isLocalAuthenticator();
+
+  if (localAuthenticator) return "auto";
+
+  if (authenticator) return "roaming";
+
+  return "both";
 };

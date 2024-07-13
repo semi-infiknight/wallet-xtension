@@ -25,8 +25,8 @@ const UserSupport = () => {
         backRouteState={true}
       />
 
-      <div className="px-4">
-        <p className="text-justify">
+      <div className="px-4 pb-2 text-sm h-[530px] overflow-y-auto">
+        <p className=" text-center">
           If you need any support, join our
           <a
             href="https://t.me/getwalletx"
@@ -49,19 +49,19 @@ const UserSupport = () => {
         </p>
 
         <div className="mt-4">
-          <p className="border-b w-fit">FAQS</p>
+          <p className="w-fit ml-2 font-semibold">FAQS</p>
 
-          <div className="h-[408px] overflow-y-auto pb-4 ">
+          <div>
             {faqData.map((faq, index) => (
               <div
                 key={index}
-                className="border-white border border-opacity-60 hover:border-opacity-100 p-2 px-4 mt-3 rounded-xl overflow-hidden"
+                className="bg-card-bg hover:bg-card-bg2 p-2 px-4 mt-3 rounded-xl"
               >
                 <div
                   onClick={() => toggleShowText(index)}
                   className="flex justify-between items-center cursor-pointer"
                 >
-                  <span className="font-semibold">{faq.title}</span>
+                  <span className="font-semibold text-sm">{faq.title}</span>
                   <img
                     src={angleDown}
                     alt="angle down"
@@ -78,7 +78,9 @@ const UserSupport = () => {
                       exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.3 }}
                     >
-                      <p className="pt-2 text-gray-300">{faq.description}</p>
+                      <p className="pt-2 text-xs text-gray-300">
+                        {faq.description}
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
