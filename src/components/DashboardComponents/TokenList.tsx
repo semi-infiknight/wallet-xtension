@@ -100,7 +100,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           userAddress={SCW || smartAccountAddress}
           clickedTokenData={() => null}
           key={`default-${index}`}
-          tempBalance={token.tempBalance}
+          tempBalance={token.tempBalance || 0}
         />
       </motion.div>
     ));
