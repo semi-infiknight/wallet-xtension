@@ -175,7 +175,7 @@ function Dashboard() {
             <></>
           ) : (
             <div className="select-none">
-              <div className="sticky float-left top-14 w-full flex items-center gap-2 bg-black rounded-b-xl z-30">
+              <div className="sticky float-left top-[55px] w-full flex items-center gap-2 bg-black rounded-b-xl">
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img

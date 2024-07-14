@@ -251,7 +251,7 @@ export default function Header({ scrollPosition }: any) {
     <>
       <nav className="flex flex-col items-center justify-between py-3 text-white rounded-b-xl w-full h-64 bg-secondary-bg shadow-md shadow-black select-none ">
         <div
-          className="absolute top-0 mx-2 w-[100%]  h-14 bg-secondary-bg z-20 rounded-b-xl"
+          className="absolute top-0 left-0 w-full h-14 bg-secondary-bg "
           style={{
             opacity: `${interpolate(0, 1, 2)}`,
           }}
@@ -260,23 +260,21 @@ export default function Header({ scrollPosition }: any) {
           <SwitchNetwork />
 
           <div
-            className="mx-auto w-60 h-fit font-bold flex flex-col gap-3 borders items-center z-20"
+            className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
             style={{
               paddingTop: `${interpolate(3, 0.5)}rem`,
             }}
           >
-            <motion.div
+            <Web3AvatarComponent
               style={{
                 height: "70px",
+                width: "70px",
                 scale: interpolate(1, 0, 2.5),
                 y: `${interpolate(0, -55)}px`,
               }}
-            >
-              <Web3AvatarComponent
-                className="rounded-full object-cover  border-2 cursor-pointer"
-                address={smartAccountAddress || smartWalletAddress}
-              />
-            </motion.div>
+              className="rounded-full object-cover  border-2 cursor-pointer"
+              address={smartAccountAddress || smartWalletAddress}
+            />
             <motion.div
               style={{
                 y: `${interpolate(0, -85)}px`,
@@ -285,23 +283,20 @@ export default function Header({ scrollPosition }: any) {
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
               onClick={() => navigate("/dashboard/select-an-address")}
             >
-              <motion.div
-                className="h-5 rounded-full border-2 mr-2"
+              <Web3AvatarComponent
+                address={smartAccountAddress || smartWalletAddress}
+                className="h-5 w-5 rounded-full border-2 mr-2"
                 style={{
                   scale: `${interpolate(0.8, 1)}`,
                   opacity: `${interpolate(0, 1)}`,
                 }}
-              >
-                <Web3AvatarComponent
-                  address={smartAccountAddress || smartWalletAddress}
-                />
-              </motion.div>
+              />
               {activeSmartAccountName}
               <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
             </motion.div>
           </div>
 
-          <div className="justify-end right-3 flex gap-3 items-center self-start mt-2">
+          <div className="fixed right-3 flex gap-3 items-center self-start mt-2 z-30">
             {!isWalletSecured && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
@@ -319,7 +314,7 @@ export default function Header({ scrollPosition }: any) {
           </div>
         </motion.div>
 
-        <div className="pr-3">Account 1</div>
+        <div>Account 1</div>
         <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
         <div className="flex justify-center items-center gap-5 mb-4">
           <img

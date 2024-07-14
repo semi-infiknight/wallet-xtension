@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useRecoilState } from "recoil";
+import { AnimatePresence } from "framer-motion";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { getItemFromStorage } from "../../utils/helper";
 import { STORAGE_KEYS } from "../../constants/Enums";
@@ -47,7 +48,7 @@ const SwitchNetwork = () => {
   return (
     <>
       <div
-        className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
+        className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer z-30"
         onClick={openChainSelectionModal}
       >
         <img
@@ -60,12 +61,14 @@ const SwitchNetwork = () => {
           <span className="text-xs">(click to change)</span>
         </span>
       </div>
-      {isChainSelectionModalOpen && (
-        <ChainSelection
-          isOpen={isChainSelectionModalOpen}
-          onClose={() => setIsChainSelectionModalOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isChainSelectionModalOpen && (
+          <ChainSelection
+            isOpen={isChainSelectionModalOpen}
+            onClose={() => setIsChainSelectionModalOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 };

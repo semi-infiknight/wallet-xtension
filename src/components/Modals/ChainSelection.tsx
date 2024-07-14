@@ -195,7 +195,11 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
 
   return (
     <>
-      <div
+      <motion.div
+        initial={{ y: "100%" }}
+        animate={{ y: isOpen ? 0 : "100%" }}
+        exit={{ y: "100%" }}
+        transition={{ type: "tween", duration: 0.3 }}
         className={`fixed inset-0 flex items-start justify-center z-50   py-2 px-2  rounded-lg ${
           isOpen ? "" : "hidden"
         }`}
@@ -284,7 +288,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </>
   );
 };
