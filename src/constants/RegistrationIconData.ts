@@ -2,11 +2,11 @@ import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
 import smartWallet from "../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../assets/illustrations/state-of-art.png";
-import multichain from "../assets/illustrations/multichain.png";
+import multiChain from "../assets/illustrations/multiChain.png";
 
 const illustrations = [
   {
-    src: multichain,
+    src: multiChain,
     alt: "X",
     title: "Multichain Wallet",
     description:

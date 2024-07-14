@@ -10,25 +10,17 @@ import worldConnectIcon from "../../assets/world-connect.svg";
 import {
   generateAddressIcon,
   getActiveUserDevice,
-  // getDevelopModeData,
   getDevicesFromStorage,
   getItemFromStorage,
   getNetworkErrorMessage,
-  // getTime,
   getUserSettingsData,
   isAddressSame,
   log,
   setChains,
   setItemInStorage,
-  // setUserSettingsData,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
-import {
-  // AccountType,
-  // DeviceType,
-  SupportedChainType,
-  UserSettingsType,
-} from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
@@ -40,9 +32,6 @@ import {
   ERROR_EVENTS,
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
-  // WALLET_TYPE,
-  // DEVICE_AUTH_TYPE,
-  // TIME,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";

@@ -3,7 +3,7 @@ import walletJson from "../assets/LandingIcons/wallet-json.json";
 import gaslessIcon from "../assets/illustrations/gasless.png";
 import ownYourCrypto from "../assets/illustrations/state-of-art.png";
 import smarterBlockchain from "../assets/illustrations/smart-wallets.png";
-import crossChain from "../assets/illustrations/multichain.png";
+import crossChain from "../assets/illustrations/multiChain.png";
 
 import blockchainInteractionJson from "../assets/LandingIcons/blockchain-interaction.json";
 

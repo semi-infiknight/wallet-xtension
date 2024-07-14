@@ -41,24 +41,6 @@ const AddPasswordAndPasskeys = ({
   const registerDevice = async () => {
     try {
       const challenge = v4();
-      // // navigator.credentials.create()
-
-      // const authenticatorType: AuthType = await getPassKeyAuthenticatorType(
-      //   client,
-      // );
-
-      // console.log({ authenticatorType });
-
-      // if (authenticatorType === "both") {
-      //   toast.error(
-      //     "Passkeys not supported for this device. Please opt for password.",
-      //   );
-      //   return;
-      // }
-
-      // // "auto" | "local" | "extern" | "roaming" | "both"
-      // const val = "auto";
-      // console.log({ val });
 
       const registration = await client.register(
         smartAccountAddress,

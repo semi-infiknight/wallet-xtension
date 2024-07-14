@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
-import multichain from "../../../assets/illustrations/multichain.png";
+import multiChain from "../../../assets/illustrations/multiChain.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
@@ -146,8 +146,8 @@ const WelcomePage = () => {
             }}
           >
             <motion.img
-              src={multichain}
-              alt="multichain"
+              src={multiChain}
+              alt="multiChain"
               className="h-12 w-12 mt-4"
               variants={imgVariants1}
               initial="hidden"

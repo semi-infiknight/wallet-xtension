@@ -37,7 +37,7 @@ import {
   UserSettingsType,
 } from "../constants/Types";
 import { getChains } from "./api";
-import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
+import { DEFAULT_NETWORK, FP_KEY, NODE_ENV } from "../config/env";
 import manifest from "../manifest/manifest.json";
 
 export const sleep = (ms: number) =>
@@ -907,4 +907,13 @@ export const getPassKeyAuthenticatorType = async (
   if (authenticator) return "roaming";
 
   return "both";
+};
+
+export const hashFingerPrint = (fingerPrint: string): string => {
+  if (!FP_KEY) throw new Error("Unable to create FP");
+
+  const hash = CryptoJs.SHA256(fingerPrint).toString();
+  const encrypted = CryptoJs.HmacSHA1(hash, FP_KEY).toString();
+
+  return encrypted;
 };

@@ -34,7 +34,7 @@ import { AdvertiserDetailsDefault } from "../../constants/TypesDefaults";
 
 import gaslessIcon from "../../assets/illustrations/gasless.png";
 import dappConnection from "../../assets/illustrations/dapp-connection.png";
-import multichain from "../../assets/illustrations/multichain.png";
+import multiChain from "../../assets/illustrations/multiChain.png";
 import smartWallets from "../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../assets/illustrations/state-of-art.png";
 
@@ -377,7 +377,7 @@ const GasManagement = ({
                     initial={{ translateX: -100 }}
                     animate={{ translateX: 0 }}
                     transition={{ duration: 0.3 }}
-                    src={multichain}
+                    src={multiChain}
                     className="h-5 w-5"
                   />
                 </motion.div>

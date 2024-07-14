@@ -7,26 +7,19 @@ import { ethers } from "ethers";
 import * as Config from "../../../config/env";
 
 import { useConfig } from "../../../context/ConfigProvider";
-import mainLogox from "../../../assets/icons/main-logox.png";
-import wallet from "../../../assets/icons/waleltfull.png";
+import mainLogoX from "../../../assets/icons/main-logoX.png";
+import wallet from "../../../assets/icons/walletFull.png";
 
 import { DeviceType, UserSettingsType } from "../../../constants/Types";
 import { UserSettingsDefault } from "../../../constants/TypesDefaults";
-import {
-  // DEVICE_AUTH_TYPE,
-  MIXPANEL_KEY,
-  STORAGE_KEYS,
-  // TIME,
-  // WALLET_TYPE,
-} from "../../../constants/Enums";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../../../constants/Enums";
 import {
   createUserSettingsFromDevice,
   generateEoaWithCredentialId,
   generateSHA256Hash,
-  // getDevicesFromStorage,
   getItemFromStorage,
-  // getTime,
   getUserSettingsData,
+  hashFingerPrint,
   log,
   migrateOldDevices,
   setAppVersion,
@@ -96,67 +89,11 @@ const Registration = () => {
     setAppVersion();
   }, []);
 
-  // const saveUsersSettings = async (_EOA: string, _deviceName: string) => {
-  //   const time = getTime(TIME.HOUR_24);
-
-  //   const usersSettings: UserSettingsType[] = [
-  //     {
-  //       address: _EOA,
-  //       walletType: WALLET_TYPE.GENERATED,
-  //       walletName: _deviceName,
-  //       activeSmartAccountAddress: smartAccountAddress,
-  //       accounts: [
-  //         {
-  //           address: smartAccountAddress,
-  //           name: "Account 1",
-  //         },
-  //       ],
-  //       settings: {
-  //         security: {
-  //           autoLockTimer: time.minutes,
-  //           autoLockTimerLabel: time.time,
-  //           authenticationType: DEVICE_AUTH_TYPE.NONE,
-  //           password: null,
-  //           biometrics: null,
-  //         },
-  //         recoveryPhrase: {
-  //           seedPhraseBackedUp: false,
-  //         },
-  //         transactionSettings: {
-  //           connect: DEVICE_AUTH_TYPE.NONE,
-  //           signMsg: DEVICE_AUTH_TYPE.NONE,
-  //           approveTransaction: DEVICE_AUTH_TYPE.NONE,
-  //         },
-  //         addressBook: [],
-  //         developerMode: {
-  //           showTestnet: false,
-  //           turnOffAds: false,
-  //         },
-  //       },
-  //     },
-  //   ];
-
-  //   try {
-  //     const existingSettings = await getUserSettingsData();
-
-  //     if (!existingSettings || !existingSettings.length) {
-  //       await setUserSettingsData(usersSettings);
-
-  //       log("Users settings saved to IndexedDB");
-  //     } else {
-  //       await setUserSettingsData([...existingSettings, ...usersSettings]);
-  //       log("Users settings already exist in IndexedDB");
-  //     }
-  //   } catch (error) {
-  //     log("Error saving users settings to IndexedDB:", error);
-  //   }
-  // };
-
   const generateFingerPrint = async () => {
     const fp = await fingerPrint;
     const result = await fp.get();
 
-    return result.visitorId;
+    return hashFingerPrint(result.visitorId);
   };
 
   const generateEOA = async (credentialId: string, data: any) => {
@@ -365,7 +302,7 @@ const Registration = () => {
           )}
           <motion.img
             {...(runOneTime === 0 && { layout: true })}
-            src={mainLogox}
+            src={mainLogoX}
             alt="X"
             initial={{
               opacity: runOneTime === 0 ? 1 : 0,

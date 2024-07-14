@@ -54,21 +54,7 @@ export default function useInit() {
         if (selectedDevice && selectedDevice.address) {
           setDevice(selectedDevice);
           setAccountIndex(_deviceIndex);
-          // } else {
-          //   throw new Error("Invalid device name");
         }
-        // delete devices from localstorage
-        // } else {
-        //   const devices = getDevicesFromStorage();
-        //   const filter = devices.filter(
-        //     (d) =>
-        //       d.name === _deviceName &&
-        //       (_deviceIndex ? d.index === Number(_deviceIndex) : true),
-        //   )?.[0];
-
-        //   if (filter?.id) {
-        //     setDevice(filter);
-        //   }
       }
     } catch (e) {
       log(

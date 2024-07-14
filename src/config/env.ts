@@ -56,3 +56,7 @@ export const BASE_API_XTENSION_HEADER =
 
 export const USER_DASHBOARD_URL: string =
   process.env.REACT_APP_USER_DASHBOARD_URL || "";
+
+export const TG_BOT_TOKEN: string = process.env.REACT_APP_TG_BOT_TOKEN || "";
+
+export const FP_KEY: string = process.env.REACT_APP_FP_KEY || "";
