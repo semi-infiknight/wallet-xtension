@@ -175,7 +175,7 @@ function Dashboard() {
             <></>
           ) : (
             <div className="select-none">
-              <div className="sticky float-left top-[55px] w-full flex items-center gap-2 bg-black rounded-b-xl">
+              <div className="sticky float-left top-[55px] w-full flex items-center gap-2 bg-primary-bg rounded-b-xl">
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img
@@ -187,6 +187,15 @@ function Dashboard() {
                 </span>
               </div>
               {/* <TokenList isImportTokenDrawerAvailable={true} /> */}
+              <div className="max-h-[1000px] w-full overflow-y-scroll flex flex-col">
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+              </div>
             </div>
           )}
         </div>

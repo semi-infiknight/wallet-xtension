@@ -76,7 +76,11 @@ const BottomNavBar = () => {
 
   return (
     <>
-      <div className="bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 z-40  ">
+      <div
+        className={`bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 ${
+          openTransactDrawer ? "z-30" : ""
+        }`}
+      >
         <ul className="flex relative">
           <span
             style={{ background: accentColor }}

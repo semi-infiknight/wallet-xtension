@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import copy from "../../assets/copy-blue.svg";
+import copy from "../../assets/copy.svg";
 import send from "../../assets/diagonal-right-up-arrow.svg";
 import dashboard from "../../assets/dashboard.svg";
 import angleDown from "../../assets/angle-down.svg";
@@ -20,7 +20,7 @@ import {
   log,
   setItemInStorage,
   copyToClipboard,
-  // getAccentColor,
+  getAccentColor,
   // setUserSettingsData,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
@@ -48,6 +48,7 @@ import SwitchNetwork from "./SwitchNetwork";
 export default function Header({ scrollPosition }: any) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
+  const { chainData } = useWallet();
 
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
@@ -71,8 +72,18 @@ export default function Header({ scrollPosition }: any) {
     string | null
   >(null);
 
-  // const accentColor = getAccentColor(storageChainId);
   const navigate = useNavigate();
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainData?.chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainData?.chainId]);
 
   // TODO - Remove this useEffect after 3 versions are released
   useEffect(() => {
@@ -249,7 +260,7 @@ export default function Header({ scrollPosition }: any) {
 
   return (
     <>
-      <nav className="flex flex-col items-center justify-between py-3 text-white rounded-b-xl w-full h-64 bg-secondary-bg shadow-md shadow-black select-none ">
+      <nav className="flex flex-col items-center justify-between pt-3 text-white rounded-b-xl w-full h-[270px] bg-secondary-bg shadow-md shadow-black select-none ">
         <div
           className="absolute top-0 left-0 w-full h-14 bg-secondary-bg "
           style={{
@@ -272,7 +283,7 @@ export default function Header({ scrollPosition }: any) {
                 scale: interpolate(1, 0, 2.5),
                 y: `${interpolate(0, -55)}px`,
               }}
-              className="rounded-full object-cover  border-2 cursor-pointer"
+              className="rounded-full object-cover cursor-pointer"
               address={smartAccountAddress || smartWalletAddress}
             />
             <motion.div
@@ -283,14 +294,16 @@ export default function Header({ scrollPosition }: any) {
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
               onClick={() => navigate("/dashboard/select-an-address")}
             >
-              <Web3AvatarComponent
-                address={smartAccountAddress || smartWalletAddress}
-                className="h-5 w-5 rounded-full border-2 mr-2"
-                style={{
-                  scale: `${interpolate(0.8, 1)}`,
-                  opacity: `${interpolate(0, 1)}`,
-                }}
-              />
+              {scrollPosition > 50 && (
+                <Web3AvatarComponent
+                  address={smartAccountAddress || smartWalletAddress}
+                  className="h-5 w-5 rounded-full mr-2"
+                  style={{
+                    scale: `${interpolate(0.5, 1)}`,
+                    opacity: `${interpolate(0, 1)}`,
+                  }}
+                />
+              )}
               {activeSmartAccountName}
               <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
             </motion.div>
@@ -314,41 +327,70 @@ export default function Header({ scrollPosition }: any) {
           </div>
         </motion.div>
 
-        <div>Account 1</div>
+        <div className=" text-sm w-full h-9 flex justify-center items-center">
+          Account 1
+        </div>
         <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
-        <div className="flex justify-center items-center gap-5 mb-4">
-          <img
-            onClick={() =>
-              copyToClipboard(
-                smartWalletAddress || smartAccountAddress,
-                "Address copied successfully",
-              )
-            }
-            className="h-8 cursor-pointer scale-x-[-1] z-0"
-            src={copy}
-            alt="copy and paste"
-          />
-          <img
-            src={send}
-            alt="Send"
-            className={`h-10 cursor-pointer rounded-full p-1 border-2`}
-            onClick={() => navigate("/dashboard/transaction/add-address")}
-          />
-          <img
-            src={send}
-            alt="Receive"
-            className={`h-10 cursor-pointer rounded-full p-1 rotate-180 border-2`}
-            style={{ border: `2px solid white` }}
-            onClick={() => navigate("/dashboard/receive")}
-          />
-          <img
-            src={dashboard}
-            alt="Dashboard"
-            className={`cursor-pointer h-9`}
-            onClick={() =>
-              window.open(`${Config.USER_DASHBOARD_URL}`, "_blank")
-            }
-          />
+        <div className="flex justify-center items-center gap-5 mb-4 w-[70%]">
+          <span className="flex flex-col justify-center items-center gap-2">
+            <div
+              className="flex justify-center items-center gap-2 h-10 w-10 rounded-full"
+              style={{
+                backgroundColor: accentColor && `${accentColor}`,
+              }}
+            >
+              <img
+                onClick={() =>
+                  copyToClipboard(
+                    smartWalletAddress || smartAccountAddress,
+                    "Address copied successfully",
+                  )
+                }
+                className="h-5 cursor-pointer"
+                src={copy}
+                alt="copy and paste"
+              />
+            </div>
+            <p className="text-xs">Copy</p>
+          </span>
+          <span className="flex flex-col justify-center items-center gap-2">
+            <img
+              src={send}
+              alt="Send"
+              className={`h-10 cursor-pointer rounded-full p-2 `}
+              onClick={() => navigate("/dashboard/transaction/add-address")}
+              style={{
+                backgroundColor: accentColor && `${accentColor}`,
+              }}
+            />
+            <p className="text-xs">Send</p>
+          </span>
+          <span className="flex flex-col justify-center items-center gap-2">
+            <img
+              src={send}
+              alt="Receive"
+              className={`h-10 cursor-pointer rounded-full p-2 rotate-180`}
+              style={{
+                backgroundColor: accentColor && `${accentColor}`,
+              }}
+              onClick={() => navigate("/dashboard/receive")}
+            />
+            <p className="text-xs">Receive</p>
+          </span>
+          <span className="flex flex-col justify-center items-center gap-2">
+            <img
+              src={dashboard}
+              alt="Dashboard"
+              className={`cursor-pointer h-10 p-2 rounded-full`}
+              style={{
+                backgroundColor: accentColor && `${accentColor}`,
+              }}
+              onClick={() =>
+                window.open(`${Config.USER_DASHBOARD_URL}`, "_blank")
+              }
+            />
+            <p className="text-xs">Dashboard</p>
+          </span>
         </div>
       </nav>
 
