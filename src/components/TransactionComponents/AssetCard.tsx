@@ -9,6 +9,7 @@ const AssetCard = ({
   openAssetSelectionDrawer,
   openRemoveAssetModal,
   isProceedEnable,
+  isReview,
 }: AssetCardType) => {
   if (asset.assetType === ASSET_TYPE.TOKEN && asset.tokenDetails) {
     return (
@@ -27,6 +28,7 @@ const AssetCard = ({
           }
         }}
         isProceedEnable={isProceedEnable}
+        isReview={isReview}
       />
     );
   }

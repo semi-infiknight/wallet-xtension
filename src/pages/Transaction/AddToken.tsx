@@ -330,6 +330,7 @@ const AddTokens = () => {
                             )
                           }
                           isProceedEnable={setIsProceedEnable}
+                          isReview={false}
                         />
                       ))}
                     </div>

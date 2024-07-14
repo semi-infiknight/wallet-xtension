@@ -629,6 +629,7 @@ const ApproveTransaction = () => {
                                   isProceedEnable={(bool: boolean) => {
                                     log(`Proceeding ${bool}`);
                                   }}
+                                  isReview={true}
                                 />
                               </>
                             ))}

@@ -449,6 +449,7 @@ export type TokenAssetCardType = {
   openAssetSelectionDrawer: () => void;
   openRemoveAssetModal: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
 };
 
 export type AssetUidAndAmountType = {
@@ -473,6 +474,7 @@ export type AssetCardType = {
   openAssetSelectionDrawer?: () => void;
   openRemoveAssetModal?: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
 };
 
 // ----- END
