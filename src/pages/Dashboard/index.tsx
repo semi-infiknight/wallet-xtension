@@ -22,7 +22,7 @@ import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
 
 import Header from "../../components/DashboardComponents/Header";
-import TokenList from "../../components/DashboardComponents/TokenList";
+// import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -186,7 +186,7 @@ function Dashboard() {
                   />
                 </span>
               </div>
-              <TokenList isImportTokenDrawerAvailable={true} />
+              {/* <TokenList isImportTokenDrawerAvailable={true} /> */}
             </div>
           )}
         </div>

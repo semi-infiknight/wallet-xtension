@@ -256,7 +256,7 @@ export default function Header({ scrollPosition }: any) {
             opacity: `${interpolate(0, 1, 2)}`,
           }}
         ></div>
-        <motion.div className="absolute top-0 left-0 flex items-center w-full h-fit px-4 pt-3 z-20">
+        <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3 z-20">
           <SwitchNetwork />
 
           <div
@@ -264,7 +264,6 @@ export default function Header({ scrollPosition }: any) {
             style={{
               paddingTop: `${interpolate(3, 0.5)}rem`,
             }}
-            onClick={() => navigate("/dashboard/select-an-address")}
           >
             <motion.div
               style={{
@@ -278,12 +277,13 @@ export default function Header({ scrollPosition }: any) {
                 address={smartAccountAddress || smartWalletAddress}
               />
             </motion.div>
-            <motion.p
+            <motion.div
               style={{
                 y: `${interpolate(0, -85)}px`,
                 x: `${interpolate(-3, 0)}px`,
               }}
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
+              onClick={() => navigate("/dashboard/select-an-address")}
             >
               <motion.div
                 className="h-5 rounded-full border-2 mr-2"
@@ -298,7 +298,7 @@ export default function Header({ scrollPosition }: any) {
               </motion.div>
               {activeSmartAccountName}
               <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
-            </motion.p>
+            </motion.div>
           </div>
 
           <div className="justify-end right-3 flex gap-3 items-center self-start mt-2">
