@@ -19,7 +19,6 @@ import {
   getActiveUserDevice,
   getCoinBalance,
   fixPrecisionToDigits,
-  log,
 } from "../utils/helper";
 import SwaAddressCard from "../components/SwaAddressCard";
 import { Button } from "../components/ui/button";
@@ -81,24 +80,20 @@ const SelectAnAddress = () => {
     smartAccountAddress,
     smartAccountAddressInStorage,
     chains,
-    listOfAccounts.length,
+    listOfAccounts,
     allWallets.length,
   ]);
 
-  const fetchUserSettings = async (sortedAccounts: AccountType[]) => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+  const updateUserSetting = async (sortedAccounts: AccountType[]) => {
+    const usersSettings: UserSettingsType[] = allWallets;
 
-      const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === eoaAddress,
-      );
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
 
-      if (userIndex !== -1) {
-        usersSettings[userIndex].accounts = sortedAccounts;
-        await setUserSettingsData(usersSettings);
-      }
-    } catch (error) {
-      log("Error fetching user settings:", error);
+    if (userIndex !== -1) {
+      usersSettings[userIndex].accounts = sortedAccounts;
+      await setUserSettingsData(usersSettings);
     }
   };
 
@@ -173,16 +168,54 @@ const SelectAnAddress = () => {
     };
   }, []);
 
-  const handleReorder = async (newOrder: any) => {
-    // Update positions based on the new order
-    const updatedAccounts = newOrder.map((account: any, index: any) => ({
-      ...account,
-      position: index + 1, // Adjust this if positions are 1-based
-    }));
+  const handleReorder = (newOrder: any) => {
+    setListOfAccounts(newOrder);
+  };
 
-    // Set the updated accounts list
-    setListOfAccounts(updatedAccounts);
-    await fetchUserSettings(updatedAccounts);
+  const updatePositions = async (newOrder: any) => {
+    const usersSettings: UserSettingsType[] = allWallets;
+
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
+
+    if (userIndex !== -1) {
+      const allAccounts = usersSettings[userIndex].accounts;
+
+      const updatedAccounts = allAccounts.map((account: any) => {
+        const newPosition = newOrder.findIndex(
+          (newAccount: any) => newAccount.address === account.address,
+        );
+
+        if (newPosition !== -1) {
+          return { ...account, position: newPosition + 1 };
+        }
+
+        return account;
+      });
+
+      await updateUserSetting(updatedAccounts);
+    }
+  };
+
+  const getSelectedAccount = (address: string) => {
+    const usersSettings: UserSettingsType[] = allWallets;
+
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
+
+    if (userIndex !== -1) {
+      const allAccounts = usersSettings[userIndex].accounts;
+
+      const accountIndex = allAccounts.findIndex(
+        (account: { address: string }) => account.address === address,
+      );
+
+      selectAccount(accountIndex);
+    }
+
+    return -1;
   };
 
   return (
@@ -221,11 +254,14 @@ const SelectAnAddress = () => {
 
         <Reorder.Group
           axis="y"
-          onReorder={handleReorder}
+          onReorder={(newOrder) => {
+            handleReorder(newOrder);
+            updatePositions(newOrder);
+          }}
           values={listOfAccounts}
           className="h-[400px] overflow-y-auto"
         >
-          {listOfAccounts.map((account, index) => (
+          {listOfAccounts.map((account) => (
             <Reorder.Item key={account.address} value={account}>
               <div
                 onMouseDown={(e) => e.stopPropagation()}
@@ -233,7 +269,7 @@ const SelectAnAddress = () => {
                   if (isDragged) {
                     e.stopPropagation();
                   } else {
-                    selectAccount(index);
+                    getSelectedAccount(account.address);
                   }
                 }}
                 onDragStart={() => setIsDragged(true)}

@@ -75,7 +75,7 @@ const Registration = () => {
         {
           address: smartAccountAddress ?? "",
           name: "Account 1",
-          position: 0,
+          position: 1,
         },
       ],
       settings: {
