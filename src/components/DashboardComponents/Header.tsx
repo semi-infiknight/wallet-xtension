@@ -262,7 +262,7 @@ export default function Header({ scrollPosition }: any) {
     <>
       <nav className="flex flex-col items-center justify-between pt-3 text-white rounded-b-xl w-full h-[270px] bg-secondary-bg shadow-md shadow-black select-none ">
         <div
-          className="absolute top-0 left-0 w-full h-14 bg-secondary-bg "
+          className="absolute top-0 left-0 w-full h-16 bg-secondary-bg "
           style={{
             opacity: `${interpolate(0, 1, 2)}`,
           }}
@@ -280,7 +280,7 @@ export default function Header({ scrollPosition }: any) {
               style={{
                 height: "70px",
                 width: "70px",
-                scale: interpolate(1, 0, 2.5),
+                scale: interpolate(1, 0, 1.5),
                 y: `${interpolate(0, -55)}px`,
               }}
               className="rounded-full object-cover cursor-pointer"
@@ -288,28 +288,35 @@ export default function Header({ scrollPosition }: any) {
             />
             <motion.div
               style={{
-                y: `${interpolate(0, -85)}px`,
+                y: `${interpolate(0, -82)}px`,
                 x: `${interpolate(-3, 0)}px`,
+                fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
               onClick={() => navigate("/dashboard/select-an-address")}
             >
-              {scrollPosition > 50 && (
-                <Web3AvatarComponent
-                  address={smartAccountAddress || smartWalletAddress}
-                  className="h-5 w-5 rounded-full mr-2"
-                  style={{
-                    scale: `${interpolate(0.5, 1)}`,
-                    opacity: `${interpolate(0, 1)}`,
-                  }}
-                />
-              )}
+              <Web3AvatarComponent
+                address={smartAccountAddress || smartWalletAddress}
+                className="h-5 w-5 rounded-full mr-2"
+                style={{
+                  x: `${interpolate(-3, 0)}px`,
+                  scale: `${interpolate(0.8, 1)}`,
+                  opacity: scrollPosition > 128 ? `${interpolate(-2, 1)}` : 0,
+                }}
+              />
               {activeSmartAccountName}
-              <img src={angleDown} alt="dropdown" className="h-6 ml-1" />
+              <img
+                src={angleDown}
+                alt="dropdown"
+                style={{
+                  marginLeft: `${interpolate(0.25, 0.2)}rem`,
+                  height: `${interpolate(1.5, 1.2)}rem`,
+                }}
+              />
             </motion.div>
           </div>
 
-          <div className="fixed right-3 flex gap-3 items-center self-start mt-2 z-30">
+          <div className="fixed right-4 flex gap-3 items-center self-start mt-2 z-30">
             {!isWalletSecured && (
               <ShieldOff
                 onClick={showSecureYourWalletModal}
