@@ -492,6 +492,7 @@ export type AccountType = {
   address: string;
   name: string;
   tokenData?: Token[];
+  position?: number;
 };
 
 // TODO - Add the missing types credID and the id of the fingerPrint

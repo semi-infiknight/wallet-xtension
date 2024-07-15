@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState, useEffect } from "react";
 import { Copy, Edit2, ExternalLink, Maximize } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { copyToClipboard } from "../../utils/helper";
@@ -10,6 +10,7 @@ type ManageSmartAddressProps = {
   address: string;
   name: string;
   explorerUrl: string;
+  modalRef: React.RefObject<HTMLDivElement>;
 };
 
 type ManageOption = {
@@ -24,9 +25,9 @@ const ManageSmartAddress = ({
   address,
   explorerUrl,
   name,
+  modalRef,
 }: ManageSmartAddressProps) => {
   const navigate = useNavigate();
-  const modal = useRef(null);
 
   const [isRenameSmartAddressModalOpen, setIsRenameSmartAddressModalOpen] =
     useState<boolean>(false);
@@ -58,7 +59,7 @@ const ManageSmartAddress = ({
 
   useEffect(() => {
     const closeModalOnOutsideClick = (e: any) => {
-      if (!(modal.current as any).contains(e.target)) {
+      if (!(modalRef.current as any).contains(e.target)) {
         onClose();
       }
     };
@@ -68,13 +69,11 @@ const ManageSmartAddress = ({
     return () => {
       document.removeEventListener("mousedown", closeModalOnOutsideClick);
     };
-  });
+  }, [onClose, modalRef]);
 
   return (
-    <div>
+    <div ref={modalRef}>
       <div
-        ref={modal}
-        onClick={(e) => e.stopPropagation()}
         className={` ${
           isOpen ? "" : "hidden"
         } absolute top-10 right-8 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}

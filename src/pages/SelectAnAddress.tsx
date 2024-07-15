@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
+import { Reorder } from "framer-motion";
 import {
   AccountDefault,
   UserSettingsDefault,
@@ -14,6 +15,7 @@ import {
   getExplorerAddressUrl,
   getItemFromStorage,
   getUserSettingsData,
+  setUserSettingsData,
   getActiveUserDevice,
   getCoinBalance,
   fixPrecisionToDigits,
@@ -23,40 +25,20 @@ import SwaAddressCard from "../components/SwaAddressCard";
 import { Button } from "../components/ui/button";
 import useWallet from "../lib/store/hooks/useWallet";
 
-interface SearchBarProps {
-  value: string;
-  onChange: (value: string) => void;
-}
-
-const SearchBar = ({ value, onChange }: SearchBarProps) => (
-  <div className="flex items-center border border-gray-300 rounded-lg my-4 p-2 text-sm">
-    <Search className="h-5 mx-auto my-auto opacity-60" />
-    <input
-      type="text"
-      placeholder="Search..."
-      className="w-full focus:outline-none pl-1 bg-transparent"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  </div>
-);
-
-const SelectAnAddress: React.FC = () => {
+const SelectAnAddress = () => {
   const [searchValue, setSearchValue] = useState<string>("");
   const [explorerUrl, setExplorerUrl] = useState<string>("");
   const [activeWallet, setActiveWallet] =
     useState<UserSettingsType>(UserSettingsDefault);
-  // const [devices, setDevices] = useState(getDevicesFromStorage());
   const [allWallets, setAllWallets] = useState<UserSettingsType[]>([
     UserSettingsDefault,
   ]);
   const [listOfAccounts, setListOfAccounts] = useState<AccountType[]>([
     AccountDefault,
   ]);
-  const [balanceList, setBalanceList] = useState<any[]>([]);
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [isDragged, setIsDragged] = useState<boolean>(false);
 
-  // TODO - Kunal: Remove this log
-  log("balanceList", balanceList);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const smartAccountAddressInStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
@@ -71,6 +53,7 @@ const SelectAnAddress: React.FC = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const modalRef = useRef<HTMLDivElement>(null);
 
   const setAllWalletsFromUserSettings = async () => {
     const allWalletsInStorage: UserSettingsType[] = await getUserSettingsData();
@@ -102,9 +85,38 @@ const SelectAnAddress: React.FC = () => {
     allWallets.length,
   ]);
 
+  const fetchUserSettings = async (sortedAccounts: AccountType[]) => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === eoaAddress,
+      );
+
+      if (userIndex !== -1) {
+        usersSettings[userIndex].accounts = sortedAccounts;
+        await setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      log("Error fetching user settings:", error);
+    }
+  };
+
+  const sortAndSetAccounts = (accounts: AccountType[]) => {
+    const sortedAccounts = accounts.sort((a, b) => {
+      if (a.position === undefined) return 1;
+
+      if (b.position === undefined) return -1;
+
+      return a.position - b.position;
+    });
+
+    setListOfAccounts(sortedAccounts);
+  };
+
   // TODO - Kunal: Remove this useEffect and fetch the balance in the SwaAddressCard
   useEffect(() => {
-    setListOfAccounts(activeWallet.accounts);
+    sortAndSetAccounts(activeWallet.accounts);
 
     const getBalances = async () => {
       const listOfBalances = [];
@@ -120,7 +132,6 @@ const SelectAnAddress: React.FC = () => {
         balance = `${fixPrecisionToDigits(Number(balance), 5)}`;
         listOfBalances.push(balance);
       }
-      setBalanceList(listOfBalances);
     };
 
     if (provider) getBalances();
@@ -146,6 +157,34 @@ const SelectAnAddress: React.FC = () => {
     await setAllWalletsFromUserSettings();
   };
 
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target as Node)
+      ) {
+        setActiveModal(null);
+      }
+    };
+
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, []);
+
+  const handleReorder = async (newOrder: any) => {
+    // Update positions based on the new order
+    const updatedAccounts = newOrder.map((account: any, index: any) => ({
+      ...account,
+      position: index + 1, // Adjust this if positions are 1-based
+    }));
+
+    // Set the updated accounts list
+    setListOfAccounts(updatedAccounts);
+    await fetchUserSettings(updatedAccounts);
+  };
+
   return (
     <div className="h-full select-none">
       <PageTitle
@@ -169,20 +208,51 @@ const SelectAnAddress: React.FC = () => {
       />
 
       <div className="px-2 ">
-        <SearchBar value={searchValue} onChange={setSearchValue} />
-
-        <div className="flex flex-col gap-2 h-[400px] overflow-y-auto">
-          {listOfAccounts.map((account, index) => (
-            <div key={index} onClick={() => selectAccount(index)} className="">
-              <SwaAddressCard
-                name={account.name}
-                address={account.address}
-                explorerUrl={explorerUrl}
-                from={location.state?.from}
-              />
-            </div>
-          ))}
+        <div className="flex items-center border border-gray-300 rounded-lg my-4 p-2 text-sm">
+          <Search className="h-5 mx-auto my-auto opacity-60" />
+          <input
+            type="text"
+            placeholder="Search..."
+            className="w-full focus:outline-none pl-1 bg-transparent"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+          />
         </div>
+
+        <Reorder.Group
+          axis="y"
+          onReorder={handleReorder}
+          values={listOfAccounts}
+          className="h-[400px] overflow-y-auto"
+        >
+          {listOfAccounts.map((account, index) => (
+            <Reorder.Item key={account.address} value={account}>
+              <div
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  if (isDragged) {
+                    e.stopPropagation();
+                  } else {
+                    selectAccount(index);
+                  }
+                }}
+                onDragStart={() => setIsDragged(true)}
+                onDragEnd={() => setIsDragged(false)}
+                className="cursor-pointer mb-2"
+              >
+                <SwaAddressCard
+                  name={account.name}
+                  address={account.address}
+                  explorerUrl={explorerUrl}
+                  from={location.state?.from}
+                  isActive={activeModal === account.address}
+                  setActiveModal={setActiveModal}
+                  modalRef={modalRef}
+                />
+              </div>
+            </Reorder.Item>
+          ))}
+        </Reorder.Group>
 
         <div className="absolute bottom-4 left-4 w-full">
           <Button
