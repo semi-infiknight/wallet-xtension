@@ -224,6 +224,7 @@ export const addNewSmartAccount = createAsyncThunk(
     const newAccount = {
       address: smartAccountAddress,
       name: `Account ${newSmartAccountIndex + 1}`,
+      position: newSmartAccountIndex + 1,
     };
 
     // Get all existing user settings
