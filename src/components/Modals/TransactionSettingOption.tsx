@@ -103,7 +103,7 @@ const TransactionSettingOption = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed left-1/2 translate-x-[-50%] top-0 h-full w-[94%] bg-black bg-opacity-70 flex items-end"
+          className="fixed left-1/2 translate-x-[-50%] top-0 h-full w-[94%] bg-primary-bg bg-opacity-70 flex items-end"
         >
           <motion.div
             initial={{ translateY: "110%" }}

@@ -268,7 +268,7 @@ const Registration = () => {
   }, [showClickBtn]);
 
   return (
-    <div className="bg-black h-full w-full flex flex-col justify-between select-none">
+    <div className="bg-primary-bg h-full w-full flex flex-col justify-between select-none">
       {selectedIllustration === null && (
         <motion.div
           className="flex justify-center items-center w-full"

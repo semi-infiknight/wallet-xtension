@@ -3,9 +3,12 @@ import { useRecoilState } from "recoil";
 import Moralis from "moralis";
 import localforage from "localforage";
 import { supportedChainsState } from "../../../../../state/SupportedChainsState";
-import { useConfig } from "../../../../../context/ConfigProvider";
 import TransactionHistory from "../../../TransactionHistory";
-import { log, formatDateToWords } from "../../../../../utils/helper";
+import {
+  log,
+  formatDateToWords,
+  getItemFromStorage,
+} from "../../../../../utils/helper";
 import Loader from "../../../../common/Loader";
 import {
   AllPreviousTransactions,
@@ -13,13 +16,23 @@ import {
 } from "../../../../../constants/Types";
 import activity from "../../../../../assets/activity.svg";
 import { STORAGE_KEYS } from "../../../../../constants/Enums";
+import useWallet from "../../../../../lib/store/hooks/useWallet";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [allPreviousTransactions, setAllPreviousTransactions] =
     useState<AllPreviousTransactions>({});
-  const { smartAccountAddress, chainId } = useConfig();
+  const { smartAccountAddress: smartAccountAddressInRedux, chainData } =
+    useWallet();
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const chianIdInStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+
+  const chainId = chainData?.chainId || chianIdInStorage;
+  const smartAccountAddress =
+    smartAccountAddressInRedux || smartAccountAddressInStorage;
 
   function formatTimestamp(timestamp: string) {
     const date = new Date(timestamp);
@@ -134,7 +147,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-blacks">
+        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])

@@ -107,7 +107,7 @@ const TransactionDrawer = ({
           onClick={() => {
             navigate("/dashboard");
           }}
-          className="w-full bg-card-bg2 hover:bg-black"
+          className="w-full bg-card-bg2 hover:bg-primary-bg"
         >
           Dashboard
         </Button>
@@ -115,7 +115,7 @@ const TransactionDrawer = ({
           onClick={() => {
             navigate("/dashboard/activity");
           }}
-          className="w-full bg-card-bg2 hover:bg-black"
+          className="w-full bg-card-bg2 hover:bg-primary-bg"
         >
           Activity
         </Button>

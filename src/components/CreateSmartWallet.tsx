@@ -197,7 +197,7 @@ const CreateSmartWallet = () => {
   };
 
   return (
-    <div className="bg-black px-4 h-full ">
+    <div className="bg-primary-bg px-4 h-full ">
       <div className="flex justify-center gap-1 pt-12">
         <motion.img
           src={multichain}

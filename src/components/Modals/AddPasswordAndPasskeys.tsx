@@ -194,7 +194,7 @@ const AddPasswordAndPasskeys = ({
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div className="fixed top-0 left-0 w-full h-full bg-primary-bg bg-opacity-50 z-50 flex justify-center items-center">
           <div className="relative flex flex-col gap-3 p-4 w-[90%] mx-auto justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
             <div className="mb-2">
               <p className="text-md tracking-wide">

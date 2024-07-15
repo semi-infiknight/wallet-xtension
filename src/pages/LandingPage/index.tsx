@@ -119,7 +119,7 @@ function LandingPage() {
             <div
               key={index}
               className={`h-1 w-8 rounded-full transition-all duration-500 ${
-                currentSlide >= index ? "bg-black" : "bg-gray-300"
+                currentSlide >= index ? "bg-primary-bg" : "bg-gray-300"
               } ${animationClass}`}
             />
           ))}

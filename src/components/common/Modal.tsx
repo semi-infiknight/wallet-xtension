@@ -25,7 +25,7 @@ const Modal: React.FC<ModalProps> = ({
 
   return (
     <div className={modalClass}>
-      <div className="modal-overlay fixed inset-0 bg-black opacity-50"></div>
+      <div className="modal-overlay fixed inset-0 bg-primary-bg opacity-50"></div>
       <div className="modal-container bg-gray-600 py-6 px-3 rounded-lg shadow-lg relative">
         <div className="flex justify-between mb-2">
           <div className={`modal-header font-bold m-auto ${headerClass} `}>
