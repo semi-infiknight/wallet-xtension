@@ -8,7 +8,7 @@ import { TokenListType } from "../../constants/Types";
 import ImportToken from "../Modals/ImportToken";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
-  const { tokens, loading } = useAssets();
+  const { tokens, loading, error } = useAssets();
   const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] = useState(false);
 
   const renderSortedTokensByBalance = () => {
@@ -49,7 +49,8 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   return (
     <>
       <div className="max-h-[1000px] pb-9 select-none">
-        {renderSortedTokensByBalance()}
+        {/* // TODO update the error message here and also stop the import type */}
+        {error ? <div>{error}</div> : renderSortedTokensByBalance()}
         {isImportTokenDrawerAvailable && (
           <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
             <button

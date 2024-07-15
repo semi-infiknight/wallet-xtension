@@ -4,19 +4,25 @@ import localforage from "localforage";
 import toast from "react-hot-toast";
 import { BeatLoader } from "react-spinners";
 
-import { useConfig } from "../../context/ConfigProvider";
 import { getTokenData, getItemFromStorage, log } from "../../utils/helper";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import TokenCardTransaction from "../TokenCardTransaction";
 import { Token } from "../../constants/Types";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 const CustomToken = ({ onClose }: { onClose: () => void }) => {
   const [isValidAddress, setIsValidAddress] = useState<any>(null);
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [isValidTokenContract, setIsValidTokenContract] = useState<any>(null);
 
-  const { chainId, provider, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const { smartAccountAddress, getProvider, chainData } = useWallet();
+  const provider = getProvider();
+
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const chainIDInStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const chainId = chainData?.chainId || chainIDInStorage;
 
   const [tokenData, setTokenData] = useState<Token>({
     address: "",
@@ -52,7 +58,7 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
     const _tokenData = await getTokenData(
       inputAddress,
       provider,
-      smartAccountAddress,
+      smartAccountAddress || smartAccountAddressInStorage,
     );
 
     if (!_tokenData) {
@@ -187,7 +193,7 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
             tokenName={tokenData.name}
             tokenSymbol={tokenData.symbol}
             tokenAddress={tokenData.address}
-            userAddress={SCW || smartAccountAddress}
+            userAddress={smartAccountAddressInStorage || smartAccountAddress}
             clickedTokenData={() => null}
           />
         ) : (
