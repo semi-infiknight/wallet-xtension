@@ -274,7 +274,7 @@ export default function Header({ scrollPosition }: any) {
     <>
       <nav className="flex flex-col items-center justify-between pt-3 text-white rounded-b-xl w-full h-[270px] bg-secondary-bg shadow-md shadow-black select-none ">
         <div
-          className="absolute top-0 left-0 w-full h-16 bg-secondary-bg "
+          className="absolute top-0 left-0 w-full h-16 bg-secondary-bg rounded-b-xl "
           style={{
             opacity: `${interpolate(0, 1, 2)}`,
           }}
@@ -293,14 +293,14 @@ export default function Header({ scrollPosition }: any) {
                 height: "70px",
                 width: "70px",
                 scale: interpolate(1, 0, 1.5),
-                y: `${interpolate(0, -55)}px`,
+                y: `${interpolate(0, -55, 1.5)}px`,
               }}
               className="rounded-full object-cover cursor-pointer"
               address={smartAccountAddress || smartWalletAddress}
             />
             <motion.div
               style={{
-                y: `${interpolate(0, -82)}px`,
+                y: `${interpolate(0, -82, 1.8)}px`,
                 x: `${interpolate(-3, 0)}px`,
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
@@ -312,8 +312,8 @@ export default function Header({ scrollPosition }: any) {
                 className="h-5 w-5 rounded-full mr-2"
                 style={{
                   x: `${interpolate(-3, 0)}px`,
-                  scale: `${interpolate(0.8, 1)}`,
-                  opacity: scrollPosition > 128 ? `${interpolate(-2, 1)}` : 0,
+                  scale: `${interpolate(0, 1)}`,
+                  opacity: scrollPosition > 128 ? `${interpolate(-1, 1)}` : 0,
                 }}
               />
               {activeSmartAccountName}
@@ -349,7 +349,7 @@ export default function Header({ scrollPosition }: any) {
         <div className=" text-sm w-full h-9 flex justify-center items-center">
           {activeWallet?.walletName}
         </div>
-        <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
+        <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10"></div>
         <div className="flex justify-center items-center gap-5 mb-4 w-[70%]">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
