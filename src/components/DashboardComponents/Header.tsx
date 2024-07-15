@@ -328,7 +328,7 @@ export default function Header({ scrollPosition }: any) {
         </motion.div>
 
         <div className=" text-sm w-full h-9 flex justify-center items-center">
-          Account 1
+          {activeWallet?.walletName}
         </div>
         <div className="sticky float-start top-3 h-32 w-full bg-secondary-bg z-10"></div>
         <div className="flex justify-center items-center gap-5 mb-4 w-[70%]">

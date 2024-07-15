@@ -169,7 +169,10 @@ function Dashboard() {
   return (
     <>
       <div className="overflow-hidden">
-        <div ref={scrollRef} className="overflow-y-scroll h-[600px] bg-black">
+        <div
+          ref={scrollRef}
+          className="overflow-y-scroll h-[600px] bg-primary-bg"
+        >
           <Header scrollPosition={scrollPosition} />
           {isLoading || !isConnected ? (
             <></>
@@ -188,13 +191,27 @@ function Dashboard() {
               </div>
               {/* <TokenList isImportTokenDrawerAvailable={true} /> */}
               <div className="max-h-[1000px] w-full overflow-y-scroll flex flex-col">
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
-                <div className="h-20 bg-card-bg w-full text-white">Hello</div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
+                <div className="h-20 bg-primary-bg w-full text-white">
+                  Hello
+                </div>
               </div>
             </div>
           )}
