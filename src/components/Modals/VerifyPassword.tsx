@@ -45,7 +45,7 @@ const VerifyPassword: React.FC<VerifyPasswordProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-80 z-50">
+    <div className="fixed inset-0 flex items-center justify-center bg-primary-bg bg-opacity-80 z-50">
       <div className="relative flex flex-col gap-3 p-4 w-[90%] max-w-md justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
         <div className="flex flex-col justify-center items-center gap-2">
           <p className="text-md tracking-wide">Enter your Password</p>

@@ -49,7 +49,7 @@ const About = () => {
             transition={{ duration: 1 }}
             className="flex justify-center items-center mt-10 mb-5"
           >
-            <img className="h-16 bg-black z-20" src={logo} alt="walletX" />
+            <img className="h-16 bg-primary-bg z-20" src={logo} alt="walletX" />
           </motion.div>
         )}
 

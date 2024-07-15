@@ -48,7 +48,7 @@ const SwitchNetwork = () => {
   return (
     <>
       <div
-        className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer z-30"
+        className="group fixed flex align-center justify-center bg-primary-bg rounded-full p-2 hover:bg-card-bg2 cursor-pointer z-30"
         onClick={openChainSelectionModal}
       >
         <img
@@ -56,7 +56,7 @@ const SwitchNetwork = () => {
           src={currentChainLogo || worldIcon}
           alt={`${currentCoinName} logo`}
         />
-        <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-black shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
+        <span className="flex flex-col justify-center items-center absolute -bottom-12 left-0 scale-0 rounded bg-primary-bg shadow-xl p-1 px-2 text-sm text-white group-hover:scale-100 whitespace-nowrap">
           {currentChainName}
           <span className="text-xs">(click to change)</span>
         </span>

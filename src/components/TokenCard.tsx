@@ -25,7 +25,7 @@ const TokenCard = ({
   }, [balance, userAddress, tokenAddress]);
 
   return (
-    <div className="flex border item-center py-2 px-3 gap-3 bg-gray-800 rounded-xl text-white border-gray-500 hover:bg-black mt-2">
+    <div className="flex border item-center py-2 px-3 gap-3 bg-gray-800 rounded-xl text-white border-gray-500 hover:bg-primary-bg mt-2">
       <img className="h-8" src={tokenIcon} alt="token icon" />
       <div className="flex justify-between w-full">
         <div className="flex flex-col ">

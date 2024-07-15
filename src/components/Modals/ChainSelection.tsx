@@ -207,7 +207,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           zIndex: 10000,
         }}
       >
-        <div className="fixed inset-0 bg-black opacity-50 "></div>
+        <div className="fixed inset-0 bg-primary-bg opacity-50 "></div>
         <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">
           <div className="flex justify-between mb-5 px-4 pt-3">
             <div className="text-lg font-bold m-auto select-none">
