@@ -12,6 +12,9 @@ interface SmartAccountAddressCardProps {
   address: string;
   explorerUrl: string;
   from?: string;
+  isActive: boolean;
+  setActiveModal: (address: string | null) => void;
+  modalRef: React.RefObject<HTMLDivElement>;
 }
 
 const SwaAddressCard = ({
@@ -19,6 +22,9 @@ const SwaAddressCard = ({
   address,
   explorerUrl,
   from,
+  isActive,
+  setActiveModal,
+  modalRef,
 }: SmartAccountAddressCardProps) => {
   const [showManageSmartAddressModal, setShowManageSmartAddressModal] =
     useState<boolean>(false);
@@ -27,6 +33,7 @@ const SwaAddressCard = ({
 
   const openManageSmartAddressModal = (e: any) => {
     e.stopPropagation();
+    setActiveModal(address);
     setShowManageSmartAddressModal(true);
   };
 
@@ -57,7 +64,10 @@ const SwaAddressCard = ({
   }, [selectedAddress]);
 
   return (
-    <div className="relative ">
+    <div
+      onClick={(e) => showManageSmartAddressModal && e.stopPropagation()}
+      className="relative "
+    >
       <div
         className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl"
         onClick={() => {
@@ -79,19 +89,29 @@ const SwaAddressCard = ({
             {getShortDisplayString(address)}
           </p>
         </div>
-        <MoreVertical
-          size={16}
-          onClick={(e) => openManageSmartAddressModal(e)}
-          className=" h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500 cursor-pointer"
-        />
+        <div>
+          <MoreVertical
+            size={16}
+            onClick={(e) => openManageSmartAddressModal(e)}
+            className={`h-8 w-8 p-1 hover:bg-card-bg2 rounded-full transition-colors duration-500 cursor-pointer ${
+              isActive ? "bg-card-bg2" : ""
+            }`}
+          />
+        </div>
       </div>
-      <ManageSmartAddress
-        isOpen={showManageSmartAddressModal}
-        onClose={() => setShowManageSmartAddressModal(false)}
-        address={address}
-        explorerUrl={explorerUrl}
-        name={name}
-      />
+      {isActive && (
+        <ManageSmartAddress
+          isOpen={showManageSmartAddressModal}
+          onClose={() => {
+            setShowManageSmartAddressModal(false);
+            setActiveModal(null);
+          }}
+          address={address}
+          explorerUrl={explorerUrl}
+          name={name}
+          modalRef={modalRef}
+        />
+      )}
     </div>
   );
 };
