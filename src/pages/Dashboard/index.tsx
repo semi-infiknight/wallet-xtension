@@ -22,7 +22,7 @@ import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
 
 import Header from "../../components/DashboardComponents/Header";
-// import TokenList from "../../components/DashboardComponents/TokenList";
+import TokenList from "../../components/DashboardComponents/TokenList";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -189,30 +189,7 @@ function Dashboard() {
                   />
                 </span>
               </div>
-              {/* <TokenList isImportTokenDrawerAvailable={true} /> */}
-              <div className="max-h-[1000px] w-full overflow-y-scroll flex flex-col">
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-                <div className="h-20 bg-primary-bg w-full text-white">
-                  Hello
-                </div>
-              </div>
+              <TokenList isImportTokenDrawerAvailable={true} />
             </div>
           )}
         </div>
