@@ -181,6 +181,18 @@ export default function Header({ scrollPosition }: any) {
     setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
+
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        event.preventDefault();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeydown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeydown);
+    };
   }, [smartAccountAddress, smartWalletAddress]);
 
   // Dapp Connection Methods
