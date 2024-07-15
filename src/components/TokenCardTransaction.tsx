@@ -1,80 +1,12 @@
-import { useEffect, useState } from "react";
-import { BeatLoader } from "react-spinners";
-
-import { useLocation } from "react-router";
-
-import {
-  checkIsNativeToken,
-  fixPrecisionToDigits,
-  getCoinBalance,
-  getItemFromStorage,
-  getTokenBalance,
-} from "../utils/helper";
 import { TokenCardTransactionType } from "../constants/Types";
-import { STORAGE_KEYS } from "../constants/Enums";
-import useWallet from "../lib/store/hooks/useWallet";
 
 const TokenCardTransaction = ({
   tokenIcon,
   tokenName,
   tokenSymbol,
-  tokenAddress,
-  userAddress,
   clickedTokenData,
   tempBalance,
 }: TokenCardTransactionType) => {
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const [smartAccountAddressInStorage, setSmartAccountAddressInStorage] =
-    useState(item || null);
-
-  const { smartAccountAddress, getProvider } = useWallet();
-  const provider = getProvider();
-  const [balance, setCardBalance] = useState<any>(null);
-
-  const location = useLocation();
-
-  const getBalance = () => {
-    if (provider && tokenAddress) {
-      if (checkIsNativeToken(tokenAddress)) {
-        getCoinBalance(userAddress, provider, setCardBalance);
-      } else {
-        getTokenBalance(tokenAddress, provider, userAddress, setCardBalance);
-      }
-    }
-  };
-
-  useEffect(() => {
-    setSmartAccountAddressInStorage(
-      getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT),
-    );
-  }, [smartAccountAddress]);
-
-  useEffect(() => {
-    if (location.pathname !== "/") {
-      getBalance();
-    }
-  }, [provider, smartAccountAddressInStorage, smartAccountAddress]);
-
-  const renderBalance = () => {
-    if (location.pathname === "/") {
-      if (tempBalance === null) {
-        return <BeatLoader size={5} loading={true} color="#ffffff" />;
-      }
-
-      return `${fixPrecisionToDigits(Number(tempBalance), 5)}`;
-    }
-
-    if (location.pathname !== "/") {
-      if (balance === null) {
-        return <BeatLoader size={5} loading={true} color="#ffffff" />;
-      }
-
-      return balance;
-    }
-
-    return null;
-  };
-
   const renderData = () => (
     <div
       onClick={() => {
@@ -82,7 +14,7 @@ const TokenCardTransaction = ({
           return;
         }
 
-        clickedTokenData(balance);
+        clickedTokenData(tempBalance);
       }}
       className={` mx-auto mb-2`}
     >
@@ -108,7 +40,7 @@ const TokenCardTransaction = ({
             </p>
           </div>
           <div className="items-end text-sm select-none">
-            <p title="current Balance">{renderBalance()}</p>
+            <p title="current Balance">{tempBalance}</p>
           </div>
         </div>
       </div>

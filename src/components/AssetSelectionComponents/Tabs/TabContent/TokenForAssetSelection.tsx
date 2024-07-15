@@ -1,28 +1,19 @@
 import { useEffect, useState } from "react";
-import localforage from "localforage";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import { motion } from "framer-motion";
 
 import TokenCardTransaction from "../../../TokenCardTransaction";
-import { useConfig } from "../../../../context/ConfigProvider";
-import {
-  getItemFromStorage,
-  log,
-  checkIsNativeToken,
-  getCoinBalance,
-  getTokenBalance,
-} from "../../../../utils/helper";
-import { getTokens } from "../../../../utils/api";
+import { getItemFromStorage, log } from "../../../../utils/helper";
 import { transferState } from "../../../../state/TransferState";
-import { tokensState } from "../../../../state/TokensState";
 import {
   Token,
   TransferStateType,
   AssetSelectionType,
-  Tokens as TokensType,
 } from "../../../../constants/Types";
 import { ASSET_TYPE, STORAGE_KEYS } from "../../../../constants/Enums";
+import useWallet from "../../../../lib/store/hooks/useWallet";
+import useAssets from "../../../../lib/store/hooks/useAssets";
 
 const TokenForAssetSelection = ({
   transactionUID,
@@ -30,13 +21,11 @@ const TokenForAssetSelection = ({
   onClose,
   searchValue,
 }: AssetSelectionType) => {
-  const [tokens, setTokens] = useRecoilState(tokensState);
+  const { tokens, loading } = useAssets();
   const [transferData, setTransferData] = useRecoilState(transferState);
-  const { chainId, smartAccountAddress, provider } = useConfig();
+  const { smartAccountAddress } = useWallet();
   const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const [importedTokens, setImportedTokens] = useState<Token[]>([]);
   const [allTokens, setAllTokens] = useState<Token[]>([]);
-  const userAddress = SCW || smartAccountAddress;
 
   const addToken = (token: Token, _balance: any) => {
     const newTransferData = transferData.map(
@@ -127,39 +116,6 @@ const TokenForAssetSelection = ({
     setTransferData(newTransferData);
     log("Transfer data added successfully TOKEN ", newTransferData, "success");
     onClose();
-  };
-
-  const getBalance = async (token: any) => {
-    if (provider && token.address) {
-      if (checkIsNativeToken(token.address)) {
-        return getCoinBalance(userAddress, provider);
-      }
-
-      return getTokenBalance(token.address, provider, userAddress);
-    }
-
-    return null; // Add a return statement at the end of the function
-  };
-
-  const getImportedTokens = async () => {
-    try {
-      const importedTokenData: any[] =
-        (await localforage.getItem("importedTokenData")) || [];
-      const chainTokens = importedTokenData.flatMap((entry) =>
-        entry[chainId] ? entry[chainId] : [],
-      );
-      const tokensWithTempBalances = await Promise.all(
-        chainTokens.map(async (token) => {
-          const tempBalance = await getBalance(token);
-
-          return { ...token, tempBalance }; // Add tempBalance instead of modifying balance directly
-        }),
-      );
-
-      setImportedTokens(tokensWithTempBalances);
-    } catch (error) {
-      log("Error getting imported token data:", error, "error");
-    }
   };
 
   const renderFilteredTokens = () => {
@@ -256,40 +212,16 @@ const TokenForAssetSelection = ({
           userAddress={SCW || smartAccountAddress}
           clickedTokenData={(_balance) => addToken(token, _balance)}
           key={token.address}
+          tempBalance={token.balance || 0}
         />
       </motion.div>
     ));
   };
 
   useEffect(() => {
-    getImportedTokens();
-  }, [chainId]);
-
-  useEffect(() => {
-    async function fetchTokens() {
-      const Tokens: TokensType = await getTokens();
-
-      const tokensWithTempBalance = await Promise.all(
-        Tokens[chainId].map(async (token: Token) => {
-          const tempBalance = await getBalance(token);
-
-          return { ...token, tempBalance };
-        }),
-      );
-
-      Tokens[chainId] = tokensWithTempBalance;
-      setTokens(Tokens);
-    }
-    fetchTokens();
-  }, [Object.keys(tokens).length, importedTokens.length]);
-
-  useEffect(() => {
-    setAllTokens(
-      importedTokens.length > 0
-        ? [...tokens[chainId], ...importedTokens]
-        : tokens[chainId],
-    );
-  }, [tokens, importedTokens]);
+    // Update allTokens when tokens from the useAssets hook change
+    setAllTokens(tokens);
+  }, [tokens]);
 
   useEffect(() => {
     renderFilteredTokens();
@@ -298,7 +230,11 @@ const TokenForAssetSelection = ({
   return (
     <>
       <div className="overflow-y-scroll max-h-[315px]">
-        {renderFilteredTokens()}
+        {loading ? (
+          <div>Loading tokens...</div> // Add a loading indicator
+        ) : (
+          renderFilteredTokens()
+        )}
       </div>
     </>
   );

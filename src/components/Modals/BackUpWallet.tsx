@@ -55,7 +55,7 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
               <div className="flex flex-col gap-4 text-md font-semibold pt-0 max-w-[90%] mx-auto">
                 <button
                   onClick={() =>
-                    navigate("/settings/recovery/warning-page", {
+                    navigate("/setting/edit-account/recovery/warning-page", {
                       state: { from: "/" },
                     })
                   }

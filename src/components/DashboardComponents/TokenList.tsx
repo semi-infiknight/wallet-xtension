@@ -1,92 +1,22 @@
-import { useEffect, useState } from "react";
-import localforage from "localforage";
-import { Plus } from "react-feather";
-import { useRecoilState } from "recoil";
+import { useState } from "react";
 import { motion } from "framer-motion";
+import { Plus } from "react-feather";
+import { BeatLoader } from "react-spinners";
 import TokenCardTransaction from "../TokenCardTransaction";
-import {
-  getItemFromStorage,
-  log,
-  checkIsNativeToken,
-  getCoinBalance,
-  getTokenBalance,
-} from "../../utils/helper";
-import { getTokens } from "../../utils/api";
+import useAssets from "../../lib/store/hooks/useAssets";
+import { TokenListType } from "../../constants/Types";
 import ImportToken from "../Modals/ImportToken";
-import {
-  Token,
-  TokenListType,
-  Tokens as TokensType,
-} from "../../constants/Types";
-import { tokensState } from "../../state/TokensState";
-import { STORAGE_KEYS } from "../../constants/Enums";
-import useWallet from "../../lib/store/hooks/useWallet";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
-  const [tokens, setTokens] = useRecoilState(tokensState);
-  const [importedTokens, setImportedTokens] = useState<Token[]>([]);
-  const [allTokens, setAllTokens] = useState<Token[]>([]);
-  const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] =
-    useState<boolean>(false);
-  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const chainId = chain?.toString();
-
-  const { smartAccountAddress, getProvider } = useWallet();
-  const provider = getProvider();
-  const smartAccountAddressInStorage = getItemFromStorage(
-    STORAGE_KEYS.SMART_ACCOUNT,
-  );
-  const userAddress = smartAccountAddressInStorage || smartAccountAddress;
-
-  const openImportTokenModal = () => {
-    setIsImportTokenDrawerOpen(true);
-  };
-  const closeImportTokenDrawer = () => {
-    setIsImportTokenDrawerOpen(false);
-  };
-
-  const getBalance = async (token: any) => {
-    if (provider && token.address) {
-      if (checkIsNativeToken(token.address)) {
-        return getCoinBalance(userAddress, provider);
-      }
-
-      return getTokenBalance(token.address, provider, userAddress);
-    }
-
-    return null;
-  };
-
-  const getImportedTokens = async () => {
-    try {
-      const importedTokenData: any[] =
-        (await localforage.getItem("importedTokenData")) || [];
-      const chainTokens = importedTokenData.flatMap((entry) =>
-        entry[chainId] ? entry[chainId] : [],
-      );
-      const tokensWithTempBalances = await Promise.all(
-        chainTokens.map(async (token) => {
-          const tempBalance = await getBalance(token);
-
-          return { ...token, tempBalance }; // Add tempBalance instead of modifying balance directly
-        }),
-      );
-
-      setImportedTokens(tokensWithTempBalances);
-    } catch (error) {
-      log("Error getting imported token data:", error, "error");
-    }
-  };
+  const { tokens, loading } = useAssets();
+  const [isImportTokenDrawerOpen, setIsImportTokenDrawerOpen] = useState(false);
 
   const renderSortedTokensByBalance = () => {
-    const sortedTokensByBalance = [...allTokens].sort((a: Token, b: Token) => {
-      const balanceA = a.tempBalance ?? 0;
-      const balanceB = b.tempBalance ?? 0;
+    if (loading) {
+      return <BeatLoader size={10} color="#ffffff" />;
+    }
 
-      return balanceB - balanceA;
-    });
-
-    return sortedTokensByBalance.map((token: Token, index) => (
+    return tokens.map((token, index) => (
       <motion.div
         layout
         key={token.address}
@@ -100,50 +30,21 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           tokenSymbol={token.symbol}
           tokenAddress={token.address}
           tokenDecimal={token.decimal}
-          userAddress={smartAccountAddressInStorage || smartAccountAddress}
+          userAddress={token.address || ""}
           clickedTokenData={() => null}
           key={`default-${index}`}
-          tempBalance={token.tempBalance || 0}
+          tempBalance={token.balance || 0}
         />
       </motion.div>
     ));
   };
 
-  useEffect(() => {
-    getImportedTokens();
-  }, [chainId, provider]);
-
-  const fetchTokens = async () => {
-    const Tokens: TokensType = await getTokens();
-    const tokensWithTempBalance = await Promise.all(
-      Tokens[chainId].map(async (token: Token) => {
-        const tempBalance = await getBalance(token);
-
-        return { ...token, tempBalance };
-      }),
-    );
-
-    Tokens[chainId] = tokensWithTempBalance;
-    setTokens(Tokens);
+  const openImportTokenModal = () => {
+    setIsImportTokenDrawerOpen(true);
   };
-
-  useEffect(() => {
-    if (chainId) {
-      fetchTokens();
-    } else {
-      log("chainId not found");
-    }
-  }, [Object.keys(tokens).length, chainId]);
-
-  useEffect(() => {
-    setAllTokens(
-      tokens[chainId] ? tokens[chainId].concat(importedTokens) : importedTokens,
-    );
-  }, [tokens, importedTokens]);
-
-  useEffect(() => {
-    renderSortedTokensByBalance();
-  }, [allTokens]);
+  const closeImportTokenDrawer = () => {
+    setIsImportTokenDrawerOpen(false);
+  };
 
   return (
     <>

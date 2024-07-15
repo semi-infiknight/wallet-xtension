@@ -8,9 +8,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "../../components/ui/tooltip";
-import { getShortDisplayString, getChainDetails } from "../../utils/helper";
+import { getShortDisplayString } from "../../utils/helper";
 import RemoveModal from "../../components/Modal";
-import { useConfig } from "../../context/ConfigProvider";
 import { transferState } from "../../state/TransferState";
 import AssetSelectionDrawer from "../../components/AssetSelectionDrawer";
 import {
@@ -23,12 +22,13 @@ import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 import Web3AvatarComponent from "../../components/Web3AvatarComponent";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 const AddTokens = () => {
-  const { smartAccountAddress, chainId } = useConfig();
+  const { smartAccountAddress, chainData } = useWallet();
   const currentChainData = {
-    name: getChainDetails(chainId).name,
-    logo: getChainDetails(chainId).chainUri,
+    name: chainData?.name,
+    logo: chainData?.chainUri,
   };
   const [transferData, setTransferData] = useRecoilState(transferState);
 
@@ -233,7 +233,7 @@ const AddTokens = () => {
             <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-1 justify-center items-center">
               <Web3AvatarComponent
-                address={smartAccountAddress}
+                address={smartAccountAddress || ""}
                 className=" w-6 h-6"
               />
               <p className="font-semibold tracking-wide text-sm">
@@ -257,10 +257,6 @@ const AddTokens = () => {
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
-
-            {/* <p className="flex justify-center items-center text-sm font-semibold w-[85px] ">
-              {currentChainData.name}{" "}
-            </p> */}
           </div>
         </div>
 
