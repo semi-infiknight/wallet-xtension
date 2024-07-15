@@ -196,7 +196,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   return (
     <>
       <motion.div
-        initial={{ y: "2%" }}
+        initial={{ y: "0.8%" }}
         animate={{ y: isOpen ? 0 : "100%" }}
         exit={{ y: "100%" }}
         transition={{ type: "tween", duration: 0.3 }}
