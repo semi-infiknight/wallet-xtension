@@ -33,8 +33,10 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   const { smartAccountAddress, getProvider } = useWallet();
   const provider = getProvider();
-  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const userAddress = SCW || smartAccountAddress;
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const userAddress = smartAccountAddressInStorage || smartAccountAddress;
 
   const openImportTokenModal = () => {
     setIsImportTokenDrawerOpen(true);
@@ -98,7 +100,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           tokenSymbol={token.symbol}
           tokenAddress={token.address}
           tokenDecimal={token.decimal}
-          userAddress={SCW || smartAccountAddress}
+          userAddress={smartAccountAddressInStorage || smartAccountAddress}
           clickedTokenData={() => null}
           key={`default-${index}`}
           tempBalance={token.tempBalance || 0}
