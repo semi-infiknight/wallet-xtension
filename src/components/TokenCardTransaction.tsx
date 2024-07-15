@@ -5,22 +5,22 @@ const TokenCardTransaction = ({
   tokenName,
   tokenSymbol,
   clickedTokenData,
-  tempBalance,
+  tokenBalance,
 }: TokenCardTransactionType) => {
   const renderData = () => (
     <div
       onClick={() => {
-        if (tempBalance === null) {
+        if (tokenBalance === null) {
           return;
         }
 
-        clickedTokenData(tempBalance);
+        clickedTokenData(tokenBalance);
       }}
       className={` mx-auto mb-2`}
     >
       <div
         className={`flex gap-1 flex-row items-center ${
-          tempBalance === null
+          tokenBalance === null
             ? "opacity-60"
             : "hover:bg-card-bg2  hover:bg-opacity-50"
         }   px-4 pt-3 pb-4 rounded-lg  `}
@@ -40,7 +40,7 @@ const TokenCardTransaction = ({
             </p>
           </div>
           <div className="items-end text-sm select-none">
-            <p title="current Balance">{tempBalance}</p>
+            <p title="current Balance">{tokenBalance}</p>
           </div>
         </div>
       </div>

@@ -127,8 +127,8 @@ const TokenForAssetSelection = ({
       // Create a shallow copy of allTokens and sort by temporary balance in descending order
       const sortedTokensByBalance = [...allTokens].sort(
         (a: Token, b: Token) => {
-          const balanceA = a.tempBalance ?? 0;
-          const balanceB = b.tempBalance ?? 0;
+          const balanceA = a.tokenBalance ?? 0;
+          const balanceB = b.tokenBalance ?? 0;
 
           return balanceB - balanceA;
         },
@@ -212,7 +212,7 @@ const TokenForAssetSelection = ({
           userAddress={SCW || smartAccountAddress}
           clickedTokenData={(_balance) => addToken(token, _balance)}
           key={token.address}
-          tempBalance={token.balance || 0}
+          tokenBalance={token.balance || 0}
         />
       </motion.div>
     ));

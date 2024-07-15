@@ -33,7 +33,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
           userAddress={token.address || ""}
           clickedTokenData={() => null}
           key={`default-${index}`}
-          tempBalance={token.balance || 0}
+          tokenBalance={token.balance || 0}
         />
       </motion.div>
     ));

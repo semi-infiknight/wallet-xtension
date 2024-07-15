@@ -26,7 +26,7 @@ export type Token = {
   symbol: string;
   balance: number;
   amount?: number;
-  tempBalance?: number;
+  tokenBalance?: number;
 };
 
 export type Tokens = {
@@ -287,7 +287,7 @@ export type TokenCardTransactionType = {
   tokenDecimal?: number;
   userAddress: string;
   clickedTokenData: (data?: any) => any;
-  tempBalance?: number;
+  tokenBalance?: number;
 };
 
 export type TokenListType = {
