@@ -1,4 +1,3 @@
-// src/store/slices/assetsSlice.ts
 import {
   createSlice,
   createAsyncThunk,
