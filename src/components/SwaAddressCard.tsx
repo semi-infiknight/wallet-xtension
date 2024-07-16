@@ -2,7 +2,11 @@ import React, { useState, useEffect } from "react";
 import { MoreVertical } from "react-feather";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { getShortDisplayString, getItemFromStorage } from "../utils/helper";
+import {
+  getShortDisplayString,
+  getItemFromStorage,
+  log,
+} from "../utils/helper";
 import Web3AvatarComponent from "../components/Web3AvatarComponent";
 import { STORAGE_KEYS } from "../constants/Enums";
 import ManageSmartAddress from "./Modals/ManageSmartAddress";
@@ -50,12 +54,6 @@ const SwaAddressCard = ({
       );
     }
 
-    if (showLoader && selectedAddress !== address) {
-      return (
-        <motion.div className="absolute w-4 h-4 bottom-0 right-0 bg-yellow-500 rounded-full border-2 animate-pulse duration-500" />
-      );
-    }
-
     return null;
   };
 
@@ -63,13 +61,16 @@ const SwaAddressCard = ({
     setShowLoader(false);
   }, [selectedAddress]);
 
+  log("showLoader", showLoader);
+
   return (
-    <div
+    <motion.div
       onClick={(e) => showManageSmartAddressModal && e.stopPropagation()}
-      className="relative "
+      className="relative w-auto z-20"
+      layout
     >
       <div
-        className="flex relative gap-4 items-center bg-card-bg p-1 px-2 rounded-xl"
+        className="flex relative gap-4 items-center w-full"
         onClick={() => {
           if (from !== "/setting/edit-account") {
             setShowLoader(true);
@@ -112,7 +113,7 @@ const SwaAddressCard = ({
           modalRef={modalRef}
         />
       )}
-    </div>
+    </motion.div>
   );
 };
 

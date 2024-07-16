@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
-import { Reorder } from "framer-motion";
+import { motion, Reorder, useDragControls } from "framer-motion";
 import {
   AccountDefault,
   UserSettingsDefault,
@@ -23,10 +23,12 @@ import {
 import SwaAddressCard from "../components/SwaAddressCard";
 import { Button } from "../components/ui/button";
 import useWallet from "../lib/store/hooks/useWallet";
+import dragIcon from "../assets/dragIcon.svg";
 
 const SelectAnAddress = () => {
   const [searchValue, setSearchValue] = useState<string>("");
   const [explorerUrl, setExplorerUrl] = useState<string>("");
+  const [addressHovered, setAddressHovered] = useState<string | null>(null);
   const [activeWallet, setActiveWallet] =
     useState<UserSettingsType>(UserSettingsDefault);
   const [allWallets, setAllWallets] = useState<UserSettingsType[]>([
@@ -36,7 +38,6 @@ const SelectAnAddress = () => {
     AccountDefault,
   ]);
   const [activeModal, setActiveModal] = useState<string | null>(null);
-  const [isDragged, setIsDragged] = useState<boolean>(false);
 
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const smartAccountAddressInStorage = getItemFromStorage(
@@ -47,6 +48,7 @@ const SelectAnAddress = () => {
   const { eoaAddress, smartAccountAddress, getProvider, init, addNewAccount } =
     useWallet();
   const provider = getProvider();
+  const dragControls = useDragControls();
 
   const chains = useRecoilValue(supportedChainsState);
 
@@ -241,7 +243,7 @@ const SelectAnAddress = () => {
       />
 
       <div className="px-2 ">
-        <div className="flex items-center border border-gray-300 rounded-lg my-4 p-2 text-sm">
+        <div className="flex items-center border border-gray-300 rounded-lg mt-4  p-2 text-sm">
           <Search className="h-5 mx-auto my-auto opacity-60" />
           <input
             type="text"
@@ -259,35 +261,54 @@ const SelectAnAddress = () => {
             updatePositions(newOrder);
           }}
           values={listOfAccounts}
-          className="h-[400px] overflow-y-auto"
+          className=" h-[420px] overflow-y-auto relative"
         >
-          {listOfAccounts.map((account) => (
-            <Reorder.Item key={account.address} value={account}>
-              <div
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => {
-                  if (isDragged) {
-                    e.stopPropagation();
-                  } else {
-                    getSelectedAccount(account.address);
-                  }
-                }}
-                onDragStart={() => setIsDragged(true)}
-                onDragEnd={() => setIsDragged(false)}
-                className="cursor-pointer mb-2"
+          <div className="sticky h-6 w-full top-0 left-0 bg-gradient-to-b from-black to-transparent z-30"></div>
+
+          {listOfAccounts.map((account, index) => (
+            <Reorder.Item
+              key={account.address}
+              value={account}
+              className={`bg-card-bg rounded-xl mb-2 ${
+                index === listOfAccounts.length - 1 && "mb-0"
+              }`}
+            >
+              <motion.div
+                onHoverStart={() => setAddressHovered(account.address)}
+                onHoverEnd={() => setAddressHovered(null)}
+                className="flex items-center  p-1 px-2 w-full"
               >
-                <SwaAddressCard
-                  name={account.name}
-                  address={account.address}
-                  explorerUrl={explorerUrl}
-                  from={location.state?.from}
-                  isActive={activeModal === account.address}
-                  setActiveModal={setActiveModal}
-                  modalRef={modalRef}
-                />
-              </div>
+                {addressHovered !== null &&
+                  addressHovered === account.address && (
+                    <motion.img
+                      src={dragIcon}
+                      onPointerDown={(event) => dragControls.start(event)}
+                      className="h-4 w-4 mr-2 cursor-move"
+                      draggable="false"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                    />
+                  )}
+
+                <div
+                  className="w-full"
+                  onClick={() => getSelectedAccount(account.address)}
+                >
+                  <SwaAddressCard
+                    name={account.name}
+                    address={account.address}
+                    explorerUrl={explorerUrl}
+                    isActive={activeModal === account.address}
+                    setActiveModal={setActiveModal}
+                    modalRef={modalRef}
+                  />
+                </div>
+              </motion.div>
             </Reorder.Item>
           ))}
+          <div className="sticky h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-black z-30"></div>
         </Reorder.Group>
 
         <div className="absolute bottom-4 left-4 w-full">
