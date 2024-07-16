@@ -1,0 +1,66 @@
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import dappConnection from "../assets/illustrations/dapp-connection.png";
+import gasless from "../assets/illustrations/gasless.png";
+import multichain from "../assets/illustrations/multichain.png";
+import smartWallet from "../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../assets/illustrations/state-of-art.png";
+
+type IllustrationLoaderProps = {
+  bgColor?: string;
+  height?: string;
+};
+
+const illustrations = [
+  dappConnection,
+  gasless,
+  multichain,
+  smartWallet,
+  stateOfArt,
+];
+
+const sizes = ["h-8 w-8", "h-10 w-10", "h-14 w-14", "h-10 w-10", "h-8 w-8"];
+const passedSize = ["h-[60%]", "h-[72%]", "h-[100%]", "h-[72%]", "h-[60%]"];
+
+const transitionDuration = 1.5;
+
+const IllustrationLoader = ({ bgColor, height }: IllustrationLoaderProps) => {
+  // please send props in tailwind
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % illustrations.length);
+    }, transitionDuration * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className={`flex items-center ${height}`}>
+      <AnimatePresence>
+        {illustrations.map((illustration, index) => {
+          const relativeIndex =
+            (illustrations.length - 1 + currentIndex - index) %
+            illustrations.length;
+          const sizeClass = height ? passedSize[index] : sizes[index];
+
+          return (
+            <motion.img
+              key={relativeIndex}
+              src={illustrations[relativeIndex]}
+              alt={`illustration-${relativeIndex}`}
+              className={`${sizeClass} ${
+                bgColor || "bg-black"
+              } w-fit object-scale-down px-[2px]`}
+              layout
+            />
+          );
+        })}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default IllustrationLoader;
