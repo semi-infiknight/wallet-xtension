@@ -23,16 +23,18 @@ const useWallet = () => {
     async ({
       walletName,
       credentialId,
+      seedPhrase,
       smartAccountIndex,
       chainId,
     }: {
       walletName?: string;
       credentialId?: string;
+      seedPhrase?: string;
       smartAccountIndex?: number;
       chainId?: number;
     }) => {
       await dispatch(initializeWallet({ chainId, walletName }));
-      await dispatch(initializeEOA({ credentialId }));
+      await dispatch(initializeEOA({ credentialId, seedPhrase }));
       await dispatch(initializeSmartWallet({ smartAccountIndex }));
     },
     [dispatch],

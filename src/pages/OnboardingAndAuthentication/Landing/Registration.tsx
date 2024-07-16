@@ -71,6 +71,7 @@ const Registration = () => {
       walletName: _deviceName,
       activeSmartAccountAddress: smartAccountAddress ?? "",
       id: _credID,
+      mnemonic: null,
       accounts: [
         {
           address: smartAccountAddress ?? "",

@@ -511,7 +511,7 @@ export type UserSettingsType = {
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
-  mnemonic?: string;
+  mnemonic: string | null;
   // walletVersion: string;
   accounts: AccountType[];
   settings: {

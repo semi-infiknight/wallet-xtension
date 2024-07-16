@@ -11,11 +11,7 @@ import {
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
-import {
-  // DeviceType,
-  SupportedChainType,
-  UserSettingsType,
-} from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import { transferState } from "../../state/TransferState";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
@@ -82,13 +78,11 @@ function Dashboard() {
 
       const storedSmartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
-      // Find active wallet or use the first one
-      const activeWallet =
+      const activeWallet: UserSettingsType =
         allWallets.find((wallet) =>
           isAddressSame(wallet.activeSmartAccountAddress, storedSmartAddress),
-        ) || allWallets[0];
+        ) ?? allWallets[0];
 
-      // Update storage if needed
       if (
         !isAddressSame(
           activeWallet.activeSmartAccountAddress,

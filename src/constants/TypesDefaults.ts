@@ -122,6 +122,7 @@ export const UserSettingsDefault: UserSettingsType = {
   activeSmartAccountAddress: "",
   walletName: "",
   walletType: WALLET_TYPE.GENERATED,
+  mnemonic: null,
   // walletVersion: "string",
   accounts: [AccountDefault],
   settings: {

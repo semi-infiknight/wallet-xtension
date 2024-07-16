@@ -12,6 +12,8 @@ import {
   getUserSettingsData,
   log,
   setUserSettingsData,
+  generateEoaWithMnemonic,
+  generateMnemonicAndEoa,
 } from "../../../utils/helper";
 import { STORAGE_KEYS, DEFAULT_CHAIN_ID } from "../../../constants/Enums";
 import { SupportedChainType, UserSettingsType } from "../../../constants/Types";
@@ -91,27 +93,44 @@ export const initializeWallet = createAsyncThunk(
 // take the mnemonic phrase from the userSettings object and generate the EOA
 export const initializeEOA = createAsyncThunk(
   "wallet/initializeEOA",
-  async ({ credentialId }: { credentialId?: string }, { getState }) => {
+  async (
+    {
+      credentialId,
+      seedPhrase,
+    }: { credentialId?: string; seedPhrase?: string },
+    { getState },
+  ) => {
     const state = getState() as { wallet: WalletState };
     const { chainData, userSettings } = state.wallet;
-    const credID = credentialId || userSettings?.id || "";
-    const { eoa } = generateEoaWithCredentialId(credID);
-    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
-    const balance = await getCoinBalance(eoa.address, provider);
+    let EOA = null;
 
-    setItemInStorage(STORAGE_KEYS.SIGNER, eoa.address);
+    if (seedPhrase !== undefined) {
+      EOA = generateEoaWithMnemonic(seedPhrase ?? userSettings?.mnemonic ?? "");
+    } else if (userSettings && userSettings?.mnemonic !== null) {
+      const { eoa } = generateMnemonicAndEoa(userSettings);
+
+      EOA = eoa;
+    } else if (credentialId || userSettings?.id !== "") {
+      const credID = credentialId || userSettings?.id || "";
+      const { eoa } = generateEoaWithCredentialId(credID);
+
+      EOA = eoa;
+    }
+
+    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
+    const balance = await getCoinBalance(EOA.address, provider);
+
+    setItemInStorage(STORAGE_KEYS.SIGNER, EOA.address);
     setItemInStorage(STORAGE_KEYS.NETWORK, chainData?.chainId);
 
     return {
-      eoaAddress: eoa.address,
-      eoaPrivateKey: eoa.privateKey,
+      eoaAddress: EOA.address,
+      eoaPrivateKey: EOA.privateKey,
       balance,
-      credentialId: credID,
     };
   },
 );
 
-// if the smartAccountIndex is not provided and if the userSettings are not null then it will default to 0 or it will fetch the smartAccountIndex of the activeSmartAccount from the userSettings.
 export const initializeSmartWallet = createAsyncThunk(
   "wallet/initializeSmartWallet",
   async (
@@ -227,10 +246,8 @@ export const addNewSmartAccount = createAsyncThunk(
       position: newSmartAccountIndex + 1,
     };
 
-    // Get all existing user settings
     const allUserSettings = await getUserSettingsData();
 
-    // Find the index of the current user settings
     const currentUserSettingsIndex = allUserSettings.findIndex(
       (settings) => settings.walletName === userSettings.walletName,
     );
@@ -239,14 +256,11 @@ export const addNewSmartAccount = createAsyncThunk(
       throw new Error("Current user settings not found");
     }
 
-    // Update only the current user's settings
     const updatedUserSettings: UserSettingsType = {
       ...userSettings,
-      activeSmartAccountAddress: smartAccountAddress,
       accounts: [...userSettings.accounts, newAccount],
     };
 
-    // Create a new array with the updated user settings
     const updatedAllUserSettings = [
       ...allUserSettings.slice(0, currentUserSettingsIndex),
       updatedUserSettings,
@@ -279,7 +293,6 @@ export const logout = createAsyncThunk(
     await removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
     await removeItemFromStorage(STORAGE_KEYS.SIGNER);
     await removeItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN);
-    // TODO also set the active wallet to null
     // eslint-disable-next-line no-use-before-define
     dispatch(setIsLoggedIn(false));
   },
@@ -294,7 +307,7 @@ const walletSlice = createSlice({
     },
     setUserSettings: (state, action: PayloadAction<UserSettingsType>) => {
       state.userSettings = action.payload;
-    }, // call this function in the dashboard once to get all the data in the user settings object once and then don't fetch it again and again from the storage.
+    },
     setIsLoggedIn: (state, action: PayloadAction<boolean>) => {
       state.auth.isLoggedIn = action.payload;
     },

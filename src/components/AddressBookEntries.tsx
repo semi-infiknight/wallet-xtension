@@ -5,10 +5,10 @@ import { FolderMinus, Plus } from "react-feather";
 
 import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
 import { getUserSettingsData, log } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
 import AddressCard from "./AddressCard";
 import { Button } from "./ui/button";
 import AddAddressModal from "./Modals/AddAddressModal";
+import useWallet from "../lib/store/hooks/useWallet";
 
 type AddressBookEntriesType = {
   onClickOfAddressCard: (_address: string, _name: string) => void;
@@ -25,7 +25,7 @@ const AddressBookEntries = ({
     useState<boolean>(false);
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWallet();
 
   const openAddAddressModal = () => {
     setIsAddAddressModalOpen(true);
@@ -40,7 +40,7 @@ const AddressBookEntries = ({
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -65,7 +65,7 @@ const AddressBookEntries = ({
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [EOA, addressBookEntries]);
+  }, [eoaAddress, addressBookEntries]);
 
   return (
     <div className="w-full">
