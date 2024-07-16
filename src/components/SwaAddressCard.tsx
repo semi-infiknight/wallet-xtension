@@ -66,8 +66,7 @@ const SwaAddressCard = ({
   return (
     <motion.div
       onClick={(e) => showManageSmartAddressModal && e.stopPropagation()}
-      className="relative w-auto z-20"
-      layout
+      className="relative w-auto z-20 pl-1"
     >
       <div
         className="flex relative gap-4 items-center w-full"

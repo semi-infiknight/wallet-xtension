@@ -2,7 +2,12 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
-import { motion, Reorder, useDragControls } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  Reorder,
+  useDragControls,
+} from "framer-motion";
 import {
   AccountDefault,
   UserSettingsDefault,
@@ -254,62 +259,66 @@ const SelectAnAddress = () => {
           />
         </div>
 
-        <Reorder.Group
-          axis="y"
-          onReorder={(newOrder) => {
-            handleReorder(newOrder);
-            updatePositions(newOrder);
-          }}
-          values={listOfAccounts}
-          className=" h-[420px] overflow-y-auto relative"
-        >
-          <div className="sticky h-6 w-full top-0 left-0 bg-gradient-to-b from-black to-transparent z-30"></div>
+        <div className="relative">
+          <div className="absolute h-6 w-full top-0 left-0 bg-gradient-to-b from-black to-transparent z-30"></div>
 
-          {listOfAccounts.map((account, index) => (
-            <Reorder.Item
-              key={account.address}
-              value={account}
-              className={`bg-card-bg rounded-xl mb-2 ${
-                index === listOfAccounts.length - 1 && "mb-0"
-              }`}
-            >
-              <motion.div
-                onHoverStart={() => setAddressHovered(account.address)}
-                onHoverEnd={() => setAddressHovered(null)}
-                className="flex items-center  p-1 px-2 w-full"
+          <Reorder.Group
+            axis="y"
+            onReorder={(newOrder) => {
+              handleReorder(newOrder);
+              updatePositions(newOrder);
+            }}
+            values={listOfAccounts}
+            className="h-[420px] py-6 overflow-y-auto"
+          >
+            {listOfAccounts.map((account, index) => (
+              <Reorder.Item
+                key={account.address}
+                value={account}
+                className={`bg-card-bg rounded-xl ${
+                  index === listOfAccounts.length - 1 ? "mb-0" : "mb-2"
+                }`}
               >
-                {addressHovered !== null &&
-                  addressHovered === account.address && (
-                    <motion.img
-                      src={dragIcon}
-                      onPointerDown={(event) => dragControls.start(event)}
-                      className="h-4 w-4 mr-2 cursor-move"
-                      draggable="false"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                    />
-                  )}
-
-                <div
-                  className="w-full"
-                  onClick={() => getSelectedAccount(account.address)}
+                <motion.div
+                  onHoverStart={() => setAddressHovered(account.address)}
+                  onHoverEnd={() => setAddressHovered(null)}
+                  className="flex items-center p-1 px-2 w-full"
                 >
-                  <SwaAddressCard
-                    name={account.name}
-                    address={account.address}
-                    explorerUrl={explorerUrl}
-                    isActive={activeModal === account.address}
-                    setActiveModal={setActiveModal}
-                    modalRef={modalRef}
-                  />
-                </div>
-              </motion.div>
-            </Reorder.Item>
-          ))}
-          <div className="sticky h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-black z-30"></div>
-        </Reorder.Group>
+                  <AnimatePresence>
+                    {addressHovered !== null &&
+                      addressHovered === account.address && (
+                        <motion.img
+                          src={dragIcon}
+                          onPointerDown={(event) => dragControls.start(event)}
+                          className="h-6 w-4 cursor-move"
+                          draggable="false"
+                          initial={{ opacity: 0, width: 0 }}
+                          animate={{ opacity: 1, width: 16 }}
+                          exit={{ opacity: 0, width: 0 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                      )}
+                  </AnimatePresence>
+
+                  <div
+                    className="w-full"
+                    onClick={() => getSelectedAccount(account.address)}
+                  >
+                    <SwaAddressCard
+                      name={account.name}
+                      address={account.address}
+                      explorerUrl={explorerUrl}
+                      isActive={activeModal === account.address}
+                      setActiveModal={setActiveModal}
+                      modalRef={modalRef}
+                    />
+                  </div>
+                </motion.div>
+              </Reorder.Item>
+            ))}
+          </Reorder.Group>
+          <div className="absolute h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-black z-30"></div>
+        </div>
 
         <div className="absolute bottom-4 left-4 w-full">
           <Button
