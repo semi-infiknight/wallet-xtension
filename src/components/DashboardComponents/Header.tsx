@@ -24,7 +24,6 @@ import {
   // setUserSettingsData,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
-import AccountSelection from "../Modals/AccountSelection";
 import * as Config from "../../config/env";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
@@ -50,8 +49,6 @@ export default function Header({ scrollPosition }: any) {
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const { chainData } = useWallet();
 
-  const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
-    useState<boolean>(false);
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
     useState<boolean>(false);
   const [isSecureYourWalletModalOpen, setIsSecureYourWalletModalOpen] =
@@ -136,14 +133,6 @@ export default function Header({ scrollPosition }: any) {
 
   const showSecureYourWalletModal = () => {
     setIsSecureYourWalletModalOpen(!isSecureYourWalletModalOpen);
-  };
-
-  const closeAccountSelectionModal = (addressChanged?: boolean) => {
-    if (addressChanged) {
-      handleAccountChange({ detail: smartAccountAddress });
-    }
-
-    setIsAccountSelectionModalOpen(false);
   };
 
   const setUserDevices = async () => {
@@ -413,12 +402,6 @@ export default function Header({ scrollPosition }: any) {
         </div>
       </nav>
 
-      {isAccountSelectionModalOpen && (
-        <AccountSelection
-          isOpen={isAccountSelectionModalOpen}
-          onClose={closeAccountSelectionModal}
-        />
-      )}
       {isBackUpWalletModalOpen && (
         <BackUpWallet
           showModal={isBackUpWalletModalOpen}

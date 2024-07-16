@@ -55,7 +55,7 @@ const GasTokenSelectionDrawer = ({
         ref={drawer}
         className={`${
           isOpen ? "bottom-0" : " translate-y-full"
-        }  absolute bottom-[-2] z-50 left-1/2 translate-x-[-50%]  w-[345px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  pt-2  transition duration-500  transform z-20 text-sm`}
+        }  absolute bottom-[-2] z-50 left-1/2 translate-x-[-50%]  w-[345px] bg-secondary-bg border-gray-300 text-white border rounded-t-3xl  mt-10  pt-2  transition duration-500  transform text-sm`}
       >
         <h1 className="text-center font-semibold text-md pt-3">
           Select Token For Gas
