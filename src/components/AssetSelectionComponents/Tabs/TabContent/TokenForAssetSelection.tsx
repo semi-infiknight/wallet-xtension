@@ -145,6 +145,7 @@ const TokenForAssetSelection = ({
             userAddress={SCW || smartAccountAddress}
             clickedTokenData={(_balance) => addToken(token, _balance)}
             key={token.address}
+            tokenBalance={token.balance || 0}
           />
         </motion.div>
       ));

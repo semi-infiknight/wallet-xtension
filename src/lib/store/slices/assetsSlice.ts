@@ -4,6 +4,7 @@ import {
   createAsyncThunk,
   PayloadAction,
 } from "@reduxjs/toolkit/react";
+import localforage from "localforage";
 import { ethers } from "ethers";
 import { Token } from "../../../constants/Types";
 import { getTokens } from "../../../utils/api";
@@ -41,7 +42,19 @@ export const fetchAssets = createAsyncThunk(
   ) => {
     try {
       const tokens: { [key: string]: Token[] } = await getTokens();
-      const chainTokens = tokens[chainId] || [];
+
+      const importedTokensData: { [key: string]: Token[] } | null =
+        await localforage.getItem("importedTokenData");
+
+      let chainTokens: Token[] = [...(tokens[chainId] || [])];
+
+      if (importedTokensData) {
+        Object.values(importedTokensData).forEach((tokenData: Token[]) => {
+          if (tokenData[chainId as any]) {
+            chainTokens = chainTokens.concat(tokenData[chainId as any]);
+          }
+        });
+      }
 
       const tokensWithBalance = await Promise.all(
         chainTokens.map(async (token: Token) => {
