@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import Moralis from "moralis";
 import localforage from "localforage";
 import Collection from "../../../../Collection";
-import { useConfig } from "../../../../../context/ConfigProvider";
 import galleryImage from "../../../../../assets/gallery.svg";
 import ImportNfts from "../../../../Modals/ImportNfts";
 import plus from "../../../../../assets/NftDiscoveryPage/add-file.svg";
@@ -10,12 +9,13 @@ import defaultImg from "../../../../../assets/NftDiscoveryPage/nft_default.jpg";
 import Loader from "../../../../common/Loader";
 import { log } from "../../../../../utils/helper";
 import { CollectionType, NFT } from "../../../../../constants/Types";
+import useWalletConfig from "../../../../../lib/store/hooks/useWalletConfig";
 
 const Nfts = () => {
   const [nftSource, setNftSource] = useState<CollectionType[]>([]);
   const [isImportNftsModalOpen, setImportNftsModalOpen] =
     useState<boolean>(false);
-  const { smartAccountAddress, chainId } = useConfig();
+  const { smartAccountAddress, chainID } = useWalletConfig();
 
   const openImportNftsModal = () => setImportNftsModalOpen(true);
   const closeImportNftsDrawer = () => setImportNftsModalOpen(false);
@@ -25,7 +25,6 @@ const Nfts = () => {
   const storeNftDataInIndexedDB = async (collectionSrcArray: any) => {
     try {
       const userAccount = smartAccountAddress;
-      const chainID: any = chainId;
 
       const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
@@ -83,7 +82,7 @@ const Nfts = () => {
         nftsData: [...updatedNftSource[existingNftIndex].nftsData, nftData],
       };
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
+      updateNftDataInIndexedDB(smartAccountAddress, chainID, updatedNftSource);
     } else {
       const newNftData = {
         tokenAddress: data.address,
@@ -95,7 +94,7 @@ const Nfts = () => {
 
       setNftSource(updatedNftSource);
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainId, updatedNftSource);
+      updateNftDataInIndexedDB(smartAccountAddress, chainID, updatedNftSource);
     }
   };
 
@@ -122,7 +121,7 @@ const Nfts = () => {
   const importAllNfts = async () => {
     try {
       const response: any = await Moralis.EvmApi.nft.getWalletNFTs({
-        chain: chainId,
+        chain: chainID,
         format: "decimal",
         mediaItems: false,
         address: smartAccountAddress,

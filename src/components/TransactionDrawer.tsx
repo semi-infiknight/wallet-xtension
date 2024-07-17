@@ -5,19 +5,19 @@ import { Check, Copy, ExternalLink } from "react-feather";
 import { supportedChainsState } from "../state/SupportedChainsState";
 
 import { copyToClipboard } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
 import approved from "../assets/approve-txn.svg";
 import failed from "../assets/failed-txn.svg";
 import { TransactionDrawerType } from "../constants/Types";
 import { TRANSACTION_STATUS } from "../constants/Enums";
 import { Button } from "./ui/button";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 const TransactionDrawer = ({
   isOpen,
   transactionDetails,
 }: TransactionDrawerType) => {
   const navigate = useNavigate();
-  const { chainId } = useConfig();
+  const { chainID: chainId } = useWalletConfig();
   const [explorer, setExplorer] = useState<string>();
   const [isTransactionHashCopied, setIsTransactionHashCopied] =
     useState<boolean>(false);

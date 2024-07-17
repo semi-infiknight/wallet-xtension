@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import useWallet from "../hooks/useWallet";
-import { getItemFromStorage } from "../../../utils/helper";
+import { getChainDetails, getItemFromStorage } from "../../../utils/helper";
 import { STORAGE_KEYS } from "../../../constants/Enums";
 
 const useWalletConfig = () => {
@@ -8,18 +8,21 @@ const useWalletConfig = () => {
 
   const combinedWalletState = useMemo(() => {
     const provider = walletState.getProvider();
+    const chainID =
+      walletState.chainData?.chainId ||
+      getItemFromStorage(STORAGE_KEYS.NETWORK);
+    const chainDetails = getChainDetails(chainID);
 
     return {
       ...walletState,
-      chainData:
-        walletState.chainData || getItemFromStorage(STORAGE_KEYS.NETWORK),
+      chainData: walletState.chainData || chainDetails,
       eoaAddress:
         walletState.eoaAddress || getItemFromStorage(STORAGE_KEYS.SIGNER),
       smartAccountAddress:
         walletState.smartAccountAddress ||
         getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT),
       provider,
-      // Add other properties as needed
+      chainID,
     };
   }, [walletState]);
 

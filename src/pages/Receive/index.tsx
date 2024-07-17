@@ -9,15 +9,15 @@ import {
   getShortDisplayString,
   getAccentColor,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
 import PageTitle from "../../components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../../constants/Enums";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const Receive = () => {
   const walletAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [chainLogo, setChainLogo] = useState("");
-  const { chainId } = useConfig();
+  const { chainID } = useWalletConfig();
   const [accentColor, setAccentColor] = useState("#000000");
   const location = useLocation();
 
@@ -25,22 +25,22 @@ const Receive = () => {
   const backLink = location.state ? location.state.from : "/dashboard";
 
   const fetchTheme = async () => {
-    const theme = await getAccentColor(chainId);
+    const theme = await getAccentColor(chainID);
 
     setAccentColor(theme);
   };
 
   useEffect(() => {
     fetchTheme();
-  }, [chainId]);
+  }, [chainID]);
 
   useEffect(() => {
-    const currentChainDetails = getChainDetails(chainId);
+    const currentChainDetails = getChainDetails(chainID);
 
     if (currentChainDetails) {
       setChainLogo(currentChainDetails.chainUri);
     }
-  }, [chainId]);
+  }, [chainID]);
 
   return (
     <PageTransitionWrapper>

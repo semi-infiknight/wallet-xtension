@@ -260,7 +260,7 @@ const SelectAnAddress = () => {
         </div>
 
         <div className="relative">
-          <div className="absolute h-6 w-full top-0 left-0 bg-gradient-to-b from-black to-transparent z-30"></div>
+          <div className="absolute h-6 w-full top-0 left-0 bg-gradient-to-b from-primary-bg to-transparent z-30"></div>
 
           <Reorder.Group
             axis="y"
@@ -317,7 +317,7 @@ const SelectAnAddress = () => {
               </Reorder.Item>
             ))}
           </Reorder.Group>
-          <div className="absolute h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-black z-30"></div>
+          <div className="absolute h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-primary-bg z-30"></div>
         </div>
 
         <div className="absolute bottom-4 left-4 w-full">

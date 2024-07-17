@@ -7,12 +7,12 @@ import { v4 } from "uuid";
 import { Button } from "../ui/button";
 import { DEVICE_AUTH_TYPE } from "../../constants/Enums";
 import { UserSettingsType } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
 } from "../../utils/helper";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 interface AddPasswordAndPasskeysProps {
   isModalOpen: boolean;
@@ -30,7 +30,7 @@ const AddPasswordAndPasskeys = ({
   isPasswordEnabled,
 }: AddPasswordAndPasskeysProps) => {
   const navigate = useNavigate();
-  const { EOA, smartAccountAddress } = useConfig();
+  const { eoaAddress, smartAccountAddress } = useWalletConfig();
 
   const [isPasswordNull, setIsPasswordNull] = useState<boolean>(true);
   const [isPasskeysNull, setIsPasskeysNull] = useState<boolean>(true);
@@ -74,7 +74,7 @@ const AddPasswordAndPasskeys = ({
 
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -126,7 +126,7 @@ const AddPasswordAndPasskeys = ({
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -164,7 +164,7 @@ const AddPasswordAndPasskeys = ({
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -182,7 +182,7 @@ const AddPasswordAndPasskeys = ({
 
     fetchSecuritySettings();
   }, [
-    EOA,
+    eoaAddress,
     isPasswordNull,
     isPasskeysNull,
     authType,

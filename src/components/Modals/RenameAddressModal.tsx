@@ -14,9 +14,9 @@ import {
   RenameAddressModalType,
   UserSettingsType,
 } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import Web3AvatarComponent from "../Web3AvatarComponent";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const RenameAddressModal = ({
   isOpen,
@@ -27,7 +27,7 @@ const RenameAddressModal = ({
   const [enteredName, setEnteredName] = useState<string>("");
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const updateNameInAddressBook = async (_name: string, _address: string) => {
     try {
@@ -35,7 +35,7 @@ const RenameAddressModal = ({
         await getUserSettingsData();
 
       const userIndex = currentAddressBook.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       const addressBookOfEOA =

@@ -15,15 +15,15 @@ import {
 import MixPanel from "../../utils/MixPanel";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
-import { useConfig } from "../../context/ConfigProvider";
 import { UserSettingsType } from "../../constants/Types";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const RecoveryPhrase = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const locationState = location.state;
   const mnemonic = locationState.split(" ");
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   useEffect(() => {
     MixPanel.track(MIXPANEL_KEY.Export_Mnemonic_Successful);
@@ -54,7 +54,7 @@ const RecoveryPhrase = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: any) => user.address === EOA,
+        (user: any) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {

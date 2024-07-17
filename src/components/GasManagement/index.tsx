@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
+import {
+  IHybridPaymaster,
+  PaymasterMode,
+  SponsorUserOperationDto,
+  UserOperationStruct,
+} from "@biconomy/account";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
 import { AnimatePresence, easeOut, motion } from "framer-motion";
@@ -21,7 +27,6 @@ import {
   getRawTransactionObject,
   constructFinalUserOpForGasless,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { Button } from "../../components/ui/button";
@@ -37,6 +42,7 @@ import dappConnection from "../../assets/illustrations/dapp-connection.png";
 import multichain from "../../assets/illustrations/multichain.png";
 import smartWallets from "../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../assets/illustrations/state-of-art.png";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const GasManagement = ({
   transaction,
@@ -66,9 +72,11 @@ const GasManagement = ({
   const [gasSupportedTokens, setGasSupportedTokens] = useState<
     GasStateType[] | null
   >([]);
-  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+  const { getSmartAccountProvider, smartAccountAddress, chainID } =
+    useWalletConfig();
+
   const { isERC20GasPaymentSupported } = chains.filter(
-    (d) => d.chainId === chainId,
+    (d) => d.chainId === chainID,
   )[0];
 
   useEffect(() => {
@@ -143,36 +151,43 @@ const GasManagement = ({
         txns = constructTransactionData(rawTransaction);
       }
 
-      const userOp = await smartAccountProvider.buildUserOp(txns);
+      // TODO please check if the types are proper or not
+      const smartAccountProvider = await getSmartAccountProvider();
+      const userOp = (await smartAccountProvider?.buildUserOp(
+        txns,
+      )) as Partial<UserOperationStruct>;
+      const paymaster =
+        smartAccountProvider?.paymaster as IHybridPaymaster<SponsorUserOperationDto>;
 
-      const { paymaster } = smartAccountProvider;
       const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
         userOp,
-        { mode: "ERC20", tokenList: [] },
+        { mode: PaymasterMode.ERC20, tokenList: [] },
       );
 
       const supportedTokens: GasStateType[] = [];
 
-      feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
-        const tokenObj: GasStateType = {
-          tokenUID: v4(),
-          tokenLogo: token.logoUrl || "",
-          tokenName: token.symbol,
-          tokenSymbol: token.symbol,
-          tokenAddress: token.tokenAddress,
-          tokenBalance: 0,
-          tokenGas: token.maxGasFee,
-          tokenGasValue: token.maxGasFeeUSD || 0,
-        };
+      if (feeQuotesResponse.feeQuotes) {
+        feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+          const tokenObj: GasStateType = {
+            tokenUID: v4(),
+            tokenLogo: token.logoUrl || "",
+            tokenName: token.symbol,
+            tokenSymbol: token.symbol,
+            tokenAddress: token.tokenAddress,
+            tokenBalance: 0,
+            tokenGas: token.maxGasFee,
+            tokenGasValue: token.maxGasFeeUSD || 0,
+          };
 
-        return supportedTokens.push(tokenObj);
-      });
+          return supportedTokens.push(tokenObj);
+        });
+      }
 
       setGasSupportedTokens(supportedTokens);
 
       try {
         await paymaster.getPaymasterFeeQuotesOrData(userOp, {
-          mode: "SPONSORED",
+          mode: PaymasterMode.SPONSORED,
           tokenList: [],
         });
       } catch (e: any) {
@@ -192,6 +207,8 @@ const GasManagement = ({
   }, [transferDataList.length]);
 
   const processGaslessTransaction = async () => {
+    const smartAccountProvider = await getSmartAccountProvider();
+
     const finalUserOp = await constructFinalUserOpForGasless(
       smartAccountProvider,
       partialTransaction,
@@ -208,7 +225,7 @@ const GasManagement = ({
     MixPanel.track(MIXPANEL_KEY.Advertisement_Served, {
       transactionId: transaction.transactionId,
       adCompany: adDetails.advertiserName,
-      chainId,
+      chainID,
       transactions: transferDataList,
     });
     setIsAdComplete(true);
@@ -266,7 +283,7 @@ const GasManagement = ({
         MixPanel.track(MIXPANEL_KEY.Advertisement_Started, {
           transactionId: transaction.transactionId,
           adCompany: adDetails.advertiserName,
-          chainId,
+          chainID,
           transactions: transferDataList,
         });
       }}
@@ -468,7 +485,7 @@ const GasManagement = ({
             toggleGaslessSwitch={toggleGaslessSwitch}
             adModal={adModal}
             handleAdComplete={handleAdComplete}
-            rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
+            rewardInfo={adDetails?.advertiserChains.includes(Number(chainID))}
           />
           <AnimatePresence>
             {!isGaslessActive && (

@@ -14,14 +14,14 @@ import {
   AddAddressModalType,
   UserSettingsType,
 } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
   const isModalOpen = isOpen;
   const [enteredAddress, setEnteredAddress] = useState<string>("");
   const [enteredName, setEnteredName] = useState<string>("");
   const [isValid, setIsValid] = useState<boolean>(false);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const isValidAddresses = (address: any) => {
     if (ethers.utils.isAddress(address)) {
@@ -43,13 +43,13 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
 
   const updateAddressBook = async (
     _accountDetails: AddressInAddressBookType,
-    _EOA: string,
+    _eoaAddress: string,
   ) => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: any) => user.address === _EOA,
+        (user: any) => user.address === _eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -100,7 +100,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
     const name = enteredName;
     const accountDetails = { address, name };
 
-    updateAddressBook(accountDetails, EOA);
+    updateAddressBook(accountDetails, eoaAddress);
     onClose();
   };
 

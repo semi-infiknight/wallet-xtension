@@ -14,7 +14,7 @@ import {
   UserSettingsType,
 } from "../constants/Types";
 import Web3AvatarComponent from "./Web3AvatarComponent";
-import { useConfig } from "../context/ConfigProvider";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 const AddressCard = ({
   name,
@@ -36,7 +36,7 @@ const AddressCard = ({
     AddressInAddressBookType[]
   >([]);
 
-  const { smartAccountAddress, EOA } = useConfig();
+  const { smartAccountAddress, eoaAddress } = useWalletConfig();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -72,7 +72,7 @@ const AddressCard = ({
         await getUserSettingsData();
 
       const userIndex = currentAddressBook.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       const addressBookOfEOA =
@@ -93,7 +93,7 @@ const AddressCard = ({
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {

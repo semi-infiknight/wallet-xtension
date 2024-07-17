@@ -9,7 +9,6 @@ import {
   removeItemFromStorage,
   setItemInStorage,
 } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
 import { STORAGE_KEYS } from "../constants/Enums";
 import { UserSettingsType } from "../constants/Types";
@@ -17,8 +16,7 @@ import useWallet from "../lib/store/hooks/useWallet";
 
 function AppRoutes() {
   const navigate = useNavigate();
-  const { auth, logout } = useWallet();
-  const { setSigner, EOA } = useConfig();
+  const { eoaAddress, auth, logout } = useWallet();
   const [autoLockTime, setAutoLockTime] = useState<number | null>(null);
 
   const storedTime = getItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
@@ -41,7 +39,7 @@ function AppRoutes() {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -55,15 +53,14 @@ function AppRoutes() {
     };
 
     fetchAutoLockTime();
-  }, [EOA]);
+  }, [eoaAddress]);
 
   useEffect(() => {
     if (autoLockTime && storedTime && difference > autoLockTime * 60 * 1000) {
-      setSigner(null);
       logout();
       setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, false);
-      navigate("/login");
       removeItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
+      navigate("/login");
     } else {
       setItemInStorage(STORAGE_KEYS.LAST_ACTIVE, Date.now());
     }

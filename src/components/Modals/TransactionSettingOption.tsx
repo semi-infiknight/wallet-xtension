@@ -8,8 +8,8 @@ import {
   setUserSettingsData,
 } from "../../utils/helper";
 import { TRANSACTION_TYPE, DEVICE_AUTH_TYPE } from "../../constants/Enums";
-import { useConfig } from "../../context/ConfigProvider";
 import { UserSettingsType } from "../../constants/Types";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 type TransactionSettingOptionProps = {
   isOpen: boolean;
@@ -22,7 +22,7 @@ const TransactionSettingOption = ({
   onClose,
   transactionType,
 }: TransactionSettingOptionProps) => {
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
   const navigate = useNavigate();
 
   const [currentAuthType, setCurrentAuthType] = useState<DEVICE_AUTH_TYPE>(
@@ -36,7 +36,9 @@ const TransactionSettingOption = ({
   const handleOptionClick = async (option: DEVICE_AUTH_TYPE) => {
     try {
       const usersSettings = await getUserSettingsData();
-      const userIndex = usersSettings.findIndex((user) => user.address === EOA);
+      const userIndex = usersSettings.findIndex(
+        (user) => user.address === eoaAddress,
+      );
 
       if (userIndex !== -1) {
         if (transactionType === TRANSACTION_TYPE.SIGN) {
@@ -78,7 +80,7 @@ const TransactionSettingOption = ({
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {

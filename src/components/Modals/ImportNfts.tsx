@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { X } from "react-feather";
 import Moralis from "moralis";
-import { useConfig } from "../../context/ConfigProvider";
 import defaultNft from "../../assets/NftDiscoveryPage/nft_default.jpg";
 import { log } from "../../utils/helper";
 import { NFT } from "../../constants/Types";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 type ImportNftsModalParams = {
   isOpen: boolean;
@@ -20,7 +20,7 @@ const ImportNfts = ({
   const [address, setAddress] = useState("");
   const [tokenId, setTokenId] = useState("");
   const [showError, setShowError] = useState(false);
-  const { smartAccountAddress, chainId } = useConfig();
+  const { smartAccountAddress, chainID } = useWalletConfig();
 
   const handleAddressChange = (event: any) => {
     setAddress(event.target.value);
@@ -41,7 +41,7 @@ const ImportNfts = ({
     e.preventDefault();
     try {
       const response: any = await Moralis.EvmApi.nft.getNFTMetadata({
-        chain: chainId,
+        chain: chainID,
         format: "decimal",
         normalizeMetadata: true,
         mediaItems: true,

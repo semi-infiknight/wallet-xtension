@@ -1,6 +1,11 @@
 import { useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { createSmartAccountClient } from "@biconomy/account";
+import {
+  BiconomySmartAccountV2,
+  createPaymaster,
+  createSmartAccountClient,
+  IPaymaster,
+} from "@biconomy/account";
 import { ethers } from "ethers";
 import { AppDispatch, RootState } from "../store";
 import {
@@ -86,14 +91,19 @@ const useWallet = () => {
 
     if (signer && wallet.chainData) {
       try {
-        const smartAccountProvider = await createSmartAccountClient({
-          signer,
-          chainId: wallet.chainData.chainId,
-          rpcUrl: wallet.chainData.rpc,
-          bundlerUrl: wallet.chainData.bundlerUrl,
-          biconomyPaymasterApiKey: wallet.chainData.paymasterApiKey,
-          index: wallet.activeSmartAccountIndex,
+        const paymaster: IPaymaster = await createPaymaster({
+          paymasterUrl: wallet.chainData.paymasterApiKey,
+          strictMode: true,
         });
+        const smartAccountProvider: BiconomySmartAccountV2 =
+          await createSmartAccountClient({
+            signer,
+            chainId: wallet.chainData.chainId,
+            rpcUrl: wallet.chainData.rpc,
+            bundlerUrl: wallet.chainData.bundlerUrl,
+            paymaster,
+            index: wallet.activeSmartAccountIndex,
+          });
 
         return smartAccountProvider;
       } catch (error) {
@@ -131,6 +141,7 @@ const useWallet = () => {
     login: handleLogin,
     logout: handleLogout,
     getProvider,
+    getSmartAccountProvider,
     getWalletProviders,
   };
 };

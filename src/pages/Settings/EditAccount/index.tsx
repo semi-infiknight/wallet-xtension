@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Edit2 } from "react-feather";
 import { useNavigate } from "react-router";
-import { useConfig } from "../../../context/ConfigProvider";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
 import PageTitle from "../../../components/PageTitle";
@@ -13,24 +12,20 @@ import {
   log,
 } from "../../../utils/helper";
 import RenameSmartAddress from "../../../components/Modals/RenameSmartAddress";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const EditAccount = () => {
   const [showRenamebox, setShowRenamebox] = useState(false);
-  const { smartAccountAddress, EOA } = useConfig();
+  const { smartAccountAddress, eoaAddress } = useWalletConfig();
   const [name, setName] = useState<string>("");
   const [reName, setReName] = useState<string>("");
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
-
-  // const handleUpdateName = () => {
-  //   // setName(reName);
-  //   setShowRenamebox(false);
-  // };
 
   const fetchName = async () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -47,7 +42,7 @@ const EditAccount = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
