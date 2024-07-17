@@ -32,6 +32,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const { EOA } = useConfig();
   const swiperRef = useRef<SwiperCore>();
   const [isSorted, setIsSorted] = useState(false);
+  const [isDragged, setIsDragged] = useState<boolean>(false);
 
   const handleColorChange = (color: THEMECOLOR) => {
     setSelected(color);
@@ -147,7 +148,6 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 }}
                 modules={[EffectCoverflow, Pagination, Navigation]}
                 effect="coverflow"
-                grabCursor={true}
                 centeredSlides={true}
                 slidesPerView="auto"
                 coverflowEffect={{
@@ -165,11 +165,19 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                   (color) => color.color === selected,
                 )}
                 className="flex justify-center items-center w-full h-full"
+                onTouchStart={() => {
+                  setIsDragged(true);
+                }}
+                onTouchEnd={() => {
+                  setIsDragged(false);
+                }}
               >
                 {colors.map((color, index) => (
                   <SwiperSlide
                     key={index}
-                    className="flex flex-col items-center justify-center cursor-grab"
+                    className={`flex flex-col items-center justify-center border-2 ${
+                      isDragged ? " cursor-grabbing " : "cursor-grab"
+                    }`}
                     style={{
                       filter:
                         selected === color.color

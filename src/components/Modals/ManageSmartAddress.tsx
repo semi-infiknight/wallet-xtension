@@ -72,11 +72,11 @@ const ManageSmartAddress = ({
   }, [onClose, modalRef]);
 
   return (
-    <div ref={modalRef}>
+    <div className="relative bg-card-bg2" ref={modalRef}>
       <div
         className={` ${
           isOpen ? "" : "hidden"
-        } absolute top-10 right-8 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}
+        } absolute top-[-1.4em] right-8 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}
       >
         {manageOptions.map(({ icon: Icon, text, onClick }, index) => (
           <button

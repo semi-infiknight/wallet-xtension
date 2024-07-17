@@ -9,6 +9,7 @@ import stateOfArt from "../assets/illustrations/state-of-art.png";
 type IllustrationLoaderProps = {
   bgColor?: string;
   height?: string;
+  time?: number;
 };
 
 const illustrations = [
@@ -22,12 +23,15 @@ const illustrations = [
 const sizes = ["h-8 w-8", "h-10 w-10", "h-14 w-14", "h-10 w-10", "h-8 w-8"];
 const passedSize = ["h-[60%]", "h-[72%]", "h-[100%]", "h-[72%]", "h-[60%]"];
 
-const transitionDuration = 1.5;
-
-const IllustrationLoader = ({ bgColor, height }: IllustrationLoaderProps) => {
+const IllustrationLoader = ({
+  bgColor,
+  height,
+  time,
+}: IllustrationLoaderProps) => {
   // please send props in tailwind
 
   const [currentIndex, setCurrentIndex] = useState(0);
+  const transitionDuration = time || 0.45;
 
   useEffect(() => {
     const interval = setInterval(() => {
