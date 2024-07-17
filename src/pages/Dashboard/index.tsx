@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef, RefObject } from "react";
 import { useSetRecoilState } from "recoil";
 import {
   customEventHandler,
@@ -24,7 +23,7 @@ import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
-import refresh from "../../assets/refresh.svg";
+import refreshIcon from "../../assets/refresh.svg";
 import useWallet from "../../lib/store/hooks/useWallet";
 import { getChains } from "../../utils/api";
 import { supportedChainsState } from "../../state/SupportedChainsState";
@@ -35,8 +34,11 @@ function Dashboard() {
   const setGasState = useSetRecoilState(gasState);
   const setSupportedChains = useSetRecoilState(supportedChainsState);
 
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [refresh, setRefresh] = useState<boolean>(true);
+  const [renderKey, setRenderKey] = useState(0);
+  const [tokenListHeight, setTokenListHeight] = useState(0);
+  const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
 
   const smartAccountFromStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
@@ -51,6 +53,30 @@ function Dashboard() {
 
   const chainDetails = getChainDetails(chainId);
 
+  const resetStates = () => {
+    setTransferData([]);
+    setAmountAndBalanceState([]);
+    setGasState([]);
+    setSupportedChains([]);
+  };
+
+  const handleRefresh = () => {
+    if (tokenListRef.current) {
+      const height = tokenListRef.current.offsetHeight;
+
+      setTokenListHeight(height);
+    }
+
+    setRefresh(!refresh);
+    resetStates();
+
+    setTimeout(() => {
+      setTokenListHeight(0);
+    }, 2000);
+
+    setRenderKey((prevKey) => prevKey + 1);
+  };
+
   useEffect(() => {
     async function getSupportedChains() {
       const chainsData: [SupportedChainType] = await getChains();
@@ -59,9 +85,7 @@ function Dashboard() {
       await setChains(chainsData);
     }
     getSupportedChains();
-  }, []);
 
-  useEffect(() => {
     const getAllWalletsFromIndexedDB = async () => {
       const allWalletsInIndexedDB: UserSettingsType[] =
         await getUserSettingsData();
@@ -70,7 +94,7 @@ function Dashboard() {
     };
 
     getAllWalletsFromIndexedDB();
-  }, []);
+  }, [refresh]);
 
   useEffect(() => {
     const initializeSmartWallet = async () => {
@@ -116,12 +140,7 @@ function Dashboard() {
     initializeSmartWallet().catch((error) =>
       log("Error while Initializing Smart Wallet", error),
     );
-  }, [allWallets, chainId, isConnected, isInitialized]);
-  useEffect(() => {
-    setTransferData([]);
-    setAmountAndBalanceState([]);
-    setGasState([]);
-  }, []);
+  }, [allWallets, chainId, isConnected, isInitialized, refresh]);
 
   useEffect(() => {
     async function dappConnect() {
@@ -140,7 +159,7 @@ function Dashboard() {
       }
     }
     dappConnect();
-  }, [chainId, smartAccountFromStorage, smartAccountAddress]);
+  }, [chainId, smartAccountFromStorage, smartAccountAddress, refresh]);
 
   useEffect(() => {
     const tempData: any = Store.getTempState();
@@ -150,7 +169,7 @@ function Dashboard() {
         { newAddress: smartAccountAddress },
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
       );
-  }, [smartAccountAddress]);
+  }, [smartAccountAddress, refresh]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -176,14 +195,21 @@ function Dashboard() {
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img
-                    onClick={() => navigate("/dashboard")}
+                    onClick={handleRefresh}
                     className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
-                    src={refresh}
+                    src={refreshIcon}
                     alt="refresh btn"
                   />
                 </span>
               </div>
-              <TokenList isImportTokenDrawerAvailable={true} />
+
+              <div
+                ref={tokenListRef}
+                key={renderKey}
+                style={{ minHeight: `${tokenListHeight}px` }}
+              >
+                <TokenList isImportTokenDrawerAvailable={true} />
+              </div>
             </div>
           )}
         </div>

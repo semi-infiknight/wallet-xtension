@@ -73,6 +73,7 @@ export default function Header({ scrollPosition }: any) {
 
   const navigate = useNavigate();
   const [accentColor, setAccentColor] = useState("#000000");
+  const [copyClicked, setCopyClicked] = useState(false);
 
   const fetchTheme = async () => {
     const theme = await getAccentColor(chainData?.chainId);
@@ -344,18 +345,22 @@ export default function Header({ scrollPosition }: any) {
         <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
-              className="flex justify-center items-center gap-2 h-10 w-10 rounded-full"
+              className={`flex justify-center items-center gap-2 h-10 w-10 rounded-full duration-100 ${
+                copyClicked ? " scale-90 " : ""
+              }`}
               style={{
                 backgroundColor: accentColor && `${accentColor}`,
               }}
+              onClick={() =>
+                copyToClipboard(
+                  smartWalletAddress || smartAccountAddress,
+                  "Address copied successfully",
+                )
+              }
+              onMouseDown={() => setCopyClicked(true)}
+              onMouseUp={() => setCopyClicked(false)}
             >
               <img
-                onClick={() =>
-                  copyToClipboard(
-                    smartWalletAddress || smartAccountAddress,
-                    "Address copied successfully",
-                  )
-                }
                 className="h-5 cursor-pointer"
                 src={copy}
                 alt="copy and paste"
