@@ -23,8 +23,8 @@ import {
   setUserSettingsData,
   log,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
 import { THEMECOLOR } from "../../constants/Enums";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 type ThemeModalProps = {
   isOpen: boolean;
@@ -34,7 +34,7 @@ type ThemeModalProps = {
 const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const [selected, setSelected] = useState<THEMECOLOR>(THEMECOLOR.DEFAULT);
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
   const swiperRef = useRef<SwiperCore>();
   const [isSorted, setIsSorted] = useState(false);
   const [isDragged, setIsDragged] = useState<boolean>(false);
@@ -51,7 +51,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -72,7 +72,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {

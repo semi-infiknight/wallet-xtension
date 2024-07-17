@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
 import CryptoJS from "crypto-js";
 import toast from "react-hot-toast";
-import { useConfig } from "../../context/ConfigProvider";
 import { UserSettingsType } from "../../constants/Types";
 import {
   PAGE_TITLE_BUTTON_TYPE,
@@ -15,6 +14,7 @@ import {
   log,
 } from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -32,7 +32,7 @@ const Password = () => {
   const [isPasswordMatch, setIsPasswordMatch] = useState<boolean>(false);
   const [isPasswordValid, setIsPasswordValid] = useState<boolean>(false);
 
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
   const navigate = useNavigate();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,7 +66,7 @@ const Password = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -81,7 +81,7 @@ const Password = () => {
   };
 
   const handleSubmit = async () => {
-    await encryptPassword(EOA, password);
+    await encryptPassword(eoaAddress, password);
     setPassword("");
     setConfirmPassword("");
     toast.success("Password set successfully");

@@ -8,7 +8,6 @@ import {
   PAGE_TITLE_BUTTON_TYPE,
 } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
-import { useConfig } from "../../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
@@ -32,6 +31,7 @@ import settingIcon from "../../../assets/setting.svg";
 import trashIconFilled from "../../../assets/trashFilled.svg";
 import settingIconFilled from "../../../assets/settingFilled.svg";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
@@ -59,7 +59,7 @@ const Security = () => {
     useState<boolean>(false);
   const [settingHovered, setSettingHovered] = useState<boolean>(false);
 
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
   const {
     isVerifyPassModalOpen,
     isVerifying,
@@ -132,7 +132,7 @@ const Security = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -182,17 +182,14 @@ const Security = () => {
 
         await setUserSettingsData(usersSettings);
 
-        const updatedAuthType =
+        const updatedAuthType: DEVICE_AUTH_TYPE =
           usersSettings[userIndex].settings.security.authenticationType;
 
-        setIsPasswordEnabled(
-          updatedAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
-            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
-        );
-        setIsPasskeysEnabled(
-          updatedAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
-            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
-        );
+        if (updatedAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+          setIsPasswordEnabled(true);
+        } else if (updatedAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+          setIsPasskeysEnabled(true);
+        }
       }
 
       setIsDisablePasswordAndPasskeysModalOpen(false);
@@ -209,7 +206,7 @@ const Security = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -297,7 +294,7 @@ const Security = () => {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -325,7 +322,7 @@ const Security = () => {
 
     fetchSecuritySettings();
   }, [
-    EOA,
+    eoaAddress,
     isPasskeysEnabled,
     isPasswordEnabled,
     isDisablePasswordAndPasskeysModalOpen,

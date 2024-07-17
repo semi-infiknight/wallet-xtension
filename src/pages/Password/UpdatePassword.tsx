@@ -8,13 +8,13 @@ import {
   PAGE_TITLE_BUTTON_TYPE,
   DEVICE_AUTH_TYPE,
 } from "../../constants/Enums";
-import { useConfig } from "../../context/ConfigProvider";
 import {
   getUserSettingsData,
   setUserSettingsData,
   log,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -30,7 +30,7 @@ const UpdatePassword = () => {
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
   const navigate = useNavigate();
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value);
@@ -66,7 +66,7 @@ const UpdatePassword = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -82,7 +82,7 @@ const UpdatePassword = () => {
 
   const handleUpdatePasswordClick = () => {
     if (isPasswordMatch) {
-      encryptPassword(EOA, password);
+      encryptPassword(eoaAddress, password);
       setPassword("");
       setConfirmPassword("");
       toast.success("Password set successfully");

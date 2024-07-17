@@ -12,25 +12,25 @@ import sendIcon from "../assets/arrow-up.png";
 import swapIcon from "../assets/swap.png";
 import bridgeIcon from "../assets/bridge.png";
 import { getAccentColor } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 type TransactParam = {
   isOpen: boolean;
 };
 const TransactDrawer = ({ isOpen }: TransactParam) => {
   const navigate = useNavigate();
-  const { chainId } = useConfig();
+  const { chainID } = useWalletConfig();
   const [accentColor, setAccentColor] = useState("#000000");
 
   const fetchTheme = async () => {
-    const theme = await getAccentColor(chainId);
+    const theme = await getAccentColor(chainID);
 
     setAccentColor(theme);
   };
 
   useEffect(() => {
     fetchTheme();
-  }, [chainId]);
+  }, [chainID]);
 
   const menu = [
     {

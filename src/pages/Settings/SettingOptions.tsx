@@ -4,21 +4,21 @@ import { ChevronRight, Search } from "react-feather";
 import toast from "react-hot-toast";
 import { getExtensionURL, getUserSettingsData, log } from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
-import { useConfig } from "../../context/ConfigProvider";
 import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 import { UserSettingsType } from "../../constants/Types";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const SettingOptions = () => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState<string>("");
   const [name, setName] = useState<string>("");
-  const { smartAccountAddress, EOA } = useConfig();
+  const { smartAccountAddress, eoaAddress } = useWalletConfig();
 
   const fetchName = async () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -90,7 +90,7 @@ const SettingOptions = () => {
 
   useEffect(() => {
     fetchName();
-  }, [EOA]);
+  }, [eoaAddress]);
 
   useEffect(() => {
     searchSettingOptions();

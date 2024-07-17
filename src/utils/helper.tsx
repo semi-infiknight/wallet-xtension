@@ -381,7 +381,7 @@ export const copyToClipboard = async (data: any, msg?: string) => {
       textMsg = msg;
     }
 
-    toast.success(textMsg);
+    toast.success(textMsg, { id: "address copied" });
   } catch (error) {
     log("Copy failed due to: ", error, "error");
   }

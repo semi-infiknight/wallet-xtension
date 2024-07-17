@@ -7,10 +7,10 @@ import {
   SelectedTokenForGasType,
 } from "../constants/Types";
 import Loader from "./common/Loader";
-import { getChainDetails, getCoinBalance } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
+import { getCoinBalance } from "../utils/helper";
 import GasTokenCard from "./GasTokenCard";
 import { NATIVE_ADDRESS } from "../constants/Enums";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 const GasTokenSelectionDrawer = ({
   isOpen,
@@ -22,14 +22,12 @@ const GasTokenSelectionDrawer = ({
 }: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
-  const { chainId, smartAccountAddress, provider } = useConfig();
+  const { smartAccountAddress, provider, chainData } = useWalletConfig();
   const [balance, setBalance] = useState(0);
 
   useEffect(() => {
     getCoinBalance(smartAccountAddress, provider, setBalance);
   }, [smartAccountAddress, provider]);
-
-  const chainDetails = getChainDetails(chainId);
 
   useEffect(() => {
     const closeDrawerOnOutsideClick = (e: any) => {
@@ -75,11 +73,11 @@ const GasTokenSelectionDrawer = ({
                   <GasTokenCard
                     tokenAddress={NATIVE_ADDRESS}
                     tokenBalance={balance}
-                    tokenSymbol={chainDetails.nativeAsset}
+                    tokenSymbol={chainData.nativeAsset}
                     tokenGasValue={0}
                     tokenGas={Number(nativeAssetGas)}
-                    tokenLogo={chainDetails.coinUri}
-                    tokenName={chainDetails.name}
+                    tokenLogo={chainData.coinUri}
+                    tokenName={chainData.name}
                     tokenUID={v4()}
                     updateGasToken={(_tokenData: SelectedTokenForGasType) =>
                       updateGasToken(_tokenData)
