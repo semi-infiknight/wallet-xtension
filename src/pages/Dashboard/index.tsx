@@ -172,8 +172,8 @@ function Dashboard() {
             <></>
           ) : (
             <div className="px-2 select-none">
-              <div className="sticky float-left top-[59px] w-full flex items-center gap-2 bg-primary-bg rounded-b-xl">
-                <p className="font-semibold text-lg  pl-4 py-2">Assets</p>
+              <div className="sticky float-left top-[59px] w-full flex items-center gap-2 bg-primary-bg h-14">
+                <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img
                     onClick={() => navigate("/dashboard")}

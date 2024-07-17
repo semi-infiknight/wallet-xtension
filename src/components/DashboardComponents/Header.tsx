@@ -26,6 +26,8 @@ import {
 import { UserSettingsType } from "../../constants/Types";
 import * as Config from "../../config/env";
 
+import Notification from "../../components/DashboardComponents/Notification";
+
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import {
@@ -261,11 +263,11 @@ export default function Header({ scrollPosition }: any) {
 
   return (
     <>
-      <nav className="flex flex-col items-center justify-between pt-3 text-white rounded-b-xl w-full h-[270px] bg-secondary-bg shadow-md shadow-black select-none ">
+      <nav className="flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none">
         <div
-          className="absolute top-0 left-0 w-full h-16 bg-secondary-bg rounded-b-xl "
+          className="absolute top-0 left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl "
           style={{
-            opacity: `${interpolate(0, 1, 2)}`,
+            opacity: `${interpolate(0, 1, 3)}`,
           }}
         ></div>
         <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3 z-20">
@@ -328,18 +330,18 @@ export default function Header({ scrollPosition }: any) {
             )}
             <img
               onClick={disconnectDapp}
-              className="h-[18px] cursor-pointer"
+              className="h-[18px] "
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />
           </div>
         </motion.div>
 
-        <div className=" text-sm w-full h-9 flex justify-center items-center">
+        <div className="text-sm w-full h-9 flex justify-center items-center ">
           {activeWallet?.walletName}
         </div>
-        <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10"></div>
-        <div className="flex justify-center items-center gap-5 mb-4 w-[70%]">
+        <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10 rounded-b-xl"></div>
+        <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
               className="flex justify-center items-center gap-2 h-10 w-10 rounded-full"
@@ -400,6 +402,7 @@ export default function Header({ scrollPosition }: any) {
             <p className="text-xs">Dashboard</p>
           </span>
         </div>
+        <Notification accentColor={accentColor} />
       </nav>
 
       {isBackUpWalletModalOpen && (

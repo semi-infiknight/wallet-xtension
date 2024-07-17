@@ -28,7 +28,7 @@ const SecureYourWallet = ({
             initial={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
             animate={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
             exit={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
-            className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg"
+            className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg select-none"
             onClick={handleOutsideClick}
           >
             <motion.div
@@ -47,7 +47,7 @@ const SecureYourWallet = ({
                 </p>
               </div>
               <X
-                className="absolute top-3 right-4"
+                className="absolute top-3 right-4 cursor-pointer"
                 onClick={() => toggleModal()}
               />
               <div className="flex flex-col gap-4 text-md font-semibold pt-0 max-w-[90%] mx-auto">
