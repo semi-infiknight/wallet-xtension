@@ -104,7 +104,10 @@ const ManageSmartAddress = ({
 
       <RenameSmartAddress
         isOpen={isRenameSmartAddressModalOpen}
-        onClose={() => setIsRenameSmartAddressModalOpen(false)}
+        onClose={() => {
+          onClose();
+          setIsRenameSmartAddressModalOpen(false);
+        }}
         address={address}
         name={name}
       />
