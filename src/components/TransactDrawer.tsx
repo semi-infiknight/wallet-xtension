@@ -83,9 +83,9 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                   >
                     <div
                       key={index}
-                      onClick={() => {
-                        navigate(item.navigateTo);
-                      }}
+                      onClick={() =>
+                        item.navigateTo && navigate(item.navigateTo)
+                      }
                       className={`w-full flex justify-start items-center gap-3  `}
                     >
                       <img

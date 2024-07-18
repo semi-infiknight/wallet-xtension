@@ -20,6 +20,7 @@ type RenameSmartAddressProps = {
   onClose: () => void;
   address: string;
   name: string;
+  isEoa?: boolean;
 };
 
 const RenameSmartAddress = ({
@@ -27,6 +28,7 @@ const RenameSmartAddress = ({
   onClose,
   address,
   name,
+  isEoa,
 }: RenameSmartAddressProps) => {
   const [enteredName, setEnteredName] = useState<string>("");
   const { eoaAddress, updateUserSettings } = useWallet();
@@ -38,13 +40,19 @@ const RenameSmartAddress = ({
     );
 
     if (userIndex !== -1) {
-      usersSettings[userIndex].accounts.forEach((smartAccount) => {
-        if (smartAccount.address === _address) {
-          smartAccount.name = _name;
-        }
-      });
-      await setUserSettingsData(usersSettings);
-      updateUserSettings(usersSettings[userIndex]);
+      if (isEoa) {
+        usersSettings[userIndex].walletName = _name;
+        await setUserSettingsData(usersSettings);
+        updateUserSettings(usersSettings[userIndex]);
+      } else {
+        usersSettings[userIndex].accounts.forEach((smartAccount) => {
+          if (smartAccount.address === _address) {
+            smartAccount.name = _name;
+          }
+        });
+        await setUserSettingsData(usersSettings);
+        updateUserSettings(usersSettings[userIndex]);
+      }
     } else {
       log("User not found");
     }

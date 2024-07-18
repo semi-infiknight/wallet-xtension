@@ -6,11 +6,7 @@ import { UserSettingsType } from "../../../constants/Types";
 import PageTitle from "../../../components/PageTitle";
 import ThemeModal from "../../../components/Modals/ThemeModal";
 import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
-import {
-  getUserSettingsData,
-  setUserSettingsData,
-  log,
-} from "../../../utils/helper";
+import { getUserSettingsData, log } from "../../../utils/helper";
 import RenameSmartAddress from "../../../components/Modals/RenameSmartAddress";
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
@@ -18,7 +14,6 @@ const EditAccount = () => {
   const [showRenamebox, setShowRenamebox] = useState(false);
   const { smartAccountAddress, eoaAddress } = useWalletConfig();
   const [name, setName] = useState<string>("");
-  const [reName, setReName] = useState<string>("");
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
 
   const fetchName = async () => {
@@ -36,24 +31,6 @@ const EditAccount = () => {
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
-  };
-
-  const handleUpdateName = async () => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
-      const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === eoaAddress,
-      );
-
-      if (userIndex !== -1) {
-        usersSettings[userIndex].walletName = reName;
-        await setUserSettingsData(usersSettings);
-      }
-    } catch (error) {
-      log("Error fetching address book entries:", error);
-    }
-
-    setShowRenamebox(false);
   };
 
   useEffect(() => {
@@ -128,10 +105,8 @@ const EditAccount = () => {
           address={smartAccountAddress}
           onClose={() => {
             setShowRenamebox(false);
-            // TODO Delete this 2 line below sandy
-            handleUpdateName();
-            setReName("");
           }}
+          isEoa={true}
         />
       )}
 

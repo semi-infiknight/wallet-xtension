@@ -186,7 +186,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 {colors.map((color, index) => (
                   <SwiperSlide
                     key={index}
-                    className={`flex flex-col items-center justify-center border-2 ${
+                    className={`flex flex-col items-center justify-center ${
                       isDragged ? " cursor-grabbing " : "cursor-grab"
                     }`}
                     style={{

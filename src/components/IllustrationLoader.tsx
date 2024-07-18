@@ -28,8 +28,6 @@ const IllustrationLoader = ({
   height,
   time,
 }: IllustrationLoaderProps) => {
-  // please send props in tailwind
-
   const [currentIndex, setCurrentIndex] = useState(0);
   const transitionDuration = time || 0.45;
 
@@ -42,7 +40,7 @@ const IllustrationLoader = ({
   }, []);
 
   return (
-    <div className={`flex items-center ${height}`}>
+    <div className={`flex items-center h-[${height}]`}>
       <AnimatePresence>
         {illustrations.map((illustration, index) => {
           const relativeIndex =
