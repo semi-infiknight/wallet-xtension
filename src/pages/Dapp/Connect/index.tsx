@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
-import { useConfig } from "../../../context/ConfigProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import {
-  getItemFromStorage,
   getShortDisplayString,
-  getChainDetails,
   getCoinBalance,
   getUserSettingsData,
   log,
@@ -18,10 +15,10 @@ import { UserSettingsType } from "../../../constants/Types";
 import {
   ERROR_EVENTS,
   ERROR_MESSAGE,
-  STORAGE_KEYS,
   DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 type ConnectRequestDataType = {
   connect_title: string | null;
@@ -37,6 +34,9 @@ export default function DappConnect() {
     connect_origin: null,
   });
   const biometricAuth = validateBiometric();
+  const [activeSmartWallet, setActiveSmartWallet] =
+    useState<UserSettingsType | null>(null);
+
   const {
     isVerifyPassModalOpen,
     verifyPassword,
@@ -46,23 +46,15 @@ export default function DappConnect() {
   const [credId, setCredId] = useState<string>("");
 
   const {
-    getSmartWalletHandler,
-    smartAccountAddress,
+    isInitialized,
     init,
+    smartAccountAddress,
     provider,
-    smartAccountProvider,
-    EOA,
-  } = useConfig();
+    eoaAddress,
+    chainID: chainId,
+    chainData: chainDetails,
+  } = useWalletConfig();
 
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
-
-  const [SCW] = useState(item || null);
-  const [chainId] = useState(chainIDFromStorage || null);
-
-  const [chainDetails, setChainDetails] = useState(
-    getChainDetails(chainIDFromStorage),
-  );
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
   );
@@ -73,10 +65,12 @@ export default function DappConnect() {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
+          setActiveSmartWallet(usersSettings[userIndex]);
+
           const { biometrics } = usersSettings[userIndex].settings.security;
 
           const { connect } =
@@ -94,18 +88,11 @@ export default function DappConnect() {
     };
 
     fetchUserSettings();
-  }, [walletAuthType, EOA]);
+  }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    const _chainDetails = getChainDetails(chainIDFromStorage);
-
-    setChainDetails(_chainDetails);
-  }, [chainIDFromStorage]);
-
-  useEffect(() => {
-    if (provider)
-      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainIDFromStorage]);
+    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
+  }, [provider, smartAccountAddress, chainId]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -136,14 +123,16 @@ export default function DappConnect() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId);
+        init({
+          walletName: activeSmartWallet?.walletName,
+          chainId,
+        });
       }
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
+    setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
-    getSmartWalletHandler();
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
@@ -167,7 +156,7 @@ export default function DappConnect() {
     }
 
     EthProvider.onAccept({
-      address: SCW || smartAccountAddress,
+      address: smartAccountAddress,
       chainId,
       isConnected: true,
       balance,
@@ -176,10 +165,10 @@ export default function DappConnect() {
   };
 
   useEffect(() => {
-    if (smartAccountProvider && provider && smartAccountAddress) {
+    if (isInitialized && provider && smartAccountAddress) {
       setIsLoading(false);
     }
-  }, [smartAccountProvider, smartAccountAddress, provider]);
+  }, [isInitialized, smartAccountAddress, provider]);
 
   return (
     <>
@@ -193,7 +182,7 @@ export default function DappConnect() {
           </p>
           <p className="text-center text-lg font-bold mt-4">Connect to</p>
           <p className="text-center ">
-            {getShortDisplayString(SCW || smartWalletAddress)}
+            {getShortDisplayString(smartWalletAddress)}
           </p>
           <p className="text-center text-md font-semibold mt-6">
             Allow this site to:
