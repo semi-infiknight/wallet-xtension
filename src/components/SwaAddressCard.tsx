@@ -66,7 +66,7 @@ const SwaAddressCard = ({
   return (
     <motion.div
       onClick={(e) => showManageSmartAddressModal && e.stopPropagation()}
-      className="relative w-auto z-20 pl-1"
+      className="w-auto z-10 pl-1"
     >
       <div
         className="flex relative gap-4 items-center w-full"
@@ -76,7 +76,7 @@ const SwaAddressCard = ({
           }
         }}
         style={{
-          cursor: from === "/setting/edit-account" ? "default" : "pointer",
+          cursor: from === "/setting/edit-account" ? "default" : "",
         }}
       >
         <div className="w-10 h-10 relative ">

@@ -8,7 +8,12 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/effect-coverflow";
 
-import { EffectCoverflow, Pagination, Navigation } from "swiper/modules";
+import {
+  EffectCoverflow,
+  Pagination,
+  Navigation,
+  Mousewheel,
+} from "swiper/modules";
 import { ChevronRight } from "react-feather";
 import ToggleSwitch from "../ToggleSwitch";
 
@@ -32,6 +37,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
   const { eoaAddress } = useWalletConfig();
   const swiperRef = useRef<SwiperCore>();
   const [isSorted, setIsSorted] = useState(false);
+  const [isDragged, setIsDragged] = useState<boolean>(false);
 
   const handleColorChange = (color: THEMECOLOR) => {
     setSelected(color);
@@ -96,7 +102,12 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
     .map(([name, color]) => ({
       name: name.charAt(0) + name.slice(1).toLowerCase(),
       color,
-      formattedName: name.replace("_", " "),
+      formattedName: name
+        .replace(/_/g, " ") // Replace all underscores with spaces
+        .toLowerCase() // Convert to lowercase
+        .split(" ") // Split into words
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1)) // Capitalize first letter of each word
+        .join(" "), // Join the words back together
     }))
     .sort(sortColors);
 
@@ -145,9 +156,8 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 onSwiper={(swiper: any) => {
                   swiperRef.current = swiper;
                 }}
-                modules={[EffectCoverflow, Pagination, Navigation]}
+                modules={[EffectCoverflow, Pagination, Navigation, Mousewheel]}
                 effect="coverflow"
-                grabCursor={true}
                 centeredSlides={true}
                 slidesPerView="auto"
                 coverflowEffect={{
@@ -164,13 +174,26 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
                 initialSlide={colors.findIndex(
                   (color) => color.color === selected,
                 )}
+                mousewheel={true}
                 className="flex justify-center items-center w-full h-full"
+                onTouchStart={() => {
+                  setIsDragged(true);
+                }}
+                onTouchEnd={() => {
+                  setIsDragged(false);
+                }}
               >
                 {colors.map((color, index) => (
                   <SwiperSlide
                     key={index}
-                    className="flex flex-col items-center justify-center cursor-grab"
+                    className={`flex flex-col items-center justify-center ${
+                      isDragged ? " cursor-grabbing " : "cursor-grab"
+                    }`}
                     style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      overflow: "none",
+                      width: "110px",
                       filter:
                         selected === color.color
                           ? `drop-shadow(0 0 17px${color.color})`

@@ -159,22 +159,6 @@ const SelectAnAddress = () => {
     await setAllWalletsFromUserSettings();
   };
 
-  useEffect(() => {
-    const handleOutsideClick = (event: MouseEvent) => {
-      if (
-        modalRef.current &&
-        !modalRef.current.contains(event.target as Node)
-      ) {
-        setActiveModal(null);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-    };
-  }, []);
-
   const handleReorder = (newOrder: any) => {
     setListOfAccounts(newOrder);
   };
@@ -275,7 +259,7 @@ const SelectAnAddress = () => {
               <Reorder.Item
                 key={account.address}
                 value={account}
-                className={`bg-card-bg rounded-xl ${
+                className={`bg-card-bg rounded-xl cursor-pointer ${
                   index === listOfAccounts.length - 1 ? "mb-0" : "mb-2"
                 }`}
               >

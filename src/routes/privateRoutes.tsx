@@ -36,6 +36,9 @@ import { UserSettingsType } from "../constants/Types";
 import EditAccount from "../pages/Settings/EditAccount";
 import SelectAnAddress from "../pages/SelectAnAddress";
 
+// TODO remove this
+import TemporaryLoaderPage from "../pages/TemporaryLoaderPage";
+
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
@@ -117,6 +120,7 @@ export default function PrivateRoutes() {
           element={<RecoveryPhrase />}
         />
         <Route path="/whats-new" element={<WhatsNew />} />
+        <Route path="/loader" element={<TemporaryLoaderPage />} />
 
         {/* DAPP connection routes  */}
         <Route
