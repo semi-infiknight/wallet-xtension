@@ -29,7 +29,6 @@ import { saveCompletedTxn } from "../../utils/api";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 import RemoveModal from "../../components/Modal";
-import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
 import VerifyPassword from "../../components/Modals/VerifyPassword";
 import { validateBiometric } from "../../hooks/functional-hooks";
@@ -59,6 +58,7 @@ import MixPanel from "../../utils/MixPanel";
 import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 import Web3AvatarComponent from "../../components/Web3AvatarComponent";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const ApproveTransaction = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -96,8 +96,13 @@ const ApproveTransaction = () => {
   } = usePasswordVerification();
 
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress, chainId, EOA, provider } =
-    useConfig();
+  const {
+    getSmartAccountProvider,
+    smartAccountAddress,
+    chainID: chainId,
+    eoaAddress,
+    provider,
+  } = useWalletConfig();
 
   const [turnOffAds, setTurnOffAds] = useState(false);
 
@@ -107,7 +112,7 @@ const ApproveTransaction = () => {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -131,10 +136,10 @@ const ApproveTransaction = () => {
 
   useEffect(() => {
     async function getDeveloperOptions() {
-      setTurnOffAds(await getDeveloperAdOption(EOA));
+      setTurnOffAds(await getDeveloperAdOption(eoaAddress));
     }
     getDeveloperOptions();
-  }, [EOA]);
+  }, [eoaAddress]);
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
@@ -211,6 +216,9 @@ const ApproveTransaction = () => {
     finalUserOp: Partial<UserOperation>,
     _isGasless: boolean,
   ) => {
+    // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
+    const smartAccountProvider = (await getSmartAccountProvider()) as any;
+
     try {
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
       const transactionDetails = await userOpResponse.wait();
@@ -396,6 +404,9 @@ const ApproveTransaction = () => {
 
       let finalUserOp: Partial<UserOperation> = partialTransaction;
 
+      // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
+      const smartAccountProvider = (await getSmartAccountProvider()) as any;
+
       if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
         finalUserOp = await constructFinalUserOp(
           smartAccountProvider,
@@ -519,6 +530,9 @@ const ApproveTransaction = () => {
 
     const txns = constructTransactionData(rawTransaction);
 
+    // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
+    const smartAccountProvider = (await getSmartAccountProvider()) as any;
+
     const partialUserOp: Partial<UserOperation> =
       await smartAccountProvider.buildUserOp(txns);
 
@@ -546,18 +560,12 @@ const ApproveTransaction = () => {
   if (transferDataList.length === 0) navigate("/dashboard");
 
   useEffect(() => {
-    if (
-      smartAccountProvider &&
-      partialTransaction.sender !== "" &&
-      provider &&
-      smartAccountAddress
-    ) {
+    if (partialTransaction.sender !== "" && provider && smartAccountAddress) {
       setIsLoading(false);
     }
   }, [
     partialTransaction,
     partialTransaction.sender,
-    smartAccountProvider,
     smartAccountAddress,
     provider,
   ]);
