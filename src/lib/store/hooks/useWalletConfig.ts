@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import useWallet from "../hooks/useWallet";
 import { getChainDetails, getItemFromStorage } from "../../../utils/helper";
 import { STORAGE_KEYS } from "../../../constants/Enums";
+import { SupportedChainType } from "../../../constants/Types";
 
 const useWalletConfig = () => {
   const walletState = useWallet();
@@ -11,7 +12,7 @@ const useWalletConfig = () => {
     const chainID =
       walletState.chainData?.chainId ||
       getItemFromStorage(STORAGE_KEYS.NETWORK);
-    const chainDetails = getChainDetails(chainID);
+    const chainDetails: SupportedChainType = getChainDetails(chainID);
 
     return {
       ...walletState,
