@@ -273,7 +273,6 @@ export default function Header({ scrollPosition }: any) {
         ></div>
         <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3 z-20">
           <SwitchNetwork />
-
           <div
             className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
             style={{
@@ -407,7 +406,10 @@ export default function Header({ scrollPosition }: any) {
             <p className="text-xs">Dashboard</p>
           </span>
         </div>
-        <Notification accentColor={accentColor} />
+        <Notification
+          accentColor={accentColor}
+          scrollPosition={scrollPosition}
+        />
       </nav>
 
       {isBackUpWalletModalOpen && (

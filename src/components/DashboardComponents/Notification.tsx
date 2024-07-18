@@ -17,58 +17,103 @@ import NotificationModal from "./NotificationModal";
 
 type NotificationProps = {
   accentColor: string;
+  scrollPosition: number;
 };
 
-export default function Notification({ accentColor }: NotificationProps) {
+export default function Notification({
+  accentColor,
+  scrollPosition,
+}: NotificationProps) {
   const [allIgnored, setAllIgnored] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [clickedId, setClickedId] = useState<number | null>(null);
+  const [clickedAdDetails, setClickedAdDetails] = useState<any>(null);
 
-  const [notificationData, setNotificationData] = useState([
+  const [adDetails, setAdDetails] = useState([
     {
-      id: 1,
-      image: "https://via.placeholder.com/270x130",
+      bannerImage: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 1",
+          description: "Description 1",
+        },
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
     {
-      id: 2,
-      image: "https://via.placeholder.com/270x130",
+      bannerImage: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 1",
+          description: "Description 1",
+        },
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 3",
+          description: "Description 3",
+        },
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 4",
+          description: "Description 4",
+        },
+      ],
     },
     {
-      id: 3,
-      image: "https://via.placeholder.com/270x130",
+      bannerImage: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
-    },
-    {
-      id: 4,
-      image: "https://via.placeholder.com/270x130",
-      isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 1",
+          description: "Description 1",
+        },
+        {
+          iconSVG: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
   ]);
 
   useEffect(() => {
-    if (notificationData.every((data) => data.isIgnored)) {
+    if (adDetails.every((data) => data.isIgnored)) {
       setAllIgnored(true);
     } else {
       setAllIgnored(false);
     }
-  }, [notificationData]);
+  }, [adDetails]);
 
-  const handleClick = (id: number) => {
-    setClickedId(id);
+  const handleClick = (data: any) => {
+    setClickedAdDetails(data);
     setIsModalOpen(true);
   };
 
@@ -98,11 +143,11 @@ export default function Notification({ accentColor }: NotificationProps) {
           }
         `}
       </style>
-      <AnimatePresence>
-        {isModalOpen && (
-          <NotificationModal id={clickedId} setIsModalOpen={setIsModalOpen} />
-        )}
-      </AnimatePresence>
+      <NotificationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        adDetails={clickedAdDetails}
+      />
       <AnimatePresence>
         {!allIgnored && (
           <motion.div
@@ -117,6 +162,8 @@ export default function Notification({ accentColor }: NotificationProps) {
             style={{
               maskImage:
                 "linear-gradient(to right, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 10%, hsl(0 0% 0% / 1) 90%, hsl(0 0% 0% / 0))",
+              // lowers the z-index of slider below the header to hide and make it clickable when it is scrolled
+              zIndex: scrollPosition > 202 ? 0 : 20,
             }}
           >
             <Swiper
@@ -147,16 +194,16 @@ export default function Notification({ accentColor }: NotificationProps) {
                 height: "100%",
               }}
             >
-              {notificationData.map((data) =>
+              {adDetails.map((data, index) =>
                 data.isIgnored ? null : (
                   <SwiperSlide
                     className="relative cursor-pointer"
-                    key={data.id}
+                    key={index}
                     style={{
                       width: "270px",
                       height: "130px",
                     }}
-                    onClick={() => handleClick(data.id)}
+                    onClick={() => handleClick(data)}
                   >
                     <img
                       src={X}
@@ -164,16 +211,15 @@ export default function Notification({ accentColor }: NotificationProps) {
                       className="h-5 w-5 absolute right-1 top-1 hover:bg-card-bg2 rounded-full cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setNotificationData((prev) =>
-                          prev.map((item) =>
-                            item.id === data.id
-                              ? { ...item, isIgnored: true }
-                              : item,
-                          ),
-                        );
+                        data.isIgnored = true;
+                        setAdDetails([...adDetails]);
                       }}
                     />
-                    <img src={data.image} alt="image" className="rounded-xl" />
+                    <img
+                      src={data.bannerImage}
+                      alt="image"
+                      className="rounded-xl"
+                    />
                   </SwiperSlide>
                 ),
               )}
