@@ -17,10 +17,15 @@ const Nfts = () => {
     useState<boolean>(false);
   const { smartAccountAddress, chainID } = useWalletConfig();
 
-  const openImportNftsModal = () => setImportNftsModalOpen(true);
-  const closeImportNftsDrawer = () => setImportNftsModalOpen(false);
-
   const [isLoading, setIsLoading] = useState(true);
+
+  const getNftFromIndexedDB = async () => {
+    const storedNftData: any = (await localforage.getItem("NftData")) || {};
+
+    if (storedNftData[smartAccountAddress]) {
+      setNftSource(storedNftData[smartAccountAddress][chainID]);
+    }
+  };
 
   const storeNftDataInIndexedDB = async (collectionSrcArray: any) => {
     try {
@@ -195,12 +200,13 @@ const Nfts = () => {
   };
 
   useEffect(() => {
+    getNftFromIndexedDB();
     importAllNfts();
   }, []);
 
   return (
     <>
-      <div className="p-4 relative h-[520px] overflow-y-scroll">
+      <div className="p-2 relative h-full overflow-y-scroll">
         {isLoading ? (
           <Loader />
         ) : (
@@ -217,7 +223,7 @@ const Nfts = () => {
                   />
                 ))}
                 <button
-                  onClick={openImportNftsModal}
+                  onClick={() => setImportNftsModalOpen(true)}
                   className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-grayish-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
                 >
                   <img src={plus} className="h-5" alt="add" />
@@ -225,8 +231,8 @@ const Nfts = () => {
                 </button>
               </>
             ) : (
-              <div className="flex justify-center items-center h-full w-full">
-                <div className="h-fit w-full">
+              <div className="flex justify-center h-full w-full">
+                <div className="h-fit w-full pt-[25%]">
                   <div className="px-5 py-6 bg-secondary-bg bg-opacity-50 rounded-2xl">
                     <div className="flex flex-col gap-2 justify-center items-center">
                       <div className="flex items-center gap-4 mb-4">
@@ -245,8 +251,8 @@ const Nfts = () => {
                     <p className="text-xs text-center my-4">OR</p>
                     <div>
                       <button
-                        onClick={openImportNftsModal}
-                        className="mx-auto hover:border border-primary-bg p-2 px-4 rounded-lg flex gap-1 justify-center items-center hover:bg-card-bg"
+                        onClick={() => setImportNftsModalOpen(true)}
+                        className="mx-auto p-2 px-4 rounded-lg flex gap-1 justify-center items-center hover:bg-card-bg"
                       >
                         <img src={plus} className="h-5" alt="add" />
                         <p className="text-sm">Import NFT</p>
@@ -261,7 +267,7 @@ const Nfts = () => {
 
         <ImportNfts
           isOpen={isImportNftsModalOpen}
-          onClose={closeImportNftsDrawer}
+          onClose={() => setImportNftsModalOpen(false)}
           updateSingleImportedNftData={updateSingleImportedNftData}
         />
       </div>

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import copy from "../assets/copy-blue.svg";
 import close from "../assets/NftDiscoveryPage/close.svg";
 import { copyToClipboard, getShortDisplayString } from "../utils/helper";
@@ -33,12 +34,13 @@ const SingleNftModal = ({
   return (
     <div className="pb-20 bg-primary-bg">
       <div className="flex justify-between mb-4">
-        <p className="font-bold">{collectionName}</p>
+        <p>{collectionName}</p>
         <img src={close} className="h-6 float-right" onClick={onClose} />
       </div>
-      <img
+      <motion.img
+        layoutId={`nft-image-${tokenId}`}
         src={imgSrc}
-        className="border mb-6 aspect-square rounded object-scale-down w-4/5 mx-auto"
+        className="border border-card-bg mb-6 aspect-square rounded object-scale-down w-4/5 mx-auto"
       />
       <div className="px-2">
         <p className="text-slate-200">{tokenName}</p>
