@@ -35,6 +35,7 @@ import MixPanel from "../../utils/MixPanel";
 import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 import refresh from "../../assets/refresh.svg";
 import { UserSettingsDefault } from "../../constants/TypesDefaults";
+import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -182,6 +183,7 @@ function Dashboard() {
 
   return (
     <>
+      <WarningMarquee />
       <Header />
       <div className="overflow-y-scroll bg-black">
         <AccountCard />
