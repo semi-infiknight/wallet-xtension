@@ -75,68 +75,70 @@ const BottomNavBar = () => {
   }, []);
 
   return (
-    <>
+    <div>
       <div
-        className={`bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl fixed left-1/2 translate-x-[-50%] bottom-2 ${
-          openTransactDrawer ? "z-30" : ""
+        className={`fixed bottom-0 flex justify-center w-full backdrop-blur-sm bg-black bg-opacity-70 ${
+          openTransactDrawer ? "z-30 backdrop-blur-sm" : ""
         }`}
       >
-        <ul className="flex relative">
-          <span
-            style={{ background: accentColor }}
-            className={`duration-500 ${Menus[active].dis} border-4 border-primary-bg h-14 w-14 absolute
+        <div className={`bg-secondary-bg max-h-[4.4rem] px-2 rounded-xl mb-2 `}>
+          <ul className="flex relative z-50">
+            <span
+              style={{ background: accentColor }}
+              className={`duration-500 ${Menus[active].dis} border-4 border-primary-bg h-14 w-14 absolute
          -top-5 rounded-3xl -z-10 ml-1 `}
-          >
-            <span
-              className="w-3.5 h-3.5 bg-transparent absolute top-4 -left-[18px] 
-          rounded-tr-[9px] "
-            ></span>
-
-            <span
-              className="w-3.5 h-3.5 bg-transparent absolute top-4 -right-[18px] 
-          rounded-tl-[11px] "
-            ></span>
-          </span>
-          {Menus.map((menu, i) => (
-            <li
-              onClick={() => {
-                if (menu.name !== "Transact") {
-                  setOpenTransactDrawer(false);
-                  navigate(menu.navigate);
-                } else {
-                  setOpenTransactDrawer(!openTransactDrawer);
-                }
-              }}
-              key={i}
-              className="w-16"
             >
-              <a
-                className="flex flex-col text-center pt-2"
-                onClick={() => setActive(i)}
+              <span
+                className="w-3.5 h-3.5 bg-transparent absolute top-4 -left-[18px] 
+          rounded-tr-[9px] "
+              ></span>
+
+              <span
+                className="w-3.5 h-3.5 bg-transparent absolute top-4 -right-[18px] 
+          rounded-tl-[11px] "
+              ></span>
+            </span>
+            {Menus.map((menu, i) => (
+              <li
+                onClick={() => {
+                  if (menu.name !== "Transact") {
+                    setOpenTransactDrawer(false);
+                    navigate(menu.navigate);
+                  } else {
+                    setOpenTransactDrawer(!openTransactDrawer);
+                  }
+                }}
+                key={i}
+                className="w-16"
               >
-                <span
-                  className={` cursor-pointer duration-500 flex items-center justify-center ${
-                    i === active && "-mt-3  text-white"
-                  }`}
+                <a
+                  className="flex flex-col text-center pt-2"
+                  onClick={() => setActive(i)}
                 >
-                  <img className="h-7" src={menu.icon} />
-                </span>
-                <span
-                  className={` text-sm ${
-                    active === i
-                      ? "translate-y-[10px] duration-1000 opacity-100   "
-                      : "opacity-0 translate-y-10"
-                  } `}
-                >
-                  {menu.name}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
+                  <span
+                    className={` cursor-pointer duration-500 flex items-center justify-center ${
+                      i === active && "-mt-3  text-white"
+                    }`}
+                  >
+                    <img className="h-7" src={menu.icon} />
+                  </span>
+                  <span
+                    className={` text-sm ${
+                      active === i
+                        ? "translate-y-[10px] duration-1000 opacity-100   "
+                        : "opacity-0 translate-y-10"
+                    } `}
+                  >
+                    {menu.name}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <TransactDrawer isOpen={openTransactDrawer} />
-    </>
+    </div>
   );
 };
 

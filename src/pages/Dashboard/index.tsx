@@ -207,6 +207,7 @@ function Dashboard() {
                 ref={tokenListRef}
                 key={renderKey}
                 style={{ minHeight: `${tokenListHeight}px` }}
+                className="px-2"
               >
                 <TokenList isImportTokenDrawerAvailable={true} />
               </div>
