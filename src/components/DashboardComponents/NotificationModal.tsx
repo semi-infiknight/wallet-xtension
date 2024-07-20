@@ -6,46 +6,65 @@ type NotificationModalProps = {
   isOpen: boolean;
   onClose: () => void;
   adDetails: any;
+  scrollPosition: number;
 };
 
 export default function NotificationModal({
   isOpen,
   onClose,
   adDetails,
+  scrollPosition,
 }: NotificationModalProps) {
   const navigate = useNavigate();
 
   return (
     <>
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isOpen && (
           <motion.div
             className="absolute w-[360px] h-[600px] top-0 bg-primary-bg/30 shadow-xl z-30"
             initial={{ backdropFilter: "blur(0px)" }}
             animate={{ backdropFilter: "blur(10px)" }}
-            exit={{ backdropFilter: "blur(0px)", opacity: 0 }}
+            exit={{
+              backdropFilter: "blur(0px)",
+              backgroundColor: "transparent",
+            }}
             transition={{ duration: 0.5 }}
           >
             <motion.div
               className="fixed flex justify-start items-center flex-col pt-7 rounded-xl px-5 pb-5 bg-card-bg"
+              style={{
+                y: 270 - scrollPosition,
+              }}
               initial={{
-                height: 200,
-                width: 300,
-                x: 25,
-                y: 200,
-                opacity: 0,
+                height: 130,
+                width: 270,
+                x: 40,
               }}
               animate={{
                 height: 550,
                 width: 320,
                 x: 20,
                 y: 25,
-                opacity: 1,
               }}
-              exit={{ height: 200, width: 300, x: 25, y: 200, opacity: 0.5 }}
-              transition={{ duration: 0.5 }}
+              exit={{
+                height: 130,
+                width: 270,
+                x: 40,
+                y: 270 - scrollPosition,
+                opacity: 0,
+                transition: {
+                  duration: 0.3,
+                  opacity: { duration: 0.2, delay: 0.3 },
+                },
+              }}
+              transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <img
+              <motion.img
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
                 src={X}
                 alt="Close"
                 className="h-5 w-5 absolute right-2 top-2 cursor-pointer rounded-full hover:bg-red-500"
@@ -55,32 +74,55 @@ export default function NotificationModal({
                 {adDetails.title}
               </h1>
               <motion.img
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ delay: 0.5 }}
+                initial={{ scale: 1.18, y: -63, x: 5 }}
+                animate={{ scale: 1, y: 0, x: 0 }}
+                exit={{
+                  scale: 1.18,
+                  y: -63,
+                  x: 5,
+                  transition: { duration: 0.3 },
+                }}
+                transition={{ duration: 0.5, delay: 0.1 }}
                 src={adDetails.bannerImage}
                 alt="Banner-Image"
-                className="h-[130px] w-[270px] rounded-xl mb-5"
+                className="h-[130px] w-[270px] rounded-xl mb-5 z-10"
               />
               <motion.p
-                className="text-sm w-full max-h-10 text-pretty truncate mb-5"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
+                className="text-sm w-full max-h-10 text-pretty truncate mb-5 bg-card-bg"
+                initial={{ y: -150 }}
+                animate={{ y: 0 }}
+                exit={{
+                  y: -150,
+                  opacity: 0,
+                  transition: { duration: 0.4, ease: "easeInOut" },
+                }}
+                transition={{ duration: 0.5, delay: 0.2 }}
               >
                 {adDetails.description}
               </motion.p>
 
               <motion.div
                 className="flex items-center flex-col w-full max-h-[250px] my-2 pb-8 overflow-y-auto"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
+                initial={{ y: -200 }}
+                animate={{ y: 0 }}
+                exit={{
+                  y: -200,
+                  opacity: 0,
+                  transition: { duration: 0.4, ease: "easeInOut" },
+                }}
+                transition={{ duration: 0.5, delay: 0.3 }}
               >
                 {adDetails.points.map((point: any) => (
-                  <div className="w-full h-fit flex mb-3">
+                  <motion.div
+                    className="w-full h-fit flex mb-3"
+                    initial={{ x: -200, opacity: 0 }}
+                    animate={{ x: 0, opacity: 1 }}
+                    transition={{
+                      duration: 0.3,
+                      delay: 0.6,
+                      ease: "easeOut",
+                    }}
+                  >
                     <div className="h-full w-fit">
                       <img
                         src={point.iconSVG}
@@ -90,18 +132,22 @@ export default function NotificationModal({
                     </div>
                     <div className="h-full ml-2 max-w-[220px]">
                       <p className="text-md w-full">{point.title}</p>
-                      <p className="text-sm w-full max-h-12 text-pretty truncate">
+                      <p className="text-sm w-full max-h-12 text-pretty truncate text-neutral-300">
                         {point.description}
                       </p>
                     </div>
-                  </div>
+                  </motion.div>
                 ))}
               </motion.div>
               <motion.button
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
+                initial={{ y: -50 }}
+                animate={{ y: 0 }}
+                exit={{
+                  y: -50,
+                  opacity: 0,
+                  transition: { duration: 0.2, ease: "easeInOut" },
+                }}
+                transition={{ duration: 0.5, delay: 0.3 }}
                 className="absolute bottom-3 w-[90%] py-2 rounded-lg bg-black text-white"
                 onClick={() => {
                   if (adDetails.redirectLink) {

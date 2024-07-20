@@ -1,12 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { MoreVertical } from "react-feather";
 import { AnimatePresence, motion } from "framer-motion";
 
-import {
-  getShortDisplayString,
-  getItemFromStorage,
-  log,
-} from "../utils/helper";
+import { getShortDisplayString, getItemFromStorage } from "../utils/helper";
 import Web3AvatarComponent from "../components/Web3AvatarComponent";
 import { STORAGE_KEYS } from "../constants/Enums";
 import ManageSmartAddress from "./Modals/ManageSmartAddress";
@@ -32,8 +29,9 @@ const SwaAddressCard = ({
 }: SmartAccountAddressCardProps) => {
   const [showManageSmartAddressModal, setShowManageSmartAddressModal] =
     useState<boolean>(false);
-  const [showLoader, setShowLoader] = useState<boolean>(false);
   const selectedAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const navigate = useNavigate();
 
   const openManageSmartAddressModal = (e: any) => {
     e.stopPropagation();
@@ -54,27 +52,38 @@ const SwaAddressCard = ({
       );
     }
 
+    if (isLoading && selectedAddress !== address) {
+      return (
+        <motion.div className="absolute w-4 h-4 bottom-0 right-0 bg-yellow-500 rounded-full border-2 animate-pulse duration-500" />
+      );
+    }
+
     return null;
   };
 
   useEffect(() => {
-    setShowLoader(false);
+    if (isLoading && selectedAddress === address) {
+      setIsLoading(false);
+      setTimeout(() => {
+        navigate("/");
+      }, 200);
+    }
   }, [selectedAddress]);
-
-  log("showLoader", showLoader);
 
   return (
     <motion.div
-      onClick={(e) => showManageSmartAddressModal && e.stopPropagation()}
+      onClick={(e) => {
+        if (from === "/setting/edit-account") return;
+
+        setIsLoading(true);
+        if (showManageSmartAddressModal) {
+          e.stopPropagation();
+        }
+      }}
       className="w-auto z-10 pl-1"
     >
       <div
         className="flex relative gap-4 items-center w-full"
-        onClick={() => {
-          if (from !== "/setting/edit-account") {
-            setShowLoader(true);
-          }
-        }}
         style={{
           cursor: from === "/setting/edit-account" ? "default" : "",
         }}

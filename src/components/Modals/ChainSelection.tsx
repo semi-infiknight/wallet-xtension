@@ -200,12 +200,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         animate={{ y: isOpen ? 0 : "100%" }}
         exit={{ y: "100%" }}
         transition={{ type: "tween", duration: 0.3 }}
-        className={`absolute h-[600px] inset-0 flex items-start justify-center py-2 px-2  rounded-lg ${
+        className={`absolute h-[600px] inset-0 flex items-start justify-center py-2 px-2  rounded-lg z-30 ${
           isOpen ? "" : "hidden"
         }`}
-        style={{
-          zIndex: 10000,
-        }}
       >
         <div className="fixed inset-0 bg-primary-bg opacity-50 "></div>
         <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { Search } from "react-feather";
 import { useRecoilValue } from "recoil";
 import {
@@ -58,8 +58,9 @@ const SelectAnAddress = () => {
   const chains = useRecoilValue(supportedChainsState);
 
   const location = useLocation();
-  const navigate = useNavigate();
   const modalRef = useRef<HTMLDivElement>(null);
+  const [dragListnerBoolean, setDragListnerBoolean] = useState(false);
+  const [dragCursor, setDragCursor] = useState<string>("grab");
 
   const setAllWalletsFromUserSettings = async () => {
     const allWalletsInStorage: UserSettingsType[] = await getUserSettingsData();
@@ -116,7 +117,6 @@ const SelectAnAddress = () => {
     setListOfAccounts(sortedAccounts);
   };
 
-  // TODO - Kunal: Remove this useEffect and fetch the balance in the SwaAddressCard
   useEffect(() => {
     sortAndSetAccounts(activeWallet.accounts);
 
@@ -150,8 +150,6 @@ const SelectAnAddress = () => {
       walletName: activeWallet.walletName,
       smartAccountIndex: idx,
     });
-
-    navigate("/");
   };
 
   const addAccount = async () => {
@@ -190,6 +188,8 @@ const SelectAnAddress = () => {
   };
 
   const getSelectedAccount = (address: string) => {
+    if (location.state?.from === "/setting/edit-account") return null;
+
     const usersSettings: UserSettingsType[] = allWallets;
 
     const userIndex = usersSettings.findIndex(
@@ -259,6 +259,7 @@ const SelectAnAddress = () => {
               <Reorder.Item
                 key={account.address}
                 value={account}
+                dragListener={dragListnerBoolean}
                 className={`bg-card-bg rounded-xl cursor-pointer ${
                   index === listOfAccounts.length - 1 ? "mb-0" : "mb-2"
                 }`}
@@ -272,9 +273,17 @@ const SelectAnAddress = () => {
                     {addressHovered !== null &&
                       addressHovered === account.address && (
                         <motion.img
+                          onHoverStart={() => setDragListnerBoolean(true)}
+                          onHoverEnd={() => setDragListnerBoolean(false)}
                           src={dragIcon}
-                          onPointerDown={(event) => dragControls.start(event)}
-                          className="h-6 w-4 cursor-move"
+                          onPointerDown={(event) => {
+                            setDragCursor("grabbing");
+                            dragControls.start(event);
+                          }}
+                          onPointerUp={() => {
+                            setDragCursor("grab");
+                          }}
+                          className={`h-6 w-4 cursor-${dragCursor}`}
                           draggable="false"
                           initial={{ opacity: 0, width: 0 }}
                           animate={{ opacity: 1, width: 16 }}
@@ -295,6 +304,7 @@ const SelectAnAddress = () => {
                       isActive={activeModal === account.address}
                       setActiveModal={setActiveModal}
                       modalRef={modalRef}
+                      from={location.state?.from}
                     />
                   </div>
                 </motion.div>
@@ -303,7 +313,6 @@ const SelectAnAddress = () => {
           </Reorder.Group>
           <div className="absolute h-6 w-full bottom-[-2px] left-0 bg-gradient-to-b from-transparent  to-primary-bg z-30"></div>
         </div>
-
         <div className="absolute bottom-4 left-4 w-full">
           <Button
             onClick={async () => {

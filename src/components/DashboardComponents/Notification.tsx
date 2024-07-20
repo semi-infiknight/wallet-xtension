@@ -113,6 +113,8 @@ export default function Notification({
   }, [adDetails]);
 
   const handleClick = (data: any) => {
+    if (scrollPosition > 210) return;
+
     setClickedAdDetails(data);
     setIsModalOpen(true);
   };
@@ -147,6 +149,7 @@ export default function Notification({
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         adDetails={clickedAdDetails}
+        scrollPosition={scrollPosition}
       />
       <AnimatePresence>
         {!allIgnored && (
@@ -162,8 +165,6 @@ export default function Notification({
             style={{
               maskImage:
                 "linear-gradient(to right, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 10%, hsl(0 0% 0% / 1) 90%, hsl(0 0% 0% / 0))",
-              // lowers the z-index of slider below the header to hide and make it clickable when it is scrolled
-              zIndex: scrollPosition > 202 ? 0 : 20,
             }}
           >
             <Swiper
