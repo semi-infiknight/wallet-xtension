@@ -554,3 +554,21 @@ export type CompletedTxnAPIType = {
 };
 
 // ----- END
+
+// ----- DashboardAdAPI  ----- //
+// ./src/utils/api.tsx
+export type PointsType = {
+  iconImageLink: string;
+  title: string;
+  description: string;
+};
+
+export type DashboardAdAPIType = {
+  title: string;
+  description: string;
+  bannerImageLink: string;
+  actionButtonText: string;
+  redirectLink: string;
+  navigateRoute: string;
+  points: Array<PointsType>;
+};

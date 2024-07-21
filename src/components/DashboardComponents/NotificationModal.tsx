@@ -75,9 +75,15 @@ export default function NotificationModal({
                 }}
                 onClick={() => onClose()}
               />
-              <h1 className="text-[1.3rem] font-bold text-white mb-3">
+              <motion.h1
+                className="w-[320px] h- px-2 text-[1.3rem] text-pretty font-bold text-white mb-3 text-center "
+                initial={{ height: 32 }}
+                animate={{ height: "auto" }}
+                exit={{ height: 32, opacity: 0, transition: { duration: 0.3 } }}
+                transition={{ duration: 0.5 }}
+              >
                 {adDetails.title}
-              </h1>
+              </motion.h1>
               <motion.img
                 initial={{ scale: 1.18, y: -63, x: 5 }}
                 animate={{ scale: 1, y: 0, x: 0 }}
@@ -88,9 +94,9 @@ export default function NotificationModal({
                   transition: { duration: 0.3 },
                 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                src={adDetails.bannerImage}
+                src={adDetails.bannerImageLink}
                 alt="Banner-Image"
-                className="h-[130px] w-[270px] rounded-xl mb-5 z-10"
+                className="h-[130px] w-[270px] rounded-xl mb-5 z-10 text-center"
               />
               <motion.p
                 className="text-sm w-full max-h-10 text-pretty truncate mb-5 bg-card-bg text-neutral-300"
@@ -134,7 +140,7 @@ export default function NotificationModal({
                   >
                     <div className="h-full w-fit">
                       <img
-                        src={point.iconSVG}
+                        src={point.iconImageLink}
                         alt="Point"
                         className="h-[50px] w-[50px]"
                       />
