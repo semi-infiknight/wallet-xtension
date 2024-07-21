@@ -16,7 +16,7 @@ type ManageSmartAddressProps = {
 type ManageOption = {
   icon: React.ElementType;
   text: string;
-  onClick: () => void;
+  onClick: (e: any) => void;
 };
 
 const ManageSmartAddress = ({
@@ -40,7 +40,10 @@ const ManageSmartAddress = ({
     {
       icon: Edit2,
       text: "Rename Address",
-      onClick: openRenameSmartAddressModal,
+      onClick: (e) => {
+        e.stopPropagation();
+        openRenameSmartAddressModal();
+      },
     },
     {
       icon: Maximize,
@@ -53,7 +56,10 @@ const ManageSmartAddress = ({
     {
       icon: Copy,
       text: "Copy Address",
-      onClick: () => copyToClipboard(address),
+      onClick: (e) => {
+        e.stopPropagation();
+        copyToClipboard(address);
+      },
     },
   ];
 

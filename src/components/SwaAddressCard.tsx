@@ -47,14 +47,20 @@ const SwaAddressCard = ({
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           exit={{ scale: 0 }}
-          transition={{ duration: 0.1 }}
+          transition={{ duration: 0.3 }}
         />
       );
     }
 
     if (isLoading && selectedAddress !== address) {
       return (
-        <motion.div className="absolute w-4 h-4 bottom-0 right-0 bg-yellow-500 rounded-full border-2 animate-pulse duration-500" />
+        <motion.div
+          className="absolute w-4 h-4 bottom-0 right-0 bg-yellow-500 rounded-full border-2 animate-pulse duration-500"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          transition={{ duration: 0.3 }}
+        />
       );
     }
 

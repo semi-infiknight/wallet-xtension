@@ -7,6 +7,7 @@ type NotificationModalProps = {
   onClose: () => void;
   adDetails: any;
   scrollPosition: number;
+  accentColor: string;
 };
 
 export default function NotificationModal({
@@ -14,6 +15,7 @@ export default function NotificationModal({
   onClose,
   adDetails,
   scrollPosition,
+  accentColor,
 }: NotificationModalProps) {
   const navigate = useNavigate();
 
@@ -67,7 +69,10 @@ export default function NotificationModal({
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 src={X}
                 alt="Close"
-                className="h-5 w-5 absolute right-2 top-2 cursor-pointer rounded-full hover:bg-red-500"
+                className={`h-6 w-6 absolute -right-1 -top-1 cursor-pointer rounded-full`}
+                style={{
+                  background: accentColor,
+                }}
                 onClick={() => onClose()}
               />
               <h1 className="text-[1.3rem] font-bold text-white mb-3">
@@ -88,7 +93,7 @@ export default function NotificationModal({
                 className="h-[130px] w-[270px] rounded-xl mb-5 z-10"
               />
               <motion.p
-                className="text-sm w-full max-h-10 text-pretty truncate mb-5 bg-card-bg"
+                className="text-sm w-full max-h-10 text-pretty truncate mb-5 bg-card-bg text-neutral-300"
                 initial={{ y: -150 }}
                 animate={{ y: 0 }}
                 exit={{
@@ -102,7 +107,7 @@ export default function NotificationModal({
               </motion.p>
 
               <motion.div
-                className="flex items-center flex-col w-full max-h-[250px] my-2 pb-8 overflow-y-auto"
+                className="flex items-center flex-col w-full max-h-[230px] my-2 pt-1 pb-8 overflow-y-auto"
                 initial={{ y: -200 }}
                 animate={{ y: 0 }}
                 exit={{
@@ -111,6 +116,10 @@ export default function NotificationModal({
                   transition: { duration: 0.4, ease: "easeInOut" },
                 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
+                style={{
+                  maskImage:
+                    "linear-gradient(to bottom, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 5%, hsl(0 0% 0% / 1) 70%, hsl(0 0% 0% / 0))",
+                }}
               >
                 {adDetails.points.map((point: any) => (
                   <motion.div

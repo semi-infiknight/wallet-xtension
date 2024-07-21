@@ -150,6 +150,7 @@ export default function Notification({
         onClose={() => setIsModalOpen(false)}
         adDetails={clickedAdDetails}
         scrollPosition={scrollPosition}
+        accentColor={accentColor}
       />
       <AnimatePresence>
         {!allIgnored && (
