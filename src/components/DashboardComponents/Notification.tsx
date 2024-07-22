@@ -14,61 +14,140 @@ import {
 import X from "../../assets/NftDiscoveryPage/close.svg";
 
 import NotificationModal from "./NotificationModal";
+// import { getDashboardAdData } from "../../utils/api";
+// import { DashboardAdAPIType } from "../../constants/Types";
 
 type NotificationProps = {
   accentColor: string;
+  scrollPosition: number;
 };
 
-export default function Notification({ accentColor }: NotificationProps) {
+export default function Notification({
+  accentColor,
+  scrollPosition,
+}: NotificationProps) {
   const [allIgnored, setAllIgnored] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [clickedId, setClickedId] = useState<number | null>(null);
+  const [clickedAdDetails, setClickedAdDetails] = useState<any>(null);
 
-  const [notificationData, setNotificationData] = useState([
+  const [adDetails, setAdDetails] = useState([
     {
-      id: 1,
-      image: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
     {
-      id: 2,
-      image: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
     {
-      id: 3,
-      image: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
     {
-      id: 4,
-      image: "https://via.placeholder.com/270x130",
       isIgnored: false,
-      modal: {
-        message: "This is a test message",
-      },
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
     },
   ]);
 
-  useEffect(() => {
-    if (notificationData.every((data) => data.isIgnored)) {
-      setAllIgnored(true);
-    } else {
-      setAllIgnored(false);
-    }
-  }, [notificationData]);
+  // const [adDetails, setAdDetails] = useState<DashboardAdAPIType[]>([]);
 
-  const handleClick = (id: number) => {
-    setClickedId(id);
+  // const fetchAdData = async () => {
+  //   const data = await getDashboardAdData();
+
+  //   data.map((ad: any) => ({
+  //     ...ad,
+  //     isIgnored: false,
+  //   }));
+
+  //   setAdDetails(data);
+  // };
+
+  // useEffect(() => {
+  //   fetchAdData();
+  // }, []);
+
+  useEffect(() => {
+    if (adDetails.length > 0) {
+      if (adDetails.every((data: any) => data.isIgnored)) {
+        setAllIgnored(true);
+      } else {
+        setAllIgnored(false);
+      }
+    }
+  }, [adDetails]);
+
+  const handleClick = (data: any) => {
+    if (scrollPosition > 210) return;
+
+    setClickedAdDetails(data);
     setIsModalOpen(true);
   };
 
@@ -98,13 +177,15 @@ export default function Notification({ accentColor }: NotificationProps) {
           }
         `}
       </style>
+      <NotificationModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        adDetails={clickedAdDetails}
+        scrollPosition={scrollPosition}
+        accentColor={accentColor}
+      />
       <AnimatePresence>
-        {isModalOpen && (
-          <NotificationModal id={clickedId} setIsModalOpen={setIsModalOpen} />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {!allIgnored && (
+        {!allIgnored && adDetails.length > 0 && (
           <motion.div
             initial={{ height: 170, opacity: 0 }}
             animate={{ height: 170, opacity: 1 }}
@@ -149,16 +230,16 @@ export default function Notification({ accentColor }: NotificationProps) {
                 releaseOnEdges: true,
               }}
             >
-              {notificationData.map((data) =>
+              {adDetails.map((data: any, index: number) =>
                 data.isIgnored ? null : (
                   <SwiperSlide
                     className="relative cursor-pointer"
-                    key={data.id}
+                    key={index}
                     style={{
                       width: "270px",
                       height: "130px",
                     }}
-                    onClick={() => handleClick(data.id)}
+                    onClick={() => handleClick(data)}
                   >
                     <img
                       src={X}
@@ -166,16 +247,15 @@ export default function Notification({ accentColor }: NotificationProps) {
                       className="h-5 w-5 absolute right-1 top-1 hover:bg-card-bg2 rounded-full cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setNotificationData((prev) =>
-                          prev.map((item) =>
-                            item.id === data.id
-                              ? { ...item, isIgnored: true }
-                              : item,
-                          ),
-                        );
+                        data.isIgnored = true;
+                        setAdDetails([...adDetails]);
                       }}
                     />
-                    <img src={data.image} alt="image" className="rounded-xl" />
+                    <img
+                      src={data.bannerImageLink}
+                      alt="image"
+                      className="rounded-xl"
+                    />
                   </SwiperSlide>
                 ),
               )}

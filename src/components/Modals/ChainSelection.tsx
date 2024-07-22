@@ -200,12 +200,9 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         animate={{ y: isOpen ? 0 : "100%" }}
         exit={{ y: "100%" }}
         transition={{ type: "tween", duration: 0.3 }}
-        className={`absolute h-[600px] inset-0 flex items-start justify-center py-2 px-2  rounded-lg ${
+        className={`absolute h-[600px] inset-0 flex items-start justify-center py-2 px-2  rounded-lg z-30 ${
           isOpen ? "" : "hidden"
         }`}
-        style={{
-          zIndex: 10000,
-        }}
       >
         <div className="fixed inset-0 bg-primary-bg opacity-50 "></div>
         <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md ">
@@ -275,6 +272,10 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               className={`flex flex-col w-full ${
                 showTestNet ? "h-[380px]" : "h-[430px]"
               }  overflow-y-scroll`}
+              style={{
+                maskImage:
+                  "linear-gradient(to bottom, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 10%, hsl(0 0% 0% / 1) 80%, hsl(0 0% 0% / 0))",
+              }}
             >
               {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
                 .length <= 0 ? (

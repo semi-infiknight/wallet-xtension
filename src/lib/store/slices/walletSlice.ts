@@ -62,7 +62,7 @@ export const initializeWallet = createAsyncThunk(
     walletName?: string;
   }) => {
     await setChains([]);
-    const chainData = getChainDetails(chainId || DEFAULT_CHAIN_ID);
+    const chainData = getChainDetails(chainId || DEFAULT_CHAIN_ID); // can have chain id from the storage
 
     let activeSmartAccountIndex = 0;
     let userSettings: UserSettingsType | null = null;

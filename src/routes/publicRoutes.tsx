@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import LandingPage from "../pages/LandingPage";
@@ -13,25 +13,24 @@ import SignOut from "../pages/OnboardingAndAuthentication/SignOut";
 import CreateSmartWallet from "../components/CreateSmartWallet";
 import { UserSettingsType } from "../constants/Types";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-
-// take the length of the userSetting Devices.
-
 function PublicRoutes() {
   const [existingUserSettings, setExistingUserSettings] = useState<
     UserSettingsType[]
   >([]);
-  const fetchAutoLockTime = async () => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-      setExistingUserSettings(usersSettings);
-    } catch (error) {
-      log("Error fetching auto-lock time:", error);
-    }
-  };
+  useEffect(() => {
+    const fetchAutoLockTime = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-  fetchAutoLockTime();
+        setExistingUserSettings(usersSettings);
+      } catch (error) {
+        log("Error fetching auto-lock time:", error);
+      }
+    };
+
+    fetchAutoLockTime();
+  }, []);
 
   return (
     <Routes>

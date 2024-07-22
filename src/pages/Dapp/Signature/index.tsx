@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
-import { useConfig } from "../../../context/ConfigProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import {
-  getChainDetails,
-  getItemFromStorage,
   getShortDisplayString,
   log,
   isAddressSame,
@@ -19,11 +16,11 @@ import {
   DAPP_INTERACTION_METHODS,
   ERROR_EVENTS,
   ERROR_MESSAGE,
-  STORAGE_KEYS,
   DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
 import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 type SignatureRequestDataType = {
   address: string;
@@ -53,27 +50,22 @@ export default function SignatureRequest() {
     showPasswordError,
   } = usePasswordVerification();
   const [credId, setCredId] = useState<string>("");
-
+  const [activeSmartWallet, setActiveSmartWallet] =
+    useState<UserSettingsType | null>(null);
   const {
-    smartAccountProvider,
-    getSmartWalletHandler,
-    smartAccountAddress,
+    getSmartAccountProvider,
+    isInitialized,
     init,
+    smartAccountAddress,
     provider,
-    EOA,
-  } = useConfig();
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [chainDetails, setChainDetails] = useState(
-    getChainDetails(chainIDFromStorage),
-  );
+    eoaAddress,
+    chainData,
+    chainID,
+  } = useWalletConfig();
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
   );
   const storeData: any = Store.getState();
-
-  const [SCW] = useState(item || null);
-  const [chainId] = useState(chainIDFromStorage || null);
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -81,10 +73,11 @@ export default function SignatureRequest() {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
+          setActiveSmartWallet(usersSettings[userIndex]);
           const { biometrics } = usersSettings[userIndex].settings.security;
 
           const { signMsg } =
@@ -101,18 +94,11 @@ export default function SignatureRequest() {
     };
 
     fetchUserSettings();
-  }, [walletAuthType, EOA]);
+  }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    const _chainDetails = getChainDetails(chainIDFromStorage);
-
-    setChainDetails(_chainDetails);
-  }, [chainIDFromStorage]);
-
-  useEffect(() => {
-    if (provider)
-      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainIDFromStorage]);
+    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
+  }, [provider, smartAccountAddress, chainID]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -165,20 +151,24 @@ export default function SignatureRequest() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId);
+        init({
+          walletName: activeSmartWallet?.walletName,
+          chainId: chainID,
+        });
       }
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
+    setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
-    getSmartWalletHandler();
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
   const userSignMessage = async () => {
-    if (!isAddressSame(dappData.address, SCW || smartAccountAddress)) {
+    const smartAccountProvider = await getSmartAccountProvider();
+
+    if (!isAddressSame(dappData.address, smartAccountAddress)) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
@@ -201,7 +191,7 @@ export default function SignatureRequest() {
       return;
     }
 
-    const signMessageResponse = await smartAccountProvider.signMessage(
+    const signMessageResponse = await smartAccountProvider?.signMessage(
       dappData.message,
     );
 
@@ -209,10 +199,10 @@ export default function SignatureRequest() {
   };
 
   useEffect(() => {
-    if (smartAccountProvider && provider && smartAccountAddress) {
+    if (isInitialized && provider && smartAccountAddress) {
       setIsLoading(false);
     }
-  }, [smartAccountProvider, smartAccountAddress, provider]);
+  }, [isInitialized, smartAccountAddress, provider]);
 
   return (
     <>
@@ -223,11 +213,11 @@ export default function SignatureRequest() {
           <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
             <div className="relative w-fit">
               <Web3AvatarComponent
-                address={SCW || smartWalletAddress}
+                address={smartWalletAddress}
                 className=" w-10 h-10"
               />
               <img
-                src={chainDetails.coinUri}
+                src={chainData.coinUri}
                 alt="logo"
                 className="h-6 absolute top-[-25%] right-[-25%] rounded-full"
               />
@@ -235,15 +225,15 @@ export default function SignatureRequest() {
 
             <div className="w-full">
               <div className="flex w-full justify-between mb-2">
-                <p>{chainDetails.name}</p>
+                <p>{chainData.name}</p>
                 <p>Balance</p>
               </div>
               <div className="flex w-full justify-between">
                 <p className="font-semibold">
-                  {getShortDisplayString(SCW || smartWalletAddress)}
+                  {getShortDisplayString(smartWalletAddress)}
                 </p>
                 <p className="font-semibold">
-                  {Number(balance).toFixed(5)} {chainDetails.nativeAsset}
+                  {Number(balance).toFixed(5)} {chainData.nativeAsset}
                 </p>
               </div>
             </div>

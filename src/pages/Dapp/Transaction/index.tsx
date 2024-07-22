@@ -6,7 +6,6 @@ import { v4 as uuidv4 } from "uuid";
 import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
-import { useConfig } from "../../../context/ConfigProvider";
 import {
   checkIsNativeToken,
   constructFinalUserOp,
@@ -20,7 +19,6 @@ import {
   formatDateFromTimestamp,
   formatUnixTimestamp,
   setTransactionDataInLocal,
-  getDeveloperAdOption,
   getUserSettingsData,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
@@ -48,6 +46,7 @@ import * as Config from "../../../config/env";
 import Loader from "../../../components/common/Loader";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 export default function Transaction() {
   const [isLoading, setIsLoading] = useState(true);
@@ -66,19 +65,18 @@ export default function Transaction() {
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
   );
-
+  const [activeSmartWallet, setActiveSmartWallet] =
+    useState<UserSettingsType | null>(null);
   const {
-    smartAccountProvider,
-    getSmartWalletHandler,
+    getSmartAccountProvider,
+    isInitialized,
     smartAccountAddress,
     init,
     provider,
-    EOA,
-  } = useConfig();
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+    eoaAddress,
+  } = useWalletConfig();
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const [SCW] = useState(item || null);
   const [chainId] = useState(chainIDFromStorage || null);
   const chainDetails = supportedChains.find(
     (chain) => chain.chainId === chainId,
@@ -115,10 +113,17 @@ export default function Transaction() {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
+          setActiveSmartWallet(usersSettings[userIndex]);
+
+          const { turnOffAds } =
+            usersSettings[userIndex].settings.developerMode;
+
+          setDeveloperMode(turnOffAds);
+
           const { biometrics } = usersSettings[userIndex].settings.security;
 
           const { approveTransaction } =
@@ -135,14 +140,7 @@ export default function Transaction() {
     };
 
     fetchUserSettings();
-  }, [walletAuthType, EOA]);
-
-  useEffect(() => {
-    async function getDeveloperOptions() {
-      setDeveloperMode(await getDeveloperAdOption(EOA));
-    }
-    getDeveloperOptions();
-  }, [EOA]);
+  }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
     if (fillStarted) {
@@ -198,14 +196,16 @@ export default function Transaction() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId);
+        init({
+          walletName: activeSmartWallet?.walletName,
+          chainId,
+        });
       }
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
+    setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
-    getSmartWalletHandler();
     getNativeAssetGas(partialTransaction, setNativeAssetGas);
 
     // if (provider && smartAccountAddress) setIsLoading(false);
@@ -215,6 +215,9 @@ export default function Transaction() {
     finalUserOp: Partial<UserOperation>,
     _isGasless: boolean,
   ) => {
+    // TODO: BiconomySmartAccountV2 type to be fixed and added below
+    const smartAccountProvider = (await getSmartAccountProvider()) as any;
+
     const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
     const transactionDetails = await userOpResponse.wait();
     const currentTimestamp: number = Math.floor(Date.now() / 1000);
@@ -242,11 +245,7 @@ export default function Transaction() {
       isGasless: _isGasless,
     };
 
-    await setTransactionDataInLocal(
-      SCW || smartAccountAddress,
-      chainId,
-      txnData,
-    );
+    await setTransactionDataInLocal(smartAccountAddress, chainId, txnData);
 
     setProgress(100);
     setFillStarted(false);
@@ -332,6 +331,10 @@ export default function Transaction() {
       return;
     }
 
+    // TODO: BiconomySmartAccountV2 type to be fixed and added below
+
+    const smartAccountProvider = (await getSmartAccountProvider()) as any;
+
     try {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
         transactionId,
@@ -392,7 +395,7 @@ export default function Transaction() {
   };
 
   const buildPartialTransaction = async (transferData: any) => {
-    if (!isAddressSame(transferData?.from, SCW || smartAccountAddress)) {
+    if (!isAddressSame(transferData?.from, smartAccountAddress)) {
       handleReject("Not the correct signer address");
       return;
     }
@@ -406,7 +409,8 @@ export default function Transaction() {
     obj.data = transferData.data || "0x";
 
     transactions.push(obj);
-
+    // TODO: BiconomySmartAccountV2 type to be fixed and added below
+    const smartAccountProvider = (await getSmartAccountProvider()) as any;
     const partialUserOp: Partial<UserOperation> =
       await smartAccountProvider.buildUserOp(transactions);
 
@@ -426,8 +430,10 @@ export default function Transaction() {
     const id = uuidv4();
 
     setTransactionId(id);
+    let smartAccountProvider: any; // TODO: BiconomySmartAccountV2 type to be fixed and added below
 
     async function buildAndSetPartialData() {
+      smartAccountProvider = (await getSmartAccountProvider()) as any;
       if (
         transactionData &&
         // transactionData.data &&
@@ -474,12 +480,12 @@ export default function Transaction() {
     transactionData.to,
     transactionData.value,
     partialTransaction,
-    smartAccountProvider,
+    isInitialized,
   ]);
 
   useEffect(() => {
     if (
-      smartAccountProvider &&
+      isInitialized && // a error might occur
       partialTransaction.sender !== "" &&
       provider &&
       smartAccountAddress
@@ -489,7 +495,7 @@ export default function Transaction() {
   }, [
     partialTransaction,
     partialTransaction.sender,
-    smartAccountProvider,
+    isInitialized,
     smartAccountAddress,
     provider,
   ]);
@@ -517,10 +523,10 @@ export default function Transaction() {
           <div className="flex justify-around items-center p-1">
             <div className="flex gap-2 items-center">
               <Web3AvatarComponent
-                address={SCW || smartWalletAddress}
+                address={smartWalletAddress}
                 className=" w-6 h-6"
               />
-              <p>{getShortDisplayString(SCW || smartWalletAddress)}</p>
+              <p>{getShortDisplayString(smartWalletAddress)}</p>
             </div>
             <div className="p-1 border-2 rounded-full">
               <img className="h-4 w-4" src={arrowRight} alt="arrowRight" />

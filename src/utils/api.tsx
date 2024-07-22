@@ -7,6 +7,7 @@ import {
   SupportedChainType,
   Tokens,
   CompletedTxnAPIType,
+  DashboardAdAPIType,
 } from "../constants/Types";
 import * as config from "../config/env";
 import MixPanel from "../utils/MixPanel";
@@ -54,4 +55,20 @@ export const saveCompletedTxn = async ({
       data,
     });
   }
+};
+
+export const getDashboardAdData = async (): Promise<DashboardAdAPIType[]> => {
+  let data;
+
+  try {
+    data = await axios.get(
+      `${config.BASE_API_URL}/advertiser/partnership-banners`,
+    );
+  } catch (error) {
+    MixPanel.track(MIXPANEL_KEY.Backend_Update_Failed, {
+      error,
+    });
+  }
+
+  return data?.data.banners || [];
 };

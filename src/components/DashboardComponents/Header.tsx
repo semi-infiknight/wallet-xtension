@@ -271,9 +271,8 @@ export default function Header({ scrollPosition }: any) {
             opacity: `${interpolate(0, 1, 3)}`,
           }}
         ></div>
-        <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3 z-20">
-          <SwitchNetwork />
-
+        <SwitchNetwork />
+        <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3">
           <div
             className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
             style={{
@@ -287,7 +286,7 @@ export default function Header({ scrollPosition }: any) {
                 scale: interpolate(1, 0, 1.5),
                 y: `${interpolate(0, -55, 1.5)}px`,
               }}
-              className="rounded-full object-cover cursor-pointer"
+              className="rounded-full object-cover cursor-pointer z-20"
               address={smartAccountAddress || smartWalletAddress}
             />
             <motion.div
@@ -296,7 +295,7 @@ export default function Header({ scrollPosition }: any) {
                 x: `${interpolate(-3, 0)}px`,
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
-              className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center"
+              className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center z-20"
               onClick={() => navigate("/dashboard/select-an-address")}
             >
               <Web3AvatarComponent
@@ -319,24 +318,23 @@ export default function Header({ scrollPosition }: any) {
               />
             </motion.div>
           </div>
-
-          <div className="fixed right-4 flex gap-3 items-center self-start mt-2 z-30">
-            {!isWalletSecured && (
-              <ShieldOff
-                onClick={showSecureYourWalletModal}
-                size={20}
-                color="red"
-                className="animate-pulse cursor-pointer"
-              />
-            )}
-            <img
-              onClick={disconnectDapp}
-              className="h-[18px] "
-              src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
-              alt="connect dapp icon"
-            />
-          </div>
         </motion.div>
+        <div className="fixed top-4 right-4 flex gap-3 items-center self-start z-20">
+          {!isWalletSecured && (
+            <ShieldOff
+              onClick={showSecureYourWalletModal}
+              size={20}
+              color="red"
+              className="animate-pulse cursor-pointer"
+            />
+          )}
+          <img
+            onClick={disconnectDapp}
+            className="h-[18px] "
+            src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
+            alt="connect dapp icon"
+          />
+        </div>
 
         <div className="text-sm w-full h-9 flex justify-center items-center ">
           {activeWallet?.walletName}
@@ -407,7 +405,10 @@ export default function Header({ scrollPosition }: any) {
             <p className="text-xs">Dashboard</p>
           </span>
         </div>
-        <Notification accentColor={accentColor} />
+        <Notification
+          accentColor={accentColor}
+          scrollPosition={scrollPosition}
+        />
       </nav>
 
       {isBackUpWalletModalOpen && (
