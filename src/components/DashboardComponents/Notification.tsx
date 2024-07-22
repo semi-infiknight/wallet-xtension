@@ -14,8 +14,8 @@ import {
 import X from "../../assets/NftDiscoveryPage/close.svg";
 
 import NotificationModal from "./NotificationModal";
-import { getDashboardAdData } from "../../utils/api";
-import { DashboardAdAPIType } from "../../constants/Types";
+// import { getDashboardAdData } from "../../utils/api";
+// import { DashboardAdAPIType } from "../../constants/Types";
 
 type NotificationProps = {
   accentColor: string;
@@ -30,46 +30,109 @@ export default function Notification({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [clickedAdDetails, setClickedAdDetails] = useState<any>(null);
 
-  // const [adDetails, setAdDetails] = useState([
-  //   {
-  //     isIgnored: false,
-  //     title: "One ID PatnerShip",
-  //     description: "WalletX is now partnering with One ID!",
-  //     bannerImageLink: "https://via.placeholder.com/270x130",
-  //     actionButtonText: "Button 1",
-  //     redirectLink: "https://user.getwalletx.com/",
-  //     navigateRoute: "/",
-  //     points: [
-  //       {
-  //         title: "Point 1",
-  //         description: "Description 1",
-  //         iconImageLink: "https://via.placeholder.com/50x50",
-  //       },
-  //       {
-  //         iconImageLink: "https://via.placeholder.com/50x50",
-  //         title: "Point 2",
-  //         description: "Description 2",
-  //       },
-  //     ],
-  //   },
-  // ]);
-
-  const [adDetails, setAdDetails] = useState<DashboardAdAPIType[]>([]);
-
-  const fetchAdData = async () => {
-    const data = await getDashboardAdData();
-
-    data.map((ad: any) => ({
-      ...ad,
+  const [adDetails, setAdDetails] = useState([
+    {
       isIgnored: false,
-    }));
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
+    },
+    {
+      isIgnored: false,
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
+    },
+    {
+      isIgnored: false,
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
+    },
+    {
+      isIgnored: false,
+      title: "One ID PatnerShip",
+      description: "WalletX is now partnering with One ID!",
+      bannerImageLink: "https://via.placeholder.com/270x130",
+      actionButtonText: "Button 1",
+      redirectLink: "https://user.getwalletx.com/",
+      navigateRoute: "/",
+      points: [
+        {
+          title: "Point 1",
+          description: "Description 1",
+          iconImageLink: "https://via.placeholder.com/50x50",
+        },
+        {
+          iconImageLink: "https://via.placeholder.com/50x50",
+          title: "Point 2",
+          description: "Description 2",
+        },
+      ],
+    },
+  ]);
 
-    setAdDetails(data);
-  };
+  // const [adDetails, setAdDetails] = useState<DashboardAdAPIType[]>([]);
 
-  useEffect(() => {
-    fetchAdData();
-  }, []);
+  // const fetchAdData = async () => {
+  //   const data = await getDashboardAdData();
+
+  //   data.map((ad: any) => ({
+  //     ...ad,
+  //     isIgnored: false,
+  //   }));
+
+  //   setAdDetails(data);
+  // };
+
+  // useEffect(() => {
+  //   fetchAdData();
+  // }, []);
 
   useEffect(() => {
     if (adDetails.length > 0) {
