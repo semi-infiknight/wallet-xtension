@@ -74,13 +74,12 @@ const ImportNfts = ({
   return (
     <>
       {isOpen && (
-        <div className="fixed inset-0 flex items-start justify-center z-50 p-4 text-md">
-          <div className="fixed inset-0 bg-neutral-900 opacity-50"></div>
+        <div className="fixed top-0 left-0 w-full h-full flex items-center z-50 bg-primary-bg bg-opacity-80 p-4 text-md">
           <form
-            className="bg-neutral-800 w-96 p-2 rounded-lg shadow-lg relative"
+            className="rounded-xl shadow-lg bg-secondary-bg w-full p-4 my-auto"
             onSubmit={importSingleNft}
           >
-            <div className="flex justify-between mb-5 px-4 pt-3">
+            <div className="flex justify-between mb-5 px-4">
               <div className="font-bold m-auto">Import NFT</div>
               <button
                 className="hover:opacity-70 text-lg"
@@ -91,9 +90,9 @@ const ImportNfts = ({
             </div>
 
             <div className="mb-2">
-              <p className="mb-1 ml-2">Address</p>
+              <p className="mb-1 ml-2 text-sm">Address</p>
               <input
-                className="p-1 border rounded w-full text-black"
+                className="p-1 px-2 rounded w-full text-white focus:outline-none bg-card-bg2"
                 required
                 type="text"
                 value={address}
@@ -102,9 +101,9 @@ const ImportNfts = ({
             </div>
 
             <div>
-              <p className="mb-1 ml-2">Token ID</p>
+              <p className="mb-1 ml-2 text-sm">Token ID</p>
               <input
-                className="p-1 border rounded w-full text-black"
+                className="p-1 px-2 rounded w-full text-white focus:outline-none bg-card-bg2"
                 required
                 type="number"
                 value={tokenId}
@@ -120,13 +119,13 @@ const ImportNfts = ({
 
             <div className="flex gap-2 mt-6">
               <button
-                className="p-2 border border-secondary-bg text-secondary-bg font-semibold rounded flex-grow"
+                className="p-2 rounded flex-grow bg-card-bg2 hover:scale-105 duration-300"
                 onClick={() => onClose()}
               >
                 Cancel
               </button>
               <button
-                className="p-2 bg-secondary-bg rounded font-semibold flex-grow"
+                className="p-2 rounded flex-grow bg-card-bg2 hover:scale-105 duration-300"
                 type="submit"
               >
                 Import

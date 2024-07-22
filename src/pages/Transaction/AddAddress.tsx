@@ -6,7 +6,6 @@ import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useResolveAddress } from "@lens-protocol/react-web";
-import { BeatLoader } from "react-spinners";
 import { ChevronDown } from "react-feather";
 import Web3 from "web3";
 import { motion, AnimatePresence } from "framer-motion";
@@ -28,6 +27,7 @@ import PageTitle from "../../components/PageTitle";
 import AddressBookEntries from "../../components/AddressBookEntries";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
+import IllustrationLoader from "../../components/IllustrationLoader";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -473,12 +473,9 @@ const AddAddresses = () => {
   const showLoaders = () => {
     if (inputLoader)
       return (
-        <>
-          <BeatLoader
-            color="#2563eb"
-            cssOverride={{ display: "flex", justifyContent: "center" }}
-          />
-        </>
+        <div className="w-fit mx-auto mt-5">
+          <IllustrationLoader height="1.4em" time={0.35} />
+        </div>
       );
 
     if (loader === true || errorMessage !== "")
@@ -491,12 +488,9 @@ const AddAddresses = () => {
               </p>
             </>
           ) : (
-            <>
-              <BeatLoader
-                color="#2563eb"
-                cssOverride={{ display: "flex", justifyContent: "center" }}
-              />
-            </>
+            <div className="w-fit mx-auto mt-6">
+              <IllustrationLoader height="1.4em" time={0.35} />
+            </div>
           )}
         </div>
       );

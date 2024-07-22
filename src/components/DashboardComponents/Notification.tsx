@@ -208,7 +208,6 @@ export default function Notification({
               pagination={{
                 clickable: true,
               }}
-              mousewheel={true}
               autoplay={{
                 delay: 15000,
                 disableOnInteraction: true,
@@ -226,6 +225,9 @@ export default function Notification({
                 display: "flex",
                 width: "100%",
                 height: "100%",
+              }}
+              mousewheel={{
+                releaseOnEdges: true,
               }}
             >
               {adDetails.map((data: any, index: number) =>

@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import localforage from "localforage";
 import toast from "react-hot-toast";
-import { BeatLoader } from "react-spinners";
 
 import { getTokenData, getItemFromStorage, log } from "../../utils/helper";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import TokenCardTransaction from "../TokenCardTransaction";
 import { Token } from "../../constants/Types";
 import useWallet from "../../lib/store/hooks/useWallet";
+import IllustrationLoader from "../IllustrationLoader";
 
 const CustomToken = ({ onClose }: { onClose: () => void }) => {
   const [isValidAddress, setIsValidAddress] = useState<any>(null);
@@ -159,7 +159,11 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
 
   const getButtonText = () => {
     if (isValidTokenContract === "LOADING") {
-      return <BeatLoader size={5} loading={true} color="#ffffff" />;
+      return (
+        <div className="flex justify-center">
+          <IllustrationLoader height="1.4em" bgColor="bg-card-bg2" />
+        </div>
+      );
     }
 
     if (isValidAddress === false && tokenData.address) {

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus } from "react-feather";
-import { BeatLoader } from "react-spinners";
 import TokenCardTransaction from "../TokenCardTransaction";
 import useAssets from "../../lib/store/hooks/useAssets";
 import { TokenListType } from "../../constants/Types";
 import ImportToken from "../Modals/ImportToken";
+import IllustrationLoader from "../IllustrationLoader";
 
 const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
   const { tokens, loading, error } = useAssets();
@@ -15,7 +15,7 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
     if (loading) {
       return (
         <div className="w-fit mx-auto">
-          <BeatLoader size={10} color="#ffffff" />
+          <IllustrationLoader height="1.4em" />
         </div>
       );
     }
