@@ -127,7 +127,6 @@ export default function Notification({ accentColor }: NotificationProps) {
               pagination={{
                 clickable: true,
               }}
-              mousewheel={true}
               autoplay={{
                 delay: 15000,
                 disableOnInteraction: true,
@@ -145,6 +144,9 @@ export default function Notification({ accentColor }: NotificationProps) {
                 display: "flex",
                 width: "100%",
                 height: "100%",
+              }}
+              mousewheel={{
+                releaseOnEdges: true,
               }}
             >
               {notificationData.map((data) =>

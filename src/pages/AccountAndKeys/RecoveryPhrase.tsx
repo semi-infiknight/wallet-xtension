@@ -119,7 +119,7 @@ const RecoveryPhrase = () => {
       <PageTransitionWrapper>
         <PageTitle
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-          leftDestinationRoute="/settings/recovery/warning-page"
+          leftDestinationRoute="/setting/edit-account/recovery/warning-page"
           title=""
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         />

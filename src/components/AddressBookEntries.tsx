@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { BeatLoader } from "react-spinners";
 import { FolderMinus, Plus } from "react-feather";
 
 import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
@@ -9,6 +8,7 @@ import AddressCard from "./AddressCard";
 import { Button } from "./ui/button";
 import AddAddressModal from "./Modals/AddAddressModal";
 import useWallet from "../lib/store/hooks/useWallet";
+import IllustrationLoader from "./IllustrationLoader";
 
 type AddressBookEntriesType = {
   onClickOfAddressCard: (_address: string, _name: string) => void;
@@ -71,7 +71,7 @@ const AddressBookEntries = ({
     <div className="w-full">
       {loader ? (
         <div className="w-full h-full flex justify-center items-center mt-44">
-          <BeatLoader color="gray" className=" text-neutral-200 " size={15} />
+          <IllustrationLoader height="1.8em" />
         </div>
       ) : (
         <>

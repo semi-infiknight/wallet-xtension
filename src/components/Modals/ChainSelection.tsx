@@ -208,7 +208,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         }}
       >
         <div className="fixed inset-0 bg-primary-bg opacity-50 "></div>
-        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">
+        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md ">
           <div className="flex justify-between mb-5 px-4 pt-3">
             <div className="text-lg font-bold m-auto select-none">
               Select a Network
@@ -265,11 +265,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           </div>
 
           {activeTab === TAB_LIST.TESTNET && showTestNet ? (
-            <div
-              className={`flex flex-col w-full ${
-                showTestNet ? "h-[500px]" : "h-[380px]"
-              }  overflow-y-scroll`}
-            >
+            <div className={`flex flex-col w-full h-[380px] overflow-y-scroll`}>
               <AnimatePresence>
                 {renderFilteredChainsTestnet(searchValue)}
               </AnimatePresence>

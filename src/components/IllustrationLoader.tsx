@@ -39,8 +39,12 @@ const IllustrationLoader = ({
     return () => clearInterval(interval);
   }, []);
 
+  const containerStyle = {
+    height: height || "auto",
+  };
+
   return (
-    <div className={`flex items-center h-[${height}]`}>
+    <div className="flex items-center w-fit" style={containerStyle}>
       <AnimatePresence>
         {illustrations.map((illustration, index) => {
           const relativeIndex =
