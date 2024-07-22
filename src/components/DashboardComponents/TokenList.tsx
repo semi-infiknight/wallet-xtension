@@ -13,7 +13,11 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
 
   const renderSortedTokensByBalance = () => {
     if (loading) {
-      return <BeatLoader size={10} color="#ffffff" />;
+      return (
+        <div className="w-fit mx-auto">
+          <BeatLoader size={10} color="#ffffff" />
+        </div>
+      );
     }
 
     return tokens.map((token, index) => (
