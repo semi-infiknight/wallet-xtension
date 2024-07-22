@@ -25,6 +25,7 @@ import {
   formatUnixTimestamp,
   getDeveloperAdOption,
   getUserSettingsData,
+  getUSDValue,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
@@ -84,6 +85,8 @@ const ApproveTransaction = () => {
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
+  const [gasInUSD, setGasInUSD] = useState<number>(0);
+  const [nativeAssetInUSD, setNativeAssetInUSD] = useState<number>(0);
 
   const biometricAuth = validateBiometric();
 
@@ -141,6 +144,29 @@ const ApproveTransaction = () => {
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
+
+  useEffect(() => {
+    async function getGasInUSD() {
+      if (nativeAssetGas !== "loading" && chainId === 1) {
+        setIsLoading(true);
+        const resp = await getUSDValue({
+          cryptoAsset: "ETH",
+          fiatCurrency: "USD",
+        });
+
+        setNativeAssetInUSD(resp);
+        setIsLoading(false);
+      }
+    }
+
+    getGasInUSD();
+  }, [nativeAssetGas]);
+
+  useEffect(() => {
+    if (nativeAssetInUSD && nativeAssetGas !== "loading") {
+      setGasInUSD(Number(nativeAssetGas) * nativeAssetInUSD);
+    }
+  }, [nativeAssetInUSD, nativeAssetGas]);
 
   useEffect(() => {
     const id = uuidv4();
@@ -545,6 +571,7 @@ const ApproveTransaction = () => {
   if (transferDataList.length === 0) navigate("/dashboard");
 
   useEffect(() => {
+    setIsLoading(true);
     if (
       smartAccountProvider &&
       partialTransaction.sender !== "" &&
@@ -660,6 +687,7 @@ const ApproveTransaction = () => {
                 sendBatchTransaction={sendBatchTransaction}
                 nativeAssetGas={nativeAssetGas}
                 shouldShowAd={shouldShowAd}
+                gasInUSD={gasInUSD}
                 authError={authError}
               />
             </div>

@@ -23,6 +23,7 @@ import {
   setTransactionDataInLocal,
   getDeveloperAdOption,
   getUserSettingsData,
+  getUSDValue,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import {
@@ -51,6 +52,8 @@ import VerifyPassword from "../../../components/Modals/VerifyPassword";
 
 export default function Transaction() {
   const [isLoading, setIsLoading] = useState(true);
+  const [gasInUSD, setGasInUSD] = useState<number>(0);
+  const [nativeAssetInUSD, setNativeAssetInUSD] = useState<number>(0);
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transactionId, setTransactionId] = useState<string>("");
   const [partialTransaction, setPartialTransaction] = useState<
@@ -108,6 +111,29 @@ export default function Transaction() {
     isVerifying,
     showPasswordError,
   } = usePasswordVerification();
+
+  useEffect(() => {
+    async function getGasInUSD() {
+      if (nativeAssetGas !== "loading" && chainId === 1) {
+        setIsLoading(true);
+        const resp = await getUSDValue({
+          cryptoAsset: "ETH",
+          fiatCurrency: "USD",
+        });
+
+        setNativeAssetInUSD(resp);
+        setIsLoading(false);
+      }
+    }
+
+    getGasInUSD();
+  }, [nativeAssetGas]);
+
+  useEffect(() => {
+    if (nativeAssetInUSD && nativeAssetGas !== "loading") {
+      setGasInUSD(Number(nativeAssetGas) * nativeAssetInUSD);
+    }
+  }, [nativeAssetInUSD, nativeAssetGas]);
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -478,6 +504,7 @@ export default function Transaction() {
   ]);
 
   useEffect(() => {
+    setIsLoading(true);
     if (
       smartAccountProvider &&
       partialTransaction.sender !== "" &&
@@ -637,6 +664,7 @@ export default function Transaction() {
               sendBatchTransaction={sendBatchTransaction}
               nativeAssetGas={nativeAssetGas}
               shouldShowAd={shouldShowAd}
+              gasInUSD={gasInUSD}
             />
           </div>
         </div>

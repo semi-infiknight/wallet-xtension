@@ -49,6 +49,7 @@ const GasManagement = ({
   sendBatchTransaction,
   nativeAssetGas,
   shouldShowAd,
+  gasInUSD,
   authError,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
@@ -188,6 +189,14 @@ const GasManagement = ({
   };
 
   useEffect(() => {
+    if (Number(gasInUSD) > 5) {
+      toast.error(
+        "Unable to process gasless transaction at this moment. Please proceed with native transaction.",
+      );
+
+      setIsGaslessDisabled(true);
+    }
+
     supportedTokensForGas(transferDataList);
   }, [transferDataList.length]);
 
