@@ -60,3 +60,7 @@ export const USER_DASHBOARD_URL: string =
 export const TG_BOT_TOKEN: string = process.env.REACT_APP_TG_BOT_TOKEN || "";
 
 export const FP_KEY: string = process.env.REACT_APP_FP_KEY || "";
+
+export const FIAT_API: string = process.env.REACT_APP_FIAT_API || "";
+
+export const FIAT_API_KEY: string = process.env.REACT_APP_FIAT_API_KEY || "";

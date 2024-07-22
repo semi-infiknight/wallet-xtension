@@ -250,6 +250,7 @@ export type GasManagementType = {
   sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
+  gasInUSD: number;
   authError?: string | null;
 };
 

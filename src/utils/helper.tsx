@@ -37,7 +37,14 @@ import {
   UserSettingsType,
 } from "../constants/Types";
 import { getChains } from "./api";
-import { DEFAULT_NETWORK, FP_KEY, NODE_ENV } from "../config/env";
+import {
+  DEFAULT_NETWORK,
+  FP_KEY,
+  NODE_ENV,
+  FIAT_API,
+  FIAT_API_KEY,
+} from "../config/env";
+
 import manifest from "../manifest/manifest.json";
 
 export const sleep = (ms: number) =>
@@ -920,4 +927,20 @@ export const hashFingerPrint = (fingerPrint: string): string => {
   const encrypted = CryptoJs.HmacSHA1(hash, FP_KEY).toString();
 
   return encrypted;
+};
+
+export const getUSDValue = async ({
+  cryptoAsset,
+  fiatCurrency,
+}: {
+  cryptoAsset: string;
+  fiatCurrency: string;
+}) => {
+  const response = await fetch(
+    `${FIAT_API}?fsym=${cryptoAsset}&tsyms=${fiatCurrency}&api_key=${FIAT_API_KEY}`,
+  );
+
+  const data = await response.json();
+
+  return data.USD;
 };
