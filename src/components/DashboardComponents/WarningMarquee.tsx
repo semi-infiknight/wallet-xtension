@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Marquee from "react-fast-marquee";
+import { checkExtensionApp } from "../../utils/helper";
 
 const InfiniteMarquee = () => {
   const [isPaused, setIsPaused] = useState(false);
@@ -20,6 +21,15 @@ const InfiniteMarquee = () => {
     </div>
   );
 
+  const xtensionMarqueText = (
+    <div className="flex items-center font-sans text-sm px-4">
+      <span className="text-red-700">
+        This is the Beta App. The experimental features will be release here
+        first.
+      </span>
+    </div>
+  );
+
   return (
     <div
       className="bg-gradient-to-r bg-white shadow-sm py-1"
@@ -33,7 +43,7 @@ const InfiniteMarquee = () => {
         play={!isPaused}
         className="overflow-hidden"
       >
-        {marqueText}
+        {checkExtensionApp() ? xtensionMarqueText : marqueText}
       </Marquee>
     </div>
   );

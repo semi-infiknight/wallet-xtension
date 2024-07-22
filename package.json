@@ -103,9 +103,9 @@
     "copy:connection:dev": "cp src/manifest/connection/connection.dev.json src/manifest/connection/connection.json",
     "copy:connection:qa": "cp src/manifest/connection/connection.qa.json src/manifest/connection/connection.json",
     "copy:connection:prod": "cp src/manifest/connection/connection.prod.json src/manifest/connection/connection.json",
-    "webpack:dev": "rm -rf dist && webpack --config webpack/webpack.dev.js --mode=development --devtool cheap-module-source-map",
-    "webpack:qa": "rm -rf dist && webpack --config webpack/webpack.qa.js --mode=production",
-    "webpack:prod": "rm -rf dist && webpack --config webpack/webpack.prod.js --mode=production"
+    "webpack:dev": "rm -rf dist && REACT_APP_NODE_ENV=development webpack --config webpack/webpack.dev.js --mode=development --devtool cheap-module-source-map",
+    "webpack:qa": "rm -rf dist && REACT_APP_NODE_ENV=test webpack --config webpack/webpack.qa.js --mode=production",
+    "webpack:prod": "rm -rf dist && REACT_APP_NODE_ENV=production webpack --config webpack/webpack.prod.js --mode=production"
   },
   "browserslist": {
     "production": [

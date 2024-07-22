@@ -1,6 +1,7 @@
 import mixpanel from "mixpanel-browser";
 import { MIXPANEL_TOKEN, NODE_ENV } from "../config/env";
 import { getAppVersion } from "./helper";
+import { ENVIRONMENT } from "../constants/Enums";
 
 mixpanel.init(MIXPANEL_TOKEN, {
   debug: true,
@@ -8,7 +9,7 @@ mixpanel.init(MIXPANEL_TOKEN, {
   // track_pageview: true,
 });
 
-const envCheck = NODE_ENV === "production";
+const envCheck = NODE_ENV === ENVIRONMENT.PRODUCTION;
 
 type registerTypes = {
   name: string;

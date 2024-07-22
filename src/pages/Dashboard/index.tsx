@@ -32,10 +32,15 @@ import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
-import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
+import {
+  CUSTOM_EVENTS,
+  ENVIRONMENT,
+  STORAGE_KEYS,
+} from "../../constants/Enums";
 import refresh from "../../assets/refresh.svg";
 import { UserSettingsDefault } from "../../constants/TypesDefaults";
 import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
+import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -183,7 +188,7 @@ function Dashboard() {
 
   return (
     <>
-      <WarningMarquee />
+      {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
       <Header />
       <div className="overflow-y-scroll bg-black">
         <AccountCard />

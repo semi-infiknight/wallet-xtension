@@ -26,7 +26,9 @@ const ETHEREUM_MAINNET: NETWORK = {
 };
 
 export const DEFAULT_NETWORK: NETWORK =
-  process.env.NODE_ENV !== "development" ? ETHEREUM_MAINNET : ETHEREUM_SEPOLIA;
+  process.env.REACT_APP_NODE_ENV !== "development"
+    ? ETHEREUM_MAINNET
+    : ETHEREUM_SEPOLIA;
 
 export const DAPP_CONNECTION_ENV: { WALLET_WORD_SPLIT: string } = {
   WALLET_WORD_SPLIT: process.env.REACT_APP_WALLET_WORD_SPLIT || "",
@@ -37,7 +39,7 @@ export const SERVICES_ENV: { MORALIS_NFT_API: string } = {
 export const MIXPANEL_TOKEN: string =
   process.env.REACT_APP_MIXPANEL_TOKEN || "";
 
-export const NODE_ENV: string = process.env.NODE_ENV || "";
+export const NODE_ENV: string = process.env.REACT_APP_NODE_ENV || "development";
 
 export const BASE_URL: string = process.env.REACT_APP_BASE_URL || "";
 export const BASE_API_URL: string = process.env.REACT_APP_BASE_API_URL || "";
