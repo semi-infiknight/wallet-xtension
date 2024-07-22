@@ -468,7 +468,7 @@ const AddAddresses = () => {
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries.length]);
+  }, [smartAccountAddress]);
 
   const showLoaders = () => {
     if (inputLoader)

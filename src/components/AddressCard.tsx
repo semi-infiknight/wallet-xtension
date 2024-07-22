@@ -32,9 +32,6 @@ const AddressCard = ({
   const [isAddressPresentInAddressBook, setIsAddressPresentInAddressBook] =
     useState<boolean>(false);
   const [showButton, setShowButton] = useState<boolean>(false);
-  const [addressBookEntries, setAddressBookEntries] = useState<
-    AddressInAddressBookType[]
-  >([]);
 
   const { smartAccountAddress, eoaAddress } = useWalletConfig();
   const location = useLocation();
@@ -88,33 +85,9 @@ const AddressCard = ({
     }
   };
 
-  const fetchAddressBookEntries = async () => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
-
-      const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === eoaAddress,
-      );
-
-      if (userIndex !== -1) {
-        const userAddressBook = usersSettings[userIndex].settings.addressBook;
-
-        setAddressBookEntries(userAddressBook);
-      } else {
-        setAddressBookEntries([]);
-      }
-    } catch (error) {
-      log("Error fetching address book entries:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries]);
-
   useEffect(() => {
     checkAddressInAddressBook(address);
-  }, [address, smartAccountAddress, addressBookEntries]);
+  }, [address, smartAccountAddress]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
