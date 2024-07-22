@@ -1,6 +1,13 @@
 import * as Config from "../config/env";
 
 /* eslint-disable no-shadow */
+
+export enum ENVIRONMENT {
+  PRODUCTION = "production",
+  TEST = "test",
+  DEVELOPMENT = "development",
+}
+
 export enum ASSET_TYPE {
   TOKEN = "TOKEN",
   NFT = "NFT",

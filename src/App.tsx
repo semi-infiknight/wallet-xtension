@@ -11,6 +11,7 @@ import { AuthProvider } from "./hooks/system-hooks/useAuth";
 import ConfigProvider from "./context/ConfigProvider";
 import { NODE_ENV, SERVICES_ENV } from "./config/env";
 import { setChains } from "./utils/helper";
+import { ENVIRONMENT } from "./constants/Enums";
 
 const lensConfig: LensConfig = {
   bindings: bindings(),
@@ -23,7 +24,7 @@ function App() {
   setChains([]);
 
   const handleRightClick = (e: any) => {
-    if (NODE_ENV === "development") return;
+    if (NODE_ENV !== ENVIRONMENT.PRODUCTION) return;
 
     e.preventDefault();
   };
