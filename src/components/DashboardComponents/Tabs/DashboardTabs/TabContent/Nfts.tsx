@@ -213,18 +213,20 @@ const Nfts = () => {
           <>
             {nftSource.length > 0 ? (
               <>
-                {nftSource.map((collection: CollectionType, index) => (
-                  <Collection
-                    name={collection.name}
-                    tokenAddress={collection.tokenAddress}
-                    nftsData={collection.nftsData}
-                    canOpenNFTDetailsPage={true}
-                    key={index}
-                  />
-                ))}
+                <div className="mb-4">
+                  {nftSource.map((collection: CollectionType, index) => (
+                    <Collection
+                      name={collection.name}
+                      tokenAddress={collection.tokenAddress}
+                      nftsData={collection.nftsData}
+                      canOpenNFTDetailsPage={true}
+                      key={index}
+                    />
+                  ))}
+                </div>
                 <button
                   onClick={() => setImportNftsModalOpen(true)}
-                  className="fixed bottom-[7em] -translate-x-1/2 left-1/2 border border-grayish-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center"
+                  className=" border border-grayish-blue p-2 px-4 rounded-lg flex gap-1 justify-center items-center mx-auto"
                 >
                   <img src={plus} className="h-5" alt="add" />
                   <p className="text-sm">Import NFT</p>

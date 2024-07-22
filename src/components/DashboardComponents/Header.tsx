@@ -343,7 +343,7 @@ export default function Header({ scrollPosition }: any) {
         <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
-              className={`flex justify-center items-center gap-2 h-10 w-10 rounded-full duration-100 ${
+              className={`flex justify-center items-center gap-2 h-10 w-10 rounded-full duration-100 relative ${
                 copyClicked ? " scale-90 " : ""
               }`}
               style={{
@@ -370,7 +370,7 @@ export default function Header({ scrollPosition }: any) {
             <img
               src={send}
               alt="Send"
-              className={`h-10 cursor-pointer rounded-full p-2 `}
+              className={`h-10 cursor-pointer rounded-full p-2 relative`}
               onClick={() => navigate("/dashboard/transaction/add-address")}
               style={{
                 backgroundColor: accentColor && `${accentColor}`,
@@ -394,7 +394,7 @@ export default function Header({ scrollPosition }: any) {
             <img
               src={dashboard}
               alt="Dashboard"
-              className={`cursor-pointer h-10 p-2 rounded-full`}
+              className={`cursor-pointer h-10 p-2 rounded-full relative`}
               style={{
                 backgroundColor: accentColor && `${accentColor}`,
               }}
