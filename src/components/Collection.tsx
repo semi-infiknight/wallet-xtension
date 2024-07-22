@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, RefObject } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import downArrow from "../assets/angle-down.svg";
 import SingleNftModal from "./SingleNftModal";
@@ -14,10 +14,6 @@ const Collection = ({
   const [showDropbox, setShowDropbox] = useState(true);
   const [showSingleNftModal, setShowSingleNftModal] = useState(false);
   const [singleNftModalData, setSingleNftModal] = useState<NFT>(NftDefault);
-  const containerRef: RefObject<HTMLDivElement> = useRef<HTMLDivElement>(null);
-  const [containerHeight, setContainerHeight] = useState<number | "auto">(
-    "auto",
-  );
 
   const toggleDropbox = () => {
     setShowDropbox(!showDropbox);
@@ -32,24 +28,15 @@ const Collection = ({
     setSingleNftModal(nftData);
   };
 
-  useEffect(() => {
-    if (containerRef.current) {
-      setContainerHeight(containerRef.current.offsetHeight);
-    }
-  }, [showDropbox, nftsData]);
-
   return (
     <div className=" bg-card-bg rounded-lg">
-      <motion.div
-        animate={{ height: showDropbox ? containerHeight : 46 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
-        style={{ overflow: "hidden" }}
-      >
-        <div ref={containerRef}>
-          <div className="flex justify-between p-2 px-4 rounded-lg">
-            <p className="text-md">
+      <motion.div>
+        <div>
+          <div className="flex items-center justify-between gap-2 p-2 px-4 rounded-lg">
+            <p className="text-m max-w-[300px] text-wrap w-full">
               {name} ({nftsData && nftsData.length})
             </p>
+
             <motion.img
               animate={{
                 rotate: showDropbox ? -180 : 0,
@@ -64,11 +51,11 @@ const Collection = ({
           <AnimatePresence>
             {showDropbox && (
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.2 }}
-                className="grid grid-cols-3 justify-items-center gap-3 pb-4 pt-2 px-7"
+                className="grid grid-cols-3 justify-items-center gap-3 pb-4 pt-2 px-7 overflow-hidden"
               >
                 {nftsData &&
                   nftsData
