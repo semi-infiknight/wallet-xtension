@@ -266,7 +266,7 @@ export default function Header({ scrollPosition }: any) {
     <>
       <nav className="flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none">
         <div
-          className="absolute top-0 left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl "
+          className="absolute top-0 left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl z-20"
           style={{
             opacity: `${interpolate(0, 1, 3)}`,
           }}
@@ -340,7 +340,7 @@ export default function Header({ scrollPosition }: any) {
           {activeWallet?.walletName}
         </div>
         <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10 rounded-b-xl"></div>
-        <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
+        <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3 z-10">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
               className={`flex justify-center items-center gap-2 h-10 w-10 rounded-full duration-100 relative ${

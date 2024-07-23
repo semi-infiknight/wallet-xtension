@@ -478,6 +478,28 @@ export type AssetCardType = {
 
 // ----- END
 
+// ----- DashboardAdAPI  ----- //
+// ./src/utils/api.tsx
+export type PointsType = {
+  iconImageLink: string;
+  title: string;
+  description: string;
+};
+
+export type DashboardAdAPIType = {
+  _id: string;
+  title: string;
+  description: string;
+  bannerImageLink: string;
+  actionButtonText: string;
+  redirectLink: string;
+  navigateRoute: string;
+  points: Array<PointsType>;
+  isIgnored: boolean;
+};
+
+// ----- END
+
 // ----- UserSettingsType ----- //
 // src/pages/OnboardingAndAuthentication/Landing/WelcomePage.tsx
 // src/pages/Settings/AddressBook/index.tsx
@@ -518,6 +540,7 @@ export type UserSettingsType = {
     preferences: {
       theme: string; // it will be enum type
       currency?: string | null;
+      localAdData?: DashboardAdAPIType[];
     };
     security: {
       autoLockTimer: number;
@@ -554,21 +577,3 @@ export type CompletedTxnAPIType = {
 };
 
 // ----- END
-
-// ----- DashboardAdAPI  ----- //
-// ./src/utils/api.tsx
-export type PointsType = {
-  iconImageLink: string;
-  title: string;
-  description: string;
-};
-
-export type DashboardAdAPIType = {
-  title: string;
-  description: string;
-  bannerImageLink: string;
-  actionButtonText: string;
-  redirectLink: string;
-  navigateRoute: string;
-  points: Array<PointsType>;
-};

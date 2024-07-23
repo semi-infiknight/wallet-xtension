@@ -61,9 +61,7 @@ export const getDashboardAdData = async (): Promise<DashboardAdAPIType[]> => {
   let data;
 
   try {
-    data = await axios.get(
-      `${config.BASE_API_URL}/advertiser/partnership-banners`,
-    );
+    data = await axios.get(`${config.BASE_API_URL}/admin/banners`);
   } catch (error) {
     MixPanel.track(MIXPANEL_KEY.Backend_Update_Failed, {
       error,

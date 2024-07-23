@@ -69,6 +69,7 @@ const CreateSmartWallet = () => {
         preferences: {
           theme: "default",
           currency: null,
+          localAdData: [],
         },
         security: {
           autoLockTimer: time.minutes,

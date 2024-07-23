@@ -14,8 +14,15 @@ import {
 import X from "../../assets/NftDiscoveryPage/close.svg";
 
 import NotificationModal from "./NotificationModal";
-// import { getDashboardAdData } from "../../utils/api";
-// import { DashboardAdAPIType } from "../../constants/Types";
+import {
+  getUserSettingsData,
+  setUserSettingsData,
+  log,
+} from "../../utils/helper";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
+
+import { getDashboardAdData } from "../../utils/api";
+import { DashboardAdAPIType, UserSettingsType } from "../../constants/Types";
 
 type NotificationProps = {
   accentColor: string;
@@ -30,119 +37,102 @@ export default function Notification({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [clickedAdDetails, setClickedAdDetails] = useState<any>(null);
 
-  const [adDetails, setAdDetails] = useState([
-    {
+  const [adDetails, setAdDetails] = useState<DashboardAdAPIType[]>([]);
+  const [localStorageAdDetails, setLocalStorageAdDetails] = useState<
+    DashboardAdAPIType[]
+  >([]);
+  const [localStorageAdDetailsEmpty, setLocalStorageAdDetailsEmpty] =
+    useState(false);
+
+  const { eoaAddress } = useWalletConfig();
+
+  const fetchAdData = async () => {
+    const data = await getDashboardAdData();
+
+    const ignoreAddedData = data.map((item) => ({
+      ...item,
       isIgnored: false,
-      title: "One ID PatnerShip",
-      description: "WalletX is now partnering with One ID!",
-      bannerImageLink: "https://via.placeholder.com/270x130",
-      actionButtonText: "Button 1",
-      redirectLink: "https://user.getwalletx.com/",
-      navigateRoute: "/",
-      points: [
-        {
-          title: "Point 1",
-          description: "Description 1",
-          iconImageLink: "https://via.placeholder.com/50x50",
-        },
-        {
-          iconImageLink: "https://via.placeholder.com/50x50",
-          title: "Point 2",
-          description: "Description 2",
-        },
-      ],
-    },
-    {
-      isIgnored: false,
-      title: "One ID PatnerShip",
-      description: "WalletX is now partnering with One ID!",
-      bannerImageLink: "https://via.placeholder.com/270x130",
-      actionButtonText: "Button 1",
-      redirectLink: "https://user.getwalletx.com/",
-      navigateRoute: "/",
-      points: [
-        {
-          title: "Point 1",
-          description: "Description 1",
-          iconImageLink: "https://via.placeholder.com/50x50",
-        },
-        {
-          iconImageLink: "https://via.placeholder.com/50x50",
-          title: "Point 2",
-          description: "Description 2",
-        },
-      ],
-    },
-    {
-      isIgnored: false,
-      title: "One ID PatnerShip",
-      description: "WalletX is now partnering with One ID!",
-      bannerImageLink: "https://via.placeholder.com/270x130",
-      actionButtonText: "Button 1",
-      redirectLink: "https://user.getwalletx.com/",
-      navigateRoute: "/",
-      points: [
-        {
-          title: "Point 1",
-          description: "Description 1",
-          iconImageLink: "https://via.placeholder.com/50x50",
-        },
-        {
-          iconImageLink: "https://via.placeholder.com/50x50",
-          title: "Point 2",
-          description: "Description 2",
-        },
-      ],
-    },
-    {
-      isIgnored: false,
-      title: "One ID PatnerShip",
-      description: "WalletX is now partnering with One ID!",
-      bannerImageLink: "https://via.placeholder.com/270x130",
-      actionButtonText: "Button 1",
-      redirectLink: "https://user.getwalletx.com/",
-      navigateRoute: "/",
-      points: [
-        {
-          title: "Point 1",
-          description: "Description 1",
-          iconImageLink: "https://via.placeholder.com/50x50",
-        },
-        {
-          iconImageLink: "https://via.placeholder.com/50x50",
-          title: "Point 2",
-          description: "Description 2",
-        },
-      ],
-    },
-  ]);
+    }));
 
-  // const [adDetails, setAdDetails] = useState<DashboardAdAPIType[]>([]);
+    setAdDetails(ignoreAddedData);
+  };
 
-  // const fetchAdData = async () => {
-  //   const data = await getDashboardAdData();
+  // for backwards compatibility
+  const localStorageAdDataBackwardsCompatibility = async () => {
+    const localStorageAdData: UserSettingsType[] = await getUserSettingsData();
+    const userIndex = localStorageAdData.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
 
-  //   data.map((ad: any) => ({
-  //     ...ad,
-  //     isIgnored: false,
-  //   }));
+    if (
+      localStorageAdData[userIndex].settings.preferences.localAdData ===
+      undefined
+    ) {
+      localStorageAdData[userIndex].settings.preferences.localAdData = [];
+      setUserSettingsData([...localStorageAdData]);
+    }
+  };
 
-  //   setAdDetails(data);
-  // };
+  const saveLocalStorageAdData = async (adData: any = []) => {
+    const localStorageAdData: UserSettingsType[] = await getUserSettingsData();
+    const userIndex = localStorageAdData.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
 
-  // useEffect(() => {
-  //   fetchAdData();
-  // }, []);
+    if (adData.length !== 0) {
+      localStorageAdData[userIndex].settings.preferences.localAdData = adData;
+      setUserSettingsData([...localStorageAdData]);
+    }
+  };
 
-  useEffect(() => {
-    if (adDetails.length > 0) {
-      if (adDetails.every((data: any) => data.isIgnored)) {
-        setAllIgnored(true);
-      } else {
-        setAllIgnored(false);
+  const getLocalStorageAdData = async () => {
+    try {
+      const localStorageAdData: any = await getUserSettingsData();
+      const userIndex = localStorageAdData.findIndex(
+        (user: any) => user.address === eoaAddress,
+      );
+
+      if (
+        userIndex !== -1 &&
+        localStorageAdData[userIndex].settings.preferences.localAdData.length >
+          0
+      ) {
+        setLocalStorageAdDetails(
+          localStorageAdData[userIndex].settings.preferences.localAdData,
+        );
+      } else if (
+        userIndex !== -1 &&
+        localStorageAdData[userIndex].settings.preferences.localAdData
+          .length === 0
+      ) {
+        setLocalStorageAdDetailsEmpty(true);
+      }
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  const matchAdDetails = () => {
+    if (adDetails.length > 0 && localStorageAdDetails.length > 0) {
+      const newAdEntries = adDetails.filter(
+        (ad) =>
+          !localStorageAdDetails.some((localAd) => localAd._id === ad._id),
+      );
+
+      if (newAdEntries.length === adDetails.length) {
+        setLocalStorageAdDetails(adDetails);
+        saveLocalStorageAdData(adDetails);
+      }
+
+      if (newAdEntries.length > 0 && newAdEntries.length < adDetails.length) {
+        setLocalStorageAdDetails((prevState) => [
+          ...prevState,
+          ...newAdEntries,
+        ]);
+        saveLocalStorageAdData([...localStorageAdDetails, ...newAdEntries]);
       }
     }
-  }, [adDetails]);
+  };
 
   const handleClick = (data: any) => {
     if (scrollPosition > 210) return;
@@ -150,6 +140,45 @@ export default function Notification({
     setClickedAdDetails(data);
     setIsModalOpen(true);
   };
+
+  const handleIgnoreClick = (id: string) => {
+    const newAdDetails = localStorageAdDetails.map((ad: any) => {
+      if (ad._id === id) {
+        ad.isIgnored = true;
+      }
+
+      return ad;
+    });
+
+    setLocalStorageAdDetails(newAdDetails);
+    saveLocalStorageAdData(newAdDetails);
+  };
+
+  useEffect(() => {
+    localStorageAdDataBackwardsCompatibility();
+    fetchAdData();
+    getLocalStorageAdData();
+  }, []);
+
+  useEffect(() => {
+    if (localStorageAdDetailsEmpty) {
+      saveLocalStorageAdData(adDetails);
+    }
+  }, [localStorageAdDetailsEmpty, adDetails]);
+
+  useEffect(() => {
+    matchAdDetails();
+  }, [adDetails]);
+
+  useEffect(() => {
+    if (localStorageAdDetails.length > 0) {
+      if (localStorageAdDetails.every((data: any) => data.isIgnored)) {
+        setAllIgnored(true);
+      } else {
+        setAllIgnored(false);
+      }
+    }
+  }, [adDetails]);
 
   return (
     <>
@@ -185,7 +214,7 @@ export default function Notification({
         accentColor={accentColor}
       />
       <AnimatePresence>
-        {!allIgnored && adDetails.length > 0 && (
+        {!allIgnored && localStorageAdDetails.length > 0 && (
           <motion.div
             initial={{ height: 170, opacity: 0 }}
             animate={{ height: 170, opacity: 1 }}
@@ -230,7 +259,7 @@ export default function Notification({
                 releaseOnEdges: true,
               }}
             >
-              {adDetails.map((data: any, index: number) =>
+              {localStorageAdDetails.map((data: any, index: number) =>
                 data.isIgnored ? null : (
                   <SwiperSlide
                     className="relative cursor-pointer"
@@ -247,8 +276,7 @@ export default function Notification({
                       className="h-5 w-5 absolute right-1 top-1 hover:bg-card-bg2 rounded-full cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
-                        data.isIgnored = true;
-                        setAdDetails([...adDetails]);
+                        handleIgnoreClick(data._id);
                       }}
                     />
                     <img

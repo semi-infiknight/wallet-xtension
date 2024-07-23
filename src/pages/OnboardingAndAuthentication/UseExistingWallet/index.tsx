@@ -25,7 +25,7 @@ const UseExistingWallet = () => {
   return (
     <PageTransitionWrapper back={location.state?.back}>
       <GradientBg />
-      <div className=" relative h-full w-full px-4  flex flex-col">
+      <div className=" relative h-full w-full px-4  flex flex-col select-none">
         <div className="flex justify-between  p-2 mt-4">
           <h1 className="text-lg font-semibold tracking-wide ">
             Use an existing wallet
@@ -34,7 +34,7 @@ const UseExistingWallet = () => {
           <X
             onClick={() => navigate("/register")}
             size={30}
-            className="opacity-80 hover:opacity-100"
+            className="opacity-80 hover:opacity-100 cursor-pointer"
           />
         </div>
         <p className=" text-gray-400  px-2 text-wrap mt-5">
@@ -44,7 +44,7 @@ const UseExistingWallet = () => {
         <div className="flex flex-col gap-5 mt-10">
           <div
             onClick={() => navigate("/login")}
-            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2"
+            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200 border-opacity-40 hover:border-opacity-100   rounded-xl px-3 py-2 cursor-pointer"
           >
             <div>
               <p> Login </p>
@@ -56,7 +56,7 @@ const UseExistingWallet = () => {
           </div>
           <div
             onClick={() => navigate("/import-wallet")}
-            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2"
+            className="bg-white backdrop:blur-md bg-opacity-10 flex items-center gap-3 border border-gray-200  border-opacity-40 hover:border-opacity-100  rounded-xl px-3 p-2 cursor-pointer"
           >
             <div>
               <p> Enter recovery phrase</p>

@@ -56,7 +56,15 @@ const ImportWallet = () => {
               className="bg-transparent focus:outline-none w-full  pl-3 pr-2 py-5  rounded-xl"
             />
           </div>
-          <span className="text-blue-500 text-sm ml-2 ">
+          <span
+            className="text-blue-500 text-sm ml-2 cursor-pointer hover:underline"
+            onClick={() =>
+              window.open(
+                "https://getwalletx.medium.com/how-to-import-your-existing-wallet-into-walletx-6b3dc10081f1",
+                "_blank",
+              )
+            }
+          >
             Where can I find my recovery phrase?
           </span>
         </div>
