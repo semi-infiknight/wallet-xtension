@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
 import { supportedChainsState } from "../../state/SupportedChainsState";
+import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   getRawTransactionObject,
   generateAddressIcon,
@@ -17,20 +18,21 @@ import {
   getItemFromStorage,
   log,
   checkIsNativeToken,
-  getActiveDevice,
-  getDevicesFromStorage,
   getNativeAssetGas,
   getExplorerTxUrl,
   setTransactionDataInLocal,
   formatDateFromTimestamp,
   formatUnixTimestamp,
-  getDevelopModeData,
+  getDeveloperAdOption,
+  getUserSettingsData,
+  getUSDValue,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 
 import RemoveModal from "../../components/Modal";
 import { useConfig } from "../../context/ConfigProvider";
 import TransactionDrawer from "../../components/TransactionDrawer";
+import VerifyPassword from "../../components/Modals/VerifyPassword";
 import { validateBiometric } from "../../hooks/functional-hooks";
 import {
   MIXPANEL_KEY,
@@ -38,9 +40,9 @@ import {
   STORAGE_KEYS,
   TRANSACTION_ERROR,
   TRANSACTION_STATUS,
+  DEVICE_AUTH_TYPE,
 } from "../../constants/Enums";
 import {
-  DeviceDefault,
   SelectedTokenForGasDefault,
   TransactionDrawerDetailsDefault,
 } from "../../constants/TypesDefaults";
@@ -48,22 +50,23 @@ import {
   TransferStateType,
   SelectedTokenForGasType,
   RawTransactionObjectType,
-  DeviceType,
   TransactionData,
   TransactionDrawerDetailsType,
+  UserSettingsType,
 } from "../../constants/Types";
+import Loader from "../../components/common/Loader";
 import GasManagement from "../../components/GasManagement";
 import MixPanel from "../../utils/MixPanel";
 import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
 
 const ApproveTransaction = () => {
+  const [isLoading, setIsLoading] = useState(true);
   const [partialTransaction, setPartialTransaction] = useState<
     Partial<UserOperation>
   >({ sender: "" });
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
   const [isTransactionModalOpen, setIsTransactionModalOpen] =
@@ -75,28 +78,65 @@ const ApproveTransaction = () => {
   const [authError, setAuthError] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState<string>("");
   const [nativeAssetGas, setNativeAssetGas] = useState<string>("loading");
-
-  const [developerMode, setDeveloperMode] = useState(false);
-
-  useEffect(() => {
-    async function getDeveloperOptions() {
-      const isActive: boolean = await getDevelopModeData();
-
-      setDeveloperMode(isActive);
-    }
-
-    getDeveloperOptions();
-  });
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
+    DEVICE_AUTH_TYPE.PASSWORD,
+  );
+  const [credId, setCredId] = useState<string>("");
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [SCW] = useState(item || null);
+  const [gasInUSD, setGasInUSD] = useState<number>(0);
+  const [nativeAssetInUSD, setNativeAssetInUSD] = useState<number>(0);
 
   const biometricAuth = validateBiometric();
 
-  const devices = getDevicesFromStorage();
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
 
   const navigate = useNavigate();
-  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+  const { smartAccountProvider, smartAccountAddress, chainId, EOA, provider } =
+    useConfig();
+
+  const [turnOffAds, setTurnOffAds] = useState(false);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { approveTransaction } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(approveTransaction);
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, []);
+
+  useEffect(() => {
+    async function getDeveloperOptions() {
+      setTurnOffAds(await getDeveloperAdOption(EOA));
+    }
+    getDeveloperOptions();
+  }, [EOA]);
 
   const [selectedTokenForGas, setSelectedTokenForGas] =
     useState<SelectedTokenForGasType>(SelectedTokenForGasDefault(chainId));
@@ -104,6 +144,29 @@ const ApproveTransaction = () => {
   // Progress bar logic
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
+
+  useEffect(() => {
+    async function getGasInUSD() {
+      if (nativeAssetGas !== "loading" && chainId === 1) {
+        setIsLoading(true);
+        const resp = await getUSDValue({
+          cryptoAsset: "ETH",
+          fiatCurrency: "USD",
+        });
+
+        setNativeAssetInUSD(resp);
+        setIsLoading(false);
+      }
+    }
+
+    getGasInUSD();
+  }, [nativeAssetGas]);
+
+  useEffect(() => {
+    if (nativeAssetInUSD && nativeAssetGas !== "loading") {
+      setGasInUSD(Number(nativeAssetGas) * nativeAssetInUSD);
+    }
+  }, [nativeAssetInUSD, nativeAssetGas]);
 
   useEffect(() => {
     const id = uuidv4();
@@ -139,13 +202,9 @@ const ApproveTransaction = () => {
   }, [fillStarted]);
 
   useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
     // eslint-disable-next-line no-use-before-define
     // getNativeAssetGas(transferDataList);
     getNativeAssetGas(partialTransaction, setNativeAssetGas);
-
-    setActiveDevice(device);
   }, [SCW, smartAccountAddress]);
 
   // Cancel the whole transaction
@@ -168,7 +227,7 @@ const ApproveTransaction = () => {
       supportedChains.find((chain) => chain.chainId === chainId) &&
       !supportedChains.find((chain) => chain.chainId === chainId)?.isMainnet
     )
-      if (developerMode) return false;
+      if (turnOffAds) return false;
 
     return true;
   };
@@ -339,7 +398,18 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+        return;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         setAuthError("Authentication Failed");
@@ -402,7 +472,17 @@ const ApproveTransaction = () => {
         transactions: transferDataList,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         setAuthError("Authentication Failed");
@@ -490,115 +570,154 @@ const ApproveTransaction = () => {
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
+  useEffect(() => {
+    setIsLoading(true);
+    if (
+      smartAccountProvider &&
+      partialTransaction.sender !== "" &&
+      provider &&
+      smartAccountAddress
+    ) {
+      setIsLoading(false);
+    }
+  }, [
+    partialTransaction,
+    partialTransaction.sender,
+    smartAccountProvider,
+    smartAccountAddress,
+    provider,
+  ]);
+
   return (
     <>
-      <div
-        className={` ${
-          isTransactionModalOpen ? "opacity-60" : ""
-        } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
-      >
-        <PageTitle
-          title="Review"
-          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-          leftButtonToolTip="Edit"
-          leftButtonToolTipCss="fixed top-2 left-5 bg-secondary-bg text-white border-black "
-          leftDestinationRoute="/dashboard/transaction/add-tokens"
-          isLeftButtonDisabled={transactionInProcess}
-          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-          rightButtonToolTip="Cancel"
-          rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
-          isRightButtonDisabled={transactionInProcess}
-          onRightButtonClick={() => openCancelAllTransactionsModal()}
-        />
+      {isLoading ? (
+        <Loader />
+      ) : (
+        <>
+          <div
+            className={` ${
+              isTransactionModalOpen ? "opacity-60" : ""
+            } h-full w-full relative  mx-auto  bg-primary-bg overflow-hidden`}
+          >
+            <PageTitle
+              title="Review"
+              leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+              leftButtonToolTip="Edit"
+              leftButtonToolTipCss="fixed top-2 left-5 bg-secondary-bg text-white border-black "
+              leftDestinationRoute="/dashboard/transaction/add-tokens"
+              isLeftButtonDisabled={transactionInProcess}
+              rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
+              rightButtonToolTip="Cancel"
+              rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
+              isRightButtonDisabled={transactionInProcess}
+              onRightButtonClick={() => openCancelAllTransactionsModal()}
+            />
 
-        <div className=" max-w-[325px] mx-auto">
-          <div className=" overflow-y-scroll  max-h-[415px] px-2">
-            {transferDataList.map((transaction) => (
-              <div className="my-2" key={transaction.uid}>
-                <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
-                  <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
-                    <div className="flex justify-center item-center gap-2">
-                      <img
-                        className="h-7 border rounded-lg my-auto"
-                        src={generateAddressIcon(transaction.address)}
-                        alt="generate it from the token"
-                      />
-                      {transaction.name === "" &&
-                      transaction.usersDomainName === "" ? (
-                        <p className="font-medium">
-                          {getShortDisplayString(transaction.address)}
-                        </p>
-                      ) : (
-                        <div className="flex  gap-3 font-medium">
-                          <p>
-                            {transaction.name !== ""
-                              ? transaction.name
-                              : transaction.usersDomainName}
-                          </p>
-                          <p className="text-sm my-auto">
-                            ({getShortDisplayString(transaction.address)})
-                          </p>
+            <div className=" max-w-[325px] mx-auto">
+              <div className=" overflow-y-scroll  max-h-[415px] px-2">
+                {transferDataList.map((transaction) => (
+                  <div className="my-2" key={transaction.uid}>
+                    <div className="flex flex-col gap-2 bg-secondary-bg max-w-[325px] border rounded-xl py-2 px-2 border-black mx-auto mt-1 text-white shadow-md text-md">
+                      <div className=" flex  justify-between   bg-card-bg2 border border-black py-2 px-2 rounded-lg z-30">
+                        <div className="flex justify-center item-center gap-2">
+                          <img
+                            className="h-7 border rounded-lg my-auto"
+                            src={generateAddressIcon(transaction.address)}
+                            alt="generate it from the token"
+                          />
+                          {transaction.name === "" &&
+                          transaction.usersDomainName === "" ? (
+                            <p className="font-medium">
+                              {getShortDisplayString(transaction.address)}
+                            </p>
+                          ) : (
+                            <div className="flex  gap-3 font-medium">
+                              <p>
+                                {transaction.name !== ""
+                                  ? transaction.name
+                                  : transaction.usersDomainName}
+                              </p>
+                              <p className="text-sm my-auto">
+                                ({getShortDisplayString(transaction.address)})
+                              </p>
+                            </div>
+                          )}
                         </div>
+                      </div>
+
+                      {transaction.assets && transaction.assets.length > 0 && (
+                        <>
+                          <div>
+                            {transaction.assets.map((asset) => (
+                              <>
+                                <AssetCard
+                                  asset={asset}
+                                  transactionUID={transaction.uid}
+                                  isProceedEnable={(bool: boolean) => {
+                                    log(`Proceeding ${bool}`);
+                                  }}
+                                  isReview={true}
+                                />
+                              </>
+                            ))}
+                          </div>
+                        </>
                       )}
                     </div>
                   </div>
-
-                  {transaction.assets && transaction.assets.length > 0 && (
-                    <>
-                      <div>
-                        {transaction.assets.map((asset) => (
-                          <>
-                            <AssetCard
-                              asset={asset}
-                              transactionUID={transaction.uid}
-                              isProceedEnable={(bool: boolean) => {
-                                log(`Proceeding ${bool}`);
-                              }}
-                            />
-                          </>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </div>
+            </div>
 
-        <div
-          className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
-        >
-          <GasManagement
-            transaction={{
-              transactionId,
-              transactionInProcess,
-              progressBar: progress,
-            }}
-            selectedTokenForGas={selectedTokenForGas}
-            setSelectedTokenForGas={setSelectedTokenForGas}
-            isDappTransaction={false}
-            transferDataList={transferDataList}
-            partialTransaction={partialTransaction}
-            sendGaslessTransaction={sendGaslessTransaction}
-            sendBatchTransaction={sendBatchTransaction}
-            nativeAssetGas={nativeAssetGas}
-            shouldShowAd={shouldShowAd}
-            authError={authError}
+            <div
+              className={` absolute   flex flex-col justify-center items-center w-full bottom-0 pb-2`}
+            >
+              <GasManagement
+                transaction={{
+                  transactionId,
+                  transactionInProcess,
+                  progressBar: progress,
+                }}
+                selectedTokenForGas={selectedTokenForGas}
+                setSelectedTokenForGas={setSelectedTokenForGas}
+                isDappTransaction={false}
+                transferDataList={transferDataList}
+                partialTransaction={partialTransaction}
+                sendGaslessTransaction={sendGaslessTransaction}
+                sendBatchTransaction={sendBatchTransaction}
+                nativeAssetGas={nativeAssetGas}
+                shouldShowAd={shouldShowAd}
+                gasInUSD={gasInUSD}
+                authError={authError}
+              />
+            </div>
+          </div>
+          <RemoveModal
+            isOpen={isCancelAllTransactionModalOpen}
+            onCancel={closeCancelAllTransactionsModal}
+            onRemove={clearAllTransactions}
+            message="Do you want to delete all the transactions?"
+            actionBtnName="Delete"
           />
-        </div>
-      </div>
-      <RemoveModal
-        isOpen={isCancelAllTransactionModalOpen}
-        onCancel={closeCancelAllTransactionsModal}
-        onRemove={clearAllTransactions}
-        message="Do you want to delete all the transactions?"
-        actionBtnName="Delete"
-      />
-      <TransactionDrawer
-        isOpen={isTransactionModalOpen}
-        transactionDetails={transactionDrawerDetails}
-      />
+          <RemoveModal
+            isOpen={isCancelAllTransactionModalOpen}
+            onCancel={closeCancelAllTransactionsModal}
+            onRemove={clearAllTransactions}
+            message="Do you want to delete all the transactions?"
+            actionBtnName="Delete"
+          />
+          <TransactionDrawer
+            isOpen={isTransactionModalOpen}
+            transactionDetails={transactionDrawerDetails}
+          />
+
+          <VerifyPassword
+            isOpen={isVerifyPassModalOpen}
+            isVerifying={isVerifying}
+            showPasswordError={showPasswordError}
+          />
+        </>
+      )}
     </>
   );
 };

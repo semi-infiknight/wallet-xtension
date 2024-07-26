@@ -1,7 +1,7 @@
 .landing_wrapper {
   /*  */
 
-  background: linear-gradient(
+  /* background: linear-gradient(
     to bottom,
     #000000,
     #010007,
@@ -9,7 +9,10 @@
     #3016b2,
     #4722cc,
     #a954fd
-  );
+  ); */
+
+  /* background-color: white; */
+  background: #222222e0;
 
   .content {
     /* background: transparent; */

@@ -1,6 +1,6 @@
 import { ReactElement } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, X, MoreVertical } from "react-feather";
+import { X, MoreVertical, ChevronLeft, ChevronRight } from "react-feather";
 import { PageTitleType } from "../constants/Types";
 import { PAGE_TITLE_BUTTON_TYPE } from "../constants/Enums";
 
@@ -23,6 +23,7 @@ const PageTitle = ({
   rightButtonToolTipCss,
   isLeftButtonDisabled,
   isRightButtonDisabled,
+  backRouteState,
   onLeftButtonClick,
   onRightButtonClick,
 }: PageTitleType) => {
@@ -30,7 +31,9 @@ const PageTitle = ({
 
   const handleLeftButtonClick = () => {
     if (leftDestinationRoute) {
-      navigate(leftDestinationRoute);
+      navigate(leftDestinationRoute, {
+        state: { back: backRouteState && backRouteState },
+      });
     } else if (onLeftButtonClick) {
       onLeftButtonClick();
     }
@@ -50,11 +53,11 @@ const PageTitle = ({
   ) => {
     const setButtonIcon = (): ReactElement => {
       if (btnType === PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT) {
-        return <ArrowLeft size={25} />;
+        return <ChevronLeft size={25} />;
       }
 
       if (btnType === PAGE_TITLE_BUTTON_TYPE.ARROW_RIGHT) {
-        return <ArrowRight size={25} />;
+        return <ChevronRight size={25} />;
       }
 
       if (btnType === PAGE_TITLE_BUTTON_TYPE.X) {
@@ -105,7 +108,7 @@ const PageTitle = ({
           </button>
         )}
 
-        <h1 className="text-md font-semibold mx-auto">{title}</h1>
+        <h1 className="text-md font-semibold mx-auto tracking-wide">{title}</h1>
 
         {rightButtonIcon !== PAGE_TITLE_BUTTON_TYPE.NONE && (
           <button

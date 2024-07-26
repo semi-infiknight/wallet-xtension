@@ -3,6 +3,7 @@ import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
+import { AnimatePresence, easeOut, motion } from "framer-motion";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
@@ -31,6 +32,12 @@ import { MIXPANEL_KEY } from "../../constants/Enums";
 import { getAdvertiserDetails } from "../../utils/api";
 import { AdvertiserDetailsDefault } from "../../constants/TypesDefaults";
 
+import gaslessIcon from "../../assets/illustrations/gasless.png";
+import dappConnection from "../../assets/illustrations/dapp-connection.png";
+import multiChain from "../../assets/illustrations/multiChain.png";
+import smartWallets from "../../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../../assets/illustrations/state-of-art.png";
+
 const GasManagement = ({
   transaction,
   selectedTokenForGas,
@@ -42,6 +49,7 @@ const GasManagement = ({
   sendBatchTransaction,
   nativeAssetGas,
   shouldShowAd,
+  gasInUSD,
   authError,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
@@ -181,6 +189,14 @@ const GasManagement = ({
   };
 
   useEffect(() => {
+    if (Number(gasInUSD) > 5) {
+      toast.error(
+        "Unable to process gasless transaction at this moment. Please proceed with native transaction.",
+      );
+
+      setIsGaslessDisabled(true);
+    }
+
     supportedTokensForGas(transferDataList);
   }, [transferDataList.length]);
 
@@ -303,19 +319,122 @@ const GasManagement = ({
             borderRadius: "8px",
           }}
         >
+          {/* progress bar */}
           <div
             style={{
               top: 0,
               left: 0,
               width: `${transaction && transaction.progressBar}%`,
               height: "20px",
-              backgroundColor: "green",
+              backgroundColor: "#ffffff",
               transition: "width 0.1s ease-in-out",
               borderRadius: "8px",
-
-              opacity: "0.7",
             }}
-          />
+            className="flex justify-end items-center overflow-hidden"
+          >
+            <div className="flex flex-row-reverse">
+              <motion.div
+                animate={{
+                  translateX: transaction.progressBar < 20 ? [0, -20] : 0,
+                }}
+                transition={{
+                  delay: 0.4,
+                  duration: 0.3,
+                  ease: easeOut,
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                }}
+              >
+                <img src={gaslessIcon} className="h-5 w-5" />
+              </motion.div>
+              {transaction.progressBar > 20 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 50 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -60 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={dappConnection}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 50 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 70 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -100 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={multiChain}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 70 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 80 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -140 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={smartWallets}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 80 && (
+                <motion.div
+                  animate={{ translateX: [0, -20] }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -200 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={stateOfArt}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+            </div>
+          </div>
         </div>
       );
 
@@ -342,8 +461,15 @@ const GasManagement = ({
   return (
     <>
       <div className=" w-full h-full flex flex-col justify-center items-center  ">
-        <div
-          className={` flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
+        <motion.div
+          layout
+          className={`flex flex-col w-full h-full bottom-0 justify-end items-center transition duration-500`}
+          animate={
+            isGaslessActive || (transaction && transaction.transactionInProcess)
+              ? { height: "auto" }
+              : { height: 0 }
+          }
+          transition={{ duration: 0.3 }}
         >
           <Gasless
             isGaslessDisabled={isGaslessDisabled}
@@ -353,16 +479,29 @@ const GasManagement = ({
             handleAdComplete={handleAdComplete}
             rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
           />
-          <GasToken
-            transactionInProcess={
-              transaction && transaction.transactionInProcess
-            }
-            openGasSelectionDrawer={openGasSelectionDrawer}
-            selectedTokenForGas={selectedTokenForGas}
-            isERC20TokenGasSupported={isERC20GasPaymentSupported}
-            nativeAssetGas={nativeAssetGas}
-          />
-        </div>
+          <AnimatePresence>
+            {!isGaslessActive && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="w-full flex justify-center"
+              >
+                <GasToken
+                  transactionInProcess={
+                    transaction && transaction.transactionInProcess
+                  }
+                  openGasSelectionDrawer={openGasSelectionDrawer}
+                  selectedTokenForGas={selectedTokenForGas}
+                  isERC20TokenGasSupported={isERC20GasPaymentSupported}
+                  nativeAssetGas={nativeAssetGas}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
         {isERC20GasPaymentSupported && (
           <GasTokenSelectionDrawer
             isOpen={isGasDrawerVisible}

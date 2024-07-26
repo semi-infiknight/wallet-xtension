@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search } from "react-feather";
 import SelectAsset from "./AssetSelectionComponents/Tabs/Tabs";
 import { AssetSelectionDrawerType } from "../constants/Types";
@@ -10,6 +10,7 @@ const AssetSelectionDrawer = ({
   assetUID,
 }: AssetSelectionDrawerType) => {
   const drawer = useRef(null);
+  const [searchValue, setSearchValue] = useState<string>("");
 
   useEffect(() => {
     const closeDrawerOnOutsideClick = (e: any) => {
@@ -44,7 +45,9 @@ const AssetSelectionDrawer = ({
             type="text"
             placeholder="Search..."
             className="w-full focus:outline-none pl-1 bg-transparent"
-            // TODO: ADD value and onChange
+            onChange={(e) => {
+              setSearchValue(e.target.value);
+            }}
           />
         </div>
       </div>
@@ -54,6 +57,7 @@ const AssetSelectionDrawer = ({
         onClose={() => onClose(transactionUID)}
         transactionUID={transactionUID}
         assetUID={assetUID}
+        searchValue={searchValue}
       />
     </div>
   );

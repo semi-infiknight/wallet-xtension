@@ -2,13 +2,23 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import { X } from "react-feather";
 import toast from "react-hot-toast";
-import localforage from "localforage";
 import { Button } from "../ui/button";
-import { INPUT_VALUE } from "../../constants/Enums";
-import { log } from "../../utils/helper";
+import {
+  DEVICE_AUTH_TYPE,
+  INPUT_VALUE,
+  TIME,
+  WALLET_TYPE,
+} from "../../constants/Enums";
+import {
+  getTime,
+  getUserSettingsData,
+  log,
+  setUserSettingsData,
+} from "../../utils/helper";
 import {
   AddressInAddressBookType,
   AddAddressModalType,
+  UserSettingsType,
 } from "../../constants/Types";
 import { useConfig } from "../../context/ConfigProvider";
 
@@ -17,7 +27,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
   const [enteredAddress, setEnteredAddress] = useState<string>("");
   const [enteredName, setEnteredName] = useState<string>("");
   const [isValid, setIsValid] = useState<boolean>(false);
-  const { smartAccountAddress } = useConfig();
+  const { EOA } = useConfig();
 
   const isValidAddresses = (address: any) => {
     if (ethers.utils.isAddress(address)) {
@@ -39,42 +49,87 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
 
   const updateAddressBook = async (
     _accountDetails: AddressInAddressBookType,
-    _smartAccountAddress: string,
+    _EOA: string,
   ) => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
-
-      // Check if any address in the address book already has the same name
-      const existingName = addressBookOfSWA.find(
-        (entry: any) => entry.name === _accountDetails.name,
+      const userIndex = usersSettings.findIndex(
+        (user: any) => user.address === _EOA,
       );
 
-      if (existingName) {
-        toast.error(
-          `Name "${_accountDetails.name}" is already used for another address.`,
+      if (userIndex === -1) {
+        // TODO delete it before pushing to production and show some error User not found, create a new entry
+        const time = getTime(TIME.IMMEDIATELY);
+        const newUser: UserSettingsType = {
+          address: _EOA,
+          id: "",
+          hashCode: "",
+          walletType: WALLET_TYPE.GENERATED,
+          walletName: "Generated Wallet",
+          activeSmartAccountAddress: "",
+          accounts: [],
+          settings: {
+            security: {
+              autoLockTimer: time.minutes,
+              autoLockTimerLabel: time.time,
+              authenticationType: DEVICE_AUTH_TYPE.BOTH,
+              password: "",
+              biometrics: "",
+            },
+            recoveryPhrase: {
+              seedPhraseBackedUp: false,
+            },
+            transactionSettings: {
+              connect: DEVICE_AUTH_TYPE.NONE,
+              signMsg: DEVICE_AUTH_TYPE.NONE,
+              approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
+            },
+            addressBook: [_accountDetails],
+            developerMode: {
+              showTestnet: false,
+              turnOffAds: false,
+            },
+          },
+        };
+
+        usersSettings.push(newUser);
+        log("EOA address might not be generated properly ");
+      } else {
+        // User found, update the address book
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        // Check if any address in the address book already has the same name
+        const existingName = userAddressBook.find(
+          (entry: AddressInAddressBookType) =>
+            entry.name === _accountDetails.name,
         );
-        return;
+
+        if (existingName) {
+          toast.error(
+            `Name "${_accountDetails.name}" is already used for another address.`,
+          );
+          return;
+        }
+
+        // Check if the address is already in the address book
+        const existingAddress = userAddressBook.find(
+          (entry: AddressInAddressBookType) =>
+            entry.address === _accountDetails.address,
+        );
+
+        if (existingAddress) {
+          toast.error(
+            `Address is already added with the name "${existingAddress.name}".`,
+          );
+          return;
+        }
+
+        // Add the new entry to the address book
+        userAddressBook.push(_accountDetails);
       }
 
-      // Check if the address is already in the address book
-      const existingAddress = addressBookOfSWA.find(
-        (entry: any) => entry.address === _accountDetails.address,
-      );
-
-      if (existingAddress) {
-        toast.error(
-          `Address is already added with the name "${existingAddress.name}".`,
-        );
-        return;
-      }
-
-      const updatedAddressBookOfSWA = [...addressBookOfSWA, _accountDetails];
-
-      currentAddressBook[_smartAccountAddress] = updatedAddressBookOfSWA;
-      await localforage.setItem("AddressBook", currentAddressBook);
+      await setUserSettingsData(usersSettings);
 
       toast.success("Address is updated in the address book");
     } catch (error) {
@@ -87,7 +142,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
     const name = enteredName;
     const accountDetails = { address, name };
 
-    updateAddressBook(accountDetails, smartAccountAddress);
+    updateAddressBook(accountDetails, EOA);
     onClose();
   };
 
@@ -114,7 +169,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onClose();
                 }}
               >
-                <X style={{ color: "#FFFFFF", fill: "#FFFFFF" }} />
+                <X />
               </button>
             </div>
 
@@ -153,9 +208,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 enteredAddress === ""
                   ? "bg-card-bg2  hover:bg-card-bg2 "
                   : ` ${
-                      isValid === true
-                        ? "bg-card-bg2  hover:bg-card-bg2 "
-                        : "bg-red-600"
+                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-600"
                     }
                   `
               }  `}
@@ -166,13 +219,13 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 </>
               ) : (
                 <>
-                  {isValid === true ? (
+                  {isValid ? (
                     <>
                       <span className="group-hover:scale-110">Save</span>
                     </>
                   ) : (
                     <>
-                      <span> Please enter a valid address</span>
+                      <span>Please enter a valid address</span>
                     </>
                   )}
                 </>

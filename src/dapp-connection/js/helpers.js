@@ -1,10 +1,10 @@
 /* eslint-disable security-node/detect-crlf */
 /* eslint-disable no-console */
 /* eslint-disable import/prefer-default-export */
-import { NODE_ENV } from "../../config/env.ts";
+import * as Config from "../../config/env.js";
 
 export const log = (message, data = {}, type = "info") => {
-  if (NODE_ENV !== "development") return;
+  if (Config.NODE_ENV !== "development") return;
 
   if (type === "info") {
     console.info(message, data);

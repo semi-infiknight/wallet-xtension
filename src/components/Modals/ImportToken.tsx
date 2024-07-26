@@ -1,33 +1,38 @@
 import { X } from "react-feather";
-import Tabs from "../DashboardComponents/Tabs/ImportTokenTabs/Tabs";
+import CustomToken from "../DashboardComponents/CustomToken";
 
-type importTokenModalParams = {
+type ImportTokenModalParams = {
   isOpen: boolean;
-  onClose: () => any;
+  onClose: () => void;
 };
-const ImportToken = ({ isOpen, onClose }: importTokenModalParams) => (
-  <div
-    className={`fixed inset-0 flex items-start justify-center z-50 p-4 text-md ${
-      isOpen ? "" : "hidden"
-    }`}
-  >
-    <div className="fixed inset-0 bg-black opacity-50"></div>
-    <div className="bg-neutral-900 h-full w-96  rounded-lg shadow-lg relative">
-      <div className="relative flex justify-center mb-5 px-4 pt-3">
-        <div className="font-bold m-auto">Import tokens</div>
-        <button
-          className="absolute right-2 hover:opacity-70 text-xl"
-          onClick={() => {
-            onClose();
-          }}
-        >
-          <X style={{ color: "#FFFFFF", fill: "#FFFFFF" }} />
-        </button>
-      </div>
 
-      <Tabs />
-    </div>
-  </div>
-);
+// TODO update the state in the TokenList if a new token is added.
+const ImportToken = ({ isOpen, onClose }: ImportTokenModalParams) => {
+  const isModalOpen = isOpen;
+
+  return (
+    <>
+      {isModalOpen && (
+        <div className="fixed top-0 w-full h-full bg-black bg-opacity-80 z-50 flex justify-center items-center">
+          <div className="flex flex-col gap-3 p-4 w-[90%] max-w-md justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
+            <div className="relative w-full text-center m-auto">
+              <span className="text-md font-bold text-neutral-200">
+                Import tokens
+              </span>
+              <button
+                className="absolute right-0 hover:opacity-70"
+                onClick={onClose}
+              >
+                <X />
+              </button>
+            </div>
+
+            <CustomToken onClose={onClose} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
 
 export default ImportToken;

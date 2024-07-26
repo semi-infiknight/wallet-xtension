@@ -9,7 +9,12 @@
  */
 
 import { UserOperation } from "@biconomy/core-types";
-import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "./Enums";
+import {
+  ASSET_TYPE,
+  DEVICE_AUTH_TYPE,
+  PAGE_TITLE_BUTTON_TYPE,
+  WALLET_TYPE,
+} from "./Enums";
 
 // ----- Transfer State ----- //
 
@@ -21,6 +26,7 @@ export type Token = {
   symbol: string;
   balance: number;
   amount?: number;
+  tempBalance?: number;
 };
 
 export type Tokens = {
@@ -93,6 +99,7 @@ export type DeviceType = {
   signer: string;
   mnemonic?: string;
   index?: number;
+  authType?: DEVICE_AUTH_TYPE;
 };
 
 // ----- END
@@ -185,6 +192,7 @@ export type AssetSelectionType = {
   transactionUID: string;
   assetUID: string;
   onClose: () => any;
+  searchValue?: string;
 };
 
 // ----- END
@@ -242,6 +250,7 @@ export type GasManagementType = {
   sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
+  gasInUSD: number;
   authError?: string | null;
 };
 
@@ -278,6 +287,7 @@ export type TokenCardTransactionType = {
   tokenDecimal?: number;
   userAddress: string;
   clickedTokenData: (data?: any) => any;
+  tempBalance?: number;
 };
 
 export type TokenListType = {
@@ -326,6 +336,7 @@ export type PageTitleType = {
   rightButtonToolTipCss?: string;
   isLeftButtonDisabled?: boolean;
   isRightButtonDisabled?: boolean;
+  backRouteState?: boolean;
   onLeftButtonClick?: () => void;
   onRightButtonClick?: () => void;
 };
@@ -439,6 +450,7 @@ export type TokenAssetCardType = {
   openAssetSelectionDrawer: () => void;
   openRemoveAssetModal: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
 };
 
 export type AssetUidAndAmountType = {
@@ -463,6 +475,59 @@ export type AssetCardType = {
   openAssetSelectionDrawer?: () => void;
   openRemoveAssetModal?: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
+};
+
+// ----- END
+
+// ----- UserSettingsType ----- //
+// src/pages/OnboardingAndAuthentication/Landing/WelcomePage.tsx
+// src/pages/Settings/AddressBook/index.tsx
+// src/components/Modals/AddAddressModal.tsx
+export type TransactionSettingsType = {
+  connect: DEVICE_AUTH_TYPE;
+  signMsg: DEVICE_AUTH_TYPE;
+  approveTransaction: DEVICE_AUTH_TYPE;
+};
+
+export type AccountType = {
+  address: string;
+  name: string;
+};
+
+export type UserSettingsType = {
+  id: string;
+  hashCode: string;
+  address: string; // EOA
+  activeSmartAccountAddress: string;
+  walletName: string;
+  walletType: WALLET_TYPE;
+  mnemonic?: string;
+  // walletVersion: string;
+  accounts: AccountType[];
+  settings: {
+    // preferences: {
+    //   currency: string;
+    //   theme: string; // it will be enum type
+    //   quickSettings: boolean; // it will be another object type with booleans
+    // };
+    security: {
+      autoLockTimer: number;
+      autoLockTimerLabel: string;
+      authenticationType: DEVICE_AUTH_TYPE;
+      password: string | null;
+      biometrics: string | null;
+    };
+    recoveryPhrase: {
+      seedPhraseBackedUp: boolean;
+    };
+    addressBook: AddressInAddressBookType[];
+    transactionSettings: TransactionSettingsType;
+    developerMode: {
+      showTestnet: boolean;
+      turnOffAds: boolean;
+    };
+  };
 };
 
 // ----- END
