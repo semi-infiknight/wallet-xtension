@@ -1,6 +1,7 @@
 /* eslint-disable security-node/detect-crlf */
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
+import { AuthType } from "@passwordless-id/webauthn/dist/esm/types";
 import { UserOperation } from "@biconomy/core-types";
 import { toSvg } from "jdenticon";
 import { BigNumber, ethers } from "ethers";
@@ -19,6 +20,10 @@ import {
   NATIVE_MATIC_ADDRESS,
   STORAGE_KEYS,
   ERROR_TOAST_MESSAGES,
+  TIME,
+  LOCK_TIME,
+  WALLET_TYPE,
+  DEVICE_AUTH_TYPE,
 } from "../constants/Enums";
 import erc721ABI from "../constants/erc721ABI";
 import {
@@ -29,13 +34,25 @@ import {
   TransferStateType,
   RawTransactionObjectType,
   AssetType,
+  UserSettingsType,
 } from "../constants/Types";
 import { getChains } from "./api";
-import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
+import {
+  DEFAULT_NETWORK,
+  FP_KEY,
+  NODE_ENV,
+  FIAT_API,
+  FIAT_API_KEY,
+} from "../config/env";
+
+import manifest from "../manifest/manifest.json";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
   new Promise((resolve) => setTimeout(resolve, ms));
+
+export const isAddressSame = (address1: string, address2: string): boolean =>
+  String(address1).toLowerCase() === String(address2).toLowerCase();
 
 export const getItemFromStorage: any = (
   key: string,
@@ -77,9 +94,37 @@ export const getDevelopModeData: any = async () =>
   getItemFromStorage(STORAGE_KEYS.DEVELOPER_MODE) ||
   false;
 
-export const setDevelopModeData: any = async (status: boolean) => {
-  await localforage.setItem(STORAGE_KEYS.DEVELOPER_MODE, status);
-  setItemInStorage(STORAGE_KEYS.DEVELOPER_MODE, status);
+export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
+  (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
+  [];
+
+export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
+  await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, data);
+};
+
+export const getActiveUserDevice = async (
+  EOA: string,
+): Promise<UserSettingsType> => {
+  const userDevices: UserSettingsType[] = await getUserSettingsData();
+
+  return userDevices.filter((device: UserSettingsType) =>
+    isAddressSame(device.address, EOA),
+  )[0];
+};
+
+export const getDeveloperAdOption = async (EOA: string): Promise<boolean> => {
+  const usersSettings: UserSettingsType[] = await getUserSettingsData();
+  const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+    isAddressSame(user.address, EOA),
+  );
+
+  if (userIndex !== -1) {
+    return (
+      usersSettings[userIndex]?.settings?.developerMode?.turnOffAds || false
+    );
+  }
+
+  return false;
 };
 
 export const getDevicesFromStorage = () =>
@@ -376,9 +421,6 @@ export const formatDateToWords = (inputDate: string): string => {
   return `${months[monthIndex]} ${parseInt(day, 10)}, ${year}`;
 };
 
-export const isAddressSame = (address1: string, address2: string): boolean =>
-  address1.toLowerCase() === address2.toLowerCase();
-
 export const checkIsNativeToken = (tokenAddress: string): boolean =>
   tokenAddress.toString().toLowerCase() === NATIVE_ADDRESS.toLowerCase() ||
   tokenAddress.toString().toLowerCase() === NATIVE_MATIC_ADDRESS.toLowerCase();
@@ -471,7 +513,7 @@ export const setTransactionDataInLocal = async (
   transactionData: TransactionData,
 ) => {
   const previousTransactions: AllPreviousTransactions =
-    (await localforage.getItem("previousTransactions")) || {};
+    (await localforage.getItem(STORAGE_KEYS.PREVIOUS_TRANSACTIONS)) || {};
 
   previousTransactions[smartAccountAddress] =
     previousTransactions[smartAccountAddress] || {};
@@ -485,7 +527,10 @@ export const setTransactionDataInLocal = async (
   previousTransactions[smartAccountAddress][chainId][
     transactionData.date
   ].unshift(transactionData);
-  await localforage.setItem("previousTransactions", previousTransactions);
+  await localforage.setItem(
+    STORAGE_KEYS.PREVIOUS_TRANSACTIONS,
+    previousTransactions,
+  );
 };
 
 export const formatDateFromTimestamp = (timestamp: number) => {
@@ -522,7 +567,7 @@ export const generateEoaWithCredentialId = (
 };
 
 export const generateMnemonicAndEoa = (
-  device: DeviceType,
+  device: UserSettingsType,
 ): { eoa: any; mnemonic: any } => {
   if (!device) {
     return { eoa: null, mnemonic: null };
@@ -698,4 +743,204 @@ export const getExtensionURL = (route = null, queryString = null) => {
   }
 
   return extensionURL;
+};
+
+export const checkExtensionApp = () => {
+  if (
+    window?.location?.origin?.includes("https://") ||
+    window?.location?.origin?.includes("http://")
+  )
+    return false;
+
+  return true;
+};
+
+export const getTime = (key: TIME) => LOCK_TIME[`${key}`];
+
+export const setupMigrationData = async (): Promise<UserSettingsType[]> => {
+  const legacyData = await getDevicesFromStorage();
+
+  const isDeveloper = await getDevelopModeData();
+  const time = getTime(TIME.HOUR_24);
+
+  const mapData: any = {};
+
+  const devicesData: UserSettingsType[] = [];
+
+  legacyData.forEach((device: any) => {
+    const r: DeviceType = {
+      address: device?.address,
+      hashCode: device?.hashCode,
+      id: device?.id,
+      name: device?.name,
+      signer: device?.signer,
+    };
+
+    if (mapData[`${device.name}`]) {
+      mapData[`${device.name}`].push(r);
+    } else {
+      mapData[`${device.name}`] = [r];
+    }
+  });
+
+  Object.keys(mapData).forEach((mappedDataKey: any) => {
+    const devices: DeviceType[] = mapData[`${mappedDataKey}`];
+
+    const dummyDevice: UserSettingsType = {
+      id: devices[0]?.id,
+      hashCode: devices[0]?.hashCode,
+      address: devices[0]?.signer, // EOA
+      walletType: WALLET_TYPE.GENERATED,
+      walletName: devices[0]?.name,
+      mnemonic: devices[0]?.mnemonic || "",
+      activeSmartAccountAddress: devices[0]?.address,
+      accounts: [],
+      settings: {
+        // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+        security: {
+          autoLockTimer: time.minutes,
+          autoLockTimerLabel: time.time,
+          authenticationType: devices[0]?.id
+            ? DEVICE_AUTH_TYPE.PASSKEY
+            : DEVICE_AUTH_TYPE.NONE,
+          password: null,
+          biometrics: devices[0]?.id, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
+        },
+        recoveryPhrase: {
+          seedPhraseBackedUp: false,
+        },
+        addressBook: [],
+        transactionSettings: {
+          connect: DEVICE_AUTH_TYPE.NONE,
+          signMsg: DEVICE_AUTH_TYPE.NONE,
+          approveTransaction: DEVICE_AUTH_TYPE.NONE,
+        },
+        developerMode: {
+          showTestnet: isDeveloper,
+          turnOffAds: isDeveloper,
+        },
+      },
+    };
+
+    devices.forEach((device: any, idx: number) => {
+      dummyDevice.accounts.push({
+        address: device.address,
+        name: `Account ${idx}`,
+      });
+    });
+
+    devicesData.push(dummyDevice);
+  });
+
+  return devicesData;
+};
+
+export const createUserSettingsFromDevice = (
+  data: DeviceType,
+  isGenerated: boolean,
+  isNewRegistration: boolean,
+): UserSettingsType => {
+  const time = getTime(TIME.HOUR_24);
+
+  return {
+    id: data.id,
+    hashCode: data.hashCode,
+    address: data.signer, // EOA
+    walletType: isGenerated ? WALLET_TYPE.GENERATED : WALLET_TYPE.IMPORTED,
+    walletName: data.name,
+    activeSmartAccountAddress: isNewRegistration ? "" : data?.address || "",
+    mnemonic: data.mnemonic || "",
+    accounts: [],
+    settings: {
+      // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+      security: {
+        autoLockTimer: time.minutes,
+        autoLockTimerLabel: time.time,
+        authenticationType:
+          isNewRegistration || !data?.id
+            ? DEVICE_AUTH_TYPE.NONE
+            : DEVICE_AUTH_TYPE.PASSKEY,
+
+        password: null,
+        biometrics: isNewRegistration || !data?.id ? null : data?.id || null, // TODO update this line and encrypt it with the address to make it backwar compatable with the new version and also delete all the files from the local storage after making it happen.
+      },
+      recoveryPhrase: {
+        seedPhraseBackedUp: false,
+      },
+      addressBook: [],
+      transactionSettings: {
+        connect: DEVICE_AUTH_TYPE.NONE,
+        signMsg: DEVICE_AUTH_TYPE.NONE,
+        approveTransaction: DEVICE_AUTH_TYPE.NONE,
+      },
+      developerMode: {
+        showTestnet: false,
+        turnOffAds: false,
+      },
+    },
+  };
+};
+
+export const migrateOldDevices = async () => {
+  const oldDevices = getDevicesFromStorage();
+
+  if (oldDevices && oldDevices.length) {
+    const migratedData: UserSettingsType[] = await setupMigrationData();
+
+    setUserSettingsData(migratedData);
+    removeItemFromStorage(STORAGE_KEYS.DEVICES);
+  }
+};
+
+export const setAppVersion = async () => {
+  await localforage.setItem(STORAGE_KEYS.APP_VERSION, manifest.version);
+};
+
+export const getAppVersion = async () => {
+  const version = await localforage.getItem(STORAGE_KEYS.APP_VERSION);
+
+  if (version) {
+    return version;
+  }
+
+  await setAppVersion();
+  return manifest.version;
+};
+
+export const getPassKeyAuthenticatorType = async (
+  client: any,
+): Promise<AuthType> => {
+  const authenticator = client.isAvailable();
+  const localAuthenticator = await client.isLocalAuthenticator();
+
+  if (localAuthenticator) return "auto";
+
+  if (authenticator) return "roaming";
+
+  return "both";
+};
+
+export const hashFingerPrint = (fingerPrint: string): string => {
+  if (!FP_KEY) throw new Error("Unable to create FP");
+
+  const hash = CryptoJs.SHA256(fingerPrint).toString();
+  const encrypted = CryptoJs.HmacSHA1(hash, FP_KEY).toString();
+
+  return encrypted;
+};
+
+export const getUSDValue = async ({
+  cryptoAsset,
+  fiatCurrency,
+}: {
+  cryptoAsset: string;
+  fiatCurrency: string;
+}) => {
+  const response = await fetch(
+    `${FIAT_API}?fsym=${cryptoAsset}&tsyms=${fiatCurrency}&api_key=${FIAT_API_KEY}`,
+  );
+
+  const data = await response.json();
+
+  return data.USD;
 };

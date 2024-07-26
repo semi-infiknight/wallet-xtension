@@ -1,22 +1,17 @@
 import { ethers } from "ethers";
-import {
-  setItemInStorage,
-  getCoinBalance,
-  generateMnemonicAndEoa,
-} from "../../utils/helper";
-import { DeviceType } from "../../constants/Types";
+import { setItemInStorage, generateMnemonicAndEoa } from "../../utils/helper";
+import { UserSettingsType } from "../../constants/Types";
 import { STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateEOA(
-  device: DeviceType,
+  device: UserSettingsType,
   setSigner: any,
   rpc: string,
   setProvider: any,
   setEOA: any,
-  setBalance: any,
 ) {
   return () => {
-    if (!device || !device?.id) {
+    if (!device || (!device?.id && !device.address)) {
       return;
     }
 
@@ -30,7 +25,5 @@ export default function initiateEOA(
     setSigner(signer);
     setProvider(provider);
     setEOA(eoa.address);
-
-    getCoinBalance(eoa.address, provider, setBalance);
   };
 }

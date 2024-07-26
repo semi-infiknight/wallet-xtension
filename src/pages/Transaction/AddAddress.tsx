@@ -1,30 +1,33 @@
 import { ChainId } from "@oneid-xyz/base";
 import { OneID } from "@oneid-xyz/inspect";
 import { useEffect, useState } from "react";
+
 import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useResolveAddress } from "@lens-protocol/react-web";
 import { BeatLoader } from "react-spinners";
-import { Users } from "react-feather";
-import localforage from "localforage";
+import { ChevronDown } from "react-feather";
 import Web3 from "web3";
+import { motion, AnimatePresence } from "framer-motion";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
 import RemoveModal from "../../components/Modal";
-import { getAccentColor, log } from "../../utils/helper";
+import { getUserSettingsData, log } from "../../utils/helper";
 import {
   AddressInAddressBookType,
   AssetType,
   NFT,
   TransferStateType,
+  UserSettingsType,
 } from "../../constants/Types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { ERROR_MESSAGES } from "../../constants/Messages";
 import { useConfig } from "../../context/ConfigProvider";
 import PageTitle from "../../components/PageTitle";
 import AddressBookEntries from "../../components/AddressBookEntries";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -53,11 +56,20 @@ const AddAddresses = () => {
   >([]);
 
   const { execute } = useResolveAddress();
-  const { chainId, provider, smartAccountAddress } = useConfig();
+  const { chainId, provider, smartAccountAddress, EOA } = useConfig();
   const navigate = useNavigate();
   const location = useLocation();
-  const locationState: NFT = location.state;
-  const accentColor = getAccentColor(chainId);
+  const locationState: NFT = location.state?.nftData;
+
+  let placeholderValue;
+
+  if (chainId === 137 || chainId === 80002) {
+    placeholderValue = "Enter an address or OneID / Lens ID";
+  } else if (chainId === 1 || chainId === 11155111 || chainId === 5) {
+    placeholderValue = "Enter an address or OneID / ENS ID";
+  } else {
+    placeholderValue = "Enter an address or OneID";
+  }
 
   const openBackModal = () => {
     if (transferData.length > 0) {
@@ -357,6 +369,7 @@ const AddAddresses = () => {
   const handleFocus = () => {
     setSendToAddresses("");
     handleCardClick(null);
+    setIsAddressBookButtonClicked(false);
   };
 
   const addressesAndHandles: any = [];
@@ -400,11 +413,19 @@ const AddAddresses = () => {
 
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -426,7 +447,7 @@ const AddAddresses = () => {
   ]);
 
   useEffect(() => {
-    if (isValid === true) {
+    if (isValid) {
       setSendToAddresses(cardAddress);
       setLoader(false);
       setErrorMessage("");
@@ -461,7 +482,7 @@ const AddAddresses = () => {
           {errorMessage !== "" ? (
             <>
               <p className="text-red-500 text-center text-md w-[80%] mx-auto">
-                {errorMessage}
+                {enteredAddresses !== "" && errorMessage}
               </p>
             </>
           ) : (
@@ -477,13 +498,13 @@ const AddAddresses = () => {
 
     return (
       <>
-        {isValid === true && (
+        {isValid && (
           <div
             className={`fixed top-0 left-0 w-full  transform transition-opacity duration-1000 ease-in opacity-0 z-20  ${
               isValid && "opacity-100"
             } ${isAddAddressModalActive === true ? "h-full" : ""}  `}
           >
-            <div className="absolute top-28 w-full z-50">
+            <div className="absolute top-28 w-full z-50 bg-primary-bg">
               {generateAddressCard(cardAddress, userHandle)}
             </div>
           </div>
@@ -493,80 +514,104 @@ const AddAddresses = () => {
   };
 
   return (
-    <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md">
-      <PageTitle
-        title="Select Address"
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        onLeftButtonClick={() => openBackModal()}
-        rightButtonIcon={
-          transferData.length > 0
-            ? PAGE_TITLE_BUTTON_TYPE.ARROW_RIGHT
-            : PAGE_TITLE_BUTTON_TYPE.NONE
-        }
-        onRightButtonClick={() => goToAddTokens()}
-      />
-
-      <div
-        className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg my-4 p-2"
-        // style={{ border: `1px solid ${accentColor}` }}
-      >
-        <input
-          type="text"
-          placeholder={"Enter public address or OneID"}
-          className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
-          value={enteredAddresses}
-          onChange={handleInputChange}
-          onFocus={handleFocus}
-        />
-        <Users
-          onClick={() =>
-            setIsAddressBookButtonClicked(!isAddressBookButtonClicked)
+    <PageTransitionWrapper back={location.state?.back}>
+      <div className="mx-auto overflow-hidden no-scrollbar bg-primary-bg  h-full w-full text-white text-md ">
+        <PageTitle
+          title="Select Address"
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          onLeftButtonClick={() => openBackModal()}
+          rightButtonIcon={
+            transferData.length > 0
+              ? PAGE_TITLE_BUTTON_TYPE.ARROW_RIGHT
+              : PAGE_TITLE_BUTTON_TYPE.NONE
           }
-          size={20}
-          color={isAddressBookButtonClicked === true ? accentColor : "gray"}
-          className={`ml-2   hover:scale-110`}
+          onRightButtonClick={() => goToAddTokens()}
         />
-      </div>
 
-      {!isAddressBookButtonClicked ? (
-        <div className="relative">
-          {showLoaders()}
-          {transferData.length > 0 && (
-            <div
-              className={`  ${
-                enteredAddresses !== "" || userHandle !== "" || isValid === true
-                  ? " translate-y-16"
-                  : ""
-              } transition duration-[4000]  translate`}
-            >
-              <p className="text-md text-center font-semibold tracking-wide text-neutral-500 pt-2">
-                Selected Addresses
-              </p>
-              {generateUniqueAddressCards()}
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="w-full h-full">
-          <p className="text-md text-center font-semibold tracking-wide text-neutral-500">
-            Address Book
-          </p>
-          <AddressBookEntries
-            onClickOfAddressCard={(_address: string, _name: string) => {
-              handleProceed(_address, _name, "");
-            }}
+        <div className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
+          <input
+            type="text"
+            placeholder={placeholderValue}
+            className="w-full focus:outline-none pl-1 bg-transparent pr-2 text-sm"
+            value={enteredAddresses}
+            onChange={handleInputChange}
+            onFocus={handleFocus}
           />
         </div>
-      )}
-
-      <RemoveModal
-        isOpen={isBackModalOpen}
-        onCancel={closeBackModal}
-        onRemove={handleBack}
-        message="Do you want to delete all the transactions?"
-        actionBtnName="Delete"
-      />
-    </div>
+        <div className="w-full h-full overflow-hidden">
+          <div
+            className="w-full h-fit flex items-center justify-center cursor-pointer select-none"
+            style={{
+              transition: "all 1s ease-in-out",
+            }}
+            onClick={() =>
+              setIsAddressBookButtonClicked(!isAddressBookButtonClicked)
+            }
+          >
+            <p
+              className={`relative w-full text-sm text-right font-semibold tracking-wide transition-all duration-500 z-10 bg-primary-bg
+              ${isAddressBookButtonClicked ? "text-white" : "text-neutral-500"}
+              `}
+            >
+              Address Book
+            </p>
+            <ChevronDown
+              size={20}
+              className={`mx-2 transition-all duration-500 ${
+                isAddressBookButtonClicked
+                  ? "rotate-180 text-white"
+                  : "text-neutral-500"
+              }`}
+            />
+          </div>
+          <AnimatePresence mode="wait">
+            {!isAddressBookButtonClicked ? (
+              <div className="relative">
+                {showLoaders()}
+                {transferData.length > 0 && (
+                  <div
+                    className={`  ${
+                      enteredAddresses !== "" ||
+                      userHandle !== "" ||
+                      isValid === true
+                        ? "translate-y-16"
+                        : ""
+                    } transition duration-[4000]  translate`}
+                  >
+                    <p className="text-md text-center font-semibold tracking-wide text-neutral-500 pt-2">
+                      Selected Addresses
+                    </p>
+                    {generateUniqueAddressCards()}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <motion.div
+                key={"addressBook"}
+                className="w-full h-full "
+                initial={{ y: -200, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -150, opacity: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <AddressBookEntries
+                  onClickOfAddressCard={(_address: string, _name: string) => {
+                    handleProceed(_address, _name, "");
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <RemoveModal
+          isOpen={isBackModalOpen}
+          onCancel={closeBackModal}
+          onRemove={handleBack}
+          message="Do you want to delete all the transactions?"
+          actionBtnName="Delete"
+        />
+      </div>
+    </PageTransitionWrapper>
   );
 };
 

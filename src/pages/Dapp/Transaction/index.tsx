@@ -16,25 +16,23 @@ import {
   initialSelectedTokenForGas,
   log,
   getNativeAssetGas,
-  getDevicesFromStorage,
-  getActiveDevice,
   isAddressSame,
   getExplorerTxUrl,
   formatDateFromTimestamp,
   formatUnixTimestamp,
   setTransactionDataInLocal,
-  getDevelopModeData,
+  getDeveloperAdOption,
+  getUserSettingsData,
+  getUSDValue,
 } from "../../../utils/helper";
-import {
-  SelectedTokenForGasDefault,
-  DeviceDefault,
-} from "../../../constants/TypesDefaults";
+import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import {
   SelectedTokenForGasType,
-  DeviceType,
   TransactionData,
+  UserSettingsType,
 } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import arrowRight from "../../../assets/arrow-right-white.svg";
 import GasManagement from "../../../components/GasManagement";
 import PageTitle from "../../../components/PageTitle";
@@ -45,13 +43,17 @@ import {
   PAGE_TITLE_BUTTON_TYPE,
   STORAGE_KEYS,
   TRANSACTION_STATUS,
+  DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
 import Loader from "../../../components/common/Loader";
+import VerifyPassword from "../../../components/Modals/VerifyPassword";
 
 export default function Transaction() {
   const [isLoading, setIsLoading] = useState(true);
+  const [gasInUSD, setGasInUSD] = useState<number>(0);
+  const [nativeAssetInUSD, setNativeAssetInUSD] = useState<number>(0);
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transactionId, setTransactionId] = useState<string>("");
   const [partialTransaction, setPartialTransaction] = useState<
@@ -59,18 +61,22 @@ export default function Transaction() {
   >({ sender: "" });
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>({});
+  const [credId, setCredId] = useState<string>("");
 
   const biometricAuth = validateBiometric();
-  const devices = getDevicesFromStorage();
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
   const [transactionInProcess, setTransactionInProcess] =
     useState<boolean>(false);
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
+  );
+
   const {
     smartAccountProvider,
     getSmartWalletHandler,
     smartAccountAddress,
     init,
     provider,
+    EOA,
   } = useConfig();
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
@@ -99,20 +105,70 @@ export default function Transaction() {
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
 
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
+
+  useEffect(() => {
+    async function getGasInUSD() {
+      if (nativeAssetGas !== "loading" && chainId === 1) {
+        setIsLoading(true);
+        const resp = await getUSDValue({
+          cryptoAsset: "ETH",
+          fiatCurrency: "USD",
+        });
+
+        setNativeAssetInUSD(resp);
+        setIsLoading(false);
+      }
+    }
+
+    getGasInUSD();
+  }, [nativeAssetGas]);
+
+  useEffect(() => {
+    if (nativeAssetInUSD && nativeAssetGas !== "loading") {
+      setGasInUSD(Number(nativeAssetGas) * nativeAssetInUSD);
+    }
+  }, [nativeAssetInUSD, nativeAssetGas]);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { approveTransaction } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(approveTransaction);
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, [walletAuthType, EOA]);
+
   useEffect(() => {
     async function getDeveloperOptions() {
-      const isActive: boolean = await getDevelopModeData();
-
-      setDeveloperMode(isActive);
+      setDeveloperMode(await getDeveloperAdOption(EOA));
     }
     getDeveloperOptions();
-  });
-
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
+  }, [EOA]);
 
   useEffect(() => {
     if (fillStarted) {
@@ -257,7 +313,18 @@ export default function Transaction() {
         transactions: transactionData,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+        return;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         handleReject("Authentication Failed");
@@ -306,7 +373,7 @@ export default function Transaction() {
         transactions: transactionData,
       });
 
-      const isValid = await biometricAuth(activeDevice.id);
+      const isValid = await biometricAuth(credId);
 
       if (!isValid) {
         handleReject("Authentication Failed");
@@ -437,6 +504,7 @@ export default function Transaction() {
   ]);
 
   useEffect(() => {
+    setIsLoading(true);
     if (
       smartAccountProvider &&
       partialTransaction.sender !== "" &&
@@ -596,10 +664,16 @@ export default function Transaction() {
               sendBatchTransaction={sendBatchTransaction}
               nativeAssetGas={nativeAssetGas}
               shouldShowAd={shouldShowAd}
+              gasInUSD={gasInUSD}
             />
           </div>
         </div>
       )}
+      <VerifyPassword
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
+      />
     </>
   );
 }

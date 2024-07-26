@@ -25,6 +25,7 @@ import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { Button } from "../../components/ui/button";
 import PageTitle from "../../components/PageTitle";
 import AssetCard from "../../components/TransactionComponents/AssetCard";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 const AddTokens = () => {
   const { smartAccountAddress, chainId } = useConfig();
@@ -219,13 +220,14 @@ const AddTokens = () => {
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
 
   return (
-    <>
+    <PageTransitionWrapper>
       <div className="h-full w-full relative mx-auto  bg-primary-bg  ">
         <PageTitle
           title="Add Assets"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
           leftDestinationRoute="/dashboard/transaction/add-address"
           rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+          backRouteState={true}
         />
 
         <div className="text-md flex justify-between items-center bg-card-bg2 border border-black  w-full max-w-[325px]  mx-auto py-2 px-3 rounded-xl text-gray-200">
@@ -328,6 +330,7 @@ const AddTokens = () => {
                             )
                           }
                           isProceedEnable={setIsProceedEnable}
+                          isReview={false}
                         />
                       ))}
                     </div>
@@ -424,7 +427,7 @@ const AddTokens = () => {
           actionBtnName="Remove"
         />
       </div>
-    </>
+    </PageTransitionWrapper>
   );
 };
 

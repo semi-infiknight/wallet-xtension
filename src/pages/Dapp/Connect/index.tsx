@@ -2,22 +2,24 @@ import { useEffect, useState } from "react";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import { useConfig } from "../../../context/ConfigProvider";
+import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import {
   getItemFromStorage,
   getShortDisplayString,
   getChainDetails,
-  getDevicesFromStorage,
-  getActiveDevice,
   getCoinBalance,
+  getUserSettingsData,
+  log,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import eye from "../../../assets/eye.svg";
-import { DeviceDefault } from "../../../constants/TypesDefaults";
-import { DeviceType } from "../../../constants/Types";
+import { UserSettingsType } from "../../../constants/Types";
 import {
   ERROR_EVENTS,
   ERROR_MESSAGE,
   STORAGE_KEYS,
+  DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
 
@@ -35,8 +37,13 @@ export default function DappConnect() {
     connect_origin: null,
   });
   const biometricAuth = validateBiometric();
-  const devices = getDevicesFromStorage();
-  const [activeDevice, setActiveDevice] = useState<DeviceType>(DeviceDefault);
+  const {
+    isVerifyPassModalOpen,
+    verifyPassword,
+    isVerifying,
+    showPasswordError,
+  } = usePasswordVerification();
+  const [credId, setCredId] = useState<string>("");
 
   const {
     getSmartWalletHandler,
@@ -44,6 +51,7 @@ export default function DappConnect() {
     init,
     provider,
     smartAccountProvider,
+    EOA,
   } = useConfig();
 
   const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
@@ -55,6 +63,38 @@ export default function DappConnect() {
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
   );
+  const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { biometrics } = usersSettings[userIndex].settings.security;
+
+          const { connect } =
+            usersSettings[userIndex].settings.transactionSettings;
+
+          setWalletAuthType(connect);
+
+          setCredId(biometrics || "");
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, [walletAuthType, EOA]);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -66,12 +106,6 @@ export default function DappConnect() {
     if (provider)
       getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
   }, [provider, smartAccountAddress, chainIDFromStorage]);
-
-  useEffect(() => {
-    const device = getActiveDevice(devices, SCW || smartAccountAddress);
-
-    setActiveDevice(device);
-  }, [SCW, smartAccountAddress]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -115,7 +149,17 @@ export default function DappConnect() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const connectWallet = async () => {
-    const isValid = await biometricAuth(activeDevice.id);
+    let isValid = false;
+
+    if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+      isValid = await biometricAuth(credId);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+      isValid = await biometricAuth(credId);
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+      isValid = await verifyPassword();
+    } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+      isValid = true;
+    }
 
     if (!isValid) {
       rejectConnectionRequest("Authentication Failed");
@@ -144,7 +188,7 @@ export default function DappConnect() {
       ) : (
         <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
           <div className="flex items-center py-2"></div>
-          <p className="p-2 w-[90%] mx-auto mt-4 text-[18px] text-ellipsis text-slate-200 whitespace-nowrap overflow-hidden border border-slate-500 rounded-full ">
+          <p className="p-2 w-fit max-w-full  mx-auto mt-4 text-[18px] truncate text-slate-200 border border-slate-500 rounded-full ">
             {dappData.connect_origin}
           </p>
           <p className="text-center text-lg font-bold mt-4">Connect to</p>
@@ -186,6 +230,11 @@ export default function DappConnect() {
           </div>
         </div>
       )}
+      <VerifyPassword
+        isOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
+      />
     </>
   );
 }

@@ -14,6 +14,7 @@ import {
   generateSHA256Hash,
   getDevicesFromStorage,
   generateEoaWithCredentialId,
+  getPassKeyAuthenticatorType,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
@@ -110,9 +111,18 @@ const Register = () => {
 
       const challenge = v4();
 
+      const authenticatorType = await getPassKeyAuthenticatorType(client);
+
+      if (authenticatorType === "both") {
+        toast.error(
+          "Passkeys not supported for this device. Please opt for password.",
+        );
+        return;
+      }
+
       const registration = deviceName
         ? await client.register(deviceName, challenge, {
-            authenticatorType: "both",
+            authenticatorType,
             userVerification: "required",
             timeout: 60000,
             attestation: false,

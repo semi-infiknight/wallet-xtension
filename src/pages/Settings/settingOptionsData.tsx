@@ -1,7 +1,14 @@
 import { ReactElement } from "react";
-import { Book, LogOut, Lock, Tool } from "react-feather";
-
-import customerSupportIcon from "../../assets/customer.svg";
+import {
+  Book,
+  Lock,
+  Terminal,
+  HelpCircle,
+  Eye,
+  Info,
+  Maximize2,
+  Target,
+} from "react-feather";
 
 type settingOptionsType = {
   logo: ReactElement | string;
@@ -10,51 +17,75 @@ type settingOptionsType = {
   navigateTo: string;
   shouldNavigate: boolean;
   hasFunction: boolean;
+  shouldExpandView?: boolean;
 };
 
 // eslint-disable-next-line import/prefer-default-export
 export const settingOptions: settingOptionsType[] = [
   {
-    logo: <Book />,
-    title: "Address Book",
-    navigateTo: "/settings/addressbook",
-    shouldNavigate: true,
-    hasFunction: false,
-  },
-  {
     logo: <Lock />,
-    title: "Export Mnemonic",
-    navigateTo: "/settings/warning-page",
+    title: "Security",
+    description: "Auto lock time, passwords, biometrics",
+    navigateTo: "/settings/security",
     shouldNavigate: true,
     hasFunction: false,
   },
   {
-    // logo: <HelpCircle />,
-    logo: `${customerSupportIcon}`,
-    title: "User Support",
-    navigateTo: "/settings/usersupport",
-    shouldNavigate: true,
-    hasFunction: false,
-  },
-  // {
-  //   logo: <Maximize2 />,
-  //   title: "Expand View",
-  //   navigateTo: "",
-  //   shouldNavigate: false,
-  //   hasFunction: true,
-  // },
-  {
-    logo: <Tool />,
-    title: "Developer Options",
-    navigateTo: "/settings/developeroptions",
+    logo: <Target />,
+    title: "Transaction Settings",
+    description: "Authentcation method for Sign, Approve & Transact",
+    navigateTo: "/settings/transaction-setting",
     shouldNavigate: true,
     hasFunction: false,
   },
   {
-    logo: <LogOut />,
-    title: "Log Out",
+    logo: <Eye />,
+    title: "Recovery Phrase",
+    description: "Social Recovery, Seed Phrase",
+    navigateTo: "/settings/recovery/warning-page",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Maximize2 />,
+    title: "Expand View",
+    description: "Open the extension in a new tab",
     navigateTo: "",
     shouldNavigate: false,
     hasFunction: true,
+    shouldExpandView: true,
+  },
+  {
+    logo: <Book />,
+    title: "Address Book",
+    description: "Add and manage your contacts",
+    navigateTo: "/settings/address-book",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Terminal />,
+    title: "Developer",
+    description: "Testnet , Toggle Ads ",
+    navigateTo: "/settings/developer-options",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+
+  {
+    logo: <HelpCircle />,
+    title: "Help",
+    description: "FAQs, Contact Us",
+    navigateTo: "/settings/user-support",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
+  {
+    logo: <Info />,
+    title: "About WalletX",
+    description: "Socials, Version, Terms of Service",
+    navigateTo: "/settings/about",
+    shouldNavigate: true,
+    hasFunction: false,
   },
 ];
