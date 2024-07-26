@@ -59,7 +59,7 @@ const SelectAnAddress = () => {
 
   const location = useLocation();
   const modalRef = useRef<HTMLDivElement>(null);
-  const [dragListnerBoolean, setDragListnerBoolean] = useState(false);
+  const [dragListenerBoolean, setDragListenerBoolean] = useState(false);
   const [dragCursor, setDragCursor] = useState<string>("grab");
 
   const setAllWalletsFromUserSettings = async () => {
@@ -259,7 +259,7 @@ const SelectAnAddress = () => {
               <Reorder.Item
                 key={account.address}
                 value={account}
-                dragListener={dragListnerBoolean}
+                dragListener={dragListenerBoolean}
                 className={`bg-card-bg rounded-xl cursor-pointer ${
                   index === listOfAccounts.length - 1 ? "mb-0" : "mb-2"
                 }`}
@@ -273,8 +273,8 @@ const SelectAnAddress = () => {
                     {addressHovered !== null &&
                       addressHovered === account.address && (
                         <motion.img
-                          onHoverStart={() => setDragListnerBoolean(true)}
-                          onHoverEnd={() => setDragListnerBoolean(false)}
+                          onHoverStart={() => setDragListenerBoolean(true)}
+                          onHoverEnd={() => setDragListenerBoolean(false)}
                           src={dragIcon}
                           onPointerDown={(event) => {
                             setDragCursor("grabbing");
