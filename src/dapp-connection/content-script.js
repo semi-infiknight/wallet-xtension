@@ -16,14 +16,11 @@
 
 try {
   // comunication thread - page <> backgruond
+
   window.addEventListener(
-    "message",
+    "WALLETX:REQUEST",
     (ev) => {
-      // console.log(
-      //   "IN CONTENT_SCRIPT window.addEventListener('message', :15",
-      //   ev,
-      // );
-      if (ev.data.type === "FROM_PAGE") {
+      if (ev.detail.type === "FROM_PAGE") {
         if (
           chrome &&
           chrome.runtime &&
@@ -31,8 +28,8 @@ try {
         ) {
           chrome.runtime.sendMessage({
             type: "FROM_CS",
-            payload: ev.data.payload,
-            id: ev.data.id,
+            payload: ev.detail.payload,
+            id: ev.detail.id,
           });
         }
       }
@@ -42,32 +39,33 @@ try {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-    // console.log(
-    //   "IN CONTENT_SCRIPT chrome.runtime.onMessage.addListener: :26",
-    //   request,
-    // );
-
     if (request.type === "FROM_BG") {
       const payload =
         typeof request.payload === "string" && request.payload.indexOf(":") > -1
           ? JSON.parse(request.payload)
           : request.payload;
 
-      console.log("in BG", { payload });
       const auth = payload.hasOwnProperty("authoritative")
         ? { authoritative: true }
         : {};
 
-      console.log("POSTING FROM EXTENSION");
-      window.postMessage({
-        ...auth,
-        type: "FROM_CS",
-        payload,
-        event: request?.event,
-        id: request.id,
-      });
+      window.dispatchEvent(
+        new CustomEvent("WALLETX:RESPONSE", {
+          detail: {
+            source: "WALLETX",
+            ...auth,
+            type: "FROM_CS",
+            payload,
+            event: request?.event,
+            id: request.id,
+          },
+        }),
+      );
     }
   });
 } catch (e) {
-  console.log(Number(new Date()), "error in content script", e.message);
+  console.log("Error in content-script ", {
+    e,
+    line: 68,
+  });
 }

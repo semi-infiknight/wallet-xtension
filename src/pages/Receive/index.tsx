@@ -10,10 +10,11 @@ import {
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import PageTitle from "../../components/PageTitle";
-import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
+import { PAGE_TITLE_BUTTON_TYPE, STORAGE_KEYS } from "../../constants/Enums";
+import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 
 const Receive = () => {
-  const walletAddress = getItemFromStorage("smartAccount");
+  const walletAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const [chainLogo, setChainLogo] = useState("");
   const { chainId } = useConfig();
   const accentColor = getAccentColor(chainId);
@@ -27,45 +28,47 @@ const Receive = () => {
   }, [chainId]);
 
   return (
-    <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white">
-      <PageTitle
-        title="Receive"
-        leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        leftDestinationRoute="/dashboard"
-      />
+    <PageTransitionWrapper>
+      <div className="max-w-[350px] mx-auto overflow-hidden no-scrollbar bg-primary-bg h-full text-white">
+        <PageTitle
+          title="Receive"
+          leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
+          rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
+          leftDestinationRoute="/dashboard"
+        />
 
-      <div className="flex flex-col gap-4 justify-center items-center mt-6 ">
-        <div className="flex justify-center items-center bg-gray-50 p-2 rounded-3xl  shadow-white">
-          <QRCode
-            value={`ethereum:${walletAddress}`}
-            logoImage={chainLogo}
-            logoPaddingStyle="circle"
-            logoPadding={5}
-            qrStyle="dots"
-            eyeRadius={10}
-            ecLevel="M"
-            eyeColor={accentColor}
-            size={250}
-            quietZone={15}
-          />
-        </div>
+        <div className="flex flex-col gap-4 justify-center items-center mt-6 ">
+          <div className="flex justify-center items-center bg-gray-50 p-2 rounded-3xl  shadow-white">
+            <QRCode
+              value={`ethereum:${walletAddress}`}
+              logoImage={chainLogo}
+              logoPaddingStyle="circle"
+              logoPadding={5}
+              qrStyle="dots"
+              eyeRadius={10}
+              ecLevel="M"
+              eyeColor={accentColor}
+              size={250}
+              quietZone={15}
+            />
+          </div>
 
-        <div className=" flex flex-col justify-center items-center gap-2 w-full font-semibold text-md tracking-wide">
-          {getShortDisplayString(walletAddress)}
+          <div className=" flex flex-col justify-center items-center gap-2 w-full font-semibold text-md tracking-wide">
+            {getShortDisplayString(walletAddress)}
 
-          <span
-            onClick={() =>
-              copyToClipboard(walletAddress, "Address copied successfully")
-            }
-            className=" flex justify-center gap-2 items-center text-sm font-semibold tracking-wide bg-secondary-bg border-2 border-black rounded-xl px-2 py-1  hover:bg-card-bg  "
-          >
-            <Copy className="hover:scale-105" size={20} />
-            Copy address
-          </span>
+            <span
+              onClick={() =>
+                copyToClipboard(walletAddress, "Address copied successfully")
+              }
+              className=" flex justify-center gap-2 items-center text-sm font-semibold tracking-wide bg-secondary-bg border-2 border-black rounded-xl px-2 py-1  hover:bg-card-bg  "
+            >
+              <Copy className="hover:scale-105" size={20} />
+              Copy address
+            </span>
+          </div>
         </div>
       </div>
-    </div>
+    </PageTransitionWrapper>
   );
 };
 

@@ -1,55 +1,48 @@
-import {
-  BiconomySmartAccountV2,
-  DEFAULT_ENTRYPOINT_ADDRESS,
-} from "@biconomy/account";
-import {
-  ECDSAOwnershipValidationModule,
-  DEFAULT_ECDSA_OWNERSHIP_MODULE,
-} from "@biconomy/modules";
-import { Bundler } from "@biconomy/bundler";
-import { BiconomyPaymaster } from "@biconomy/paymaster";
+import { createSmartAccountClient } from "@biconomy/account";
 
-import { setItemInStorage, log, getDevicesFromStorage } from "./helper";
-import { DeviceType } from "../constants/Types";
+import {
+  setItemInStorage,
+  log,
+  getUserSettingsData,
+  setUserSettingsData,
+} from "./helper";
+import { UserSettingsType } from "../constants/Types";
+import { STORAGE_KEYS } from "../constants/Enums";
 
 // eslint-disable-next-line import/prefer-default-export
 export const buildNewSmartAccount = async (
   rpcUrl: string,
   bundlerUrl: string,
   chainId: number,
-  paymasterUrl: string,
+  paymasterApiKey: string,
   signer: any,
-  device: DeviceType,
+  currentDevice: UserSettingsType,
 ) => {
-  let devices = getDevicesFromStorage();
+  const devices: UserSettingsType[] = await getUserSettingsData();
 
-  const bundler = new Bundler({
-    bundlerUrl,
-    chainId,
-    entryPointAddress: DEFAULT_ENTRYPOINT_ADDRESS,
-  });
-  const paymaster = new BiconomyPaymaster({ paymasterUrl });
-  const smartAccountConfig: any = {
+  const otherDevices: UserSettingsType[] = devices.filter(
+    (d: any) => d.walletName !== currentDevice.walletName,
+  );
+
+  // TODO: CONNECT WITH BICONOMY AND CHECK IF THIS MODULE IS REQUIRED OR NOT
+  // const module = await MultiChainValidationModule.create({
+  //   signer,
+  //   moduleAddress: DEFAULT_MULTICHAIN_MODULE,
+  // });
+
+  const biconomySmartAccountConfig = {
     signer,
-    chainId,
+    bundlerUrl,
+    biconomyPaymasterApiKey: paymasterApiKey,
     rpcUrl,
-    bundler,
-    paymaster,
+    index: currentDevice.accounts.length,
+    // defaultValidationModule: module,
+    // activeValidationModule: module,
   };
 
-  const total = devices.filter((d: any) => d.id === device?.id);
-
-  smartAccountConfig.index = total.length;
-
-  const module = await ECDSAOwnershipValidationModule.create({
-    signer,
-    moduleAddress: DEFAULT_ECDSA_OWNERSHIP_MODULE,
-  });
-  const smartAccount = await BiconomySmartAccountV2.create({
-    ...smartAccountConfig,
-    defaultValidationModule: module,
-    activeValidationModule: module,
-  });
+  const smartAccount = await createSmartAccountClient(
+    biconomySmartAccountConfig,
+  );
 
   const smartAccountAddress = await smartAccount.getAccountAddress();
 
@@ -59,13 +52,21 @@ export const buildNewSmartAccount = async (
     "info",
   );
 
-  const newDevice = {
-    ...device,
-    address: smartAccountAddress,
-    index: smartAccountConfig.index,
+  const newDevice: UserSettingsType = {
+    ...currentDevice,
+    activeSmartAccountAddress: smartAccountAddress,
+    accounts: [
+      ...currentDevice.accounts,
+      {
+        address: smartAccountAddress,
+        name: `Account ${biconomySmartAccountConfig.index}`,
+      },
+    ],
   };
 
-  devices = [...devices, newDevice];
-  setItemInStorage("devices", devices);
-  setItemInStorage("network", chainId);
+  const updatedDevices = [...otherDevices, newDevice];
+
+  setUserSettingsData(updatedDevices);
+
+  setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
 };

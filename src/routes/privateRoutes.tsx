@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import localforage from "localforage";
 import Dashboard from "../pages/Dashboard";
@@ -10,38 +10,61 @@ import Settings from "../pages/Settings";
 import Bridge from "../pages/UpcomingFeatures/Bridge";
 import Swap from "../pages/UpcomingFeatures/Swap";
 import Receive from "../pages/Receive";
-import { getDevicesFromStorage } from "../utils/helper";
+import { getUserSettingsData } from "../utils/helper";
 import Collectibles from "../pages/Collectibles";
 import Activity from "../pages/Activity";
-import AddressBook from "../pages/AddressBook";
-import UserSupport from "../pages/UserSupport";
-import AccountAndKeys from "../pages/AccountAndKeys ";
-import WarningPage from "../pages/AccountAndKeys /WarningPage";
-import RecoveryPhrase from "../pages/AccountAndKeys /RecoveryPhrase";
+import AccountAndKeys from "../pages/AccountAndKeys";
+import WarningPage from "../pages/AccountAndKeys/WarningPage";
+import RecoveryPhrase from "../pages/AccountAndKeys/RecoveryPhrase";
 
 import SignatureRequest from "../pages/Dapp/Signature";
 import DappTransaction from "../pages/Dapp/Transaction";
 import DappConnect from "../pages/Dapp/Connect";
 import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
+import AddressBook from "../pages/Settings/AddressBook";
+import UserSupport from "../pages/Settings/UserSupport";
+import Security from "../pages/Settings/Security";
+import About from "../pages/Settings/AboutWalletX";
+import Password from "../pages/Password";
+import UpdatePassword from "../pages/Password/UpdatePassword";
+import AutoLock from "../pages/Settings/AutoLock";
+import WhatsNew from "../pages/WhatsNew";
+import WelcomePage from "../pages/OnboardingAndAuthentication/Landing/WelcomePage";
+import DeveloperOptions from "../pages/Settings/DeveloperOptions";
+import TransactionSetting from "../pages/Settings/TransactionSetting";
+import { UserSettingsType } from "../constants/Types";
 
 export default function PrivateRoutes() {
   const navigate = useNavigate();
 
-  const devices = getDevicesFromStorage();
+  const [userDevices, setUserDevices] = useState<UserSettingsType[] | null>(
+    null,
+  );
+  // const devices = getDevicesFromStorage();
+
+  async function getUserDevices() {
+    const devices: UserSettingsType[] = await getUserSettingsData();
+
+    setUserDevices(devices);
+  }
 
   // Clear the local storage if you get the error
   useEffect(() => {
-    if (devices.length <= 0) {
+    if (userDevices == null) getUserDevices();
+
+    if (userDevices && userDevices.length <= 0) {
       localforage.clear();
       localStorage.clear();
-      navigate("/login");
+      navigate("/register");
     }
-  }, [devices.length]);
+  }, [userDevices, userDevices?.length]);
 
   return (
     <Routes>
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
+        <Route path="/welcome" element={<WelcomePage />} />
+
         <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />
@@ -61,14 +84,35 @@ export default function PrivateRoutes() {
           path="/dashboard/transaction/approve-transactions"
           element={<ApproveTransaction />}
         />
-        <Route path="/settings/addressbook" element={<AddressBook />} />
-        <Route path="/settings/usersupport" element={<UserSupport />} />
+        <Route path="/settings/address-book" element={<AddressBook />} />
+        <Route path="/settings/user-support" element={<UserSupport />} />
+        <Route path="/settings/security" element={<Security />} />
+        <Route path="/settings/security/add-password" element={<Password />} />
+        <Route
+          path="/settings/security/update-password"
+          element={<UpdatePassword />}
+        />
+        <Route path="/settings/security/auto-lock" element={<AutoLock />} />
+
+        <Route path="/settings/about" element={<About />} />
         <Route path="/settings/accountandkeys" element={<AccountAndKeys />} />
-        <Route path="/settings/warning-page" element={<WarningPage />} />
+        <Route
+          path="/settings/developer-options"
+          element={<DeveloperOptions />}
+        />
+        <Route
+          path="/settings/recovery/warning-page"
+          element={<WarningPage />}
+        />
         <Route
           path="/settings/recoveryphrase-page"
           element={<RecoveryPhrase />}
         />
+        <Route
+          path="/settings/transaction-setting"
+          element={<TransactionSetting />}
+        />
+        <Route path="/whats-new" element={<WhatsNew />} />
 
         {/* DAPP connection routes  */}
         <Route

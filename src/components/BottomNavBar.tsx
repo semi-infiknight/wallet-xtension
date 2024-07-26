@@ -51,6 +51,10 @@ const BottomNavBar = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (window.location.pathname.includes("settings")) {
+      setActive(4);
+    }
+
     if (window.location.pathname.includes("activity")) {
       setActive(3);
     }

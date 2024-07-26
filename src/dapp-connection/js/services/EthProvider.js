@@ -5,11 +5,7 @@
 
 // import WalletProxi from "./WalletProxiInit";
 import Store from "../components/StoreComponent";
-import { log } from "../../../utils/helper";
-
-function customConsoleLog(lineNumber, data) {
-  log(`Inside EthProvider.js :${lineNumber} `, data);
-}
+import { log } from "../helpers";
 
 class EthProvider {
   handleFunc = false;
@@ -34,17 +30,25 @@ class EthProvider {
 
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     chrome.runtime.onMessage.addListener((val, sender, response) => {
-      // log(Number(new Date()), "ETH PROV", ev );
-      customConsoleLog(28, val);
+      log("In EthProvider:chrome.runtime.onMessage.addListener() ", {
+        val,
+        sender,
+        response,
+        line: 34,
+      });
       setTimeout(
         (ev) => {
           log("message from bg (eth-provider)", { ev, state });
           if (ev.data.type === "FROM_BG") {
-            customConsoleLog(33, ev);
+            log(
+              "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{} ",
+              {
+                ev,
+                state,
+                line: 44,
+              },
+            );
             if (false) {
-              // if (!WalletProxi.isLocked()) {
-              // AppController.start("lock_controller");
-              log(Number(new Date()), "wallet is locked");
               ref.respond(ev.data.id, {
                 error: {
                   message: "Unauthorized",
@@ -53,29 +57,15 @@ class EthProvider {
                 },
                 locked: true,
               });
-
-              // log(Number(new Date()), 'adding onunlock');
-              // AppController.onUnlock( () => {
-              //     ref.handle_request( ev.data.payload );
-              // }, () => {
-              //     ref.respond( { error: {
-              //         message: 'Unauthorized',
-              //         code: 4100,
-              //         data: 'The requested method and/or account has not been authorized by the user.'
-              //     }, locked: true } );
-              // });
             } else {
               Store.clearTempState();
-              log(
-                Number(new Date()),
-                "INSIDE ETHPROVIDER first ELSE IF",
-                ev.data.payload,
-              );
-              // if (['eth_sendTransaction', 'wallet_switchEthereumChain'].indexOf(ev.data.payload.method) === -1 && (state.connect_title && state.connect_title === ev.data?.from?.title && state.connect_origin === ev.data?.from?.origin)) {
               if (
-                ["eth_chainId", "net_version", "eth_getBlockByNumber"].indexOf(
-                  ev.data.payload.method,
-                ) !== -1
+                [
+                  "eth_chainId",
+                  "net_version",
+                  "eth_getBlockByNumber",
+                  "eth_accounts",
+                ].indexOf(ev.data.payload.method) !== -1
               ) {
                 Store.saveTempState({
                   shouldNotRedirect: true,
@@ -85,6 +75,7 @@ class EthProvider {
                 [
                   "eth_sign",
                   "personal_sign",
+                  // "eth_signTypedData_v4", // TODO: uncomment it later
                   "eth_sendTransaction",
                   "wallet_switchEthereumChain",
                   "wallet_addEthereumChain",
@@ -93,18 +84,25 @@ class EthProvider {
                 state.connect_title === ev.data?.from?.title &&
                 state.connect_origin === ev.data?.from?.origin
               ) {
-                log("INSIDE ETHPROVIDER first IF", ev.data.payload);
-
                 ref.handle_request(ev.data.id, ev.data.payload, ev.data.from);
               } else if (
                 ev.data.payload.method === "eth_sign" ||
+                // ev.data.payload.method === "eth_signTypedData_v4" || // TODO: uncomment it later
                 ev.data.payload.method === "personal_sign"
               ) {
-                log(Number(new Date()), "INSIDE ETHPROVIDER ", ev.data.payload);
+                log(
+                  "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{eth_sign || personal_sign || eth_signTypedData_v4} ",
+                  {
+                    ev,
+                    state,
+                    line: 111,
+                  },
+                );
                 if (ev.data.payload.method === "personal_sign") {
                   Store.saveTempState({
                     address: ev.data.payload.params[1],
                     message: ev.data.payload.params[0],
+                    method: ev.data.payload.method,
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                   });
@@ -112,22 +110,17 @@ class EthProvider {
                   Store.saveTempState({
                     address: ev.data.payload.params[0],
                     message: ev.data.payload.params[1],
+                    method: ev.data.payload.method,
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                   });
                 }
-                // AppController.start("sign_message_external");
-                // this.navigateFunc("/dashboard/dapp/sign-message");
 
                 this.navigateFunc("/dashboard/dapp/signature");
-                // window.location.replace(`${window.location.hostname}/dashboard/dapp/sign-message`)
-                // window.location.assign(`${window.location.hostname}/dashboard/dapp/sign-message`)
 
-                customConsoleLog(100, "AFTER WINDOW ASSIGN");
                 ref.onInteraction(
                   (resp) => {
                     Store.clearTempState();
-                    log(Number(new Date()), " sign message info ", resp);
                     ref.respond(ev.data.id, resp);
                   },
                   (reason) => {
@@ -146,7 +139,6 @@ class EthProvider {
                   },
                 );
               } else if (ev.data.payload.method === "eth_sendTransaction") {
-                log(Number(new Date()), "INSIDE ETHPROVIDER ", ev.data.payload);
                 Store.saveTempState({
                   transactionData: ev.data.payload.params[0],
                   useExternalFee: true,
@@ -157,8 +149,12 @@ class EthProvider {
                 ref.onInteraction(
                   (resp) => {
                     Store.clearTempState();
-                    log(" send transaction hash info ", resp);
-                    ref.respond(ev.data.id, resp.receipt);
+                    ref.respond(
+                      ev.data.id,
+                      { ...resp.receipt, payload: resp.receipt },
+                      "sendTransaction",
+                      true,
+                    );
                     // ref.respond(ev.data.id, resp.receipt.transactionHash);
                     // ref.respond(ev.data.id, resp.transactionHash);
                   },
@@ -187,40 +183,47 @@ class EthProvider {
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                     requestedChainId: chainId,
+                    params: ev.data.payload?.params,
                   });
                 } else {
                   Store.saveTempState({
                     connect_title: ev.data?.from?.title,
                     connect_origin: ev.data?.from?.origin,
                     requestedChainId: null,
+                    params: ev.data.payload?.params,
                   });
                 }
 
-                log(Number(new Date()), "got switch chain info", ev);
-                // user router to open required screen
-                // App.showPage("switch-chain-screen");
+                // AppController.start("send_transaction_external");
+                this.navigateFunc("/dashboard/dapp/switch-network");
 
                 ref.onInteraction(
-                  () => {
+                  (resp) => {
                     Store.clearTempState();
-                    ref.handle_request(
+                    ref.respond(
                       ev.data.id,
-                      ev.data.payload,
-                      ev.data.from,
+                      {
+                        ...resp,
+                        payload: {
+                          param: resp.chainId,
+                          authoritative: true,
+                        },
+                      },
+                      "chainChanged",
+                      true,
                     );
                   },
-                  () => {
+                  (reason) => {
                     Store.clearTempState();
                     Store.saveTempState({
                       connect_title: false,
                       connect_origin: false,
                     });
-
                     ref.respond(ev.data.id, {
                       error: {
                         message: "User Rejected Request",
                         code: 4001,
-                        data: "The user rejected the request.",
+                        data: reason || "The user rejected the request.",
                       },
                     });
                   },
@@ -245,10 +248,6 @@ class EthProvider {
                     requestedChainId: null,
                   });
                 }
-
-                log(Number(new Date()), "got switch chain info", ev);
-                // user router to open required screen
-                // App.showPage("add-chain-screen");
 
                 ref.onInteraction(
                   () => {
@@ -280,26 +279,10 @@ class EthProvider {
                   },
                 );
               } else {
-                // const _state = Store.getTempState();
-
-                // console.log("THIS IS OPENING FOR CONNECTION");
-
-                // if (
-                //   _state?.connect_title &&
-                //   _state?.connect_title === ev.data?.from?.title &&
-                //   _state?.connect_origin &&
-                //   _state?.connect_origin === ev.data?.from?.origin
-                // ) {
-                //   ref.handle_request(ev.data.id, ev.data.payload, ev.data.from);
-                //   return;
-                // }
-
                 Store.saveTempState({
                   connect_title: ev.data?.from?.title,
                   connect_origin: ev.data?.from?.origin,
                 });
-                // user router to open required screen
-                // App.showPage("connect-dapp-screen");
                 this.navigateFunc("dashboard/dapp/connect");
 
                 ref.onInteraction(
@@ -341,25 +324,26 @@ class EthProvider {
             }
           }
         },
-        1000,
+        0,
         { data: val },
       );
     });
   }
 
   async handle_request(id, data, from, connectionData) {
-    log("HANDLE REQ", data);
-    log(data.method);
+    log("In EthProvider:handle_request() ", {
+      id,
+      data,
+      from,
+      connectionData,
+      line: 333,
+    });
     // window.WalletProxi = WalletProxi;
 
     // VARIABLES:
     let chains;
     let chainID;
     let chainRequested;
-
-    // if (connectionData) {
-    //   console.log({ connectionData });
-    // }
 
     switch (data.method) {
       case "eth_accounts":
@@ -454,17 +438,12 @@ class EthProvider {
         this.respond(id, balance);
         break;
 
-      case "eth_sign":
-        this.respond(id, data);
-        break;
-
-      case "eth_sendTransaction":
-        this.respond(id, data);
-        break;
+      // case "eth_sendTransaction":
+      //   this.respond(id, data);
+      //   break;
 
       case "wallet_addEthereumChain":
         chains = ""; // await WalletProxi.getChains();
-        log(Number(new Date()), "chain params", data);
         chainID = chains.reduce((acc, el, idx) => {
           if (
             parseInt(el.chainId, 10) === parseInt(data.params[0].chainId, 10)
@@ -543,49 +522,6 @@ class EthProvider {
 
         break;
 
-      case "wallet_switchEthereumChain":
-        chains = ""; // await WalletProxi.getChains();
-        log(Number(new Date()), "chain params", data);
-        chainID = chains.reduce((acc, el, idx) => {
-          if (
-            parseInt(el.chainId, 10) === parseInt(data.params[0].chainId, 10)
-          ) {
-            acc = idx;
-          }
-
-          return acc;
-        }, null);
-        chainRequested = chains[chainID];
-        if (chainID !== null) {
-          // WalletProxi.setActiveChain(chainID, false, false);
-          const activeNodeUri = ""; // await WalletProxi.getNodeURI();
-          const activeWallet = ""; // WalletProxi.getActiveWallet();
-          const walletBalance = "";
-          // await WalletProxi.getWalletBalance(
-          //   activeWallet.address,
-          // );
-
-          setTimeout(() => {
-            this.respond(id, {
-              method: "wallet_switchEthereumChain",
-              chainId: chainRequested.chainId,
-              node_uri: activeNodeUri,
-              addresses: [activeWallet.address],
-              balance: walletBalance,
-            });
-          }, 100);
-        } else {
-          this.respond(id, {
-            error: {
-              message: "Unsupported Chain",
-              code: 4200,
-              data: "The Provider does not support the requested chain.",
-            },
-          });
-        }
-
-        break;
-
       default:
         this.respond(id, {
           error: {
@@ -598,14 +534,29 @@ class EthProvider {
     }
   }
 
+  clearStorageState() {
+    Store.saveToInitialState();
+  }
+
   respond(evId, data) {
-    log("RESPONDING FROM EXT", data);
     // eslint-disable-next-line prefer-rest-params
     const events = arguments[2] ? { event: arguments[2] } : {};
     // eslint-disable-next-line prefer-rest-params
     const authoritative = arguments[3] ? { authoritative: true } : {};
 
-    customConsoleLog(533, data);
+    log("In EthProvider:respond() ", {
+      evId,
+      data,
+      events,
+      authoritative,
+      line: 571,
+    });
+
+    const storageState = Store.getState();
+
+    if (data.method === "disconnect") {
+      this.clearStorageState();
+    }
 
     if (
       chrome &&
@@ -613,6 +564,7 @@ class EthProvider {
       chrome.runtime.hasOwnProperty("sendMessage")
     ) {
       chrome.runtime.sendMessage({
+        store: storageState,
         type: "FROM_POPUP",
         id: evId,
         payload: data,
@@ -623,25 +575,79 @@ class EthProvider {
   }
 
   extensionResponse(data) {
-    customConsoleLog(622, data);
+    log("In EthProvider:extensionResponse() ", {
+      data,
+      line: 598,
+    });
+
+    let storageState = Store.getState();
+
+    if (
+      data.method === "changeAddress" &&
+      data.newAddress &&
+      storageState.address &&
+      storageState.address?.toLowerCase() !== data.newAddress?.toLowerCase()
+    ) {
+      this.clearStorageState();
+    }
 
     Store.clearTempState();
+    storageState = Store.getState();
+
     if (
       chrome &&
       chrome.hasOwnProperty("runtime") &&
       chrome.runtime.hasOwnProperty("sendMessage")
     ) {
       chrome.runtime.sendMessage({
+        store: storageState,
         type: "FROM_POPUP",
-        // id: evId,
+        id: 1,
         payload: data,
         isInternal: true,
       });
     }
   }
 
+  extensionResponseForChangeAddress(data) {
+    log("In EthProvider:extensionResponse() ", {
+      data,
+      line: 598,
+    });
+
+    let storageState = Store.getState();
+
+    if (
+      data.method === "changeAddress" &&
+      data.newAddress &&
+      storageState.address &&
+      storageState.address?.toLowerCase() !== data.newAddress?.toLowerCase()
+    ) {
+      this.clearStorageState();
+
+      Store.clearTempState();
+      storageState = Store.getState();
+
+      if (
+        chrome &&
+        chrome.hasOwnProperty("runtime") &&
+        chrome.runtime.hasOwnProperty("sendMessage")
+      ) {
+        chrome.runtime.sendMessage({
+          store: storageState,
+          type: "FROM_POPUP",
+          id: 1,
+          payload: data,
+          isInternal: true,
+        });
+      }
+    }
+  }
+
   onInteraction(fnAcc, fnRej, fnClose) {
-    customConsoleLog(551, "CALLING onInteraction");
+    log("In EthProvider:onInteraction() ", {
+      line: 622,
+    });
     this.handleFunc = fnAcc;
     this.rejectFunc = fnRej;
     this.closeFunc = fnClose;

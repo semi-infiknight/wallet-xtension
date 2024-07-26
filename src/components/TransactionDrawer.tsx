@@ -8,7 +8,6 @@ import { copyToClipboard } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import approved from "../assets/approve-txn.svg";
 import failed from "../assets/failed-txn.svg";
-import MixPanel from "../utils/MixPanel";
 import { TransactionDrawerType } from "../constants/Types";
 import { TRANSACTION_STATUS } from "../constants/Enums";
 import { Button } from "./ui/button";
@@ -20,7 +19,8 @@ const TransactionDrawer = ({
   const navigate = useNavigate();
   const { chainId } = useConfig();
   const [explorer, setExplorer] = useState<string>();
-  const [isTransactionHashCopied, setIsTransactionHashCopied] = useState(false);
+  const [isTransactionHashCopied, setIsTransactionHashCopied] =
+    useState<boolean>(false);
   const [supportedChains] = useRecoilState(supportedChainsState);
 
   useEffect(() => {
@@ -36,30 +36,6 @@ const TransactionDrawer = ({
 
     fetchExplorer();
   }, [explorer]);
-
-  useEffect(() => {
-    if (transactionDetails.isError)
-      MixPanel.track("Transaction status:: Failed", {
-        chainId,
-        transactionHash: transactionDetails.transactionHash,
-        explorer,
-        data: transactionDetails.data,
-      });
-    else
-      MixPanel.track(
-        `Transaction status:: ${
-          transactionDetails.isError
-            ? TRANSACTION_STATUS.TRANSACTION_FAILED
-            : TRANSACTION_STATUS.TRANSACTION_CONFIRMED
-        }`,
-        {
-          chainId,
-          transactionHash: transactionDetails.transactionHash,
-          explorer,
-          data: transactionDetails.data,
-        },
-      );
-  }, []);
 
   return (
     <div
@@ -102,7 +78,7 @@ const TransactionDrawer = ({
               }}
               className="flex justify-center items-center gap-2 rounded-xl px-2 py-2 bg-card-bg2 cursor-pointer text-sm hover:scale-105"
             >
-              {isTransactionHashCopied === false ? (
+              {!isTransactionHashCopied ? (
                 <>
                   <Copy size={18} />
                   <p> Copy Transaction Hash</p>

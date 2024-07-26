@@ -1,4 +1,5 @@
 {
+  "name": "WalletX | A Gasless Smart Wallet",
   "icons": {
     "16": "icons/prod/icon16.png",
     "32": "icons/prod/icon32.png",
@@ -8,7 +9,7 @@
 
   "action": {
     "default_popup": "js/index.html",
-    "default_title": "WalletX | Smart Wallet",
+    "default_title": "WalletX | A Gasless Smart Wallet",
     "default_icon": "icons/prod/icon16.png"
   }
 }

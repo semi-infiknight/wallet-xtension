@@ -5,7 +5,7 @@ import { client } from "@passwordless-id/webauthn";
 import { v4 } from "uuid";
 import { ethers } from "ethers";
 
-import Config from "../../config/env";
+import * as Config from "../../config/env";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
 import {
@@ -16,10 +16,13 @@ import {
   encryptData,
   generateEoaWithMnemonic,
   getDevicesFromStorage,
+  getPassKeyAuthenticatorType,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
 import { DeviceType } from "../../constants/Types";
+import MixPanel from "../../utils/MixPanel";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../../constants/Enums";
 
 const KEY = {
   DEVICE: "DEVICE",
@@ -32,12 +35,12 @@ const Import = () => {
   const [mnemonic, setMnemonic] = useState<string>("");
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Import");
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
 
   const navigate = useNavigate();
   const { login } = useAuth();
   const { init } = useConfig();
-  const smartAccountAddress = getItemFromStorage("smartAccount");
+  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const allDevicesData = getDevicesFromStorage();
 
   async function getSmartWalletAddress() {
@@ -74,9 +77,9 @@ const Import = () => {
 
     log("allDevicesData generateEOA", allDevicesData);
     if (allDevicesData) {
-      setItemInStorage("devices", [newData, ...allDevicesData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
     } else {
-      setItemInStorage("devices", [newData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
     }
 
     const provider = new ethers.providers.JsonRpcProvider(
@@ -121,9 +124,18 @@ const Import = () => {
 
     const challenge = v4();
 
+    const authenticatorType = await getPassKeyAuthenticatorType(client);
+
+    if (authenticatorType === "both") {
+      toast.error(
+        "Passkeys not supported for this device. Please opt for password.",
+      );
+      return;
+    }
+
     const registration = deviceName
       ? await client.register(deviceName, challenge, {
-          authenticatorType: "both",
+          authenticatorType,
           userVerification: "required",
           timeout: 60000,
           attestation: false,
@@ -141,7 +153,10 @@ const Import = () => {
       };
 
       log("Import wallet and register deviceData", { deviceData });
-      setItemInStorage("isLoggedIn", true);
+      MixPanel.track(MIXPANEL_KEY.Successful_Import, {
+        name: deviceName.toString(),
+      });
+      setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
       generateEOA(deviceData, mnemonic);
     }
   }

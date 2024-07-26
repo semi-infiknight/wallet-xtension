@@ -16,6 +16,7 @@ import {
 import MixPanel from "../utils/MixPanel";
 import { Token } from "../constants/Types";
 import { TokenDefault } from "../constants/TypesDefaults";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../constants/Enums";
 
 type importTokenParam = {
   onClose: () => void;
@@ -28,7 +29,7 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
   const [isValidTokenContract, setIsValidTokenContract] = useState<any>(null);
 
   const { chainId, provider, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage("smartAccount");
+  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const drawer = useRef(null);
 
   const [tokenData, setTokenData] = useState<Token>(TokenDefault);
@@ -96,14 +97,15 @@ const ImportTokenDrawer = ({ isOpen, onClose }: importTokenParam) => {
         generateSHA256Hash(key.toString()),
         newTokenData,
       );
-      MixPanel.track("Import Token", {
+
+      MixPanel.track(MIXPANEL_KEY.Import_Token_Successful, {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
       });
     } catch (error) {
-      MixPanel.track("Error:: Import Token", {
+      MixPanel.track(MIXPANEL_KEY.Import_Token_Error, {
         chainId: key,
-        tokenData: data,
+        tokenAddress: tokenData.address,
         error,
       });
       log("Error setting token data:", error, "error");

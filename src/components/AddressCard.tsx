@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import localforage from "localforage";
 import { useLocation } from "react-router-dom";
 import { MoreVertical, UserPlus } from "react-feather";
 import {
   generateAddressIcon,
   getShortDisplayString,
+  getUserSettingsData,
   log,
 } from "../utils/helper";
 import ManageAddressModal from "./Modals/ManageAddressModal";
 import RenameAddressModal from "./Modals/RenameAddressModal";
-import { AddressInAddressBookType, AddressCardType } from "../constants/Types";
+import {
+  AddressInAddressBookType,
+  AddressCardType,
+  UserSettingsType,
+} from "../constants/Types";
 import { useConfig } from "../context/ConfigProvider";
 
 const AddressCard = ({
@@ -21,6 +25,7 @@ const AddressCard = ({
   isAddAddressModalActive,
   usersDomainName: userHandle,
 }: AddressCardType) => {
+  const [addressIcon, setAddressIcon] = useState("");
   const [isManageAddressModalOpen, setIsManageAddressModalOpen] =
     useState<boolean>(false);
   const [isRenameAddressModalOpen, setIsRenameAddressModalOpen] =
@@ -32,7 +37,7 @@ const AddressCard = ({
     AddressInAddressBookType[]
   >([]);
 
-  const { smartAccountAddress } = useConfig();
+  const { smartAccountAddress, EOA } = useConfig();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -62,17 +67,19 @@ const AddressCard = ({
     }
   };
 
-  const checkAddressInAddressBook = async (
-    _address: string,
-    _smartAccountAddress: string,
-  ) => {
+  const checkAddressInAddressBook = async (_address: string) => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
+      const currentAddressBook: UserSettingsType[] =
+        await getUserSettingsData();
 
-      const addressBookOfSWA = currentAddressBook[_smartAccountAddress] || [];
+      const userIndex = currentAddressBook.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
 
-      const addressExists = addressBookOfSWA.some(
+      const addressBookOfEOA =
+        currentAddressBook[userIndex].settings.addressBook;
+
+      const addressExists = addressBookOfEOA.some(
         (entry: AddressInAddressBookType) => entry.address === _address,
       );
 
@@ -84,11 +91,19 @@ const AddressCard = ({
 
   const fetchAddressBookEntries = async () => {
     try {
-      const currentAddressBook: any =
-        (await localforage.getItem("AddressBook")) || {};
-      const entries = currentAddressBook[smartAccountAddress] || [];
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-      setAddressBookEntries(entries);
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === EOA,
+      );
+
+      if (userIndex !== -1) {
+        const userAddressBook = usersSettings[userIndex].settings.addressBook;
+
+        setAddressBookEntries(userAddressBook);
+      } else {
+        setAddressBookEntries([]);
+      }
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -99,7 +114,7 @@ const AddressCard = ({
   }, [smartAccountAddress, addressBookEntries]);
 
   useEffect(() => {
-    checkAddressInAddressBook(address, smartAccountAddress);
+    checkAddressInAddressBook(address);
   }, [address, smartAccountAddress, addressBookEntries]);
 
   useEffect(() => {
@@ -109,6 +124,10 @@ const AddressCard = ({
 
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    setAddressIcon(generateAddressIcon(address));
+  }, [address]);
 
   return (
     <>
@@ -123,7 +142,8 @@ const AddressCard = ({
           }`}
         >
           <img
-            src={generateAddressIcon(address)}
+            // src={generateAddressIcon(address)}
+            src={addressIcon}
             alt="Address Logo"
             className=" h-10 rounded-xl object-cover  border-2 border-gray-100 "
           />

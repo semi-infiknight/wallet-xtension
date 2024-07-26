@@ -1,31 +1,29 @@
 import { BeatLoader } from "react-spinners";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../../components/ui/tooltip";
+import { checkIsNativeToken } from "../../utils/helper";
 import selectArrow from "../../assets/angle-down.svg";
 import { GasTokenType } from "../../constants/Types";
 
 const GasToken = ({
   transactionInProcess,
   openGasSelectionDrawer,
-  isGasless,
   selectedTokenForGas,
   isERC20TokenGasSupported,
   nativeAssetGas,
-}: GasTokenType) => (
-  <div
-    className={` ${
-      isGasless === true
-        ? "transition-opacity ease-out duration-[1000ms] opacity-0"
-        : "transition-opacity ease-in duration-[1000ms] opacity-100"
-    }  flex w-[85%] items-center  justify-between text-white  text-md py-2 `}
-  >
-    <h1 className="font-sans font-semibold text-md">Gas</h1>
+}: GasTokenType) => {
+  const customButton = () => (
     <button
-      className="flex  items-center gap-1"
+      className="flex  item-center gap-1"
       disabled={transactionInProcess}
       onClick={() => openGasSelectionDrawer()}
     >
-      <p className="font-sans text-sm  font-semibold mr-1 flex items-center">
-        {selectedTokenForGas.tokenAddress ===
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee" ? (
+      <p className="font-sans text-sm  font-semibold mr-1 flex items-center h-6">
+        {checkIsNativeToken(selectedTokenForGas.tokenAddress) ? (
           <>
             {nativeAssetGas === "loading" ? (
               <>
@@ -44,14 +42,38 @@ const GasToken = ({
         src={selectedTokenForGas.icon}
         alt="selected gas token icon"
       />
-      <p className="font-sans text-sm font-bold ">
+      <p className="font-sans text-sm font-bold h-6">
         {selectedTokenForGas.tokenSymbol}
       </p>
       {isERC20TokenGasSupported && (
-        <img className="h-8" src={selectArrow} alt="selectArrow" />
+        <img className="h-6" src={selectArrow} alt="selectArrow" />
       )}
     </button>
-  </div>
-);
+  );
+
+  return (
+    <div
+      className={` ${"transition-opacity ease-in duration-[1000ms] opacity-100"}  flex w-[85%] items-center  justify-between text-white  text-base pb-2 `}
+    >
+      <h1 className="font-sans font-semibold ">Gas</h1>
+      <div>
+        {!isERC20TokenGasSupported ? (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger>{customButton()}</TooltipTrigger>
+              <TooltipContent className="bg-secondary-bg text-white border-black ">
+                <p className="whitespace-nowrap">
+                  Tokens for gas payment is not supported for this network
+                </p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        ) : (
+          customButton()
+        )}
+      </div>
+    </div>
+  );
+};
 
 export default GasToken;

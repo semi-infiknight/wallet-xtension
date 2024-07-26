@@ -1,132 +1,165 @@
-import {
-  BiconomySmartAccountV2,
-  DEFAULT_ENTRYPOINT_ADDRESS,
-} from "@biconomy/account";
-import {
-  ECDSAOwnershipValidationModule,
-  DEFAULT_ECDSA_OWNERSHIP_MODULE,
-} from "@biconomy/modules";
-import { Bundler } from "@biconomy/bundler";
-import { BiconomyPaymaster } from "@biconomy/paymaster";
-import localforage from "localforage";
-
+import { createSmartAccountClient } from "@biconomy/account";
 import {
   setItemInStorage,
   getItemFromStorage,
-  generateSHA256Hash,
-  getCoinBalance,
   log,
-  getDevicesFromStorage,
+  errorHandler,
+  getUserSettingsData,
+  setUserSettingsData,
+  isAddressSame,
 } from "../../utils/helper";
-import { DeviceType } from "../../constants/Types";
+import { AccountType, UserSettingsType } from "../../constants/Types";
+import { ERROR_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateSmartWallet(
   rpcUrl: string,
   bundlerUrl: string,
   chainId: number,
-  paymasterUrl: string,
+  paymasterApiKey: string,
   signer: any,
   login: any,
   setSmartAccountProvider: any,
   setSmartAccountAddress: any,
   provider: any,
-  setBalance: any,
   setIsConnected: any,
   isInitialized: boolean,
-  device: DeviceType,
+  device: UserSettingsType,
+  accountIdx: number,
 ) {
   return async () => {
-    const isLoggedIn = getItemFromStorage("isLoggedIn");
+    const isLoggedIn = getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN);
 
     if (!signer || !isLoggedIn) {
       // log("[Hooks] No signer", null, "error");
       return;
     }
 
-    const SCWProvider: any = await localforage.getItem(
-      generateSHA256Hash("smartAccountProvider"),
+    // TODO: CONNECT WITH BICONOMY AND CHECK IF THIS MODULE IS REQUIRED OR NOT
+    // const module = await MultiChainValidationModule.create({
+    //   signer,
+    //   moduleAddress: DEFAULT_MULTICHAIN_MODULE,
+    // });
+
+    const allUserData: UserSettingsType[] = await getUserSettingsData();
+
+    const biconomySmartAccountConfig: any = {
+      signer,
+      bundlerUrl,
+      biconomyPaymasterApiKey: paymasterApiKey,
+      rpcUrl,
+      // defaultValidationModule: module,
+      // activeValidationModule: module,
+    };
+    let smartAccount;
+    let newDevice: UserSettingsType;
+
+    const currentDevice: UserSettingsType = allUserData.filter(
+      (d: any) => d.walletName === device.walletName,
+    )[0];
+
+    const otherDevices: UserSettingsType[] = allUserData.filter(
+      (d: any) => d.walletName !== device.walletName,
     );
-    const storageChainId: any = getItemFromStorage("network");
-    const smartAccountAdd: any = getItemFromStorage("smartAccount");
+
+    biconomySmartAccountConfig.index = Number(accountIdx || 0);
+
+    try {
+      smartAccount = await createSmartAccountClient(biconomySmartAccountConfig);
+    } catch (e) {
+      errorHandler(e, ERROR_EVENTS.SMART_WALLET_ERROR);
+      return;
+    }
+
+    setSmartAccountProvider(smartAccount);
+
+    const smartAccountAddress = await smartAccount.getAccountAddress();
+
+    log(
+      "[InitiateAccountBuild] Smart Account Address: ",
+      smartAccountAddress,
+      "info",
+    );
+    const storageChainId: any = getItemFromStorage(STORAGE_KEYS.NETWORK);
+    const smartAccountAdd: any = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
 
     if (
-      isInitialized === false &&
-      SCWProvider &&
+      !isInitialized &&
       storageChainId &&
       storageChainId === chainId &&
-      smartAccountAdd
+      smartAccountAdd &&
+      currentDevice.accounts.filter((account: AccountType) =>
+        isAddressSame(account.address, smartAccountAdd),
+      ).length &&
+      isAddressSame(currentDevice.activeSmartAccountAddress, smartAccountAdd) &&
+      isAddressSame(smartAccountAddress, smartAccountAdd)
     ) {
-      setItemInStorage("network", chainId);
-      setItemInStorage("isLoggedIn", true);
-      setSmartAccountProvider(JSON.parse(SCWProvider));
-      setSmartAccountAddress(smartAccountAdd);
+      setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
+      setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
 
-      getCoinBalance(smartAccountAdd, provider, setBalance);
+      setSmartAccountAddress(smartAccountAdd);
 
       setIsConnected(true);
 
       return;
     }
 
-    let devices = getDevicesFromStorage();
-
-    const bundler = new Bundler({
-      bundlerUrl,
-      chainId,
-      entryPointAddress: DEFAULT_ENTRYPOINT_ADDRESS,
-    });
-    const paymaster = new BiconomyPaymaster({ paymasterUrl });
-    const smartAccountConfig: any = {
-      signer,
-      chainId,
-      rpcUrl,
-      bundler,
-      paymaster,
-    };
-
-    if (device.index) smartAccountConfig.index = device.index;
-
-    const module = await ECDSAOwnershipValidationModule.create({
-      signer,
-      moduleAddress: DEFAULT_ECDSA_OWNERSHIP_MODULE,
-    });
-    const smartAccount = await BiconomySmartAccountV2.create({
-      ...smartAccountConfig,
-      defaultValidationModule: module,
-      activeValidationModule: module,
-    });
-
-    const smartAccountAddress = await smartAccount.getAccountAddress();
-
     log("[Hooks] Smart Account Address: ", smartAccountAddress, "info");
 
     login();
 
-    const index = devices.findIndex(
-      (d: any) => d.id === device?.id && !device.address,
-    );
-
-    if (index >= 0) {
-      let newModified = devices.splice(index, 1)?.[0];
-
-      newModified = {
-        ...newModified,
-        address: smartAccountAddress,
+    if (currentDevice)
+      if (
+        currentDevice.accounts.filter((account: AccountType) =>
+          isAddressSame(account.address, smartAccountAddress),
+        ).length
+      )
+        newDevice = {
+          ...currentDevice,
+          activeSmartAccountAddress: smartAccountAddress,
+        };
+      else
+        newDevice = {
+          ...currentDevice,
+          activeSmartAccountAddress: smartAccountAddress,
+          accounts: [
+            ...currentDevice.accounts,
+            {
+              address: smartAccountAddress,
+              name: `Account ${biconomySmartAccountConfig.index}`,
+            },
+          ],
+        };
+    else if (
+      device.accounts.filter((account: AccountType) =>
+        isAddressSame(account.address, smartAccountAddress),
+      ).length
+    )
+      newDevice = {
+        ...device,
+        activeSmartAccountAddress: smartAccountAddress,
       };
-      devices = [...devices, newModified];
-      setItemInStorage("devices", devices);
-    }
+    else
+      newDevice = {
+        ...device,
+        activeSmartAccountAddress: smartAccountAddress,
+        accounts: [
+          ...device.accounts,
+          {
+            address: smartAccountAddress,
+            name: `Account ${biconomySmartAccountConfig.index}`,
+          },
+        ],
+      };
 
-    setItemInStorage("smartAccount", smartAccountAddress);
-    setItemInStorage("network", chainId);
-    setItemInStorage("isLoggedIn", true);
+    const updatedDevices = [...otherDevices, newDevice];
+
+    setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
+    setUserSettingsData(updatedDevices);
+
+    setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
+    setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
     setSmartAccountProvider(smartAccount);
     setSmartAccountAddress(smartAccountAddress);
-    await localforage.setItem(
-      generateSHA256Hash("smartAccountProvider"),
-      JSON.stringify(smartAccount),
-    );
-    await getCoinBalance(smartAccountAddress, provider, setBalance);
 
     setIsConnected(true);
   };

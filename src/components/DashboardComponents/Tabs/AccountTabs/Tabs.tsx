@@ -4,7 +4,7 @@ import SmartWallets from "./TabContent/SmartWallets";
 import { TAB_LIST } from "../../../../constants/Enums";
 
 type TabsType = {
-  onClose: () => any;
+  onClose: (addressChanged?: boolean) => any;
 };
 const Tabs = ({ onClose }: TabsType) => {
   const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.SCW);

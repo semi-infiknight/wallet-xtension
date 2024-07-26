@@ -1,10 +1,57 @@
 /* eslint-disable import/prefer-default-export */
 import axios from "axios";
 import supportedChains from "../constants/chains";
-import { SupportedChainType } from "../constants/Types";
+import tokens from "../constants/tokens";
+import {
+  AdvertiserDetails,
+  SupportedChainType,
+  Tokens,
+  CompletedTxnAPIType,
+} from "../constants/Types";
+import * as config from "../config/env";
+import MixPanel from "../utils/MixPanel";
+import { MIXPANEL_KEY } from "../constants/Enums";
 
 export const getChains = async (): Promise<[SupportedChainType]> => {
-  const data = await axios.get("https://getwalletx.com/chains.json");
+  const data = await axios.get(`${config.BASE_URL}/chains.json`);
 
   return data?.data?.supportedChains || supportedChains;
+};
+
+export const getTokens = async (): Promise<Tokens> => {
+  const data = await axios.get(`${config.BASE_URL}/tokens.json`);
+
+  return data?.data || tokens;
+};
+
+export const getAdvertiserDetails = async (): Promise<AdvertiserDetails> => {
+  const data = await axios.get(
+    `${config.BASE_API_URL}/advertiser/xtension-ad`,
+    { headers: { extension: config.BASE_API_XTENSION_HEADER } },
+  );
+
+  return data?.data;
+};
+
+export const saveCompletedTxn = async ({
+  data,
+  address,
+}: {
+  data: CompletedTxnAPIType;
+  address: string;
+}): Promise<void> => {
+  try {
+    await axios.post(
+      `${config.BASE_API_URL}/user/save-tx-data`,
+      {
+        ...data,
+      },
+      { headers: { address } },
+    );
+  } catch (error) {
+    MixPanel.track(MIXPANEL_KEY.Backend_Update_Failed, {
+      error,
+      data,
+    });
+  }
 };

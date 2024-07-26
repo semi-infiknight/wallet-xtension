@@ -1,5 +1,6 @@
 import React, { useContext, useState } from "react";
 import { getItemFromStorage, removeItemFromStorage } from "../../utils/helper";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const AuthContext = React.createContext({
   isLoggedIn: false,
@@ -8,13 +9,13 @@ const AuthContext = React.createContext({
 });
 
 export const AuthProvider = (props: any) => {
-  const user = getItemFromStorage("isLoggedIn");
+  const user = getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN);
   const [isLoggedIn, setIsLoggedIn] = useState(!!user);
 
   const login = () => setIsLoggedIn(true);
   const logout = async () => {
-    await removeItemFromStorage("smartAccount");
-    await removeItemFromStorage("signer");
+    await removeItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+    await removeItemFromStorage(STORAGE_KEYS.SIGNER);
     setIsLoggedIn(false);
   };
 

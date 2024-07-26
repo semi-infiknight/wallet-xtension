@@ -15,7 +15,7 @@ const RemoveModal = ({
   >
     <div className=" flex flex-col gap-3 py-3 px-2 w-[90%]  justify-center items-center  rounded-lg shadow-lg bg-secondary-bg">
       <div className="text-center py-4 px-2 ">
-        <p className="text-md font-semibold">{message}</p>
+        <p className="text-md tracking-wide font-semibold ">{message}</p>
         <div className=" flex gap-5 justify-center item-center mt-5 ">
           <Button
             onClick={() => {

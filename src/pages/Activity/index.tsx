@@ -3,7 +3,7 @@ import ActivityComponent from "../../components/DashboardComponents/Tabs/Dashboa
 import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 
 const Activity = () => (
-  <div>
+  <div className="bg-black">
     <PageTitle
       title="Activity"
       leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

@@ -1,68 +1,214 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { Search, X } from "react-feather";
 import { useRecoilState } from "recoil";
+import { ethers } from "ethers";
+import { motion, AnimatePresence } from "framer-motion";
 
-import { getItemFromStorage, setItemInStorage } from "../../utils/helper";
+import {
+  getItemFromStorage,
+  getUserSettingsData,
+  log,
+  setItemInStorage,
+} from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
-import { TAB_LIST } from "../../constants/Enums";
+import {
+  ERROR_MESSAGE,
+  ERROR_TOAST_MESSAGES,
+  MIXPANEL_KEY,
+  STORAGE_KEYS,
+  TAB_LIST,
+} from "../../constants/Enums";
+import MixPanel from "../../utils/MixPanel";
+import { UserSettingsType } from "../../constants/Types";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
   onClose: () => any;
 };
+
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [Chains] = useRecoilState(supportedChainsState);
-  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.TESTNET);
-  const storageChainId = getItemFromStorage("network");
-  const { init } = useConfig();
+  const [activeTab, setActiveTab] = useState<TAB_LIST>(TAB_LIST.MAINNET);
+  const [showTestNet, setShowTestNet] = useState<boolean>(false);
+  const [searchValue, setSearchValue] = useState<string>("");
+  const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const { init, EOA } = useConfig();
 
-  const handleNetworkSwitch = async (chainId: number) => {
+  useEffect(() => {
+    const fetchShowTestNet = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        const userIndex = usersSettings.findIndex(
+          (user: any) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { showTestnet: showTestnetInDB } =
+            usersSettings[userIndex].settings.developerMode;
+
+          setShowTestNet(showTestnetInDB);
+        }
+      } catch (error) {
+        log("Error fetching showTestNet:", error);
+      }
+    };
+
+    fetchShowTestNet();
+  }, []);
+
+  const handleNetworkSwitch = async (
+    chainId: number,
+    chainName: string,
+    rpcUrl: string,
+  ) => {
+    try {
+      const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+
+      const { chainId: network } = await provider.getNetwork();
+
+      if (Number(network) !== Number(chainId))
+        throw new Error(ERROR_MESSAGE.INCORRECT_RPC);
+    } catch (e) {
+      toast.error(ERROR_TOAST_MESSAGES.NETWORK_ERROR_TOAST);
+      return;
+    }
+
+    await setItemInStorage(STORAGE_KEYS.OLD_NETWORK, storageChainId);
     init(chainId);
-    await setItemInStorage("network", chainId);
+
+    MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
+      chainId,
+      chainName,
+    });
+
+    await setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
   };
 
   const handleTabClick = async (tab: TAB_LIST) => {
     setActiveTab(tab);
   };
 
-  const renderChains = (chain: any, index: number) => (
-    <div key={index}>
+  const renderChains = (chain: any) => (
+    <motion.div
+      // layout
+      key={chain.chainId} // Use chainId for key instead of index for better animation tracking
+    >
       <div
-        className={`flex w-full mx-auto  py-4 hover:bg-card-bg2 hover:bg-opacity-50 ${
-          chain.chainId === storageChainId
-            ? "border-l-4 border-card-bg2 bg-card-bg bg-opacity-25"
+        className={`flex w-full mx-auto py-4 bg-secondary-bg hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
+          Number(chain.chainId) === Number(storageChainId)
+            ? "border-l-4 border-zinc-700 "
             : ""
-        } `}
-        onClick={() => {
-          handleNetworkSwitch(chain.chainId);
+        }`}
+        onClick={async () => {
+          if (Number(chain.chainId) !== Number(storageChainId))
+            await handleNetworkSwitch(chain.chainId, chain.name, chain.rpc);
+
           onClose();
         }}
       >
         <div className="w-[20%] flex justify-center items-center">
           <img
-            className="h-8"
+            className="h-8 rounded-full"
             src={chain.chainUri}
             alt={`${chain.name} logo`}
           />
         </div>
-        <h1 className="my-auto  text-md  ">{chain.name}</h1>
+        <h1 className="my-auto text-md">{chain.name}</h1>
       </div>
-    </div>
+    </motion.div>
   );
+
+  function renderFilteredChainsMainnet(value: string) {
+    const valueLower = value.toLowerCase();
+    const matchingChains: any = [];
+    const nonMatchingChains: any = [];
+
+    Chains.forEach((chain) => {
+      if (!chain.isMainnet) return;
+
+      const chainNameLower = chain.name.toLowerCase();
+      let score = 0;
+
+      if (chainNameLower.includes(valueLower)) {
+        // Calculate score only for matching chains
+        score = 1000 - chainNameLower.indexOf(valueLower);
+        if (chain.isEnabled) {
+          score += 100;
+        }
+
+        matchingChains.push({ ...chain, score });
+      } else {
+        // Keep non-matching chains separate without a score
+        nonMatchingChains.push(chain);
+      }
+    });
+
+    // Sort only the matching chains by score in descending order
+    const sortedMatchingChains = matchingChains.sort(
+      (a: any, b: any) => b.score - a.score,
+    );
+
+    // Merge matching and non-matching chains, with matching ones first
+    const finalChains = sortedMatchingChains.concat(nonMatchingChains);
+
+    // Map to renderChains function
+    return finalChains.map((chain: any) => renderChains(chain));
+  }
+
+  function renderFilteredChainsTestnet(value: string) {
+    const valueLower = value.toLowerCase();
+    const matchingChains: any = [];
+    const nonMatchingChains: any = [];
+
+    Chains.forEach((chain) => {
+      if (chain.isMainnet) return;
+
+      const chainNameLower = chain.name.toLowerCase();
+      let score = 0;
+
+      if (chainNameLower.includes(valueLower)) {
+        // Calculate score only for matching chains
+        score = 1000 - chainNameLower.indexOf(valueLower);
+        if (chain.isEnabled) {
+          score += 100;
+        }
+
+        matchingChains.push({ ...chain, score });
+      } else {
+        // Keep non-matching chains separate without a score
+        nonMatchingChains.push(chain);
+      }
+    });
+
+    // Sort only the matching chains by score in descending order
+    const sortedMatchingChains = matchingChains.sort(
+      (a: any, b: any) => b.score - a.score,
+    );
+
+    // Merge matching and non-matching chains, with matching ones first
+    const finalChains = sortedMatchingChains.concat(nonMatchingChains);
+
+    // Map to renderChains function
+    return finalChains.map((chain: any) => renderChains(chain));
+  }
 
   return (
     <>
       <div
-        className={`fixed inset-0 flex items-start justify-center z-50 p-4  ${
+        className={`fixed inset-0 flex items-start justify-center z-50   py-2 px-2  rounded-lg ${
           isOpen ? "" : "hidden"
         }`}
       >
-        <div className="fixed inset-0 bg-black opacity-50"></div>
-        <div className="bg-secondary-bg h-full w-96  rounded-lg shadow-lg relative ">
+        <div className="fixed inset-0 bg-black opacity-50 "></div>
+        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">
           <div className="flex justify-between mb-5 px-4 pt-3">
-            <div className="text-lg font-bold m-auto">Select a Network</div>
+            <div className="text-lg font-bold m-auto select-none">
+              Select a Network
+            </div>
             <button
               className="hover:opacity-70 text-xl"
               onClick={() => {
@@ -74,56 +220,69 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           </div>
 
           <div className="flex items-center w-[90%] mx-auto border border-gray-300 rounded-lg mt-2 mb-4 p-2">
-            <button className="min-w-fit  pr-1 opacity-60">
+            <button className="min-w-fit pr-1 opacity-60">
               <Search className="h-5 mx-auto my-auto" />
             </button>
             <input
               type="text"
               placeholder="Search..."
               className="w-full focus:outline-none pl-1 bg-transparent"
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
 
-          <div className="flex space-x-4 w-full justify-between items-center pb-2 px-8 gap-6 text-md tracking-wide ">
-            <div
-              className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
-                activeTab === TAB_LIST.TESTNET
-                  ? "text-blue-500 border-b-2 border-blue-500"
-                  : ""
-              }`}
-              onClick={() => handleTabClick(TAB_LIST.TESTNET)}
-            >
-              Testnets
-            </div>
-            <div
-              className={`cursor-pointer px-4 py-2 w-full text-center ${
-                activeTab === TAB_LIST.MAINNET
-                  ? "text-blue-500 border-b-2 border-blue-500"
-                  : ""
-              }`}
-              onClick={() => handleTabClick(TAB_LIST.MAINNET)}
-            >
-              Mainnets
-            </div>
+          <div className="flex space-x-4 w-full justify-between items-center pb-2 px-8 gap-6 text-md tracking-wide">
+            {showTestNet && (
+              <>
+                <div
+                  className={`cursor-pointer px-4 py-2 w-full text-center ${
+                    activeTab === TAB_LIST.MAINNET
+                      ? "text-blue-500 border-b-2 border-blue-500"
+                      : ""
+                  }`}
+                  onClick={() => handleTabClick(TAB_LIST.MAINNET)}
+                >
+                  Mainnets
+                </div>
+
+                <div
+                  className={`cursor-pointer text-md truncate px-4 py-2 w-full text-center ${
+                    activeTab === TAB_LIST.TESTNET
+                      ? "text-blue-500 border-b-2 border-blue-500"
+                      : ""
+                  }`}
+                  onClick={() => handleTabClick(TAB_LIST.TESTNET)}
+                >
+                  Testnets
+                </div>
+              </>
+            )}
           </div>
 
-          {activeTab === TAB_LIST.TESTNET ? (
-            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
-              {Chains.filter((chain) => !chain.isMainnet).map(
-                (chain, index: number) =>
-                  !chain.isEnabled ? null : renderChains(chain, index),
-              )}
+          {activeTab === TAB_LIST.TESTNET && showTestNet ? (
+            <div
+              className={`flex flex-col w-full ${
+                showTestNet ? "h-[500px]" : "h-[380px]"
+              }  overflow-y-scroll`}
+            >
+              <AnimatePresence>
+                {renderFilteredChainsTestnet(searchValue)}
+              </AnimatePresence>
             </div>
           ) : (
-            <div className=" flex flex-col w-full  h-[400px] overflow-y-scroll">
+            <div
+              className={`flex flex-col w-full ${
+                showTestNet ? "h-[380px]" : "h-[430px]"
+              }  overflow-y-scroll`}
+            >
               {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
                 .length <= 0 ? (
                 <ComingSoon />
               ) : (
-                Chains.filter((chain) => chain.isMainnet).map(
-                  (chain, index: number) =>
-                    !chain.isEnabled ? null : renderChains(chain, index),
-                )
+                <AnimatePresence>
+                  {renderFilteredChainsMainnet(searchValue)}
+                </AnimatePresence>
               )}
             </div>
           )}

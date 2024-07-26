@@ -19,6 +19,7 @@ const TokenAssetCard = ({
   openAssetSelectionDrawer,
   openRemoveAssetModal,
   isProceedEnable,
+  isReview,
 }: TokenAssetCardType) => {
   const [transferData, setTransferData] = useRecoilState(transferState);
   const [amountAndBalanceData, setAmountAndBalanceData] = useRecoilState(
@@ -267,6 +268,18 @@ const TokenAssetCard = ({
                 }}
               />
             </div>
+            {!isReview && (
+              <p
+                className="cursor-pointer hover:underline text-xs"
+                onClick={() =>
+                  handleAmountChange({
+                    target: { value: Number(token?.balance) },
+                  })
+                }
+              >
+                Max
+              </p>
+            )}
           </div>
         </div>
 

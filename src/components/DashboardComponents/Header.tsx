@@ -1,56 +1,114 @@
 import { useEffect, useState } from "react";
-// import { useNavigate } from "react-router";
+import toast from "react-hot-toast";
+import { ShieldOff } from "react-feather";
 import { useRecoilState } from "recoil";
-// import supportIcon from "../../assets/customer.svg";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../../components/ui/tooltip";
 import { useConfig } from "../../context/ConfigProvider";
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
-import visitExplorer from "../../assets/export.svg";
 import {
   generateAddressIcon,
+  getActiveUserDevice,
   getDevicesFromStorage,
   getItemFromStorage,
+  getNetworkErrorMessage,
+  getUserSettingsData,
+  isAddressSame,
+  log,
   setChains,
+  setItemInStorage,
 } from "../../utils/helper";
 import { getChains } from "../../utils/api";
-import { SupportedChainType } from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import ChainSelection from "../Modals/ChainSelection";
 import AccountSelection from "../Modals/AccountSelection";
-import Config from "../../config/env";
+import * as Config from "../../config/env";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
+import {
+  STORAGE_KEYS,
+  ERROR_EVENTS,
+  CUSTOM_EVENTS,
+  DAPP_INTERACTION_METHODS,
+} from "../../constants/Enums";
+import BackUpWallet from "../Modals/BackUpWallet";
+import SecureYourWallet from "../Modals/SecureYourWallet";
+import { useAuth } from "../../hooks/system-hooks/useAuth";
+import { UserSettingsDefault } from "../../constants/TypesDefaults";
 
 export default function Header() {
+  const { logout } = useAuth();
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [Chains, setSupportedChains] = useRecoilState(supportedChainsState);
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const [currentChainLogo, setCurrentChainLogo] = useState<string>("");
   const [currentCoinName, setCurrentCoinName] = useState<string>("");
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
     useState<boolean>(false);
   const [isAccountSelectionModalOpen, setIsAccountSelectionModalOpen] =
     useState<boolean>(false);
+  const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
+    useState<boolean>(false);
+  const [isSecureYourWalletModalOpen, setIsSecureYourWalletModalOpen] =
+    useState<boolean>(false);
+  const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
-  // const navigate = useNavigate();
-
-  const item = getItemFromStorage("smartAccount");
-  const storageChainId = getItemFromStorage("network");
+  const [activeDevice, setActiveDevice] =
+    useState<UserSettingsType>(UserSettingsDefault);
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [currentChainName, setCurrentChainName] = useState(storageChainId);
 
-  const { init } = useConfig();
-  const smartAccountAddress = getItemFromStorage("smartAccount");
+  const { init, EOA } = useConfig();
+  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+  useEffect(() => {
+    const deviceInStorage = getDevicesFromStorage();
+
+    if (deviceInStorage && deviceInStorage.length) {
+      logout();
+    }
+  }, []);
+
+  const handleAccountChange = (data: any) => {
+    const tempData: any = Store.getTempState();
+
+    if (!Object.keys(tempData).length)
+      EthProvider.extensionResponseForChangeAddress({
+        method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
+        newAddress: data?.detail?.newAddress || smartAccountAddress || SCW,
+      });
+  };
+
+  const handleError = async () => {
+    const errorChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
+    const newChain =
+      getItemFromStorage(STORAGE_KEYS.OLD_NETWORK) ||
+      Config.DEFAULT_NETWORK.CHAIN_ID;
+
+    await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
+    init(newChain);
+
+    if (newChain !== errorChainId)
+      toast.error(getNetworkErrorMessage(errorChainId, newChain));
+  };
+
+  useEffect(() => {
+    window.addEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+    window.addEventListener(CUSTOM_EVENTS.ACCOUNT_CHANGE, handleAccountChange);
+    return () => {
+      window.removeEventListener(ERROR_EVENTS.SMART_WALLET_ERROR, handleError);
+      window.removeEventListener(
+        CUSTOM_EVENTS.ACCOUNT_CHANGE,
+        handleAccountChange,
+      );
+    };
+  });
 
   const openChainSelectionModal = () => {
     setIsChainSelectionModalOpen(true);
@@ -60,7 +118,19 @@ export default function Header() {
     setIsChainSelectionModalOpen(false);
   };
 
-  const closeAccountSelectionModal = () => {
+  const showBackUpWalletModal = () => {
+    setIsBackUpWalletModalOpen(!isBackUpWalletModalOpen);
+  };
+
+  const showSecureYourWalletModal = () => {
+    setIsSecureYourWalletModalOpen(!isSecureYourWalletModalOpen);
+  };
+
+  const closeAccountSelectionModal = (addressChanged?: boolean) => {
+    if (addressChanged) {
+      handleAccountChange({ detail: SCW || smartAccountAddress });
+    }
+
     setIsAccountSelectionModalOpen(false);
   };
 
@@ -68,13 +138,13 @@ export default function Header() {
     setIsAccountSelectionModalOpen(true);
   };
 
-  const explorerUrl = `${
-    Chains.find((chain) => chain.chainId === storageChainId)?.explorerUrl || ""
-  }/address/${smartAccountAddress || ""}`;
+  async function setUserDevices() {
+    setActiveDevice(await getActiveUserDevice(EOA));
+  }
 
-  const deviceName = getDevicesFromStorage().filter(
-    (dev: any) => dev.address === item,
-  );
+  useEffect(() => {
+    setUserDevices();
+  }, [EOA]);
 
   const getCurrentChainName = () => {
     const currentChain = Chains.find(
@@ -125,11 +195,6 @@ export default function Header() {
 
     initializeSmartWallet();
   }, [smartAccountAddress, smartWalletAddress]);
-  useEffect(() => {
-    const data = Store.getState();
-
-    setStoreData(data);
-  }, [storeData.connect_origin, storeData.connect_title]);
 
   const disconnectDapp = () => {
     if (storeData?.connect_origin) {
@@ -138,16 +203,66 @@ export default function Header() {
       EthProvider.respond(
         1,
         {
-          method: "disconnect",
+          method: DAPP_INTERACTION_METHODS.DISCONNECT,
+          params: [SCW || smartAccountAddress],
         },
-        "disconnect",
+        DAPP_INTERACTION_METHODS.DISCONNECT,
       );
     }
   };
 
+  useEffect(() => {
+    const data = Store.getState();
+
+    setStoreData(data);
+  }, [
+    Store.getState().connect_origin,
+    Store.getState().connect_title,
+    storeData.connect_origin,
+    storeData.connect_title,
+  ]);
+
+  useEffect(() => {
+    const fetchUserSettings = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+        if (!usersSettings || usersSettings.length === 0) {
+          logout();
+          return;
+        }
+
+        const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+          isAddressSame(user.address || "", EOA || ""),
+        );
+
+        if (userIndex !== -1) {
+          const { recoveryPhrase, security } =
+            usersSettings[userIndex].settings;
+
+          if (!recoveryPhrase.seedPhraseBackedUp) {
+            setIsBackUpWalletModalOpen(true);
+          }
+
+          if (!security.password && !security.biometrics) {
+            setIsWalletSecured(false);
+          } else {
+            setIsWalletSecured(true);
+          }
+        } else {
+          log("User not found in local storage");
+        }
+      } catch (error) {
+        log("Error fetching user settings:", error);
+      }
+    };
+
+    fetchUserSettings();
+  }, [EOA, item, SCW, smartAccountAddress, smartWalletAddress]);
+
   return (
     <>
-      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full   bg-secondary-bg  shadow-md shadow-black">
+      <nav className="text-white absolute left-0 px-2 py-1 rounded-b-xl w-full bg-secondary-bg shadow-md shadow-black select-none z-10">
         <div className="flex items-center w-full px-1 py-2">
           <div
             className="group fixed flex align-center justify-center bg-black rounded-full p-2 hover:bg-card-bg2 cursor-pointer"
@@ -174,56 +289,58 @@ export default function Header() {
               alt="profile icon"
             />
             <p
-              className="flex justify-center items-center"
+              className="text-center w-fit max-w-[200px] truncate"
               onClick={openAccountSelectionModal}
             >
-              {deviceName?.[0]?.name}
+              {activeDevice?.walletName}
             </p>
-            <a
-              href={explorerUrl}
-              target="_blank"
-              className="flex justify-center items-center"
-            >
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <img
-                      className=" h-5 cursor-pointer ml-2"
-                      src={visitExplorer}
-                      alt="View on explorer"
-                    />
-                  </TooltipTrigger>
-                  <TooltipContent className="bg-secondary-bg text-white border-black ">
-                    <p className="whitespace-nowrap">View on explorer</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </a>
           </div>
 
           <div className="justify-end fixed right-3 flex gap-3 items-center ">
             {/* <button onClick={() => navigate("/dashboard/settings")}>
               <img className="h-[22px]" src={supportIcon} alt="support icon" />
             </button> */}
-
+            {!isWalletSecured && (
+              <ShieldOff
+                onClick={showSecureYourWalletModal}
+                size={20}
+                color="red"
+                className="animate-pulse cursor-pointer"
+              />
+            )}
             <img
               onClick={disconnectDapp}
-              className="h-[18px]"
+              className="h-[18px] cursor-pointer"
               src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
               alt="connect dapp icon"
             />
           </div>
         </div>
       </nav>
-
-      <ChainSelection
-        isOpen={isChainSelectionModalOpen}
-        onClose={closeChainSelectionModal}
-      />
-      <AccountSelection
-        isOpen={isAccountSelectionModalOpen}
-        onClose={closeAccountSelectionModal}
-      />
+      {isChainSelectionModalOpen && (
+        <ChainSelection
+          isOpen={isChainSelectionModalOpen}
+          onClose={closeChainSelectionModal}
+        />
+      )}
+      {isAccountSelectionModalOpen && (
+        <AccountSelection
+          isOpen={isAccountSelectionModalOpen}
+          onClose={closeAccountSelectionModal}
+        />
+      )}
+      {isBackUpWalletModalOpen && (
+        <BackUpWallet
+          showModal={isBackUpWalletModalOpen}
+          toggleModal={showBackUpWalletModal}
+        />
+      )}
+      {isSecureYourWalletModalOpen && (
+        <SecureYourWallet
+          showModal={isSecureYourWalletModalOpen}
+          toggleModal={showSecureYourWalletModal}
+        />
+      )}
     </>
   );
 }

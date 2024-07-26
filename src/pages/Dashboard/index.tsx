@@ -1,14 +1,24 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSetRecoilState } from "recoil";
 import {
+  customEventHandler,
   getChainDetails,
-  getDevicesFromStorage,
+  // getDevicesFromStorage,
   getItemFromStorage,
+  getUserSettingsData,
+  isAddressSame,
+  log,
   setChains,
+  setItemInStorage,
 } from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
-
-import { SupportedChainType } from "../../constants/Types";
+import {
+  AccountType,
+  // DeviceType,
+  SupportedChainType,
+  UserSettingsType,
+} from "../../constants/Types";
 import Loader from "../../components/common/Loader";
 import AccountCard from "../../components/DashboardComponents/AccountCard";
 import Header from "../../components/DashboardComponents/Header";
@@ -21,6 +31,16 @@ import TokenList from "../../components/DashboardComponents/TokenList";
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import { getChains } from "../../utils/api";
+import MixPanel from "../../utils/MixPanel";
+import {
+  CUSTOM_EVENTS,
+  ENVIRONMENT,
+  STORAGE_KEYS,
+} from "../../constants/Enums";
+import refresh from "../../assets/refresh.svg";
+import { UserSettingsDefault } from "../../constants/TypesDefaults";
+import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
+import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
@@ -29,10 +49,11 @@ function Dashboard() {
   const setGasState = useSetRecoilState(gasState);
   const setSupportedChains = useSetRecoilState(supportedChainsState);
 
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const item = getItemFromStorage("smartAccount");
-  const chain = getItemFromStorage("network");
+  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [SCW] = useState(item || null);
   const [chainId] = useState(chain || null);
 
@@ -43,27 +64,82 @@ function Dashboard() {
     init,
     isConnected,
   } = useConfig();
-  const allDevices = getDevicesFromStorage();
-  const smartAddress = getItemFromStorage("smartAccount");
+  const [allSettingsDevices, setAllSettingsDevices] = useState<
+    Array<UserSettingsType>
+  >([UserSettingsDefault]);
+
   const chainDetails = getChainDetails(chain);
 
-  useEffect(() => {
-    async function initializeSmartWallet() {
-      if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
-        const myDevice = allDevices?.filter(
-          (d: any) => d.address === smartAddress,
-        )?.[0];
+  async function setUserDevices() {
+    const userDevices: UserSettingsType[] = await getUserSettingsData();
 
-        init(chainId, myDevice?.name, myDevice?.index);
+    setAllSettingsDevices(userDevices);
+  }
+
+  useEffect(() => {
+    setUserDevices();
+  }, []);
+
+  useEffect(() => {
+    let smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+    if (!allSettingsDevices.length || allSettingsDevices[0].address === "")
+      return;
+
+    MixPanel.register({
+      name: allSettingsDevices?.filter((d: UserSettingsType) =>
+        isAddressSame(d?.activeSmartAccountAddress, smartAddress),
+      )?.[0]?.walletName,
+      walletAddress: smartAccountAddress,
+    });
+
+    async function initializeSmartWallet() {
+      try {
+        if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
+          if (allSettingsDevices.length) {
+            let userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
+              isAddressSame(d?.activeSmartAccountAddress, smartAddress),
+            )?.[0];
+
+            if (!userDev) {
+              setItemInStorage(
+                STORAGE_KEYS.SMART_ACCOUNT,
+                allSettingsDevices[0].activeSmartAccountAddress,
+              );
+              smartAddress = allSettingsDevices[0].activeSmartAccountAddress;
+              getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+              [userDev] = allSettingsDevices;
+            }
+
+            const data2 = userDev?.accounts.find((dd: AccountType) =>
+              isAddressSame(dd.address, smartAddress),
+            );
+
+            let idx = 0;
+
+            if (data2) idx = userDev?.accounts.indexOf(data2);
+
+            init(chainId, userDev?.walletName, idx);
+          }
+        }
+      } catch (e) {
+        log("Error while Initializing Smart Wallet ", e);
       }
     }
 
     setSmartWalletAddress(SCW || smartAccountAddress);
     initializeSmartWallet();
     getSmartWalletHandler();
-
     if (provider && smartAccountAddress) setIsLoading(false);
-  }, [smartAccountAddress, smartWalletAddress]);
+  }, [
+    smartAccountAddress,
+    smartWalletAddress,
+    allSettingsDevices.length,
+    allSettingsDevices[0].address,
+    allSettingsDevices[0].id,
+    allSettingsDevices[0].activeSmartAccountAddress,
+  ]);
 
   useEffect(() => {
     setTransferData([]);
@@ -100,13 +176,40 @@ function Dashboard() {
     getSupportedChains();
   }, []);
 
+  useEffect(() => {
+    const tempData: any = Store.getTempState();
+
+    if (!Object.keys(tempData).length)
+      customEventHandler(
+        { newAddress: smartAccountAddress },
+        CUSTOM_EVENTS.ACCOUNT_CHANGE,
+      );
+  }, [smartAccountAddress]);
+
   return (
     <>
+      {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
       <Header />
-      <AccountCard />
-      <div>
-        <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-        <TokenList isImportTokenDrawerAvailable={true} />
+      <div className="overflow-y-scroll bg-black">
+        <AccountCard />
+        {isLoading || !isConnected ? (
+          <></>
+        ) : (
+          <div className="select-none">
+            <div className="sticky float-left w-full top-12  flex items-center gap-2 bg-black">
+              <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+              <span className=" text-gray-200 rounded-full">
+                <img
+                  onClick={() => navigate("/dashboard")}
+                  className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
+                  src={refresh}
+                  alt="refresh btn"
+                />
+              </span>
+            </div>
+            <TokenList isImportTokenDrawerAvailable={true} />
+          </div>
+        )}
       </div>
 
       {isLoading || !isConnected ? <Loader /> : <></>}

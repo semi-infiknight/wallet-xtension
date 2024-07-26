@@ -5,7 +5,7 @@ import { client } from "@passwordless-id/webauthn";
 import { v4 } from "uuid";
 import { ethers } from "ethers";
 
-import Config from "../../config/env";
+import * as Config from "../../config/env";
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
 import {
@@ -14,21 +14,23 @@ import {
   generateSHA256Hash,
   getDevicesFromStorage,
   generateEoaWithCredentialId,
+  getPassKeyAuthenticatorType,
 } from "../../utils/helper";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
+import { MIXPANEL_KEY, STORAGE_KEYS } from "../../constants/Enums";
 
 const Register = () => {
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [signer, setSigner] = useState<any>(null);
   const [buttonTitle, setButtonTitle] = useState<string>("Register");
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAINID);
+  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
 
   const navigate = useNavigate();
   const { login } = useAuth();
   const { init } = useConfig();
-  const smartAccountAddress = getItemFromStorage("smartAccount");
+  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const allDevicesData = getDevicesFromStorage();
 
   async function getSmartWalletAddress() {
@@ -45,13 +47,17 @@ const Register = () => {
     if (smartAccountAddress) {
       setButtonTitle("Done");
       login();
-      MixPanel.track("Registered Successfully", {
-        name: deviceName,
-      });
+
       if (deviceName) {
+        MixPanel.identify(smartAccountAddress);
+
         MixPanel.register({
           name: deviceName,
-          accountAddress: smartAccountAddress,
+          walletAddress: smartAccountAddress,
+        });
+
+        MixPanel.track(MIXPANEL_KEY.Register_Successful, {
+          name: deviceName,
         });
       }
 
@@ -59,7 +65,7 @@ const Register = () => {
         icon: "🚀",
         duration: 3000,
       });
-      navigate(`/dashboard`);
+      navigate(`/save-seedphrase-page`);
     }
   }, [smartAccountAddress]);
 
@@ -73,9 +79,9 @@ const Register = () => {
     };
 
     if (allDevicesData) {
-      setItemInStorage("devices", [newData, ...allDevicesData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData, ...allDevicesData]);
     } else {
-      setItemInStorage("devices", [newData]);
+      setItemInStorage(STORAGE_KEYS.DEVICES, [newData]);
     }
 
     const provider = new ethers.providers.JsonRpcProvider(
@@ -105,9 +111,18 @@ const Register = () => {
 
       const challenge = v4();
 
+      const authenticatorType = await getPassKeyAuthenticatorType(client);
+
+      if (authenticatorType === "both") {
+        toast.error(
+          "Passkeys not supported for this device. Please opt for password.",
+        );
+        return;
+      }
+
       const registration = deviceName
         ? await client.register(deviceName, challenge, {
-            authenticatorType: "both",
+            authenticatorType,
             userVerification: "required",
             timeout: 60000,
             attestation: false,
@@ -122,7 +137,7 @@ const Register = () => {
           id: registration?.credential.id,
         };
 
-        setItemInStorage("isLoggedIn", true);
+        setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
         generateEOA(registration?.credential.id, deviceData);
       }
     } catch (error) {

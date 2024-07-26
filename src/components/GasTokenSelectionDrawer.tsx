@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { v4 } from "uuid";
 import { useRecoilState } from "recoil";
 import gasState from "../state/GasState";
@@ -7,7 +7,7 @@ import {
   SelectedTokenForGasType,
 } from "../constants/Types";
 import Loader from "./common/Loader";
-import { getChainDetails } from "../utils/helper";
+import { getChainDetails, getCoinBalance } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import GasTokenCard from "./GasTokenCard";
 import { NATIVE_ADDRESS } from "../constants/Enums";
@@ -22,7 +22,12 @@ const GasTokenSelectionDrawer = ({
 }: GasTokenSelectionDrawerType) => {
   const [gasData, setGasData] = useRecoilState(gasState);
   const drawer = useRef(null);
-  const { chainId, balance } = useConfig();
+  const { chainId, smartAccountAddress, provider } = useConfig();
+  const [balance, setBalance] = useState(0);
+
+  useEffect(() => {
+    getCoinBalance(smartAccountAddress, provider, setBalance);
+  }, [smartAccountAddress, provider]);
 
   const chainDetails = getChainDetails(chainId);
 
@@ -69,7 +74,7 @@ const GasTokenSelectionDrawer = ({
                 <>
                   <GasTokenCard
                     tokenAddress={NATIVE_ADDRESS}
-                    tokenBalance={balance.SCW}
+                    tokenBalance={balance}
                     tokenSymbol={chainDetails.nativeAsset}
                     tokenGasValue={0}
                     tokenGas={Number(nativeAssetGas)}

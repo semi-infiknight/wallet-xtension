@@ -1,66 +1,86 @@
 import { useEffect, useState } from "react";
-import toast from "react-hot-toast";
 import { useRecoilState } from "recoil";
+import toast from "react-hot-toast";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
-import {
-  constructTransactionData,
-  getChainDetails,
-  getRawTransactionObject,
-} from "../../utils/helper";
+import { AnimatePresence, easeOut, motion } from "framer-motion";
 import GasToken from "./GasToken";
 import Gasless from "./Gasless";
 import GasTokenSelectionDrawer from "../GasTokenSelectionDrawer";
-import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   SelectedTokenForGasType,
   GasManagementType,
   TransferStateType,
   RawTransactionObjectType,
   GasStateType,
+  AdModalType,
+  AdvertiserDetails,
 } from "../../constants/Types";
+import {
+  constructTransactionData,
+  getRawTransactionObject,
+  constructFinalUserOpForGasless,
+} from "../../utils/helper";
 import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
+import { supportedChainsState } from "../../state/SupportedChainsState";
+import { Button } from "../../components/ui/button";
+import fingerPrint from "../../assets/biometric-identification.svg";
+import WatchAds2 from "../../assets/play-video.svg";
+import * as config from "../../config/env";
+import { MIXPANEL_KEY } from "../../constants/Enums";
+import { getAdvertiserDetails } from "../../utils/api";
+import { AdvertiserDetailsDefault } from "../../constants/TypesDefaults";
+
+import gaslessIcon from "../../assets/illustrations/gasless.png";
+import dappConnection from "../../assets/illustrations/dapp-connection.png";
+import multiChain from "../../assets/illustrations/multiChain.png";
+import smartWallets from "../../assets/illustrations/smart-wallets.png";
+import stateOfArt from "../../assets/illustrations/state-of-art.png";
 
 const GasManagement = ({
-  transactionInProcess,
+  transaction,
   selectedTokenForGas,
   setSelectedTokenForGas,
-  transferDataList,
   isDappTransaction,
-  isTransactionGasless,
-  statusOfAd,
-  isAdModalOpen,
+  transferDataList,
+  partialTransaction,
+  sendGaslessTransaction,
+  sendBatchTransaction,
   nativeAssetGas,
+  shouldShowAd,
+  gasInUSD,
+  authError,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
-  const [isGasless, setIsGasless] = useState<boolean>(false);
+  const [adDetails, setAdDetails] = useState<AdvertiserDetails>(
+    AdvertiserDetailsDefault,
+  );
+  const [isGaslessActive, setIsGaslessActive] = useState<boolean>(true);
+  const [adModal, setAdModal] = useState<AdModalType>({
+    isOpen: false,
+    adDetails: AdvertiserDetailsDefault,
+  });
+  const [isAdComplete, setIsAdComplete] = useState<boolean>(false);
+  const [isGaslessDisabled, setIsGaslessDisabled] = useState<boolean>(false);
   const [isGasDrawerVisible, setIsGasDrawerVisible] = useState<boolean>(false);
-  const [showIframe, setShowIframe] = useState<string>("");
-  const [isAdCompleted, setIsAdCompleted] = useState<boolean>(false);
   const [gasSupportedTokens, setGasSupportedTokens] = useState<
     GasStateType[] | null
   >([]);
-  const [timerRemainingTime, setTimerRemainingTime] = useState(10);
   const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
-
   const { isERC20GasPaymentSupported } = chains.filter(
     (d) => d.chainId === chainId,
   )[0];
 
-  const chainDetails = getChainDetails(chainId);
+  useEffect(() => {
+    async function adData() {
+      const data = await getAdvertiserDetails();
 
-  const toggleSwitch = () => {
-    if (chainDetails.isGaslessEnabled) {
-      setIsGasless(!isGasless);
-      isTransactionGasless(!isGasless);
-    } else {
-      toast.success(`Coming super soon on\n${chainDetails.name} !`, {
-        icon: "🔥",
-        duration: 3000,
-      });
+      setAdDetails(data);
     }
-  };
+
+    adData();
+  }, []);
 
   const openGasSelectionDrawer = () => {
     setIsGasDrawerVisible(true);
@@ -85,6 +105,10 @@ const GasManagement = ({
     });
     closeGasSelectionDrawer();
   };
+
+  useEffect(() => {
+    if (isGaslessDisabled) setIsGaslessActive(false);
+  }, [isGaslessDisabled]);
 
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
@@ -125,135 +149,372 @@ const GasManagement = ({
       const { paymaster } = smartAccountProvider;
       const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
         userOp,
-        { mode: isGasless ? "SPONSORED" : "ERC20", tokenList: [] },
+        { mode: "ERC20", tokenList: [] },
       );
 
       const supportedTokens: GasStateType[] = [];
 
-      if (!isGasless)
-        feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
-          const tokenObj: GasStateType = {
-            tokenUID: v4(),
-            tokenLogo: token.logoUrl || "",
-            tokenName: token.symbol,
-            tokenSymbol: token.symbol,
-            tokenAddress: token.tokenAddress,
-            tokenBalance: 0,
-            tokenGas: token.maxGasFee,
-            tokenGasValue: token.maxGasFeeUSD || 0,
-          };
+      feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+        const tokenObj: GasStateType = {
+          tokenUID: v4(),
+          tokenLogo: token.logoUrl || "",
+          tokenName: token.symbol,
+          tokenSymbol: token.symbol,
+          tokenAddress: token.tokenAddress,
+          tokenBalance: 0,
+          tokenGas: token.maxGasFee,
+          tokenGasValue: token.maxGasFeeUSD || 0,
+        };
 
-          return supportedTokens.push(tokenObj);
-        });
+        return supportedTokens.push(tokenObj);
+      });
 
       setGasSupportedTokens(supportedTokens);
-    } catch (e: any) {
-      if (isGasless && !e.message.includes("No tokens are supported")) {
+
+      try {
+        await paymaster.getPaymasterFeeQuotesOrData(userOp, {
+          mode: "SPONSORED",
+          tokenList: [],
+        });
+      } catch (e: any) {
         toast.error(
           "Unable to process gasless transaction at this moment. Please proceed with native transaction.",
         );
-        toggleSwitch();
-      }
 
+        setIsGaslessDisabled(true);
+      }
+    } catch (e: any) {
       setGasSupportedTokens(null);
     }
   };
 
   useEffect(() => {
+    if (Number(gasInUSD) > 5) {
+      toast.error(
+        "Unable to process gasless transaction at this moment. Please proceed with native transaction.",
+      );
+
+      setIsGaslessDisabled(true);
+    }
+
     supportedTokensForGas(transferDataList);
-  }, [transferDataList]);
+  }, [transferDataList.length]);
 
-  useEffect(() => {
-    let interval: any;
+  const processGaslessTransaction = async () => {
+    const finalUserOp = await constructFinalUserOpForGasless(
+      smartAccountProvider,
+      partialTransaction,
+    );
 
-    if (showIframe !== "" && timerRemainingTime > 0) {
-      interval = setInterval(() => {
-        setTimerRemainingTime(timerRemainingTime - 1);
-      }, 1000);
+    sendGaslessTransaction(finalUserOp);
+  };
+
+  const toggleGaslessSwitch = () => {
+    if (!isGaslessDisabled) setIsGaslessActive(!isGaslessActive);
+  };
+
+  const handleAdComplete = (param: AdModalType) => {
+    MixPanel.track(MIXPANEL_KEY.Advertisement_Served, {
+      transactionId: transaction.transactionId,
+      adCompany: adDetails.advertiserName,
+      chainId,
+      transactions: transferDataList,
+    });
+    setIsAdComplete(true);
+    setAdModal(param);
+  };
+
+  const dappConfirmButton = (isGasless: boolean) => (
+    <Button
+      disabled={transaction && transaction.transactionInProcess}
+      onClick={async () => {
+        if (isGasless) await processGaslessTransaction();
+        else sendBatchTransaction();
+      }}
+      variant={"tsxButton"}
+      size={"tsx"}
+      style={{ position: "relative" }}
+    >
+      {"Confirm "}
+    </Button>
+  );
+
+  const xtensionApproveButton = (isGasless: boolean) => (
+    <Button
+      disabled={transaction && transaction.transactionInProcess}
+      onClick={async () => {
+        if (isGasless) await processGaslessTransaction();
+        else sendBatchTransaction();
+      }}
+      variant={"tsxButton"}
+      size={"tsx"}
+      style={{ position: "relative" }}
+    >
+      {authError || "Approve Transaction "}
+
+      <img className="h-7" src={fingerPrint} alt="fingerPrint" />
+    </Button>
+  );
+
+  const watchAdButton = () => (
+    <Button
+      disabled={transaction && transaction.transactionInProcess}
+      onClick={() => {
+        setAdModal({
+          isOpen: true,
+          adDetails: {
+            advertiserAdUrl: adDetails.advertiserAdUrl || config.DUMMY_AD_URL,
+            advertiserName: adDetails.advertiserName || config.DUMMY_AD_NAME,
+            advertiserWebsite:
+              adDetails.advertiserWebsite || config.DUMMY_AD_WEBSITE,
+            advertiserChains: adDetails.advertiserChains.length
+              ? adDetails.advertiserChains
+              : config.DUMMY_AD_CHAINS,
+          },
+        });
+        MixPanel.track(MIXPANEL_KEY.Advertisement_Started, {
+          transactionId: transaction.transactionId,
+          adCompany: adDetails.advertiserName,
+          chainId,
+          transactions: transferDataList,
+        });
+      }}
+      variant={"tsxButton"}
+      size={"tsx"}
+    >
+      Watch Ad
+      <img className="h-8" src={WatchAds2} alt="fingerPrint" />
+    </Button>
+  );
+
+  const proceedTransactionButton = () => {
+    if (isAdComplete) {
+      if (isDappTransaction) return dappConfirmButton(true);
+
+      return xtensionApproveButton(true);
     }
 
-    return () => clearInterval(interval);
-  }, [showIframe, timerRemainingTime]);
+    if (isGaslessActive)
+      if (!shouldShowAd || (shouldShowAd && shouldShowAd())) {
+        return watchAdButton();
+      } else {
+        if (isDappTransaction) return dappConfirmButton(true);
 
-  useEffect(() => {
-    if (isGasless) supportedTokensForGas(transferDataList);
-  }, [isGasless]);
+        return xtensionApproveButton(true);
+      }
 
-  useEffect(() => {
-    if (isAdModalOpen === true) {
-      MixPanel.track("Gasless:Video start");
-      setShowIframe("https://getwalletx.com/dummy_advertisement.mp4");
-    }
-  }, [isAdModalOpen]);
+    if (isDappTransaction) return dappConfirmButton(false);
+
+    return xtensionApproveButton(false);
+  };
+
+  const transactionPanel = () => {
+    if (transaction && transaction.transactionInProcess === true)
+      return (
+        <div
+          style={{
+            width: "315px",
+            margin: "15px auto",
+            border: "1px solid grey",
+            borderRadius: "8px",
+          }}
+        >
+          {/* progress bar */}
+          <div
+            style={{
+              top: 0,
+              left: 0,
+              width: `${transaction && transaction.progressBar}%`,
+              height: "20px",
+              backgroundColor: "#ffffff",
+              transition: "width 0.1s ease-in-out",
+              borderRadius: "8px",
+            }}
+            className="flex justify-end items-center overflow-hidden"
+          >
+            <div className="flex flex-row-reverse">
+              <motion.div
+                animate={{
+                  translateX: transaction.progressBar < 20 ? [0, -20] : 0,
+                }}
+                transition={{
+                  delay: 0.4,
+                  duration: 0.3,
+                  ease: easeOut,
+                  repeat: Infinity,
+                  repeatType: "mirror",
+                }}
+              >
+                <img src={gaslessIcon} className="h-5 w-5" />
+              </motion.div>
+              {transaction.progressBar > 20 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 50 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -60 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={dappConnection}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 50 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 70 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -100 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={multiChain}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 70 && (
+                <motion.div
+                  animate={{
+                    translateX: transaction.progressBar < 80 ? [0, -20] : 0,
+                  }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -140 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={smartWallets}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+              {transaction.progressBar > 80 && (
+                <motion.div
+                  animate={{ translateX: [0, -20] }}
+                  transition={{
+                    delay: 0.4,
+                    duration: 0.3,
+                    ease: easeOut,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                >
+                  <motion.img
+                    initial={{ translateX: -200 }}
+                    animate={{ translateX: 0 }}
+                    transition={{ duration: 0.3 }}
+                    src={stateOfArt}
+                    className="h-5 w-5"
+                  />
+                </motion.div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+
+    if (isDappTransaction)
+      return (
+        <div className="flex pt-0 p-4 pb-2 gap-4">
+          <Button
+            disabled={transaction && transaction.transactionInProcess}
+            onClick={() => sendBatchTransaction(true)}
+            variant={"tsxButton"}
+            size={"tsx"}
+            style={{ position: "relative" }}
+          >
+            {"Reject "}
+          </Button>
+
+          {proceedTransactionButton()}
+        </div>
+      );
+
+    return proceedTransactionButton();
+  };
 
   return (
-    <div className=" w-full h-full flex flex-col justify-center items-center  ">
-      <div
-        className={` ${
-          isGasless === true ? " translate-y-10 " : ""
-        }  flex  flex-col w-full h-full bottom-0 justify-end items-center  transition duration-500`}
-      >
-        <Gasless
-          isAdCompleted={isAdCompleted}
-          isGasless={isGasless}
-          toggleSwitch={toggleSwitch}
-        />
-        <GasToken
-          transactionInProcess={transactionInProcess}
-          openGasSelectionDrawer={openGasSelectionDrawer}
-          isGasless={isGasless}
-          selectedTokenForGas={selectedTokenForGas}
-          isERC20TokenGasSupported={isERC20GasPaymentSupported}
-          nativeAssetGas={nativeAssetGas}
-        />
-      </div>
-      {isERC20GasPaymentSupported ? (
-        <GasTokenSelectionDrawer
-          isOpen={isGasDrawerVisible}
-          updateGasToken={updateSelectedTokenForGas}
-          selectedTokenForGas={selectedTokenForGas}
-          onClose={closeGasSelectionDrawer}
-          gasSupportedTokens={gasSupportedTokens || null}
-          nativeAssetGas={nativeAssetGas}
-        />
-      ) : (
-        <></>
-      )}
-      <div
-        className={` ${
-          showIframe !== "" ? "" : "hidden"
-        } fixed top-0 left-0 w-full h-full flex items-center justify-center bg-black z-50 bg-opacity-85 text-white`}
-      >
-        <div className="absolute top-1 right-1  flex justify-center items-center">
-          <button
-            disabled={!!timerRemainingTime}
-            className="border-2 px-4 py-2 rounded-lg hover:bg-accent hover:text-gray-900"
-            onClick={() => {
-              statusOfAd();
-              setIsAdCompleted(true);
-              MixPanel.track("Gasless:Video Finished");
-              setShowIframe("");
-            }}
-          >
-            {timerRemainingTime ? (
-              <>
-                {" "}
-                Gasless in{" "}
-                <span className="font-bold">{timerRemainingTime}</span>
-              </>
-            ) : (
-              <span className="font-bold">Skip</span>
+    <>
+      <div className=" w-full h-full flex flex-col justify-center items-center  ">
+        <motion.div
+          layout
+          className={`flex flex-col w-full h-full bottom-0 justify-end items-center transition duration-500`}
+          animate={
+            isGaslessActive || (transaction && transaction.transactionInProcess)
+              ? { height: "auto" }
+              : { height: 0 }
+          }
+          transition={{ duration: 0.3 }}
+        >
+          <Gasless
+            isGaslessDisabled={isGaslessDisabled}
+            isGaslessActive={isGaslessActive}
+            toggleGaslessSwitch={toggleGaslessSwitch}
+            adModal={adModal}
+            handleAdComplete={handleAdComplete}
+            rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
+          />
+          <AnimatePresence>
+            {!isGaslessActive && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3 }}
+                className="w-full flex justify-center"
+              >
+                <GasToken
+                  transactionInProcess={
+                    transaction && transaction.transactionInProcess
+                  }
+                  openGasSelectionDrawer={openGasSelectionDrawer}
+                  selectedTokenForGas={selectedTokenForGas}
+                  isERC20TokenGasSupported={isERC20GasPaymentSupported}
+                  nativeAssetGas={nativeAssetGas}
+                />
+              </motion.div>
             )}
-          </button>
-        </div>
-        <video
-          className="max-w-[270px]"
-          src={showIframe}
-          autoPlay={true}
-          controls={false}
-        ></video>
+          </AnimatePresence>
+        </motion.div>
+
+        {isERC20GasPaymentSupported && (
+          <GasTokenSelectionDrawer
+            isOpen={isGasDrawerVisible}
+            updateGasToken={updateSelectedTokenForGas}
+            selectedTokenForGas={selectedTokenForGas}
+            onClose={closeGasSelectionDrawer}
+            gasSupportedTokens={gasSupportedTokens || null}
+            nativeAssetGas={nativeAssetGas}
+          />
+        )}
       </div>
-    </div>
+      <>{transactionPanel()}</>
+    </>
   );
 };
 

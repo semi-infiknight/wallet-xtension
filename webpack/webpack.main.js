@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-var-requires */
 const webpack = require("webpack");
 const path = require("path");
+const DotenvWebpack = require("dotenv-webpack");
 const HTMLPlugin = require("html-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 
@@ -8,7 +9,7 @@ function getHtmlPlugins(chunks) {
   return chunks.map(
     (chunk) =>
       new HTMLPlugin({
-        title: "React extension",
+        title: "WalletX | A Gasless Smart Wallet",
         filename: `${chunk}.html`,
         chunks: [chunk],
       }),
@@ -57,6 +58,10 @@ module.exports = {
     ],
   },
   plugins: [
+    new DotenvWebpack({
+      path: "./.env",
+      systemvars: true,
+    }),
     new webpack.ProvidePlugin({
       Buffer: ["buffer", "Buffer"],
     }),

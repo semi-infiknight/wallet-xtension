@@ -6,11 +6,20 @@ import { v4 } from "uuid";
 
 import Button from "../../components/common/Button";
 import { useAuth } from "../../hooks/system-hooks/useAuth";
-import { getDevicesFromStorage, setItemInStorage } from "../../utils/helper";
+import {
+  customEventHandler,
+  getDevicesFromStorage,
+  setItemInStorage,
+} from "../../utils/helper";
 import icon128 from "../../assets/icons/main-logo.png";
 import Select from "../../components/common/Select";
 import MixPanel from "../../utils/MixPanel";
 import { DeviceType } from "../../constants/Types";
+import {
+  CUSTOM_EVENTS,
+  MIXPANEL_KEY,
+  STORAGE_KEYS,
+} from "../../constants/Enums";
 
 function Login() {
   const [deviceName, setDeviceName] = useState<string | null>(null);
@@ -63,24 +72,32 @@ function Login() {
         );
 
         if (filterDevice?.address) {
-          setItemInStorage("smartAccount", filterDevice.address);
-          setItemInStorage("signer", filterDevice.signer);
+          setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, filterDevice.address);
+          setItemInStorage(STORAGE_KEYS.SIGNER, filterDevice.signer);
         } else {
           toast.error("Some error Occurred !");
         }
 
         if (authentication.credentialId) {
           login();
-          setItemInStorage("isLoggedIn", true);
-          MixPanel.track("Login Successfully", {
+          setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
+
+          MixPanel.identify(filterDevice?.address);
+
+          MixPanel.register({
             name: deviceName,
+            walletAddress: filterDevice.address,
           });
-          if (deviceName) {
-            MixPanel.register({
-              name: deviceName,
-              accountAddress: filterDevice?.address,
-            });
-          }
+
+          MixPanel.track(MIXPANEL_KEY.Login_Successful, {
+            name: deviceName,
+            walletAddress: filterDevice?.address,
+          });
+
+          customEventHandler(
+            { newAddress: filterDevice?.address },
+            CUSTOM_EVENTS.ACCOUNT_CHANGE,
+          );
 
           toast.success("Login Successful !", {
             icon: "🚀",
@@ -88,10 +105,11 @@ function Login() {
           });
         }
       } catch (err) {
-        MixPanel.track("Error:: Login", {
+        MixPanel.track(MIXPANEL_KEY.Login_Error, {
           name: deviceName,
           error: err,
         });
+
         toast.error("Something went wrong!", {
           duration: 3000,
         });

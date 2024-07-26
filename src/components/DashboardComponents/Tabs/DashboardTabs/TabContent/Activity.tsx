@@ -12,6 +12,7 @@ import {
   TransactionData,
 } from "../../../../../constants/Types";
 import activity from "../../../../../assets/activity.svg";
+import { STORAGE_KEYS } from "../../../../../constants/Enums";
 
 const Activity = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -31,7 +32,7 @@ const Activity = () => {
 
   const previousTransactionsHistory = async () => {
     const previousTransactions: AllPreviousTransactions =
-      (await localforage.getItem("previousTransactions")) || {};
+      (await localforage.getItem(STORAGE_KEYS.PREVIOUS_TRANSACTIONS)) || {};
 
     try {
       previousTransactions[smartAccountAddress] =
@@ -112,7 +113,10 @@ const Activity = () => {
         }
       });
 
-      await localforage.setItem("previousTransactions", previousTransactions);
+      await localforage.setItem(
+        STORAGE_KEYS.PREVIOUS_TRANSACTIONS,
+        previousTransactions,
+      );
       setAllPreviousTransactions(previousTransactions);
     } catch (e) {
       log("Couldn't get previous transactions", e, "error");
@@ -130,7 +134,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="pt-0 px-3 pb-20 h-[530px] flex flex-col overflow-y-scroll bg-primary-bg">
+        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-blacks">
           {allPreviousTransactions[smartAccountAddress] &&
           allPreviousTransactions[smartAccountAddress][chainId] &&
           Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
@@ -138,8 +142,8 @@ const Activity = () => {
             Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
               .reverse()
               .map((transactionDate, index) => (
-                <div key={index}>
-                  <p className="my-3 border-b border-slate-500">
+                <div key={index} className="mb-4">
+                  <p className=" border-b-2 border-card-bg mb-2">
                     {formatDateToWords(transactionDate)}
                   </p>
                   {allPreviousTransactions[smartAccountAddress][chainId][
@@ -153,7 +157,7 @@ const Activity = () => {
                 </div>
               ))
           ) : (
-            <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-secondary-bg bg-opacity-50   rounded-2xl">
+            <div className="flex flex-col gap-2 justify-center items-center  my-auto w-full h-fit px-5 py-6 rounded-2xl">
               <img
                 className="h-14 rounded-xl"
                 src={activity}

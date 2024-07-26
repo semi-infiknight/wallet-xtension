@@ -56,46 +56,41 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
           <h1 className="text-lg font-semibold tracking-wide mb-2 mx-auto">
             Transact
           </h1>
-          <div className=" flex  flex-wrap justify-evenly gap-2 ">
+          <div className=" flex  flex-wrap justify-center gap-2 ">
             <TooltipProvider>
               {menu.reverse().map((item, index) => (
-                <div key={index} className="p-2">
-                  <Tooltip>
-                    <TooltipTrigger
-                      className=" 
-                      flex flex-row text-white  border-gray-950 hover:scale-105"
+                <Tooltip key={index}>
+                  <TooltipTrigger
+                    style={{
+                      background: item.navigateTo !== "" ? accentColor : "",
+                    }}
+                    className={`group flex flex-row  w-[48%] px-3 py-3 bg-[#323232] text-white border-2 border-gray-950  rounded-xl tracking-wide ${
+                      item.navigateTo === ""
+                        ? " cursor-default "
+                        : " cursor-pointer "
+                    }`}
+                  >
+                    <div
+                      key={index}
+                      onClick={() => {
+                        navigate(item.navigateTo);
+                      }}
+                      className={`w-full flex justify-start items-center gap-3  `}
                     >
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          key={index}
-                          disabled={item.navigateTo === ""}
-                          onClick={() => {
-                            navigate(item.navigateTo);
-                          }}
-                          className="flex justify-center items-center gap-3 w-[64px] h-[64px] bg-[#323232] rounded-xl "
-                          style={{
-                            background:
-                              item.navigateTo !== "" ? accentColor : "",
-                          }}
-                        >
-                          <img
-                            className={` ${
-                              item.navigateTo === "" && "bg-white"
-                            } h-9 p-2 rounded-full bg-white`}
-                            src={item.icon}
-                            alt="bridgeIcon"
-                          />
-                        </button>
-                        <p>{item.name}</p>
-                      </div>
-                    </TooltipTrigger>
-                    {item.navigateTo === "" && (
-                      <TooltipContent className="bg-secondary-bg text-white border-black">
-                        <p>Coming Soon</p>
-                      </TooltipContent>
-                    )}
-                  </Tooltip>
-                </div>
+                      <img
+                        className={` h-9 p-2 rounded-full bg-white group-hover:scale-110`}
+                        src={item.icon}
+                        alt="bridgeIcon"
+                      />
+                      {item.name}
+                    </div>
+                  </TooltipTrigger>
+                  {item.navigateTo === "" && (
+                    <TooltipContent className="bg-secondary-bg text-white border-black">
+                      <p>Coming Soon</p>
+                    </TooltipContent>
+                  )}
+                </Tooltip>
               ))}
             </TooltipProvider>
           </div>

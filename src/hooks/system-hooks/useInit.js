@@ -4,8 +4,10 @@ import initiateSmartWallet from "./initiateSmartWallet";
 import initiateEOA from "./initiateEOA";
 import {
   getChainDetails,
-  getDevicesFromStorage,
+  getUserSettingsData,
+  // getDevicesFromStorage,
   setChains,
+  log,
 } from "../../utils/helper";
 import { useAuth } from "./useAuth";
 import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
@@ -19,64 +21,65 @@ export default function useInit() {
   const [rpcUrl, setRpcUrl] = useState(null);
   const [bundlerUrl, setBundlerUrl] = useState(null);
   const [chainId, setChainId] = useState(null);
-  const [paymasterUrl, setPaymasterUrl] = useState(null);
+  const [paymasterApiKey, setPaymasterApiKey] = useState(null);
   const [EOA, setEOA] = useState(null);
-  const [EOABalance, setEOABalance] = useState(null);
-  const [SCWBalance, setSCWBalance] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [isInitialized, setIsInitialized] = useState(false);
   const [chainData, setChainData] = useState(null);
+  const [accountIndex, setAccountIndex] = useState(0);
 
   const auth = useAuth();
 
   const { isLoggedIn } = auth;
 
   async function init(_chainId, _deviceName, _deviceIndex) {
-    setIsConnected(false);
-    await setChains([]);
-    const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
+    try {
+      setIsConnected(false);
+      await setChains([]);
+      const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
 
-    setRpcUrl(_chainData.rpc);
-    setBundlerUrl(_chainData.bundlerUrl);
-    setChainId(_chainData.chainId);
-    setPaymasterUrl(_chainData.paymasterUrl);
-    setChainData(_chainData);
+      setRpcUrl(_chainData.rpc);
+      setBundlerUrl(_chainData.bundlerUrl);
+      setChainId(_chainData.chainId);
+      setPaymasterApiKey(_chainData.paymasterApiKey);
+      setChainData(_chainData);
 
-    const devices = getDevicesFromStorage();
-    const filter = devices.filter(
-      (d) =>
-        d.name === _deviceName &&
-        (_deviceIndex ? d.index === Number(_deviceIndex) : true),
-    )?.[0];
+      const userDevices = await getUserSettingsData();
 
-    if (filter?.id) {
-      setDevice(filter);
+      if (userDevices && userDevices.length) {
+        const selectedDevice = userDevices.filter(
+          (d) => d.walletName === _deviceName,
+        )[0];
+
+        if (selectedDevice && selectedDevice.address) {
+          setDevice(selectedDevice);
+          setAccountIndex(_deviceIndex);
+        }
+      }
+    } catch (e) {
+      log(
+        "Error while initializing",
+        { _chainId, _deviceName, _deviceIndex, e },
+        "error",
+      );
     }
   }
+  const getEOA = initiateEOA(device, setSigner, rpcUrl, setProvider, setEOA);
 
-  const getEOA = initiateEOA(
-    device,
-    setSigner,
-    rpcUrl,
-    setProvider,
-    setEOA,
-    setEOABalance,
-  );
   const getSmartWalletHandler = initiateSmartWallet(
     rpcUrl,
     bundlerUrl,
     chainId,
-    paymasterUrl,
+    paymasterApiKey,
     signer,
     auth.login,
     setSmartAccountProvider,
     setSmartAccountAddress,
     provider,
-    setSCWBalance,
     setIsConnected,
     isInitialized,
     device,
-    false,
+    accountIndex,
   );
 
   useEffect(() => {
@@ -102,8 +105,6 @@ export default function useInit() {
     init,
     EOA,
     chainId,
-    EOABalance,
-    SCWBalance,
     isConnected,
     isInitialized,
     chainData,

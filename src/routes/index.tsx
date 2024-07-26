@@ -1,24 +1,27 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PublicRoutes from "./publicRoutes";
 import PrivateRoutes from "./privateRoutes";
 import { useAuth } from "../hooks/system-hooks/useAuth";
 import {
   getItemFromStorage,
+  getUserSettingsData,
+  log,
   removeItemFromStorage,
   setItemInStorage,
 } from "../utils/helper";
 import { useConfig } from "../context/ConfigProvider";
 import EthProvider from "../dapp-connection/js/services/EthProvider";
+import { STORAGE_KEYS } from "../constants/Enums";
+import { UserSettingsType } from "../constants/Types";
 
 function AppRoutes() {
   const navigate = useNavigate();
   const { isLoggedIn, logout } = useAuth();
+  const { setSigner, EOA } = useConfig();
+  const [autoLockTime, setAutoLockTime] = useState<number | null>(null);
 
-  const { setSigner } = useConfig();
-
-  const storedTime = getItemFromStorage("lastActive");
-
+  const storedTime = getItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
   const difference = Date.now() - storedTime;
 
   const redirectApp = (path: string) => {
@@ -26,21 +29,45 @@ function AppRoutes() {
   };
 
   useEffect(() => {
-    EthProvider.init(redirectApp);
+    try {
+      EthProvider.init(redirectApp);
+    } catch (e) {
+      log("Error while initializing EthProvider ", e, "error");
+    }
   });
 
   useEffect(() => {
-    // Logout user after 24 hours of inactivity
-    if (storedTime && difference > 24 * 60 * 60 * 1000) {
+    const fetchAutoLockTime = async () => {
+      try {
+        const usersSettings: UserSettingsType[] = await getUserSettingsData();
+        const userIndex = usersSettings.findIndex(
+          (user: UserSettingsType) => user.address === EOA,
+        );
+
+        if (userIndex !== -1) {
+          const { autoLockTimer } = usersSettings[userIndex].settings.security;
+
+          setAutoLockTime(autoLockTimer);
+        }
+      } catch (error) {
+        log("Error fetching auto-lock time:", error);
+      }
+    };
+
+    fetchAutoLockTime();
+  }, [EOA]);
+
+  useEffect(() => {
+    if (autoLockTime && storedTime && difference > autoLockTime * 60 * 1000) {
       setSigner(null);
       logout();
-      setItemInStorage("isLoggedIn", false);
+      setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, false);
       navigate("/login");
-      removeItemFromStorage("lastActive");
+      removeItemFromStorage(STORAGE_KEYS.LAST_ACTIVE);
     } else {
-      setItemInStorage("lastActive", Date.now());
+      setItemInStorage(STORAGE_KEYS.LAST_ACTIVE, Date.now());
     }
-  }, []);
+  }, [autoLockTime, storedTime]);
 
   return isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
 }
