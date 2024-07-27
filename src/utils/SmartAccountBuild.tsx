@@ -19,12 +19,6 @@ export const buildNewSmartAccount = async (
   currentDevice: UserSettingsType,
 ) => {
   const devices: UserSettingsType[] = await getUserSettingsData();
-  // let devices = getDevicesFromStorage();
-  // console.log({ device, devices });
-
-  // const currentDevice: UserSettingsType = devices.filter(
-  //   (d: any) => d.walletName === device.name,
-  // )[0];
 
   const otherDevices: UserSettingsType[] = devices.filter(
     (d: any) => d.walletName !== currentDevice.walletName,
@@ -76,14 +70,4 @@ export const buildNewSmartAccount = async (
   setUserSettingsData(updatedDevices);
 
   setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
-
-  // const newDevice = {
-  //   ...device,
-  //   address: smartAccountAddress,
-  //   index: biconomySmartAccountConfig.index,
-  // };
-
-  // devices = [...devices, newDevice];
-  // setItemInStorage(STORAGE_KEYS.DEVICES, devices);
-  // setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
 };

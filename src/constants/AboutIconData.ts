@@ -2,13 +2,13 @@ import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
 import smartWallet from "../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../assets/illustrations/state-of-art.png";
-import multichain from "../assets/illustrations/multichain.png";
+import multiChain from "../assets/illustrations/multiChain.png";
 
 const illustrationsData = [
   {
     index: 0,
     name: "Multi-Chain Wallet",
-    icon: multichain,
+    icon: multiChain,
     desc: "Effortlessly manage your assets across multiple EVM chains with just a click! WalletX supports multiple wallets, each with its own seed phrase and independent wallet.",
   },
   {

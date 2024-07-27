@@ -4,10 +4,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
 import dappConnection from "../../../assets/illustrations/dapp-connection.png";
 import gasless from "../../../assets/illustrations/gasless.png";
-import multichain from "../../../assets/illustrations/multichain.png";
+import multiChain from "../../../assets/illustrations/multiChain.png";
 import smartWallet from "../../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../../assets/illustrations/state-of-art.png";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import { checkExtensionApp } from "../../../utils/helper";
 
 const WelcomePage = () => {
   const [shiftPressed, setShiftPressed] = useState(false);
@@ -160,8 +161,8 @@ const WelcomePage = () => {
             }}
           >
             <motion.img
-              src={multichain}
-              alt="multichain"
+              src={multiChain}
+              alt="multiChain"
               className="h-12 w-12 mt-4"
               variants={imgVariants1}
               initial="hidden"
@@ -260,57 +261,84 @@ const WelcomePage = () => {
           Your Smart Wallet is ready!🎉
         </p>
 
-        <p className="text-sm w-[90%] mx-auto text-center my-8">
-          To access your wallet just click WalletX from extension dropdown, or
-          use the speedy keyboard shortcut
-        </p>
+        {checkExtensionApp() ? (
+          <>
+            <p className="text-sm w-[90%] mx-auto text-center my-8">
+              To access your wallet just click WalletX from extension dropdown,
+              or use the speedy keyboard shortcut
+            </p>
 
-        <div className="flex items-center justify-center gap-2 mt-2">
-          <div className="border rounded-2xl">
-            <p
-              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-                shiftPressed
-                  ? "bg-white bg-opacity-40 left-0 bottom-0"
-                  : "bottom-1 left-1 bg-primary-bg"
-              }`}
-            >
-              Shift
+            <div className="flex items-center justify-center gap-2 mt-2">
+              <div className="border rounded-2xl">
+                <p
+                  className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                    shiftPressed
+                      ? "bg-white bg-opacity-40 left-0 bottom-0"
+                      : "bottom-1 left-1 bg-black"
+                  }`}
+                >
+                  Shift
+                </p>
+              </div>
+              +
+              <div className="border rounded-2xl">
+                <p
+                  className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                    ctrlPressed
+                      ? "bg-white bg-opacity-40 left-0 bottom-0"
+                      : "bottom-1 left-1 bg-black"
+                  }`}
+                >
+                  CTRL
+                </p>
+              </div>
+              +
+              <div className="border rounded-2xl">
+                <p
+                  className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                    xPressed
+                      ? "bg-white bg-opacity-40 left-0 bottom-0"
+                      : "bottom-1 left-1 bg-black"
+                  }`}
+                >
+                  X
+                </p>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <p className="text-sm w-[90%] mx-auto text-center my-8">
+              To quickly access your wallet, Goto to your browser settings and
+              tap
             </p>
-          </div>
-          +
-          <div className="border rounded-2xl">
-            <p
-              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-                ctrlPressed
-                  ? "bg-white bg-opacity-40 left-0 bottom-0"
-                  : "bottom-1 left-1 bg-primary-bg"
-              }`}
-            >
-              CTRL
-            </p>
-          </div>
-          +
-          <div className="border rounded-2xl">
-            <p
-              className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
-                xPressed
-                  ? "bg-white bg-opacity-40 left-0 bottom-0"
-                  : "bottom-1 left-1 bg-primary-bg"
-              }`}
-            >
-              X
-            </p>
-          </div>
-        </div>
+
+            <div className="flex items-center justify-center gap-2 mt-2">
+              <div className="border rounded-2xl">
+                <p
+                  className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
+                    shiftPressed
+                      ? "bg-white bg-opacity-40 left-0 bottom-0"
+                      : "bottom-1 left-1 bg-black"
+                  }`}
+                >
+                  Add to Home screen
+                </p>
+              </div>
+            </div>
+          </>
+        )}
         <button
           onClick={() => navigate("/")}
           className="p-4 w-full mx-auto duration-200 rounded-[2rem] bg-white text-black hover:bg-opacity-80 mt-10"
         >
           Continue
         </button>
-        <p className="text-xs w-[90%] mx-auto text-center mt-11">
-          Shortcut is only usable in browser extension
-        </p>
+        {checkExtensionApp() && (
+          <p className="text-xs w-[90%] mx-auto text-center mt-11">
+            Shortcut is only usable in browser extension
+          </p>
+        )}
       </div>
     </PageTransitionWrapper>
   );

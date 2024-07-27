@@ -22,11 +22,19 @@ import TokenList from "../../components/DashboardComponents/TokenList";
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import MixPanel from "../../utils/MixPanel";
-import { CUSTOM_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
+
 import refreshIcon from "../../assets/refresh.svg";
 import useWallet from "../../lib/store/hooks/useWallet";
 import { getChains } from "../../utils/api";
 import { supportedChainsState } from "../../state/SupportedChainsState";
+import {
+  CUSTOM_EVENTS,
+  ENVIRONMENT,
+  STORAGE_KEYS,
+} from "../../constants/Enums";
+
+import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
+import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
   const setTransferData = useSetRecoilState(transferState);
@@ -186,6 +194,7 @@ function Dashboard() {
           ref={scrollRef}
           className="overflow-y-scroll h-[600px] bg-primary-bg"
         >
+          {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
           <Header scrollPosition={scrollPosition} />
           {isLoading || !isConnected ? (
             <></>

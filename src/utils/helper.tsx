@@ -36,7 +36,14 @@ import {
   UserSettingsType,
 } from "../constants/Types";
 import { getChains } from "./api";
-import { DEFAULT_NETWORK, NODE_ENV } from "../config/env";
+import {
+  DEFAULT_NETWORK,
+  FP_KEY,
+  NODE_ENV,
+  FIAT_API,
+  FIAT_API_KEY,
+} from "../config/env";
+
 import manifest from "../manifest/manifest.json";
 import { UserSettingsDefault } from "../constants/TypesDefaults";
 
@@ -765,9 +772,13 @@ export const getExtensionURL = (route = null, queryString = null) => {
 };
 
 export const checkExtensionApp = () => {
-  if (window?.location?.origin?.includes("chrome-extension://")) return true;
+  if (
+    window?.location?.origin?.includes("https://") ||
+    window?.location?.origin?.includes("http://")
+  )
+    return false;
 
-  return false;
+  return true;
 };
 
 export const getTime = (key: TIME) => LOCK_TIME[`${key}`];
@@ -940,4 +951,29 @@ export const getPassKeyAuthenticatorType = async (
   if (authenticator) return "roaming";
 
   return "both";
+};
+
+export const hashFingerPrint = (fingerPrint: string): string => {
+  if (!FP_KEY) throw new Error("Unable to create FP");
+
+  const hash = CryptoJs.SHA256(fingerPrint).toString();
+  const encrypted = CryptoJs.HmacSHA1(hash, FP_KEY).toString();
+
+  return encrypted;
+};
+
+export const getUSDValue = async ({
+  cryptoAsset,
+  fiatCurrency,
+}: {
+  cryptoAsset: string;
+  fiatCurrency: string;
+}) => {
+  const response = await fetch(
+    `${FIAT_API}?fsym=${cryptoAsset}&tsyms=${fiatCurrency}&api_key=${FIAT_API_KEY}`,
+  );
+
+  const data = await response.json();
+
+  return data.USD;
 };

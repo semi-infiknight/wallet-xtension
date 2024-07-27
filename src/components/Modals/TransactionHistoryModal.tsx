@@ -47,13 +47,17 @@ const TransactionHistoryModal = ({
         <div className="flex justify-between mb-2">
           <p className="font-semibold">Status</p>
           {txnDetails.explorer ? (
-            <a
-              className="text-blue-600"
-              href={txnDetails.explorer + txnDetails.transaction_id}
-              target="_blank"
+            <p
+              className="text-blue-600 cursor-pointer"
+              onClick={() =>
+                window.open(
+                  `${txnDetails.explorer + txnDetails.transaction_id}`,
+                  "_blank",
+                )
+              }
             >
               View on block explorer
-            </a>
+            </p>
           ) : (
             <p
               className="text-blue-600"

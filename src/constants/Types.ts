@@ -251,6 +251,7 @@ export type GasManagementType = {
   sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
+  gasInUSD: number;
   authError?: string | null;
 };
 
@@ -450,6 +451,7 @@ export type TokenAssetCardType = {
   openAssetSelectionDrawer: () => void;
   openRemoveAssetModal: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
 };
 
 export type AssetUidAndAmountType = {
@@ -474,6 +476,7 @@ export type AssetCardType = {
   openAssetSelectionDrawer?: () => void;
   openRemoveAssetModal?: () => void;
   isProceedEnable: (proceed: boolean) => void;
+  isReview: boolean;
 };
 
 // ----- END

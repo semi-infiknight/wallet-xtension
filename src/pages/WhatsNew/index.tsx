@@ -4,7 +4,7 @@ import { PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import logo from "../../assets/icons/walletX-Full.png";
 import dappConnection from "../../assets/illustrations/dapp-connection.png";
 import gasless from "../../assets/illustrations/gasless.png";
-import multichain from "../../assets/illustrations/multichain.png";
+import multiChain from "../../assets/illustrations/multiChain.png";
 import smartWallet from "../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../assets/illustrations/state-of-art.png";
 import dashboardIcon from "../../assets/dashboard.svg";
@@ -29,7 +29,7 @@ const index = () => {
           />
 
           <div className="flex items-center gap-1">
-            <img src={multichain} alt="multichain" className="h-8 w-8" />
+            <img src={multiChain} alt="multiChain" className="h-8 w-8" />
             <img src={stateOfArt} alt="stateOfArt" className="h-10 w-10" />
             <img src={gasless} alt="gasless" className="h-12 w-12" />
             <img src={smartWallet} alt="smartWallet" className="h-10 w-10" />

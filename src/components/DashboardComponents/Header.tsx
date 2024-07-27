@@ -35,9 +35,6 @@ import {
   ERROR_EVENTS,
   CUSTOM_EVENTS,
   DAPP_INTERACTION_METHODS,
-  // WALLET_TYPE,
-  // DEVICE_AUTH_TYPE,
-  // TIME,
 } from "../../constants/Enums";
 import BackUpWallet from "../Modals/BackUpWallet";
 import SecureYourWallet from "../Modals/SecureYourWallet";

@@ -5,14 +5,15 @@ import toast from "react-hot-toast";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
-import multichain from "../assets/illustrations/multichain.png";
+import multiChain from "../assets/illustrations/multiChain.png";
 import smartWallet from "../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../assets/illustrations/state-of-art.png";
 import {
   encryptData,
-  getItemFromStorage,
   getTime,
+  getItemFromStorage,
   getUserSettingsData,
+  hashFingerPrint,
   log,
   setUserSettingsData,
 } from "../utils/helper";
@@ -112,7 +113,7 @@ const CreateSmartWallet = () => {
     const fp = await fingerPrint;
     const result = await fp.get();
 
-    return result.visitorId;
+    return hashFingerPrint(result.visitorId);
   };
 
   const createNewWallet = async () => {
@@ -191,9 +192,9 @@ const CreateSmartWallet = () => {
     <div className="bg-primary-bg px-4 h-full ">
       <div className="flex justify-center gap-1 pt-12">
         <motion.img
-          src={multichain}
-          alt="multichain"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          src={multiChain}
+          alt="multiChain"
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />
@@ -201,28 +202,28 @@ const CreateSmartWallet = () => {
         <motion.img
           src={stateOfArt}
           alt="stateOfArt"
-          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants2}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={gasless}
           alt="gasless"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={smartWallet}
           alt="smartWallet"
-          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants2}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={dappConnection}
           alt="dappConnection"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />

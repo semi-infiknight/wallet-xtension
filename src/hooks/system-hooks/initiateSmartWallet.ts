@@ -3,18 +3,12 @@ import {
   setItemInStorage,
   getItemFromStorage,
   log,
-  // getDevicesFromStorage,
   errorHandler,
   getUserSettingsData,
-  // createUserSettingsFromDevice,
   setUserSettingsData,
   isAddressSame,
 } from "../../utils/helper";
-import {
-  AccountType,
-  // DeviceType,
-  UserSettingsType,
-} from "../../constants/Types";
+import { AccountType, UserSettingsType } from "../../constants/Types";
 import { ERROR_EVENTS, STORAGE_KEYS } from "../../constants/Enums";
 
 export default function initiateSmartWallet(
@@ -57,12 +51,8 @@ export default function initiateSmartWallet(
       // activeValidationModule: module,
     };
     let smartAccount;
-
-    // let currentDevice: UserSettingsType;
-    // let otherDevices: UserSettingsType[];
     let newDevice: UserSettingsType;
 
-    // if ("walletName" in device) {
     const currentDevice: UserSettingsType = allUserData.filter(
       (d: any) => d.walletName === device.walletName,
     )[0];
@@ -79,27 +69,6 @@ export default function initiateSmartWallet(
       errorHandler(e, ERROR_EVENTS.SMART_WALLET_ERROR);
       return;
     }
-    // } else {
-    //   // let devices = getDevicesFromStorage();
-
-    //   [currentDevice] = allUserData.filter(
-    //     (d: any) => d.walletName === device.name,
-    //   );
-    //   otherDevices = allUserData.filter(
-    //     (d: any) => d.walletName !== device.name,
-    //   );
-
-    //   if (device.index) biconomySmartAccountConfig.index = device.index;
-
-    //   try {
-    //     smartAccount = await createSmartAccountClient(
-    //       biconomySmartAccountConfig,
-    //     );
-    //   } catch (e) {
-    //     errorHandler(e, ERROR_EVENTS.SMART_WALLET_ERROR);
-    //     return;
-    //   }
-    // }
 
     setSmartAccountProvider(smartAccount);
 
@@ -160,7 +129,6 @@ export default function initiateSmartWallet(
             },
           ],
         };
-    // else if ("walletName" in device) {
     else if (
       device.accounts.filter((account: AccountType) =>
         isAddressSame(account.address, smartAccountAddress),
@@ -182,33 +150,11 @@ export default function initiateSmartWallet(
           },
         ],
       };
-    // } else {
-    //   newDevice = createUserSettingsFromDevice(
-    //     { ...device, address: smartAccountAddress },
-    //     Boolean(device.mnemonic),
-    //     false,
-    //   );
-    // }
 
     const updatedDevices = [...otherDevices, newDevice];
 
     setItemInStorage(STORAGE_KEYS.SMART_ACCOUNT, smartAccountAddress);
     setUserSettingsData(updatedDevices);
-
-    // const index = devices.findIndex(
-    //   (d: any) => d.id === device?.id && !device.address,
-    // );
-
-    // if (index >= 0) {
-    //   let newModified = devices.splice(index, 1)?.[0];
-
-    //   newModified = {
-    //     ...newModified,
-    //     address: smartAccountAddress,
-    //   };
-    //   devices = [...devices, newModified];
-    //   setItemInStorage(STORAGE_KEYS.DEVICES, devices);
-    // }
 
     setItemInStorage(STORAGE_KEYS.NETWORK, chainId);
     setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);

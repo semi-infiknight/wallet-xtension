@@ -5,19 +5,18 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import * as Config from "../../../config/env";
 import useWallet from "../../../lib/store/hooks/useWallet";
-import mainLogox from "../../../assets/icons/main-logox.png";
-import wallet from "../../../assets/icons/waleltfull.png";
-
-import { UserSettingsType } from "../../../constants/Types";
+import mainLogoX from "../../../assets/icons/main-logoX.png";
+import wallet from "../../../assets/icons/walletFull.png";
 import {
   DEVICE_AUTH_TYPE,
   MIXPANEL_KEY,
   TIME,
   WALLET_TYPE,
 } from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
 import {
-  getTime,
   getUserSettingsData,
+  getTime,
   log,
   setUserSettingsData,
 } from "../../../utils/helper";
@@ -292,7 +291,7 @@ const Registration = () => {
           )}
           <motion.img
             {...(runOneTime === 0 && { layout: true })}
-            src={mainLogox}
+            src={mainLogoX}
             alt="X"
             initial={{
               opacity: runOneTime === 0 ? 1 : 0,
@@ -343,7 +342,7 @@ const Registration = () => {
                         duration: 1, // Adjust opacity animation duration as needed
                       },
                     }}
-                    className="relative clickme-btn border-2 border-yellow-400 rounded-lg bg-white"
+                    className="relative click-me-btn border-2 border-yellow-400 rounded-lg bg-white"
                   >
                     <p className="whitespace-nowrap  p-[2px] px-1">click me</p>
                     <div className="border-b-2 border-r-2 border-yellow-400 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>

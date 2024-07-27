@@ -3,7 +3,7 @@ import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
 import smartWallet from "../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../assets/illustrations/state-of-art.png";
-import multichain from "../assets/illustrations/multichain.png";
+import multiChain from "../assets/illustrations/multiChain.png";
 
 const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
   <div className="absolute top-0 left-0  flex justify-center items-center text-white h-full w-full">
@@ -94,7 +94,7 @@ const PeekingIllustrations = ({ toggleImages }: { toggleImages: boolean }) => (
               exit={{ translateY: -120, translateX: -20, scale: 0.7 }}
             >
               <img
-                src={multichain}
+                src={multiChain}
                 alt="dapmultichainp"
                 className=" rotate-[30deg] h-20 w-20 select-none"
               />
