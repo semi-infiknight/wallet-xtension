@@ -10,6 +10,7 @@ import { BeatLoader } from "react-spinners";
 import { ChevronDown } from "react-feather";
 import Web3 from "web3";
 import { motion, AnimatePresence } from "framer-motion";
+import paste from "../../assets/paste.svg";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
@@ -116,6 +117,17 @@ const AddAddresses = () => {
     }
 
     return false;
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+
+      setEnteredAddresses(text);
+      setCardAddress(text);
+    } catch (err) {
+      log("Failed to read clipboard contents: ", err);
+    }
   };
 
   const resolveOneId = async (_oneId: string) => {
@@ -528,7 +540,7 @@ const AddAddresses = () => {
           onRightButtonClick={() => goToAddTokens()}
         />
 
-        <div className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
+        <div className="flex  justify-between  items-center gap-2 max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
           <input
             type="text"
             placeholder={placeholderValue}
@@ -536,6 +548,12 @@ const AddAddresses = () => {
             value={enteredAddresses}
             onChange={handleInputChange}
             onFocus={handleFocus}
+          />
+          <img
+            src={paste}
+            alt="paste"
+            onClick={handlePaste}
+            className="h-5 w-5 hover:bg-card-bg2 cursor-pointer"
           />
         </div>
         <div className="w-full h-full overflow-hidden">
