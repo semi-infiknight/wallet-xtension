@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
 import {
+  BiconomySmartAccountV2,
   IHybridPaymaster,
   PaymasterMode,
   SponsorUserOperationDto,
@@ -73,12 +74,19 @@ const GasManagement = ({
   const [gasSupportedTokens, setGasSupportedTokens] = useState<
     GasStateType[] | null
   >([]);
-  const { getSmartAccountProvider, smartAccountAddress, chainID } =
-    useWalletConfig();
+  const {
+    getSmartAccountProvider,
+    smartAccountAddress,
+    chainID,
+    userSettings,
+  } = useWalletConfig();
 
   const { isERC20GasPaymentSupported } = chains.filter(
     (d) => d.chainId === chainID,
   )[0];
+
+  const checkSupportForErc20Payment = () =>
+    userSettings?.isEoaSelected ? false : isERC20GasPaymentSupported;
 
   useEffect(() => {
     async function adData() {
@@ -121,6 +129,12 @@ const GasManagement = ({
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
+    if (userSettings?.isEoaSelected) {
+      setIsGaslessDisabled(true);
+      setGasSupportedTokens(null);
+      return;
+    }
+
     try {
       const rawTransaction: RawTransactionObjectType[] = [];
       const dappRawTransactions: any[] = [];
@@ -216,7 +230,15 @@ const GasManagement = ({
   }, [transferDataList.length]);
 
   const processGaslessTransaction = async () => {
-    const smartAccountProvider = await getSmartAccountProvider();
+    if (userSettings?.isEoaSelected) return;
+
+    const smartAccountProvider: BiconomySmartAccountV2 | null =
+      await getSmartAccountProvider();
+
+    if (!smartAccountProvider)
+      throw new Error(
+        "Unable to initialize SC provider while processing gasless transaction",
+      );
 
     const finalUserOp = await constructFinalUserOpForGasless(
       smartAccountProvider,
@@ -489,6 +511,7 @@ const GasManagement = ({
           transition={{ duration: 0.3 }}
         >
           <Gasless
+            isEoa={Boolean(userSettings?.isEoaSelected)}
             isGaslessDisabled={isGaslessDisabled}
             isGaslessActive={isGaslessActive}
             toggleGaslessSwitch={toggleGaslessSwitch}
@@ -511,7 +534,7 @@ const GasManagement = ({
                   }
                   openGasSelectionDrawer={openGasSelectionDrawer}
                   selectedTokenForGas={selectedTokenForGas}
-                  isERC20TokenGasSupported={isERC20GasPaymentSupported}
+                  isERC20TokenGasSupported={checkSupportForErc20Payment()}
                   nativeAssetGas={nativeAssetGas}
                 />
               </motion.div>
@@ -519,7 +542,7 @@ const GasManagement = ({
           </AnimatePresence>
         </motion.div>
 
-        {isERC20GasPaymentSupported && (
+        {checkSupportForErc20Payment() && (
           <GasTokenSelectionDrawer
             isOpen={isGasDrawerVisible}
             updateGasToken={updateSelectedTokenForGas}

@@ -29,12 +29,12 @@ import { getChains } from "../../utils/api";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   CUSTOM_EVENTS,
-  ENVIRONMENT,
+  // ENVIRONMENT,
   STORAGE_KEYS,
 } from "../../constants/Enums";
 
-import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
-import { NODE_ENV } from "../../config/env";
+// import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
+// import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
   const setTransferData = useSetRecoilState(transferState);
@@ -86,6 +86,10 @@ function Dashboard() {
   };
 
   useEffect(() => {
+    setTransferData([]);
+    setAmountAndBalanceState([]);
+    setGasState([]);
+
     async function getSupportedChains() {
       const chainsData: [SupportedChainType] = await getChains();
 
@@ -190,11 +194,11 @@ function Dashboard() {
   return (
     <>
       <div className="overflow-hidden">
+        {/* {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />} */}
         <div
           ref={scrollRef}
           className="overflow-y-scroll h-[600px] bg-primary-bg"
         >
-          {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
           <Header scrollPosition={scrollPosition} />
           {isLoading || !isConnected ? (
             <></>

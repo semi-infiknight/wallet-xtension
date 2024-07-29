@@ -15,21 +15,28 @@ const Nfts = () => {
   const [nftSource, setNftSource] = useState<CollectionType[]>([]);
   const [isImportNftsModalOpen, setImportNftsModalOpen] =
     useState<boolean>(false);
-  const { smartAccountAddress, chainID } = useWalletConfig();
+  const { smartAccountAddress, chainID, eoaAddress, userSettings } =
+    useWalletConfig();
 
   const [isLoading, setIsLoading] = useState(true);
 
   const getNftFromIndexedDB = async () => {
     const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
-    if (storedNftData[smartAccountAddress]) {
+    if (userSettings?.isEoaSelected) {
+      if (storedNftData[eoaAddress]) {
+        setNftSource(storedNftData[eoaAddress][chainID]);
+      }
+    } else if (storedNftData[smartAccountAddress]) {
       setNftSource(storedNftData[smartAccountAddress][chainID]);
     }
   };
 
   const storeNftDataInIndexedDB = async (collectionSrcArray: any) => {
     try {
-      const userAccount = smartAccountAddress;
+      const userAccount = userSettings?.isEoaSelected
+        ? eoaAddress
+        : smartAccountAddress;
 
       const storedNftData: any = (await localforage.getItem("NftData")) || {};
 
@@ -87,7 +94,11 @@ const Nfts = () => {
         nftsData: [...updatedNftSource[existingNftIndex].nftsData, nftData],
       };
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainID, updatedNftSource);
+      updateNftDataInIndexedDB(
+        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+        chainID,
+        updatedNftSource,
+      );
     } else {
       const newNftData = {
         tokenAddress: data.address,
@@ -99,7 +110,11 @@ const Nfts = () => {
 
       setNftSource(updatedNftSource);
 
-      updateNftDataInIndexedDB(smartAccountAddress, chainID, updatedNftSource);
+      updateNftDataInIndexedDB(
+        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+        chainID,
+        updatedNftSource,
+      );
     }
   };
 
@@ -129,7 +144,7 @@ const Nfts = () => {
         chain: chainID,
         format: "decimal",
         mediaItems: false,
-        address: smartAccountAddress,
+        address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
       });
 
       const collectionSrcArray: CollectionType[] = [];

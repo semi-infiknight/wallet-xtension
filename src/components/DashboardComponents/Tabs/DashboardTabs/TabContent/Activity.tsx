@@ -23,16 +23,22 @@ const Activity = () => {
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [allPreviousTransactions, setAllPreviousTransactions] =
     useState<AllPreviousTransactions>({});
-  const { smartAccountAddress: smartAccountAddressInRedux, chainData } =
-    useWallet();
+  const {
+    smartAccountAddress: smartAccountAddressInRedux,
+    chainData,
+    userSettings,
+    eoaAddress,
+  } = useWallet();
   const smartAccountAddressInStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
   );
+  const addressInStorage = getItemFromStorage(STORAGE_KEYS.SIGNER);
   const chianIdInStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const chainId = chainData?.chainId || chianIdInStorage;
-  const smartAccountAddress =
-    smartAccountAddressInRedux || smartAccountAddressInStorage;
+  const userAccount = userSettings?.isEoaSelected
+    ? eoaAddress || addressInStorage
+    : smartAccountAddressInRedux || smartAccountAddressInStorage;
 
   function formatTimestamp(timestamp: string) {
     const date = new Date(timestamp);
@@ -48,14 +54,13 @@ const Activity = () => {
       (await localforage.getItem(STORAGE_KEYS.PREVIOUS_TRANSACTIONS)) || {};
 
     try {
-      previousTransactions[smartAccountAddress] =
-        previousTransactions[smartAccountAddress] || {};
-      previousTransactions[smartAccountAddress][chainId] =
-        previousTransactions[smartAccountAddress][chainId] || {};
+      previousTransactions[userAccount] =
+        previousTransactions[userAccount] || {};
+      previousTransactions[userAccount][chainId] =
+        previousTransactions[userAccount][chainId] || {};
 
       const lastDate =
-        Object.keys(previousTransactions[smartAccountAddress][chainId])[0] ||
-        "";
+        Object.keys(previousTransactions[userAccount][chainId])[0] || "";
 
       const explorerUrl: string = (
         supportedChains.find((chain) => chain.chainId === chainId)
@@ -66,7 +71,7 @@ const Activity = () => {
         await Moralis.EvmApi.transaction.getWalletTransactionsVerbose({
           chain: chainId,
           fromDate: lastDate && lastDate,
-          address: smartAccountAddress,
+          address: userAccount,
         });
 
       const resultArray = response.raw.result;
@@ -91,12 +96,12 @@ const Activity = () => {
           isGasless: false,
         };
 
-        previousTransactions[smartAccountAddress][chainId][dateOnly] =
-          previousTransactions[smartAccountAddress][chainId][dateOnly] || [];
+        previousTransactions[userAccount][chainId][dateOnly] =
+          previousTransactions[userAccount][chainId][dateOnly] || [];
 
-        const existingTransaction = previousTransactions[smartAccountAddress][
-          chainId
-        ][dateOnly].find(
+        const existingTransaction = previousTransactions[userAccount][chainId][
+          dateOnly
+        ].find(
           (existingTransactionInLocal: TransactionData) =>
             existingTransactionInLocal.transaction_id ===
             transactionData.transaction_id,
@@ -105,7 +110,7 @@ const Activity = () => {
         if (!existingTransaction) {
           const sortedTransactions = [
             transactionData,
-            ...previousTransactions[smartAccountAddress][chainId][dateOnly],
+            ...previousTransactions[userAccount][chainId][dateOnly],
           ].sort((a, b) => {
             const [aHour, aMinute, aSecond] = a.time.split(":").map(Number);
             const [bHour, bMinute, bSecond] = b.time.split(":").map(Number);
@@ -121,7 +126,7 @@ const Activity = () => {
             return bHour - aHour;
           });
 
-          previousTransactions[smartAccountAddress][chainId][dateOnly] =
+          previousTransactions[userAccount][chainId][dateOnly] =
             sortedTransactions;
         }
       });
@@ -148,18 +153,18 @@ const Activity = () => {
         <Loader />
       ) : (
         <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
-          {allPreviousTransactions[smartAccountAddress] &&
-          allPreviousTransactions[smartAccountAddress][chainId] &&
-          Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
-            .length > 0 ? (
-            Object.keys(allPreviousTransactions[smartAccountAddress][chainId])
+          {allPreviousTransactions[userAccount] &&
+          allPreviousTransactions[userAccount][chainId] &&
+          Object.keys(allPreviousTransactions[userAccount][chainId]).length >
+            0 ? (
+            Object.keys(allPreviousTransactions[userAccount][chainId])
               .reverse()
               .map((transactionDate, index) => (
                 <div key={index} className="mb-4">
                   <p className=" border-b-2 border-card-bg mb-2">
                     {formatDateToWords(transactionDate)}
                   </p>
-                  {allPreviousTransactions[smartAccountAddress][chainId][
+                  {allPreviousTransactions[userAccount][chainId][
                     transactionDate
                   ].map((transaction, transactionIndex) => (
                     <TransactionHistory

@@ -21,7 +21,7 @@ import {
   setItemInStorage,
   copyToClipboard,
   getAccentColor,
-  // setUserSettingsData,
+  getShortDisplayString,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
 import * as Config from "../../config/env";
@@ -46,7 +46,7 @@ import SwitchNetwork from "./SwitchNetwork";
 export default function Header({ scrollPosition }: any) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const { chainData } = useWallet();
+  const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
 
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
     useState<boolean>(false);
@@ -61,7 +61,6 @@ export default function Header({ scrollPosition }: any) {
   );
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const { eoaAddress, init, logout } = useWallet();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const signerAccountAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
   const [activeSmartAccountName, setActiveSmartAccountName] = useState<
@@ -149,13 +148,23 @@ export default function Header({ scrollPosition }: any) {
       (acc) => acc.address === smartAccountAddress,
     )?.name;
 
-    setActiveSmartAccountName(activeSmartAccName ?? null);
+    if (activeWalletInUserSettings.isEoaSelected) {
+      setActiveSmartAccountName(`${getShortDisplayString(addressToUse, true)}`);
+    } else {
+      setActiveSmartAccountName(activeSmartAccName ?? null);
+    }
+
     setActiveWallet(activeWalletInUserSettings);
   };
 
   useEffect(() => {
     setUserDevices();
-  }, [eoaAddress, signerAccountAddress, smartAccountAddress]);
+  }, [
+    eoaAddress,
+    userSettings?.isEoaSelected,
+    signerAccountAddress,
+    smartAccountAddress,
+  ]);
 
   useEffect(() => {
     async function initializeSmartWallet() {
@@ -248,7 +257,12 @@ export default function Header({ scrollPosition }: any) {
     };
 
     fetchUserSettings();
-  }, [eoaAddress, smartAccountAddress, smartWalletAddress]);
+  }, [
+    eoaAddress,
+    userSettings?.isEoaSelected,
+    smartAccountAddress,
+    smartWalletAddress,
+  ]);
 
   const interpolate = (start: number, end: number, speed = 1) => {
     const clampedScrollPosition = Math.min(Math.max(scrollPosition, 0), 200);
@@ -258,6 +272,11 @@ export default function Header({ scrollPosition }: any) {
 
     return start + (end - start) * ratio;
   };
+
+  const getAddress = () =>
+    activeWallet?.isEoaSelected
+      ? activeWallet.address
+      : smartAccountAddress || smartWalletAddress;
 
   return (
     <>
@@ -284,7 +303,8 @@ export default function Header({ scrollPosition }: any) {
                 y: `${interpolate(0, -55, 1.5)}px`,
               }}
               className="rounded-full object-cover cursor-pointer z-20"
-              address={smartAccountAddress || smartWalletAddress}
+              address={getAddress()}
+              onClickAvatar={() => navigate("/dashboard/select-an-address")}
             />
             <motion.div
               style={{
@@ -296,7 +316,7 @@ export default function Header({ scrollPosition }: any) {
               onClick={() => navigate("/dashboard/select-an-address")}
             >
               <Web3AvatarComponent
-                address={smartAccountAddress || smartWalletAddress}
+                address={getAddress()}
                 className="h-5 w-5 rounded-full mr-2"
                 style={{
                   x: `${interpolate(-3, 0)}px`,
@@ -347,10 +367,7 @@ export default function Header({ scrollPosition }: any) {
                 backgroundColor: accentColor && `${accentColor}`,
               }}
               onClick={() =>
-                copyToClipboard(
-                  smartWalletAddress || smartAccountAddress,
-                  "Address copied successfully",
-                )
+                copyToClipboard(getAddress(), "Address copied successfully")
               }
               onMouseDown={() => setCopyClicked(true)}
               onMouseUp={() => setCopyClicked(false)}

@@ -8,7 +8,8 @@ import { useAppDispatch, useAppSelector } from "../../store/hooks";
 const useAssets = () => {
   const dispatch = useAppDispatch();
   const { tokens, loading, error } = useAppSelector((state) => state.assets);
-  const { smartAccountAddress, getProvider } = useWallet();
+  const { smartAccountAddress, getProvider, userSettings, eoaAddress } =
+    useWallet();
 
   useEffect(() => {
     const fetchAssetsData = async () => {
@@ -18,7 +19,12 @@ const useAssets = () => {
       const smartAccountAddressInStorage = getItemFromStorage(
         STORAGE_KEYS.SMART_ACCOUNT,
       );
-      const userAddress = smartAccountAddressInStorage || smartAccountAddress;
+      const signerAccountAddressInStorage = getItemFromStorage(
+        STORAGE_KEYS.SIGNER,
+      );
+      const userAddress = userSettings?.isEoaSelected
+        ? userSettings.address || eoaAddress || signerAccountAddressInStorage
+        : smartAccountAddressInStorage || smartAccountAddress;
 
       if (chainId && provider && userAddress) {
         dispatch(fetchAssets({ chainId, userAddress, provider }));
@@ -26,7 +32,13 @@ const useAssets = () => {
     };
 
     fetchAssetsData();
-  }, [dispatch, smartAccountAddress, getProvider]);
+  }, [
+    dispatch,
+    smartAccountAddress,
+    getProvider,
+    eoaAddress,
+    userSettings?.isEoaSelected,
+  ]);
 
   return { tokens, loading, error };
 };

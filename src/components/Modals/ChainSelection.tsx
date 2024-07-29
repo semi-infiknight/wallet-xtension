@@ -135,9 +135,8 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         score = 1000 - chainNameLower.indexOf(valueLower);
         if (chain.isEnabled) {
           score += 100;
+          matchingChains.push({ ...chain, score });
         }
-
-        matchingChains.push({ ...chain, score });
       } else {
         // Keep non-matching chains separate without a score
         nonMatchingChains.push(chain);
@@ -172,9 +171,8 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         score = 1000 - chainNameLower.indexOf(valueLower);
         if (chain.isEnabled) {
           score += 100;
+          matchingChains.push({ ...chain, score });
         }
-
-        matchingChains.push({ ...chain, score });
       } else {
         // Keep non-matching chains separate without a score
         nonMatchingChains.push(chain);
