@@ -29,8 +29,14 @@ const SwitchNetwork = () => {
   );
   const [activeSmartWallet, setActiveSmartWallet] =
     useState<UserSettingsType | null>(null);
-  const { smartAccountAddress, provider, init, isInitialized, eoaAddress } =
-    useWalletConfig();
+  const {
+    smartAccountAddress,
+    provider,
+    init,
+    isInitialized,
+    eoaAddress,
+    userSettings,
+  } = useWalletConfig();
 
   const {
     isVerifyPassModalOpen,
@@ -125,7 +131,7 @@ const SwitchNetwork = () => {
 
     setTimeout(() => {
       EthProvider.onAccept({
-        address: smartAccountAddress,
+        address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
         chainId: Number(storeData?.requestedChainId),
         isConnected: true,
         balance,

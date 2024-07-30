@@ -1023,3 +1023,13 @@ export const getUSDValue = async ({
 };
 
 export const isEoaActive = (data: UserSettingsType) => data.isEoaSelected;
+
+export const getEoaSigner = (pk: any, provider: any) => {
+  if (!pk) throw new Error("Private key not defined");
+
+  if (!provider) throw new Error("Provider not defined");
+
+  const signer = new ethers.Wallet(pk, provider);
+
+  return signer;
+};
