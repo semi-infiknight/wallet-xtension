@@ -43,7 +43,12 @@ import Web3AvatarComponent from "../Web3AvatarComponent";
 import useWallet from "../../../src/lib/store/hooks/useWallet";
 import SwitchNetwork from "./SwitchNetwork";
 
-export default function Header({ scrollPosition }: any) {
+type HeaderProps = {
+  scrollPosition: number;
+  marqeeVisible: boolean;
+};
+
+export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
@@ -264,7 +269,17 @@ export default function Header({ scrollPosition }: any) {
     smartWalletAddress,
   ]);
 
-  const interpolate = (start: number, end: number, speed = 1) => {
+  const interpolate = (
+    start: number,
+    end: number,
+    speed = 1,
+    yPositionParam = false,
+  ) => {
+    if (yPositionParam && marqeeVisible) {
+      end += 30;
+      start += 30;
+    }
+
     const clampedScrollPosition = Math.min(Math.max(scrollPosition, 0), 200);
     const adjustedScrollPosition = clampedScrollPosition * speed;
     const clampedAdjustedScrollPosition = Math.min(adjustedScrollPosition, 200);
@@ -280,14 +295,20 @@ export default function Header({ scrollPosition }: any) {
 
   return (
     <>
-      <nav className="flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none">
+      <nav
+        className={`flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none
+          ${marqeeVisible ? "mt-[30px]" : "mt-[0px]"}
+          `}
+      >
         <div
-          className="absolute top-0 left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl "
+          className={`absolute left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl ${
+            marqeeVisible ? "top-[29px]" : "top-0"
+          }`}
           style={{
             opacity: `${interpolate(0, 1, 3)}`,
           }}
         ></div>
-        <SwitchNetwork />
+        <SwitchNetwork marqeeVisible={marqeeVisible} />
         <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3">
           <div
             className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
@@ -300,7 +321,7 @@ export default function Header({ scrollPosition }: any) {
                 height: "70px",
                 width: "70px",
                 scale: interpolate(1, 0, 1.5),
-                y: `${interpolate(0, -55, 1.5)}px`,
+                y: `${interpolate(0, -55, 1.5, true)}px`,
               }}
               className="rounded-full object-cover cursor-pointer z-20"
               address={getAddress()}
@@ -308,7 +329,7 @@ export default function Header({ scrollPosition }: any) {
             />
             <motion.div
               style={{
-                y: `${interpolate(0, -82, 1.8)}px`,
+                y: `${interpolate(0, -82, 1.8, true)}px`,
                 x: `${interpolate(-3, 0)}px`,
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
@@ -336,7 +357,11 @@ export default function Header({ scrollPosition }: any) {
             </motion.div>
           </div>
         </motion.div>
-        <div className="fixed top-4 right-4 flex gap-3 items-center self-start z-20">
+        <div
+          className={`fixed right-4 flex gap-3 items-center self-start z-20 ${
+            marqeeVisible ? "top-[46px]" : "top-4"
+          }`}
+        >
           {!isWalletSecured && (
             <ShieldOff
               onClick={showSecureYourWalletModal}
@@ -356,7 +381,11 @@ export default function Header({ scrollPosition }: any) {
         <div className="text-sm w-full h-9 flex justify-center items-center ">
           {activeWallet?.walletName}
         </div>
-        <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10 rounded-b-xl"></div>
+        <div
+          className={`sticky float-start h-16  w-full bg-secondary-bg z-10 rounded-b-xl ${
+            marqeeVisible ? "top-[29px]" : "top-0"
+          }`}
+        ></div>
         <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
