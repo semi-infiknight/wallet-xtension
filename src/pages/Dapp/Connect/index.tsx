@@ -53,6 +53,7 @@ export default function DappConnect() {
     eoaAddress,
     chainID: chainId,
     chainData: chainDetails,
+    userSettings,
   } = useWalletConfig();
 
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
@@ -156,7 +157,7 @@ export default function DappConnect() {
     }
 
     EthProvider.onAccept({
-      address: smartAccountAddress,
+      address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
       chainId,
       isConnected: true,
       balance,

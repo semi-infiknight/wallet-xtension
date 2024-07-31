@@ -54,7 +54,14 @@ function Dashboard() {
   );
   const chainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const { smartAccountAddress, init, isConnected, isInitialized } = useWallet();
+  const {
+    smartAccountAddress,
+    init,
+    isConnected,
+    isInitialized,
+    userSettings,
+    eoaAddress,
+  } = useWallet();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPosition, setScrollPosition] = useState<any>(0);
 
@@ -179,10 +186,14 @@ function Dashboard() {
 
     if (!Object.keys(tempData).length)
       customEventHandler(
-        { newAddress: smartAccountAddress },
+        {
+          newAddress: userSettings?.isEoaSelected
+            ? eoaAddress
+            : smartAccountAddress,
+        },
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
       );
-  }, [smartAccountAddress, refresh]);
+  }, [smartAccountAddress, refresh, userSettings?.isEoaSelected]);
 
   useEffect(() => {
     if (scrollRef.current) {

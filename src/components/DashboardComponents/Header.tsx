@@ -104,7 +104,10 @@ export default function Header({
     if (!Object.keys(tempData).length)
       EthProvider.extensionResponseForChangeAddress({
         method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
-        newAddress: data?.detail?.newAddress || smartAccountAddress,
+        newAddress:
+          data?.detail?.newAddress || userSettings?.isEoaSelected
+            ? eoaAddress
+            : smartAccountAddress,
       });
   };
 
@@ -210,7 +213,9 @@ export default function Header({
         1,
         {
           method: DAPP_INTERACTION_METHODS.DISCONNECT,
-          params: [smartAccountAddress],
+          params: [
+            userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+          ],
         },
         DAPP_INTERACTION_METHODS.DISCONNECT,
       );

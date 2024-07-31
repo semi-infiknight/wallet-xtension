@@ -26,6 +26,7 @@ import {
   getUserSettingsData,
   getUSDValue,
   getNativeAssetGasForEoa,
+  getEoaSigner,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
@@ -248,11 +249,7 @@ const ApproveTransaction = () => {
     _isGasless: boolean,
   ) => {
     try {
-      if (!eoaPrivateKey) throw new Error("Private key not defined");
-
-      if (!provider) throw new Error("Provider not defined");
-
-      const signer = new ethers.Wallet(eoaPrivateKey, provider);
+      const signer = getEoaSigner(eoaPrivateKey, provider);
 
       const tx = await signer.sendTransaction(finalUserOp);
       const transactionDetails = await tx.wait();

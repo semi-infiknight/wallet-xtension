@@ -156,30 +156,33 @@ const Registration = () => {
   };
 
   useEffect(() => {
-    if (smartAccountAddress && walletName && credId && eoaAddress) {
-      setButtonTitle("Done");
+    async function initializeWallet() {
+      if (smartAccountAddress && walletName && credId && eoaAddress) {
+        setButtonTitle("Done");
 
-      saveUsersSettings(walletName, credId);
+        await saveUsersSettings(walletName, credId);
 
-      login();
+        login();
 
-      if (walletName) {
-        MixPanel.identify(smartAccountAddress);
-        MixPanel.register({
-          name: walletName,
-          walletAddress: smartAccountAddress,
-        });
-        MixPanel.track(MIXPANEL_KEY.Register_Successful, {
-          name: walletName,
+        if (walletName) {
+          MixPanel.identify(smartAccountAddress);
+          MixPanel.register({
+            name: walletName,
+            walletAddress: smartAccountAddress,
+          });
+          MixPanel.track(MIXPANEL_KEY.Register_Successful, {
+            name: walletName,
+          });
+        }
+
+        navigate(`/welcome`, {
+          state: {
+            showWelcome: true,
+          },
         });
       }
-
-      navigate(`/welcome`, {
-        state: {
-          showWelcome: true,
-        },
-      });
     }
+    initializeWallet();
   }, [smartAccountAddress, eoaAddress, walletName, isConnected]);
 
   const getIllustrationClass = (index: number) => {
