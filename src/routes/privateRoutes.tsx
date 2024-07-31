@@ -53,7 +53,7 @@ export default function PrivateRoutes() {
   }
 
   useEffect(() => {
-    if (userDevices) getUserDevices();
+    if (!userDevices) getUserDevices();
 
     if (userDevices && userDevices.length <= 0) {
       localforage.clear();
@@ -67,6 +67,30 @@ export default function PrivateRoutes() {
       <Route element={<PrivateLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="/welcome" element={<WelcomePage />} />
+        <Route
+          path="/register"
+          element={
+            <Navigate
+              to="/welcome"
+              state={{
+                showWelcome: window?.history?.state?.usr?.showWelcome,
+              }}
+              replace
+            />
+          }
+        />
+        <Route
+          path="/import-wallet/create-smart-wallet"
+          element={
+            <Navigate
+              to="/welcome"
+              state={{
+                showWelcome: window?.history?.state?.usr?.showWelcome,
+              }}
+              replace
+            />
+          }
+        />
         <Route path="/dashboard/collectibles" element={<Collectibles />} />
         <Route path="/dashboard/activity" element={<Activity />} />
         <Route path="/dashboard/settings" element={<Settings />} />

@@ -66,6 +66,20 @@ function AppRoutes() {
     }
   }, [autoLockTime, storedTime]);
 
+  useEffect(() => {
+    if (window?.history?.state?.usr?.showWelcome) {
+      navigate(`/welcome`, {
+        state: {
+          showWelcome: true,
+        },
+      });
+    }
+  }, [
+    getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN),
+    window?.history?.state?.usr?.showWelcome,
+    auth.isLoggedIn,
+  ]);
+
   return auth.isLoggedIn ? <PrivateRoutes /> : <PublicRoutes />;
 }
 
