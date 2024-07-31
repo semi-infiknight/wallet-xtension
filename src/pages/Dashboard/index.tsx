@@ -29,12 +29,12 @@ import { getChains } from "../../utils/api";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   CUSTOM_EVENTS,
-  // ENVIRONMENT,
+  ENVIRONMENT,
   STORAGE_KEYS,
 } from "../../constants/Enums";
 
-// import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
-// import { NODE_ENV } from "../../config/env";
+import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
+import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
   const setTransferData = useSetRecoilState(transferState);
@@ -47,6 +47,7 @@ function Dashboard() {
   const [renderKey, setRenderKey] = useState(0);
   const [tokenListHeight, setTokenListHeight] = useState(0);
   const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
+  const [marqueeVisible, setMarqueeVisible] = useState<boolean>(false);
 
   const smartAccountFromStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
@@ -202,20 +203,35 @@ function Dashboard() {
     }
   }, [scrollRef]);
 
+  useEffect(() => {
+    if (NODE_ENV === ENVIRONMENT.PRODUCTION) {
+      setMarqueeVisible(false);
+    } else {
+      setMarqueeVisible(true);
+    }
+  }, [NODE_ENV]);
+
   return (
     <>
       <div className="overflow-hidden">
-        {/* {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />} */}
+        {marqueeVisible && <WarningMarquee />}
         <div
           ref={scrollRef}
           className="overflow-y-scroll h-[600px] bg-primary-bg"
         >
-          <Header scrollPosition={scrollPosition} />
+          <Header
+            scrollPosition={scrollPosition}
+            marqueeVisible={marqueeVisible}
+          />
           {isLoading || !isConnected ? (
             <></>
           ) : (
             <div className="px-2 select-none">
-              <div className="sticky float-left top-[59px] w-full flex items-center gap-2 bg-primary-bg h-14">
+              <div
+                className={`sticky float-left  w-full flex items-center gap-2 bg-primary-bg h-14 ${
+                  marqueeVisible ? "top-[89px]" : "top-[59px]"
+                }`}
+              >
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img
