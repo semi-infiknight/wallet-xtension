@@ -47,7 +47,7 @@ function Dashboard() {
   const [renderKey, setRenderKey] = useState(0);
   const [tokenListHeight, setTokenListHeight] = useState(0);
   const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
-  const [marqeeVisible, setMarqeeVisible] = useState<boolean>(false);
+  const [marqueeVisible, setMarqueeVisible] = useState<boolean>(false);
 
   const smartAccountFromStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
@@ -194,23 +194,23 @@ function Dashboard() {
 
   useEffect(() => {
     if (NODE_ENV === ENVIRONMENT.PRODUCTION) {
-      setMarqeeVisible(false);
+      setMarqueeVisible(false);
     } else {
-      setMarqeeVisible(true);
+      setMarqueeVisible(true);
     }
   }, [NODE_ENV]);
 
   return (
     <>
       <div className="overflow-hidden">
-        {marqeeVisible && <WarningMarquee />}
+        {marqueeVisible && <WarningMarquee />}
         <div
           ref={scrollRef}
           className="overflow-y-scroll h-[600px] bg-primary-bg"
         >
           <Header
             scrollPosition={scrollPosition}
-            marqeeVisible={marqeeVisible}
+            marqueeVisible={marqueeVisible}
           />
           {isLoading || !isConnected ? (
             <></>
@@ -218,7 +218,7 @@ function Dashboard() {
             <div className="px-2 select-none">
               <div
                 className={`sticky float-left  w-full flex items-center gap-2 bg-primary-bg h-14 ${
-                  marqeeVisible ? "top-[89px]" : "top-[59px]"
+                  marqueeVisible ? "top-[89px]" : "top-[59px]"
                 }`}
               >
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>

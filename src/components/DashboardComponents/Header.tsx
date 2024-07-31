@@ -45,10 +45,13 @@ import SwitchNetwork from "./SwitchNetwork";
 
 type HeaderProps = {
   scrollPosition: number;
-  marqeeVisible: boolean;
+  marqueeVisible: boolean;
 };
 
-export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
+export default function Header({
+  scrollPosition,
+  marqueeVisible,
+}: HeaderProps) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
@@ -275,7 +278,7 @@ export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
     speed = 1,
     yPositionParam = false,
   ) => {
-    if (yPositionParam && marqeeVisible) {
+    if (yPositionParam && marqueeVisible) {
       end += 30;
       start += 30;
     }
@@ -297,18 +300,18 @@ export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
     <>
       <nav
         className={`flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none
-          ${marqeeVisible ? "mt-[30px]" : "mt-[0px]"}
+          ${marqueeVisible ? "mt-[30px]" : "mt-[0px]"}
           `}
       >
         <div
           className={`absolute left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl ${
-            marqeeVisible ? "top-[29px]" : "top-0"
+            marqueeVisible ? "top-[29px]" : "top-0"
           }`}
           style={{
             opacity: `${interpolate(0, 1, 3)}`,
           }}
         ></div>
-        <SwitchNetwork marqeeVisible={marqeeVisible} />
+        <SwitchNetwork marqueeVisible={marqueeVisible} />
         <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3">
           <div
             className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
@@ -359,7 +362,7 @@ export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
         </motion.div>
         <div
           className={`fixed right-4 flex gap-3 items-center self-start z-20 ${
-            marqeeVisible ? "top-[46px]" : "top-4"
+            marqueeVisible ? "top-[46px]" : "top-4"
           }`}
         >
           {!isWalletSecured && (
@@ -383,7 +386,7 @@ export default function Header({ scrollPosition, marqeeVisible }: HeaderProps) {
         </div>
         <div
           className={`sticky float-start h-16  w-full bg-secondary-bg z-10 rounded-b-xl ${
-            marqeeVisible ? "top-[29px]" : "top-0"
+            marqueeVisible ? "top-[29px]" : "top-0"
           }`}
         ></div>
         <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">

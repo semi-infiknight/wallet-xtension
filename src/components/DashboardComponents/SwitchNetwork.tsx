@@ -8,10 +8,10 @@ import ChainSelection from "../Modals/ChainSelection";
 import worldIcon from "../../assets/world.svg";
 
 type SwitchNetworkProps = {
-  marqeeVisible: boolean;
+  marqueeVisible: boolean;
 };
 
-const SwitchNetwork = ({ marqeeVisible }: SwitchNetworkProps) => {
+const SwitchNetwork = ({ marqueeVisible }: SwitchNetworkProps) => {
   const [Chains] = useRecoilState(supportedChainsState);
   const [isChainSelectionModalOpen, setIsChainSelectionModalOpen] =
     useState(false);
@@ -53,7 +53,7 @@ const SwitchNetwork = ({ marqeeVisible }: SwitchNetworkProps) => {
     <>
       <div
         className={`group fixed left-4 flex align-center justify-center bg-primary-bg rounded-full p-2 hover:bg-card-bg2 duration-200 cursor-pointer z-20 ${
-          marqeeVisible ? "top-[40px]" : "top-2"
+          marqueeVisible ? "top-[40px]" : "top-2"
         }`}
         onClick={openChainSelectionModal}
       >
