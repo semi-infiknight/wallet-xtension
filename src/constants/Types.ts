@@ -86,6 +86,7 @@ export type SupportedChainType = {
   explorerUrl: string;
   accentColor: string;
   paymasterApiKey: string;
+  isOnlyEoa: boolean;
 };
 
 // ----- END
