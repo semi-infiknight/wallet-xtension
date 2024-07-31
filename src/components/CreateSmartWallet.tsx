@@ -152,18 +152,21 @@ const CreateSmartWallet = () => {
   };
 
   useEffect(() => {
-    if (smartAccountAddressInStorage && walletName && credId && eoaAddress) {
-      setButtonTitle("Done");
-      saveUsersSettings(walletName, credId);
+    async function initializeWallet() {
+      if (smartAccountAddressInStorage && walletName && credId && eoaAddress) {
+        setButtonTitle("Done");
+        await saveUsersSettings(walletName, credId);
 
-      login();
+        login();
 
-      navigate(`/welcome`, {
-        state: {
-          showWelcome: true,
-        },
-      });
+        navigate(`/welcome`, {
+          state: {
+            showWelcome: true,
+          },
+        });
+      }
     }
+    initializeWallet();
   }, [smartAccountAddressInStorage, eoaAddress, walletName, isConnected]);
 
   const imgVariants1 = {
