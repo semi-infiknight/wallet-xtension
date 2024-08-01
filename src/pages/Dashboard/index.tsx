@@ -99,7 +99,7 @@ function Dashboard() {
     setGasState([]);
 
     async function getSupportedChains() {
-      const chainsData: [SupportedChainType] = await getChains();
+      const chainsData: SupportedChainType[] = await getChains();
 
       setSupportedChains(chainsData);
       await setChains(chainsData);

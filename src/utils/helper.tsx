@@ -787,12 +787,14 @@ const getExplorer = (chainId: number, allChains?: any) => {
 
 export const getExplorerAddressUrl = (
   chainId: number,
-  address: string,
   allChains?: any,
+  address?: string,
 ): string => {
   const url = getExplorer(chainId, allChains);
 
-  return `${url}/address/${address}`;
+  if (address) return `${url}/address/${address}`;
+
+  return `${url}/address/`;
 };
 
 export const getExplorerTxUrl = (chainId: number, allChains?: any): string => {
