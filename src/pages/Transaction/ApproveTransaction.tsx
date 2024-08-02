@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-import { ethers } from "ethers";
+import { ethers, BigNumber } from "ethers";
 import { toast } from "react-hot-toast";
 import { BiconomySmartAccountV2, UserOperationStruct } from "@biconomy/account";
 import { v4 as uuidv4 } from "uuid";
@@ -245,11 +245,13 @@ const ApproveTransaction = () => {
   };
 
   const sendEoaTransaction = async (
-    finalUserOp: Partial<UserOperationStruct>,
+    finalUserOp: Partial<UserOperationStruct> & { value?: any },
     _isGasless: boolean,
   ) => {
     try {
       const signer = getEoaSigner(eoaPrivateKey, provider);
+
+      finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
       const tx = await signer.sendTransaction(finalUserOp);
       const transactionDetails = await tx.wait();

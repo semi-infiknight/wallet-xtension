@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ethers } from "ethers";
+import { ethers, BigNumber } from "ethers";
 import { useRecoilState } from "recoil";
 import { BiconomySmartAccountV2, UserOperationStruct } from "@biconomy/account";
 import { v4 as uuidv4 } from "uuid";
@@ -243,10 +243,12 @@ export default function Transaction() {
   }, [smartAccountAddress, smartWalletAddress]);
 
   const sendEoaTransaction = async (
-    finalUserOp: Partial<UserOperationStruct>,
+    finalUserOp: Partial<UserOperationStruct> & { value?: any },
     _isGasless: boolean,
   ) => {
     const signer = getEoaSigner(eoaPrivateKey, provider);
+
+    finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
     const tx = await signer.sendTransaction(finalUserOp);
     const transactionDetails = await tx.wait();
