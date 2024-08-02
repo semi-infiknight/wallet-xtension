@@ -159,39 +159,39 @@ export const initializeSmartWallet = createAsyncThunk(
       return null;
     }
 
-    if (chainData?.isOnlyEoa) {
-      if (userSettings) {
-        const allUserSettings = await getUserSettingsData();
-        const currentUserSettingsIndex = allUserSettings.findIndex(
-          (settings) => settings.walletName === userSettings.walletName,
-        );
+    try {
+      if (chainData?.isOnlyEoa) {
+        if (userSettings) {
+          const allUserSettings = await getUserSettingsData();
+          const currentUserSettingsIndex = allUserSettings.findIndex(
+            (settings) => settings.walletName === userSettings.walletName,
+          );
 
-        if (currentUserSettingsIndex !== -1) {
-          const updatedUserSettings = {
-            ...userSettings,
-            isEoaSelected: true,
-          };
+          if (currentUserSettingsIndex !== -1) {
+            const updatedUserSettings = {
+              ...userSettings,
+              isEoaSelected: true,
+            };
 
-          const updatedAllUserSettings = [
-            ...allUserSettings.slice(0, currentUserSettingsIndex),
-            updatedUserSettings,
-            ...allUserSettings.slice(currentUserSettingsIndex + 1),
-          ];
+            const updatedAllUserSettings = [
+              ...allUserSettings.slice(0, currentUserSettingsIndex),
+              updatedUserSettings,
+              ...allUserSettings.slice(currentUserSettingsIndex + 1),
+            ];
 
-          await setUserSettingsData(updatedAllUserSettings);
+            await setUserSettingsData(updatedAllUserSettings);
 
-          // eslint-disable-next-line no-use-before-define
-          dispatch(setUserSettings(updatedUserSettings));
+            // eslint-disable-next-line no-use-before-define
+            dispatch(setUserSettings(updatedUserSettings));
+          }
         }
+
+        return {
+          smartAccountAddress: smartAccAddress,
+          smartAccountBalance: smartAccBalance,
+        };
       }
 
-      return {
-        smartAccountAddress: smartAccAddress,
-        smartAccountBalance: smartAccBalance,
-      };
-    }
-
-    try {
       const signer = new ethers.Wallet(eoaPrivateKey, provider);
 
       const biconomySmartAccountConfig: any = {
