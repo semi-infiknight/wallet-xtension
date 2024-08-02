@@ -30,11 +30,11 @@ const useWallet = () => {
       smartAccountIndex,
       chainId,
     }: {
-      walletName?: string;
+      walletName: string;
+      chainId: number;
       credentialId?: string;
       seedPhrase?: string;
       smartAccountIndex?: number;
-      chainId?: number;
     }) => {
       await dispatch(initializeWallet({ chainId, walletName }));
       await dispatch(initializeEOA({ credentialId, seedPhrase }));

@@ -119,10 +119,14 @@ export default function Header({
 
     await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
 
-    init({ walletName: activeWallet?.walletName, chainId: newChain });
+    init({ walletName: activeWallet?.walletName || "", chainId: newChain });
 
     if (newChain !== errorChainId)
       toast.error(getNetworkErrorMessage(errorChainId, newChain));
+    else {
+      toast.error("Something went wrong! Please login again!");
+      logout();
+    }
   };
 
   useEffect(() => {
@@ -181,7 +185,7 @@ export default function Header({
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init({
-          walletName: activeWallet?.walletName,
+          walletName: activeWallet?.walletName || "",
           chainId: storageChainId || defaultChainId,
         });
       }

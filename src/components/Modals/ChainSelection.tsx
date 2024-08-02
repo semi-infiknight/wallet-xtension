@@ -78,7 +78,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     }
 
     await setItemInStorage(STORAGE_KEYS.OLD_NETWORK, storageChainId);
-    init({ chainId, walletName: userSettings?.walletName });
+    init({ chainId, walletName: userSettings?.walletName || "" });
 
     MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
       chainId,

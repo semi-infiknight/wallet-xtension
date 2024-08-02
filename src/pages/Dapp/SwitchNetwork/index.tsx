@@ -121,8 +121,8 @@ const SwitchNetwork = () => {
     }
 
     init({
-      walletName: activeSmartWallet?.walletName,
-      chainId: Number(storeData?.requestedChainId),
+      walletName: activeSmartWallet?.walletName || "",
+      chainId: Number(storeData?.requestedChainId || 0),
     });
     await setItemInStorage(
       STORAGE_KEYS.NETWORK,

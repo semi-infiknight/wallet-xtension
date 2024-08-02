@@ -125,7 +125,7 @@ export default function DappConnect() {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init({
-          walletName: activeSmartWallet?.walletName,
+          walletName: activeSmartWallet?.walletName || "",
           chainId,
         });
       }
