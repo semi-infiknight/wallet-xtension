@@ -6,11 +6,11 @@ import { v4 as uuidv4 } from "uuid";
 import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
+import TransactionReview from "../components/TransactionReview";
 import {
   checkIsNativeToken,
   constructFinalUserOp,
   getItemFromStorage,
-  getShortDisplayString,
   initialSelectedTokenForGas,
   log,
   getNativeAssetGas,
@@ -32,23 +32,16 @@ import {
 } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
-import arrowRight from "../../../assets/arrow-right-white.svg";
-import GasManagement from "../../../components/GasManagement";
-import PageTitle from "../../../components/PageTitle";
 import {
   ERROR_EVENTS,
   ERROR_MESSAGE,
   MIXPANEL_KEY,
-  PAGE_TITLE_BUTTON_TYPE,
   STORAGE_KEYS,
   TRANSACTION_STATUS,
   DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
-import Loader from "../../../components/common/Loader";
-import VerifyPassword from "../../../components/Modals/VerifyPassword";
-import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 import { saveCompletedTxn } from "../../../utils/api";
 
@@ -706,156 +699,27 @@ export default function Transaction() {
   ]);
 
   return (
-    <>
-      {isLoading ? (
-        <Loader />
-      ) : (
-        <div>
-          <PageTitle
-            title="Review"
-            leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-            leftButtonToolTip=""
-            leftButtonToolTipCss=""
-            leftDestinationRoute=""
-            isLeftButtonDisabled={true}
-            rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.X}
-            rightButtonToolTip="Cancel"
-            rightButtonToolTipCss="fixed top-0 right-5 bg-secondary-bg text-white border-black"
-            isRightButtonDisabled={false}
-            onRightButtonClick={() => handleReject(null)}
-          />
-
-          <div className="flex justify-around items-center p-1">
-            <div className="flex gap-2 items-center">
-              <Web3AvatarComponent
-                address={smartWalletAddress}
-                className=" w-6 h-6"
-              />
-              <p>{getShortDisplayString(smartWalletAddress)}</p>
-            </div>
-            <div className="p-1 border-2 rounded-full">
-              <img className="h-4 w-4" src={arrowRight} alt="arrowRight" />
-            </div>
-            <div className="flex gap-2 items-center">
-              <Web3AvatarComponent
-                address={transactionData.to}
-                className=" w-6 h-6"
-              />
-              <p>{getShortDisplayString(transactionData.to)}</p>
-            </div>
-          </div>
-
-          <hr className="border border-slate-800 my-2" />
-
-          <div className="flex items-center justify-between mt-2 px-2">
-            <div className="w-fit py-2">
-              <p className="text-sm">{storeData?.connect_origin}</p>
-              <p className="px-3 py-1 mt-2 border text-slate-400 border-slate-400 rounded text-sm">
-                CONTRACT INTERACTION
-              </p>
-            </div>
-            <div className="flex flex-grow items-center justify-center">
-              <img
-                className="h-10 w-10 "
-                src={chainDetails?.coinUri}
-                alt="profile"
-              />
-            </div>
-          </div>
-
-          <hr className="border border-dashed border-slate-800 my-2" />
-
-          <div className="px-2 mt-4 overflow-y-scroll max-h-[227px]">
-            <div className="flex items-center justify-between gap-4">
-              <p>Data</p>
-              <textarea
-                className="px-2 py-1 rounded text-left border-[0.5px] bg-transparent"
-                disabled
-                placeholder="0x"
-                value={transactionData?.data}
-              />
-            </div>
-
-            <div className="flex text-right items-center justify-between mt-4">
-              <p className="">Amount</p>
-              <div className="flex gap-2 flex-col">
-                <p>
-                  {transactionData.value
-                    ? Number(
-                        ethers.utils.formatEther(transactionData.value),
-                      ).toFixed(5)
-                    : 0}
-                </p>
-                <p>
-                  {transactionData.value
-                    ? Number(
-                        ethers.utils.formatEther(transactionData.value),
-                      ).toFixed(5)
-                    : 0}{" "}
-                  {chainDetails?.nativeAsset}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* <div className="absolute bottom-0 w-full left-0 mb-2">
-        <GasManagement
-          transactionInProcess={false}
-          selectedTokenForGas={transactionGas}
-          setSelectedTokenForGas={setTransactionGas}
-          isTransactionGasless={(_isGasless) => {
-            setIsGasless(_isGasless);
-            log("Please remove this", setIsButtonLoading);
-          }}
-          sendGaslessTransaction={(_isGasless) => handleConfirm(_isGasless)}
-          transferDataList={[transactionData]}
-          isDappTransaction={true}
-          statusOfAd={() => setIsGasless(true)}
-          isAdModalOpen={false}
-          nativeAssetGas={nativeAssetGas}
-        />
-        <div className="flex p-4 py-2 gap-4">
-          <button
-            onClick={() => handleReject(null)}
-            className="w-[46%] flex-grow  border hover:border-gray-500 p-2 rounded"
-          >
-            Reject
-          </button>
-          <button
-            disabled={isButtonLoading}
-            onClick={() => handleConfirm(false)}
-            className="w-[46%] flex-grow bg-gray-300 hover:bg-gray-500 text-black p-2 rounded"
-          >
-            Confirm
-          </button>
-        </div>
-      </div> */}
-          <div className="absolute bottom-0 w-full left-0 mb-2">
-            <GasManagement
-              transaction={{
-                transactionId,
-                transactionInProcess,
-                progressBar: progress,
-              }}
-              selectedTokenForGas={transactionGas}
-              setSelectedTokenForGas={setTransactionGas}
-              isDappTransaction={true}
-              transferDataList={[transactionData]}
-              partialTransaction={partialTransaction}
-              sendGaslessTransaction={sendGaslessTransaction}
-              sendBatchTransaction={sendBatchTransaction}
-              nativeAssetGas={nativeAssetGas}
-              shouldShowAd={shouldShowAd}
-              gasInUSD={gasInUSD}
-            />
-          </div>
-        </div>
-      )}
-      <VerifyPassword
-        isOpen={isVerifyPassModalOpen}
-        isVerifying={isVerifying}
-        showPasswordError={showPasswordError}
-      />
-    </>
+    <TransactionReview
+      isLoading={isLoading}
+      smartWalletAddress={smartWalletAddress}
+      transactionData={transactionData}
+      storeData={storeData}
+      chainDetails={chainDetails}
+      handleReject={handleReject}
+      transactionId={transactionId}
+      transactionInProcess={transactionInProcess}
+      progress={progress}
+      transactionGas={transactionGas}
+      setTransactionGas={setTransactionGas}
+      partialTransaction={partialTransaction}
+      sendGaslessTransaction={sendGaslessTransaction}
+      sendBatchTransaction={sendBatchTransaction}
+      nativeAssetGas={nativeAssetGas}
+      shouldShowAd={shouldShowAd}
+      gasInUSD={gasInUSD}
+      isVerifyPassModalOpen={isVerifyPassModalOpen}
+      isVerifying={isVerifying}
+      showPasswordError={showPasswordError}
+    />
   );
 }
