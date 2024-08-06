@@ -7,6 +7,7 @@ import {
   getUserSettingsData,
   isAddressSame,
   log,
+  setAppVersion,
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
@@ -68,6 +69,10 @@ function Dashboard() {
   const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
   const chainDetails = getChainDetails(chainId);
+
+  useEffect(() => {
+    setAppVersion();
+  }, []);
 
   const resetStates = () => {
     setTransferData([]);
