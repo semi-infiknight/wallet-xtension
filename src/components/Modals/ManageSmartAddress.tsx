@@ -11,6 +11,7 @@ type ManageSmartAddressProps = {
   name: string;
   explorerUrl: string;
   modalRef: React.RefObject<HTMLDivElement>;
+  isEoa?: boolean;
 };
 
 type ManageOption = {
@@ -26,6 +27,7 @@ const ManageSmartAddress = ({
   explorerUrl,
   name,
   modalRef,
+  isEoa,
 }: ManageSmartAddressProps) => {
   const navigate = useNavigate();
 
@@ -84,16 +86,20 @@ const ManageSmartAddress = ({
           isOpen ? "" : "hidden"
         } absolute top-[-1.4em] right-8 flex flex-col text-sm  p-2  justify-center items-start gap-1  rounded-xl shadow-xl bg-card-bg border-2 border-black z-50 `}
       >
-        {manageOptions.map(({ icon: Icon, text, onClick }, index) => (
-          <button
-            key={index}
-            className="group flex w-full justify-start items-center gap-2 hover:bg-card-bg2 px-3 py-2 rounded-lg"
-            onClick={onClick}
-          >
-            <Icon size={16} className="group-hover:scale-110" />
-            <span>{text}</span>
-          </button>
-        ))}
+        {manageOptions.map(({ icon: Icon, text, onClick }, index) => {
+          if (isEoa && text === "Rename Address") return <></>;
+
+          return (
+            <button
+              key={index}
+              className="group flex w-full justify-start items-center gap-2 hover:bg-card-bg2 px-3 py-2 rounded-lg"
+              onClick={onClick}
+            >
+              <Icon size={16} className="group-hover:scale-110" />
+              <span>{text}</span>
+            </button>
+          );
+        })}
         <hr className="border border-neutral-500 my-1 w-[95%] mx-auto" />
         <a
           href={explorerUrl}

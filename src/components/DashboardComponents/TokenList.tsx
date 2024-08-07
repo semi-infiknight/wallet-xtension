@@ -56,15 +56,21 @@ const TokenList = ({ isImportTokenDrawerAvailable }: TokenListType) => {
         {/* // TODO update the error message here and also stop the import type */}
         {error ? <div>{error}</div> : renderSortedTokensByBalance()}
         {isImportTokenDrawerAvailable && (
-          <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
-            <button
-              onClick={openImportTokenModal}
-              className="flex gap-1 justify-center items-center"
-            >
-              <Plus />
-              <p className=" text-sm font-semibold">Import Tokens</p>
-            </button>
-          </div>
+          <>
+            {/* This empty div block is used to manage the UI for import token buttons in case no tokens are there. */}
+            {!tokens.length && (
+              <div className="flex gap-1 flex-row items-center px-4 pt-3 pb-4 rounded-lg  "></div>
+            )}
+            <div className="flex flex-col gap-2 my-5 mb-10 pb-6">
+              <button
+                onClick={openImportTokenModal}
+                className="flex gap-1 justify-center items-center"
+              >
+                <Plus />
+                <p className=" text-sm font-semibold">Import Tokens</p>
+              </button>
+            </div>
+          </>
         )}
       </div>
 

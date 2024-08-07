@@ -53,6 +53,7 @@ export default function DappConnect() {
     eoaAddress,
     chainID: chainId,
     chainData: chainDetails,
+    userSettings,
   } = useWalletConfig();
 
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
@@ -91,8 +92,20 @@ export default function DappConnect() {
   }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainId]);
+    if (provider) {
+      getCoinBalance(
+        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+        provider,
+        setBalance,
+      );
+    }
+  }, [
+    provider,
+    userSettings?.isEoaSelected,
+    eoaAddress,
+    smartAccountAddress,
+    chainId,
+  ]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -124,7 +137,7 @@ export default function DappConnect() {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init({
-          walletName: activeSmartWallet?.walletName,
+          walletName: activeSmartWallet?.walletName || "",
           chainId,
         });
       }
@@ -156,7 +169,7 @@ export default function DappConnect() {
     }
 
     EthProvider.onAccept({
-      address: smartAccountAddress,
+      address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
       chainId,
       isConnected: true,
       balance,
@@ -182,7 +195,9 @@ export default function DappConnect() {
           </p>
           <p className="text-center text-lg font-bold mt-4">Connect to</p>
           <p className="text-center ">
-            {getShortDisplayString(smartWalletAddress)}
+            {getShortDisplayString(
+              userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+            )}
           </p>
           <p className="text-center text-md font-semibold mt-6">
             Allow this site to:

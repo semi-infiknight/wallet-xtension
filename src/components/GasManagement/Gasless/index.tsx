@@ -9,6 +9,7 @@ import Ad from "./Ad";
 import ToggleSwitch from "../../ToggleSwitch";
 
 const Gasless = ({
+  isEoa,
   isGaslessDisabled,
   isGaslessActive,
   toggleGaslessSwitch,
@@ -40,7 +41,7 @@ const Gasless = ({
       <div
         className={`flex items-center justify-between w-[85%] pr-1 pb-2 text-white text-base  `}
       >
-        {isGaslessDisabled ? (
+        {isEoa && isGaslessDisabled ? (
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger className="w-[100%] flex justify-between">
@@ -48,7 +49,9 @@ const Gasless = ({
               </TooltipTrigger>
               <TooltipContent className="bg-secondary-bg text-white border-black ">
                 <p className="whitespace-nowrap">
-                  Gasless transaction not available as this moment.
+                  {isEoa
+                    ? "Gasless transaction not available for EOA"
+                    : "Gasless transaction not available as this moment."}
                 </p>
               </TooltipContent>
             </Tooltip>

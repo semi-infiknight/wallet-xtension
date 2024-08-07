@@ -6,11 +6,13 @@ interface Web3AvatarComponentProps {
   address: string;
   className?: string;
   style?: object;
+  onClickAvatar?: () => any;
 }
 const Web3AvatarComponent: React.FC<Web3AvatarComponentProps> = ({
   address,
   className,
   style,
+  onClickAvatar,
 }) => {
   const avatarRef = useRef(null);
 
@@ -25,6 +27,7 @@ const Web3AvatarComponent: React.FC<Web3AvatarComponentProps> = ({
       ref={avatarRef}
       className={className}
       style={style}
+      onClick={onClickAvatar}
     ></motion.div>
   );
 };

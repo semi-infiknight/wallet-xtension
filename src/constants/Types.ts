@@ -8,7 +8,7 @@
  * 5. Start and end type of a file with // -----
  */
 
-import { UserOperation } from "@biconomy/core-types";
+import { UserOperationStruct } from "@biconomy/account";
 import {
   ASSET_TYPE,
   DEVICE_AUTH_TYPE,
@@ -86,6 +86,7 @@ export type SupportedChainType = {
   explorerUrl: string;
   accentColor: string;
   paymasterApiKey: string;
+  isOnlyEoa: boolean;
 };
 
 // ----- END
@@ -220,6 +221,7 @@ export type AdType = {
 };
 
 export type GaslessType = {
+  isEoa: boolean;
   isGaslessDisabled: boolean;
   isGaslessActive: boolean;
   toggleGaslessSwitch: () => any;
@@ -246,8 +248,8 @@ export type GasManagementType = {
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   isDappTransaction: boolean;
   transferDataList: TransferStateType[] | any[];
-  partialTransaction: Partial<UserOperation>; // import { UserOperation } from "@biconomy/core-types";
-  sendGaslessTransaction: (txn: Partial<UserOperation>) => any;
+  partialTransaction: Partial<UserOperationStruct>; // import { UserOperationStruct } from "biconomy/account";
+  sendGaslessTransaction: (txn: Partial<UserOperationStruct>) => any;
   sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
@@ -510,6 +512,7 @@ export type AccountType = {
 export type UserSettingsType = {
   id: string;
   hashCode?: string;
+  isEoaSelected?: boolean; // to enable EOA support
   address: string; // EOA
   activeSmartAccountAddress: string;
   walletName: string;

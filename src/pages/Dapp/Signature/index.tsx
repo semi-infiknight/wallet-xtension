@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ethers } from "ethers";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
@@ -8,6 +9,7 @@ import {
   isAddressSame,
   getCoinBalance,
   getUserSettingsData,
+  getEoaSigner,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
@@ -61,6 +63,8 @@ export default function SignatureRequest() {
     eoaAddress,
     chainData,
     chainID,
+    userSettings,
+    eoaPrivateKey,
   } = useWalletConfig();
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
@@ -152,7 +156,7 @@ export default function SignatureRequest() {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init({
-          walletName: activeSmartWallet?.walletName,
+          walletName: activeSmartWallet?.walletName || "",
           chainId: chainID,
         });
       }
@@ -168,7 +172,12 @@ export default function SignatureRequest() {
   const userSignMessage = async () => {
     const smartAccountProvider = await getSmartAccountProvider();
 
-    if (!isAddressSame(dappData.address, smartAccountAddress)) {
+    if (
+      !isAddressSame(
+        dappData.address,
+        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+      )
+    ) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
@@ -191,11 +200,22 @@ export default function SignatureRequest() {
       return;
     }
 
-    const signMessageResponse = await smartAccountProvider?.signMessage(
-      dappData.message,
-    );
+    if (userSettings?.isEoaSelected) {
+      const signer = getEoaSigner(eoaPrivateKey, provider);
 
-    EthProvider.onAccept(signMessageResponse);
+      const messageHashBytes = ethers.utils.arrayify(dappData.message);
+
+      // Sign the binary data
+      const flatSig = await signer.signMessage(messageHashBytes);
+
+      EthProvider.onAccept(flatSig);
+    } else {
+      const signMessageResponse = await smartAccountProvider?.signMessage(
+        dappData.message,
+      );
+
+      EthProvider.onAccept(signMessageResponse);
+    }
   };
 
   useEffect(() => {

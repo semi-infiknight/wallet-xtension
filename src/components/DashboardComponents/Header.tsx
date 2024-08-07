@@ -21,7 +21,7 @@ import {
   setItemInStorage,
   copyToClipboard,
   getAccentColor,
-  // setUserSettingsData,
+  getShortDisplayString,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
 import * as Config from "../../config/env";
@@ -43,10 +43,18 @@ import Web3AvatarComponent from "../Web3AvatarComponent";
 import useWallet from "../../../src/lib/store/hooks/useWallet";
 import SwitchNetwork from "./SwitchNetwork";
 
-export default function Header({ scrollPosition }: any) {
+type HeaderProps = {
+  scrollPosition: number;
+  marqueeVisible: boolean;
+};
+
+export default function Header({
+  scrollPosition,
+  marqueeVisible,
+}: HeaderProps) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const { chainData } = useWallet();
+  const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
 
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
     useState<boolean>(false);
@@ -61,7 +69,6 @@ export default function Header({ scrollPosition }: any) {
   );
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const { eoaAddress, init, logout } = useWallet();
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const signerAccountAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
   const [activeSmartAccountName, setActiveSmartAccountName] = useState<
@@ -97,7 +104,10 @@ export default function Header({ scrollPosition }: any) {
     if (!Object.keys(tempData).length)
       EthProvider.extensionResponseForChangeAddress({
         method: DAPP_INTERACTION_METHODS.CHANGE_ADDRESS,
-        newAddress: data?.detail?.newAddress || smartAccountAddress,
+        newAddress:
+          data?.detail?.newAddress || userSettings?.isEoaSelected
+            ? eoaAddress
+            : smartAccountAddress,
       });
   };
 
@@ -109,10 +119,14 @@ export default function Header({ scrollPosition }: any) {
 
     await setItemInStorage(STORAGE_KEYS.NETWORK, newChain);
 
-    init({ walletName: activeWallet?.walletName, chainId: newChain });
+    init({ walletName: activeWallet?.walletName || "", chainId: newChain });
 
     if (newChain !== errorChainId)
       toast.error(getNetworkErrorMessage(errorChainId, newChain));
+    else {
+      toast.error("Something went wrong! Please login again!");
+      logout();
+    }
   };
 
   useEffect(() => {
@@ -149,19 +163,29 @@ export default function Header({ scrollPosition }: any) {
       (acc) => acc.address === smartAccountAddress,
     )?.name;
 
-    setActiveSmartAccountName(activeSmartAccName ?? null);
+    if (activeWalletInUserSettings.isEoaSelected) {
+      setActiveSmartAccountName(`${getShortDisplayString(addressToUse, true)}`);
+    } else {
+      setActiveSmartAccountName(activeSmartAccName ?? null);
+    }
+
     setActiveWallet(activeWalletInUserSettings);
   };
 
   useEffect(() => {
     setUserDevices();
-  }, [eoaAddress, signerAccountAddress, smartAccountAddress]);
+  }, [
+    eoaAddress,
+    userSettings?.isEoaSelected,
+    signerAccountAddress,
+    smartAccountAddress,
+  ]);
 
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
         init({
-          walletName: activeWallet?.walletName,
+          walletName: activeWallet?.walletName || "",
           chainId: storageChainId || defaultChainId,
         });
       }
@@ -193,7 +217,9 @@ export default function Header({ scrollPosition }: any) {
         1,
         {
           method: DAPP_INTERACTION_METHODS.DISCONNECT,
-          params: [smartAccountAddress],
+          params: [
+            userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+          ],
         },
         DAPP_INTERACTION_METHODS.DISCONNECT,
       );
@@ -248,9 +274,24 @@ export default function Header({ scrollPosition }: any) {
     };
 
     fetchUserSettings();
-  }, [eoaAddress, smartAccountAddress, smartWalletAddress]);
+  }, [
+    eoaAddress,
+    userSettings?.isEoaSelected,
+    smartAccountAddress,
+    smartWalletAddress,
+  ]);
 
-  const interpolate = (start: number, end: number, speed = 1) => {
+  const interpolate = (
+    start: number,
+    end: number,
+    speed = 1,
+    yPositionParam = false,
+  ) => {
+    if (yPositionParam && marqueeVisible) {
+      end += 30;
+      start += 30;
+    }
+
     const clampedScrollPosition = Math.min(Math.max(scrollPosition, 0), 200);
     const adjustedScrollPosition = clampedScrollPosition * speed;
     const clampedAdjustedScrollPosition = Math.min(adjustedScrollPosition, 200);
@@ -259,16 +300,27 @@ export default function Header({ scrollPosition }: any) {
     return start + (end - start) * ratio;
   };
 
+  const getAddress = () =>
+    activeWallet?.isEoaSelected
+      ? activeWallet.address
+      : smartAccountAddress || smartWalletAddress;
+
   return (
     <>
-      <nav className="flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none">
+      <nav
+        className={`flex flex-col items-center pt-3 text-white rounded-b-xl w-full h-fit bg-secondary-bg shadow-md shadow-black select-none
+          ${marqueeVisible ? "mt-[30px]" : "mt-[0px]"}
+          `}
+      >
         <div
-          className="absolute top-0 left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl "
+          className={`absolute left-0 w-full h-[60px] bg-secondary-bg rounded-b-xl ${
+            marqueeVisible ? "top-[29px]" : "top-0"
+          }`}
           style={{
             opacity: `${interpolate(0, 1, 3)}`,
           }}
         ></div>
-        <SwitchNetwork />
+        <SwitchNetwork marqueeVisible={marqueeVisible} />
         <motion.div className="absolute top-0 left-0 flex items-start w-full h-fit px-4 pt-3">
           <div
             className="mx-auto w-[100%] h-fit font-bold flex flex-col gap-3 items-center"
@@ -281,14 +333,15 @@ export default function Header({ scrollPosition }: any) {
                 height: "70px",
                 width: "70px",
                 scale: interpolate(1, 0, 1.5),
-                y: `${interpolate(0, -55, 1.5)}px`,
+                y: `${interpolate(0, -55, 1.5, true)}px`,
               }}
               className="rounded-full object-cover cursor-pointer z-20"
-              address={smartAccountAddress || smartWalletAddress}
+              address={getAddress()}
+              onClickAvatar={() => navigate("/dashboard/select-an-address")}
             />
             <motion.div
               style={{
-                y: `${interpolate(0, -82, 1.8)}px`,
+                y: `${interpolate(0, -82, 1.8, true)}px`,
                 x: `${interpolate(-3, 0)}px`,
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
@@ -296,7 +349,7 @@ export default function Header({ scrollPosition }: any) {
               onClick={() => navigate("/dashboard/select-an-address")}
             >
               <Web3AvatarComponent
-                address={smartAccountAddress || smartWalletAddress}
+                address={getAddress()}
                 className="h-5 w-5 rounded-full mr-2"
                 style={{
                   x: `${interpolate(-3, 0)}px`,
@@ -316,7 +369,11 @@ export default function Header({ scrollPosition }: any) {
             </motion.div>
           </div>
         </motion.div>
-        <div className="fixed top-4 right-4 flex gap-3 items-center self-start z-20">
+        <div
+          className={`fixed right-4 flex gap-3 items-center self-start z-20 ${
+            marqueeVisible ? "top-[46px]" : "top-4"
+          }`}
+        >
           {!isWalletSecured && (
             <ShieldOff
               onClick={showSecureYourWalletModal}
@@ -336,7 +393,11 @@ export default function Header({ scrollPosition }: any) {
         <div className="text-sm w-full h-9 flex justify-center items-center ">
           {activeWallet?.walletName}
         </div>
-        <div className="sticky float-start top-0 h-16  w-full bg-secondary-bg z-10 rounded-b-xl"></div>
+        <div
+          className={`sticky float-start h-16  w-full bg-secondary-bg z-10 rounded-b-xl ${
+            marqueeVisible ? "top-[29px]" : "top-0"
+          }`}
+        ></div>
         <div className="flex justify-center items-center gap-5 mt-[69px] mb-1 w-[70%] pb-3">
           <span className="flex flex-col justify-center items-center gap-2">
             <div
@@ -347,10 +408,7 @@ export default function Header({ scrollPosition }: any) {
                 backgroundColor: accentColor && `${accentColor}`,
               }}
               onClick={() =>
-                copyToClipboard(
-                  smartWalletAddress || smartAccountAddress,
-                  "Address copied successfully",
-                )
+                copyToClipboard(getAddress(), "Address copied successfully")
               }
               onMouseDown={() => setCopyClicked(true)}
               onMouseUp={() => setCopyClicked(false)}

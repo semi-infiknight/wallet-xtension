@@ -7,6 +7,7 @@ import {
   getUserSettingsData,
   isAddressSame,
   log,
+  setAppVersion,
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
@@ -47,19 +48,31 @@ function Dashboard() {
   const [renderKey, setRenderKey] = useState(0);
   const [tokenListHeight, setTokenListHeight] = useState(0);
   const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
+  const [marqueeVisible, setMarqueeVisible] = useState<boolean>(false);
 
   const smartAccountFromStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
   );
   const chainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
-  const { smartAccountAddress, init, isConnected, isInitialized } = useWallet();
+  const {
+    smartAccountAddress,
+    init,
+    isConnected,
+    isInitialized,
+    userSettings,
+    eoaAddress,
+  } = useWallet();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPosition, setScrollPosition] = useState<any>(0);
 
   const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
   const chainDetails = getChainDetails(chainId);
+
+  useEffect(() => {
+    setAppVersion();
+  }, []);
 
   const resetStates = () => {
     setTransferData([]);
@@ -86,8 +99,12 @@ function Dashboard() {
   };
 
   useEffect(() => {
+    setTransferData([]);
+    setAmountAndBalanceState([]);
+    setGasState([]);
+
     async function getSupportedChains() {
-      const chainsData: [SupportedChainType] = await getChains();
+      const chainsData: SupportedChainType[] = await getChains();
 
       setSupportedChains(chainsData);
       await setChains(chainsData);
@@ -174,10 +191,14 @@ function Dashboard() {
 
     if (!Object.keys(tempData).length)
       customEventHandler(
-        { newAddress: smartAccountAddress },
+        {
+          newAddress: userSettings?.isEoaSelected
+            ? eoaAddress
+            : smartAccountAddress,
+        },
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
       );
-  }, [smartAccountAddress, refresh]);
+  }, [smartAccountAddress, refresh, userSettings?.isEoaSelected]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -187,20 +208,35 @@ function Dashboard() {
     }
   }, [scrollRef]);
 
+  useEffect(() => {
+    if (NODE_ENV === ENVIRONMENT.PRODUCTION) {
+      setMarqueeVisible(false);
+    } else {
+      setMarqueeVisible(true);
+    }
+  }, [NODE_ENV]);
+
   return (
     <>
       <div className="overflow-hidden">
+        {marqueeVisible && <WarningMarquee />}
         <div
           ref={scrollRef}
           className="overflow-y-scroll h-[600px] bg-primary-bg"
         >
-          {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
-          <Header scrollPosition={scrollPosition} />
+          <Header
+            scrollPosition={scrollPosition}
+            marqueeVisible={marqueeVisible}
+          />
           {isLoading || !isConnected ? (
             <></>
           ) : (
             <div className="px-2 select-none">
-              <div className="sticky float-left top-[59px] w-full flex items-center gap-2 bg-primary-bg h-14">
+              <div
+                className={`sticky float-left  w-full flex items-center gap-2 bg-primary-bg h-14 ${
+                  marqueeVisible ? "top-[89px]" : "top-[59px]"
+                }`}
+              >
                 <p className="font-semibold text-lg pl-4 py-2">Assets</p>
                 <span className=" text-gray-200 rounded-full">
                   <img

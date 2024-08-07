@@ -2,9 +2,7 @@ import { useEffect, useCallback } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   BiconomySmartAccountV2,
-  createPaymaster,
   createSmartAccountClient,
-  IPaymaster,
 } from "@biconomy/account";
 import { ethers } from "ethers";
 import { AppDispatch, RootState } from "../store";
@@ -32,11 +30,11 @@ const useWallet = () => {
       smartAccountIndex,
       chainId,
     }: {
-      walletName?: string;
+      walletName: string;
+      chainId: number;
       credentialId?: string;
       seedPhrase?: string;
       smartAccountIndex?: number;
-      chainId?: number;
     }) => {
       await dispatch(initializeWallet({ chainId, walletName }));
       await dispatch(initializeEOA({ credentialId, seedPhrase }));
@@ -91,17 +89,13 @@ const useWallet = () => {
 
     if (signer && wallet.chainData) {
       try {
-        const paymaster: IPaymaster = await createPaymaster({
-          paymasterUrl: wallet.chainData.paymasterApiKey,
-          strictMode: true,
-        });
         const smartAccountProvider: BiconomySmartAccountV2 =
           await createSmartAccountClient({
             signer,
             chainId: wallet.chainData.chainId,
             rpcUrl: wallet.chainData.rpc,
             bundlerUrl: wallet.chainData.bundlerUrl,
-            paymaster,
+            biconomyPaymasterApiKey: wallet.chainData.paymasterApiKey,
             index: wallet.activeSmartAccountIndex,
           });
 

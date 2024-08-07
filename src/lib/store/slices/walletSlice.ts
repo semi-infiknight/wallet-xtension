@@ -14,8 +14,13 @@ import {
   setUserSettingsData,
   generateEoaWithMnemonic,
   generateMnemonicAndEoa,
+  errorHandler,
 } from "../../../utils/helper";
-import { STORAGE_KEYS, DEFAULT_CHAIN_ID } from "../../../constants/Enums";
+import {
+  STORAGE_KEYS,
+  DEFAULT_CHAIN_ID,
+  ERROR_EVENTS,
+} from "../../../constants/Enums";
 import { SupportedChainType, UserSettingsType } from "../../../constants/Types";
 
 interface AuthState {
@@ -138,8 +143,14 @@ export const initializeSmartWallet = createAsyncThunk(
     { getState, dispatch },
   ) => {
     const state = getState() as { wallet: WalletState };
-    const { chainData, eoaPrivateKey, activeSmartAccountIndex, userSettings } =
-      state.wallet;
+    const {
+      smartAccountAddress: smartAccAddress,
+      smartAccountBalance: smartAccBalance,
+      chainData,
+      eoaPrivateKey,
+      activeSmartAccountIndex,
+      userSettings,
+    } = state.wallet;
 
     const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
 
@@ -149,6 +160,38 @@ export const initializeSmartWallet = createAsyncThunk(
     }
 
     try {
+      if (chainData?.isOnlyEoa) {
+        if (userSettings) {
+          const allUserSettings = await getUserSettingsData();
+          const currentUserSettingsIndex = allUserSettings.findIndex(
+            (settings) => settings.walletName === userSettings.walletName,
+          );
+
+          if (currentUserSettingsIndex !== -1) {
+            const updatedUserSettings = {
+              ...userSettings,
+              isEoaSelected: true,
+            };
+
+            const updatedAllUserSettings = [
+              ...allUserSettings.slice(0, currentUserSettingsIndex),
+              updatedUserSettings,
+              ...allUserSettings.slice(currentUserSettingsIndex + 1),
+            ];
+
+            await setUserSettingsData(updatedAllUserSettings);
+
+            // eslint-disable-next-line no-use-before-define
+            dispatch(setUserSettings(updatedUserSettings));
+          }
+        }
+
+        return {
+          smartAccountAddress: smartAccAddress,
+          smartAccountBalance: smartAccBalance,
+        };
+      }
+
       const signer = new ethers.Wallet(eoaPrivateKey, provider);
 
       const biconomySmartAccountConfig: any = {
@@ -204,6 +247,7 @@ export const initializeSmartWallet = createAsyncThunk(
       return { smartAccountAddress, smartAccountBalance };
     } catch (error) {
       log("Error initializing smart wallet:", error);
+      errorHandler(error, ERROR_EVENTS.SMART_WALLET_ERROR);
       return null;
     }
   },

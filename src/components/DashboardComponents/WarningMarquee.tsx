@@ -32,7 +32,7 @@ const InfiniteMarquee = () => {
 
   return (
     <div
-      className="bg-gradient-to-r bg-white shadow-sm py-1"
+      className="bg-gradient-to-r bg-white shadow-sm py-1 fixed z-20"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >

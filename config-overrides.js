@@ -1,7 +1,7 @@
 /* eslint-disable */
 const webpack = require("webpack");
 
-module.exports = function override(config, env) {
+module.exports = function override(config) {
   const fallback = config.resolve.fallback || {};
 
   Object.assign(fallback, {
@@ -22,15 +22,6 @@ module.exports = function override(config, env) {
       Buffer: ["buffer", "Buffer"],
     }),
   ]);
-
-  config.module.rules.push({
-    test: /\.m?js/,
-    resolve: {
-      fullySpecified: false,
-    },
-  });
-
-  config.resolve.extensions.push(".mjs");
 
   return config;
 };

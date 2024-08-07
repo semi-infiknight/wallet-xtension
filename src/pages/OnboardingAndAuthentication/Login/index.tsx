@@ -164,7 +164,11 @@ const LoginPage = () => {
           });
 
           customEventHandler(
-            { newAddress: selectedWallet?.address },
+            {
+              newAddress: selectedWallet.isEoaSelected
+                ? selectedWallet?.address
+                : selectedWallet.activeSmartAccountAddress,
+            },
             CUSTOM_EVENTS.ACCOUNT_CHANGE,
           );
 

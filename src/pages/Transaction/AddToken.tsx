@@ -25,7 +25,8 @@ import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 import useWallet from "../../lib/store/hooks/useWallet";
 
 const AddTokens = () => {
-  const { smartAccountAddress, chainData } = useWallet();
+  const { smartAccountAddress, chainData, eoaAddress, userSettings } =
+    useWallet();
   const currentChainData = {
     name: chainData?.name,
     logo: chainData?.chainUri,
@@ -217,6 +218,9 @@ const AddTokens = () => {
 
   if (transferData.length === 0) navigate("/dashboard/transaction/add-address");
 
+  const getAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
+
   return (
     <PageTransitionWrapper>
       <div className="h-full w-full relative mx-auto  bg-primary-bg  ">
@@ -233,11 +237,11 @@ const AddTokens = () => {
             <h1 className=" text-gray-300 font-semibold">From</h1>
             <div className="flex gap-1 justify-center items-center">
               <Web3AvatarComponent
-                address={smartAccountAddress || ""}
+                address={getAddress() || ""}
                 className=" w-6 h-6"
               />
               <p className="font-semibold tracking-wide text-sm">
-                {getShortDisplayString(smartAccountAddress)}
+                {getShortDisplayString(getAddress())}
               </p>
               {/* <ChevronDown size={20} /> */}
             </div>
@@ -328,18 +332,22 @@ const AddTokens = () => {
                     </div>
 
                     {/* Add More assets  */}
-                    <div
-                      onClick={() => {
-                        openAssetSelectionDrawer(transaction.uid, "");
-                      }}
-                      className="text-xs flex place-self-end  gap-1 text-gray-100 hover:cursor-pointer group "
-                    >
-                      <Plus
-                        size={13}
-                        className="text-gray-100 group-hover:scale-125  "
-                      />
-                      <p>Add more assets</p>
-                    </div>
+                    {userSettings?.isEoaSelected ? (
+                      <></>
+                    ) : (
+                      <div
+                        onClick={() => {
+                          openAssetSelectionDrawer(transaction.uid, "");
+                        }}
+                        className=" group-hover:scale-125 text-xs flex place-self-end  gap-1 text-gray-100 hover:cursor-pointer group bg-card-bg2 py-1 px-1 rounded-lg"
+                      >
+                        <Plus
+                          size={13}
+                          className="text-gray-100 group-hover:scale-125  "
+                        />
+                        <p>Add more assets</p>
+                      </div>
+                    )}
                   </>
                 ) : (
                   <>
@@ -363,30 +371,36 @@ const AddTokens = () => {
             assetUID={uidsForAddingAsset.assetUID}
           />
 
-          <div className="flex justify-center item-center mt-10 pb-28  ">
-            <button
-              onClick={() => {
-                navigate("/dashboard/transaction/add-address");
-              }}
-              className="relative"
-            >
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <div className="flex flex-col justify-center items-center w-full ">
-                      <Plus
-                        className="opacity-75 hover:opacity-100"
-                        size={40}
-                      />
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent className=" absolute  top-12 -right-24 bg-secondary-bg text-white border-black">
-                    <p className="whitespace-nowrap">Add more addresses</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-            </button>
-          </div>
+          {userSettings?.isEoaSelected ? (
+            <div className="flex justify-center item-center mt-10 pb-28 text-gray-500 text-sm ">
+              <p>Batch transactions not available for EOA</p>
+            </div>
+          ) : (
+            <div className="flex justify-center item-center mt-10 pb-28  ">
+              <button
+                onClick={() => {
+                  navigate("/dashboard/transaction/add-address");
+                }}
+                className="relative"
+              >
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <div className="flex flex-col justify-center items-center w-full bg-card-bg2  py-1 px-1 rounded-full">
+                        <Plus
+                          className="opacity-75 hover:opacity-100"
+                          size={40}
+                        />
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className=" absolute  top-12 -right-24 bg-secondary-bg text-white border-black">
+                      <p className="whitespace-nowrap">Add more addresses</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className=" absolute bottom-2  flex justify-center items-center w-full z-40 ">

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useRecoilState } from "recoil";
-import { ethers } from "ethers";
+import { ethers, BigNumber } from "ethers";
 import { toast } from "react-hot-toast";
-import { UserOperation } from "@biconomy/core-types";
+import { BiconomySmartAccountV2, UserOperationStruct } from "@biconomy/account";
 import { v4 as uuidv4 } from "uuid";
 
 import { transferState } from "../../state/TransferState";
@@ -25,6 +25,8 @@ import {
   getDeveloperAdOption,
   getUserSettingsData,
   getUSDValue,
+  getNativeAssetGasForEoa,
+  getEoaSigner,
 } from "../../utils/helper";
 import { saveCompletedTxn } from "../../utils/api";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
@@ -64,7 +66,7 @@ import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 const ApproveTransaction = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [partialTransaction, setPartialTransaction] = useState<
-    Partial<UserOperation>
+    Partial<UserOperationStruct>
   >({ sender: "" });
   const [supportedChains] = useRecoilState(supportedChainsState);
   const [transferDataList, setTransferDataList] = useRecoilState(transferState);
@@ -105,6 +107,8 @@ const ApproveTransaction = () => {
     chainID: chainId,
     eoaAddress,
     provider,
+    userSettings,
+    eoaPrivateKey,
   } = useWalletConfig();
 
   const [turnOffAds, setTurnOffAds] = useState(false);
@@ -229,6 +233,8 @@ const ApproveTransaction = () => {
   };
 
   const shouldShowAd = (): boolean => {
+    if (userSettings?.isEoaSelected) return false;
+
     if (
       supportedChains.find((chain) => chain.chainId === chainId) &&
       !supportedChains.find((chain) => chain.chainId === chainId)?.isMainnet
@@ -238,14 +244,169 @@ const ApproveTransaction = () => {
     return true;
   };
 
-  const sendTransaction = async (
-    finalUserOp: Partial<UserOperation>,
+  const sendEoaTransaction = async (
+    finalUserOp: Partial<UserOperationStruct> & { value?: any },
     _isGasless: boolean,
   ) => {
-    // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
-    const smartAccountProvider = (await getSmartAccountProvider()) as any;
-
     try {
+      const signer = getEoaSigner(eoaPrivateKey, provider);
+
+      finalUserOp.value = BigNumber.from(finalUserOp?.value);
+
+      const tx = await signer.sendTransaction(finalUserOp);
+      const transactionDetails = await tx.wait(2);
+      const currentTimestamp: number = Math.floor(Date.now() / 1000);
+      const explorerUrl: string = getExplorerTxUrl(chainId);
+      const rawTransaction: RawTransactionObjectType[] = [];
+
+      transferDataList.forEach((data: TransferStateType) => {
+        const obj = getRawTransactionObject(data, eoaAddress);
+
+        obj.forEach((element: any) => {
+          rawTransaction.push(element);
+        });
+      });
+
+      for (let i = 0; i < rawTransaction.length; i += 1) {
+        const currentAmount: string =
+          rawTransaction[i]?.args[1]?.toString() ||
+          rawTransaction[i]?.value?.toString() ||
+          "0";
+        const formattedAmount: string = ethers.utils
+          .formatUnits(currentAmount, rawTransaction[i]?.decimal)
+          .toString();
+
+        const transactionData: TransactionData = {
+          date: formatDateFromTimestamp(currentTimestamp),
+          time: formatUnixTimestamp(currentTimestamp),
+          transaction_id: transactionDetails.transactionHash,
+          from_address: transactionDetails.from,
+          to_address: rawTransaction[i].to,
+          nonce: tx.nonce.toString(),
+          amount: formattedAmount.toString(),
+          gas_used: transactionDetails.gasUsed.toString(),
+          label: `Sent ${
+            rawTransaction[i]?.tokenSymbol || rawTransaction[i]?.nftName
+          }`,
+          status: transactionDetails.status ? "1" : "0",
+          explorer: explorerUrl,
+          isGasless: _isGasless,
+        };
+
+        // eslint-disable-next-line no-await-in-loop
+        await setTransactionDataInLocal(
+          transactionDetails.from || eoaAddress,
+          chainId,
+          transactionData,
+        );
+      }
+
+      setProgress(100);
+      setFillStarted(false);
+
+      setTransactionDrawerDetails({
+        transactionHash: transactionDetails.transactionHash,
+        isError: false,
+        data: transactionDetails,
+      });
+
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+        transactionHash: transactionDetails.transactionHash,
+        transactionReceipt: transactionDetails,
+        transactions: transferDataList,
+      });
+
+      const data = {
+        address: transactionDetails.from,
+        chainId: chainId.toString(),
+        transactionHash: transactionDetails.transactionHash,
+        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+        gasFeeType: _isGasless ? "GASLESS" : "GAS",
+        transactionId,
+        receipt: transactionDetails,
+        transactions: transferDataList,
+      };
+
+      saveCompletedTxn({
+        data,
+        address:
+          transactionDetails.from?.toLowerCase() || eoaAddress?.toLowerCase(),
+      });
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
+    } catch (e) {
+      MixPanel.track(MIXPANEL_KEY.Transaction_Completed, {
+        transactionId,
+        // eslint-disable-next-line no-nested-ternary
+        gasFeeType: _isGasless
+          ? "Gasless"
+          : checkIsNativeToken(selectedTokenForGas.tokenAddress)
+          ? "Coin"
+          : "Erc20",
+        gasFeeAsset: _isGasless
+          ? null
+          : {
+              name: selectedTokenForGas.tokenName,
+              contractAddress: selectedTokenForGas.tokenAddress,
+              value: selectedTokenForGas.tokenGasValue,
+            },
+        chainId,
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        transactions: transferDataList,
+      });
+
+      const data = {
+        address: eoaAddress,
+        chainId: chainId.toString(),
+        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+        gasFeeType: _isGasless ? "GASLESS" : "GAS",
+        transactionId,
+        transactions: transferDataList,
+      };
+
+      saveCompletedTxn({
+        data,
+        address: eoaAddress?.toLowerCase(),
+      });
+
+      log("Error while sending batch txn : ", e, "error");
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+      setProgress(0);
+      setFillStarted(false);
+      setIsTransactionModalOpen(true);
+    }
+  };
+
+  const sendTransaction = async (
+    finalUserOp: Partial<UserOperationStruct>,
+    _isGasless: boolean,
+  ) => {
+    try {
+      const smartAccountProvider: BiconomySmartAccountV2 | null =
+        await getSmartAccountProvider();
+
+      if (!smartAccountProvider) throw new Error("Provider not found");
+
       const userOpResponse = await smartAccountProvider.sendUserOp(finalUserOp);
       const transactionDetails = await userOpResponse.wait();
       const currentTimestamp: number = Math.floor(Date.now() / 1000);
@@ -275,9 +436,9 @@ const ApproveTransaction = () => {
           date: formatDateFromTimestamp(currentTimestamp),
           time: formatUnixTimestamp(currentTimestamp),
           transaction_id: transactionDetails.receipt.transactionHash,
-          from_address: transactionDetails.sender,
+          from_address: SCW || smartAccountAddress,
           to_address: rawTransaction[i].to,
-          nonce: transactionDetails.nonce,
+          nonce: `${finalUserOp.nonce}`,
           amount: formattedAmount.toString(),
           gas_used: transactionDetails.actualGasUsed,
           label: `Sent ${
@@ -428,20 +589,27 @@ const ApproveTransaction = () => {
       setTransactionInProcess(true);
       setFillStarted(true);
 
-      let finalUserOp: Partial<UserOperation> = partialTransaction;
+      let finalUserOp: Partial<UserOperationStruct> = partialTransaction;
 
-      // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
-      const smartAccountProvider = (await getSmartAccountProvider()) as any;
+      if (userSettings?.isEoaSelected) {
+        await sendEoaTransaction(finalUserOp, false);
+      } else {
+        const smartAccountProvider: BiconomySmartAccountV2 | null =
+          await getSmartAccountProvider();
 
-      if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
-        finalUserOp = await constructFinalUserOp(
-          smartAccountProvider,
-          finalUserOp,
-          selectedTokenForGas.tokenAddress,
-        );
+        if (!smartAccountProvider)
+          throw new Error("Unable to initialize SC provider");
+
+        if (!checkIsNativeToken(selectedTokenForGas.tokenAddress)) {
+          finalUserOp = await constructFinalUserOp(
+            smartAccountProvider,
+            finalUserOp,
+            selectedTokenForGas.tokenAddress,
+          );
+        }
+
+        await sendTransaction(finalUserOp, false);
       }
-
-      await sendTransaction(finalUserOp, false);
     } catch (e) {
       toast.error("Transaction was cancelled.");
 
@@ -473,7 +641,7 @@ const ApproveTransaction = () => {
   };
 
   const sendGaslessTransaction = async (
-    gaslessTransactionOp: Partial<UserOperation>,
+    gaslessTransactionOp: Partial<UserOperationStruct>,
   ) => {
     try {
       MixPanel.track(MIXPANEL_KEY.Transaction_Broadcasted, {
@@ -556,21 +724,54 @@ const ApproveTransaction = () => {
 
     const txns = constructTransactionData(rawTransaction);
 
-    // TODO : Fix this smartAccountProvider type to BiconomySmartAccountV2
-    const smartAccountProvider = (await getSmartAccountProvider()) as any;
+    const smartAccountProvider: BiconomySmartAccountV2 | null =
+      await getSmartAccountProvider();
 
-    const partialUserOp: Partial<UserOperation> =
+    if (!smartAccountProvider)
+      throw new Error("Unable to initialize SC provider");
+
+    const partialUserOp: Partial<UserOperationStruct> =
       await smartAccountProvider.buildUserOp(txns);
 
     setPartialTransaction(partialUserOp);
     getNativeAssetGas(partialUserOp, setNativeAssetGas);
   };
 
+  const buildEoaPartialTransaction = async (
+    transferData: TransferStateType[],
+  ) => {
+    const rawTransaction: any[] = [];
+
+    transferData.forEach((data: TransferStateType) => {
+      const obj = getRawTransactionObject(data, eoaAddress);
+
+      obj.forEach((element: any) => {
+        rawTransaction.push(element);
+      });
+    });
+
+    const txns = constructTransactionData(rawTransaction);
+
+    const partialUserOp: Partial<UserOperationStruct> = txns[0];
+
+    setPartialTransaction(partialUserOp);
+
+    getNativeAssetGasForEoa(provider, partialUserOp, setNativeAssetGas);
+  };
+
+  if (transferDataList.length === 0) navigate("/dashboard");
+
   useEffect(() => {
     async function buildAndSetPartialData() {
+      // clearInterval(providerTimer);
+
       if (transferDataList && transferDataList.length) {
         try {
-          await buildPartialTransaction(transferDataList);
+          if (userSettings?.isEoaSelected) {
+            await buildEoaPartialTransaction(transferDataList);
+          } else {
+            await buildPartialTransaction(transferDataList);
+          }
         } catch (e: any) {
           log(
             "Error while building partial txn : ",
@@ -580,8 +781,9 @@ const ApproveTransaction = () => {
         }
       }
     }
+
     buildAndSetPartialData();
-  }, [transferDataList, transferDataList.length]);
+  }, [transferDataList, transferDataList.length, userSettings?.isEoaSelected]);
 
   if (transferDataList.length === 0) navigate("/dashboard");
 
@@ -656,22 +858,19 @@ const ApproveTransaction = () => {
 
                         {transaction.assets &&
                           transaction.assets.length > 0 && (
-                            <>
-                              <div>
-                                {transaction.assets.map((asset) => (
-                                  <>
-                                    <AssetCard
-                                      asset={asset}
-                                      transactionUID={transaction.uid}
-                                      isProceedEnable={(bool: boolean) => {
-                                        log(`Proceeding ${bool}`);
-                                      }}
-                                      isReview={true}
-                                    />
-                                  </>
-                                ))}
-                              </div>
-                            </>
+                            <div>
+                              {transaction.assets.map((asset, idx: number) => (
+                                <AssetCard
+                                  asset={asset}
+                                  transactionUID={transaction.uid}
+                                  isProceedEnable={(bool: boolean) => {
+                                    log(`Proceeding ${bool}`);
+                                  }}
+                                  isReview={true}
+                                  key={idx}
+                                />
+                              ))}
+                            </div>
                           )}
                       </div>
                     </div>

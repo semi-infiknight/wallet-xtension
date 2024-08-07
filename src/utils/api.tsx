@@ -13,7 +13,7 @@ import * as config from "../config/env";
 import MixPanel from "../utils/MixPanel";
 import { MIXPANEL_KEY } from "../constants/Enums";
 
-export const getChains = async (): Promise<[SupportedChainType]> => {
+export const getChains = async (): Promise<SupportedChainType[]> => {
   const data = await axios.get(`${config.BASE_URL}/chains.json`);
 
   return data?.data?.supportedChains || supportedChains;

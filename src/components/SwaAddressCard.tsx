@@ -3,7 +3,11 @@ import { useNavigate } from "react-router";
 import { MoreVertical } from "react-feather";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { getShortDisplayString, getItemFromStorage } from "../utils/helper";
+import {
+  getShortDisplayString,
+  getItemFromStorage,
+  isAddressSame,
+} from "../utils/helper";
 import Web3AvatarComponent from "../components/Web3AvatarComponent";
 import { STORAGE_KEYS } from "../constants/Enums";
 import ManageSmartAddress from "./Modals/ManageSmartAddress";
@@ -16,6 +20,7 @@ interface SmartAccountAddressCardProps {
   isActive: boolean;
   setActiveModal: (address: string | null) => void;
   modalRef: React.RefObject<HTMLDivElement>;
+  isEoa?: boolean;
 }
 
 const SwaAddressCard = ({
@@ -26,10 +31,12 @@ const SwaAddressCard = ({
   isActive,
   setActiveModal,
   modalRef,
+  isEoa,
 }: SmartAccountAddressCardProps) => {
   const [showManageSmartAddressModal, setShowManageSmartAddressModal] =
     useState<boolean>(false);
   const selectedAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const eoaAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const navigate = useNavigate();
 
@@ -40,7 +47,10 @@ const SwaAddressCard = ({
   };
 
   const showStatus = () => {
-    if (selectedAddress === address) {
+    if (
+      (isAddressSame(eoaAddress, address) && isEoa) ||
+      isAddressSame(selectedAddress, address)
+    ) {
       return (
         <motion.div
           className="absolute w-4 h-4 bottom-0 right-0 bg-green-500 rounded-full border-2"
@@ -125,6 +135,7 @@ const SwaAddressCard = ({
           explorerUrl={explorerUrl}
           name={name}
           modalRef={modalRef}
+          isEoa={isEoa}
         />
       )}
     </motion.div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -27,6 +27,7 @@ import {
 import MixPanel from "../utils/MixPanel";
 import useWallet from "../lib/store/hooks/useWallet";
 import { UserSettingsType } from "../constants/Types";
+import * as Config from "../config/env";
 
 const CreateSmartWallet = () => {
   const fingerPrint = FingerprintJS.load();
@@ -38,6 +39,7 @@ const CreateSmartWallet = () => {
   const { init, login, smartAccountAddress, eoaAddress, isConnected } =
     useWallet();
 
+  const [defaultChainId] = useMemo(() => [Config.DEFAULT_NETWORK.CHAIN_ID], []);
   const [credId, setCredId] = useState<string | null>(null);
 
   const [buttonTitle, setButtonTitle] = useState("Continue with Smart Wallet");
@@ -140,6 +142,7 @@ const CreateSmartWallet = () => {
           walletName: name,
           credentialId: uniqueId,
           seedPhrase: mnemonicPhrase,
+          chainId: defaultChainId,
         });
 
         MixPanel.track(MIXPANEL_KEY.Successful_Import, {
@@ -152,18 +155,21 @@ const CreateSmartWallet = () => {
   };
 
   useEffect(() => {
-    if (smartAccountAddressInStorage && walletName && credId && eoaAddress) {
-      setButtonTitle("Done");
-      saveUsersSettings(walletName, credId);
+    async function initializeWallet() {
+      if (smartAccountAddressInStorage && walletName && credId && eoaAddress) {
+        setButtonTitle("Done");
+        await saveUsersSettings(walletName, credId);
 
-      login();
+        login();
 
-      navigate(`/welcome`, {
-        state: {
-          showWelcome: true,
-        },
-      });
+        navigate(`/welcome`, {
+          state: {
+            showWelcome: true,
+          },
+        });
+      }
     }
+    initializeWallet();
   }, [smartAccountAddressInStorage, eoaAddress, walletName, isConnected]);
 
   const imgVariants1 = {

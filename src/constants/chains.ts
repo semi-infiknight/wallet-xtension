@@ -21,6 +21,7 @@ const supportedChains: SupportedChainType[] = [
     isGaslessEnabled: false,
     explorerUrl: "https://etherscan.io",
     accentColor: "#828384",
+    isOnlyEoa: false,
   },
   {
     name: "Ethereum Sepolia",
@@ -42,6 +43,7 @@ const supportedChains: SupportedChainType[] = [
     isGaslessEnabled: false,
     explorerUrl: "https://sepolia.etherscan.io",
     accentColor: "#828384",
+    isOnlyEoa: false,
   },
   {
     name: "Polygon",
@@ -64,6 +66,7 @@ const supportedChains: SupportedChainType[] = [
     isGaslessEnabled: true,
     explorerUrl: "https://polygonscan.com",
     accentColor: "#7342dc",
+    isOnlyEoa: false,
   },
   {
     name: "Polygon Amoy",
@@ -86,6 +89,7 @@ const supportedChains: SupportedChainType[] = [
     isGaslessEnabled: true,
     explorerUrl: "https://www.oklink.com/amoy",
     accentColor: "#7342dc",
+    isOnlyEoa: false,
   },
 ];
 
