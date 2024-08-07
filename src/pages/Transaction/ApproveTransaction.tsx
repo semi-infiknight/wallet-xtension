@@ -254,7 +254,7 @@ const ApproveTransaction = () => {
       finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
       const tx = await signer.sendTransaction(finalUserOp);
-      const transactionDetails = await tx.wait();
+      const transactionDetails = await tx.wait(2);
       const currentTimestamp: number = Math.floor(Date.now() / 1000);
       const explorerUrl: string = getExplorerTxUrl(chainId);
       const rawTransaction: RawTransactionObjectType[] = [];

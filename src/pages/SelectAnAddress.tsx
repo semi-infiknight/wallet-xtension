@@ -430,7 +430,7 @@ const SelectAnAddress = () => {
       />
 
       <div className="px-2 ">
-        <div className="w-full">
+        <div className="w-full flex justify-center items-center">
           <Button
             onClick={async () => {
               if (chainData?.isOnlyEoa) {

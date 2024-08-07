@@ -194,21 +194,6 @@ export default function Transaction() {
     }
   }, [fillStarted]);
 
-  useEffect(() => {
-    const data: any = Store.getTempState();
-
-    log("Transaction useEffect", { data, transactionData });
-    if (data)
-      setTransactionData({
-        ...data.transactionData,
-      });
-  }, [
-    transactionData.data,
-    transactionData.from,
-    transactionData.to,
-    transactionData.value,
-  ]);
-
   const handleReject = (reason: string | null = null) => {
     EthProvider.onCancel(reason);
   };
@@ -251,7 +236,7 @@ export default function Transaction() {
     finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
     const tx = await signer.sendTransaction(finalUserOp);
-    const transactionDetails = await tx.wait();
+    const transactionDetails = await tx.wait(2);
     const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
     const explorerUrl: string = getExplorerTxUrl(chainId);
@@ -486,12 +471,6 @@ export default function Transaction() {
     }
 
     try {
-      const smartAccountProvider: BiconomySmartAccountV2 | null =
-        await getSmartAccountProvider();
-
-      if (!smartAccountProvider)
-        throw new Error("Unable to initialize SC provider");
-
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Broadcasted, {
         transactionId,
         gasFeeType: checkIsNativeToken(transactionGas.tokenAddress)
@@ -506,7 +485,18 @@ export default function Transaction() {
         transactions: transactionData,
       });
 
-      const isValid = await biometricAuth(credId);
+      let isValid = false;
+
+      if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+        isValid = await biometricAuth(credId);
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+        isValid = await verifyPassword();
+        return;
+      } else if (walletAuthType === DEVICE_AUTH_TYPE.NONE) {
+        isValid = true;
+      }
 
       if (!isValid) {
         handleReject("Authentication Failed");
@@ -521,6 +511,12 @@ export default function Transaction() {
       if (userSettings?.isEoaSelected) {
         await sendEoaTransaction(finalUserOp, false);
       } else {
+        const smartAccountProvider: BiconomySmartAccountV2 | null =
+          await getSmartAccountProvider();
+
+        if (!smartAccountProvider)
+          throw new Error("Unable to initialize SC provider");
+
         if (!checkIsNativeToken(transactionGas.tokenAddress)) {
           finalUserOp = await constructFinalUserOp(
             smartAccountProvider,
@@ -570,7 +566,11 @@ export default function Transaction() {
   };
 
   const buildPartialTransaction = async (transferData: any) => {
-    if (!isAddressSame(transferData?.from, smartAccountAddress)) {
+    const address = userSettings?.isEoaSelected
+      ? eoaAddress
+      : smartAccountAddress;
+
+    if (!isAddressSame(transferData?.from, address)) {
       handleReject("Not the correct signer address");
       return;
     }
@@ -598,7 +598,11 @@ export default function Transaction() {
   };
 
   const buildEoaPartialTransaction = async (transferData: any) => {
-    if (!isAddressSame(transferData?.from, eoaAddress)) {
+    const address = userSettings?.isEoaSelected
+      ? eoaAddress
+      : smartAccountAddress;
+
+    if (!isAddressSame(transferData?.from, address)) {
       handleReject("Not the correct signer address");
       return;
     }
@@ -626,58 +630,42 @@ export default function Transaction() {
     return true;
   };
 
+  async function buildAndSetPartialData() {
+    if (
+      transactionData &&
+      // transactionData.data &&
+      transactionData.from &&
+      transactionData.to
+      // transactionData.value
+    ) {
+      try {
+        if (userSettings?.isEoaSelected) {
+          buildEoaPartialTransaction(transactionData);
+        } else {
+          await buildPartialTransaction(transactionData);
+        }
+      } catch (e: any) {
+        log(
+          "Error while building partial txn : ",
+          { e, msg: e?.message },
+          "error",
+        );
+        EthProvider.onCancel(`Error while building partial txn: ${e.message}`);
+      }
+    }
+  }
+
   useEffect(() => {
     const id = uuidv4();
 
     setTransactionId(id);
-    let smartAccountProvider: BiconomySmartAccountV2 | null = null; // TODO: BiconomySmartAccountV2 type to be fixed and added below
-
-    async function buildAndSetPartialData() {
-      smartAccountProvider = await getSmartAccountProvider();
-      if (
-        transactionData &&
-        // transactionData.data &&
-        transactionData.from &&
-        transactionData.to
-        // transactionData.value
-      ) {
-        try {
-          if (userSettings?.isEoaSelected) {
-            buildEoaPartialTransaction(transactionData);
-          } else {
-            await buildPartialTransaction(transactionData);
-          }
-        } catch (e: any) {
-          log(
-            "Error while building partial txn : ",
-            { e, msg: e?.message },
-            "error",
-          );
-          EthProvider.onCancel(
-            `Error while building partial txn: ${e.message}`,
-          );
-        }
-      }
-    }
-
-    const timer = setInterval(() => {
-      if (smartAccountProvider && partialTransaction.sender === "") {
-        buildAndSetPartialData();
-      }
-    }, 500);
-
-    if (smartAccountProvider) {
-      clearInterval(timer);
-      if (partialTransaction.sender === "") buildAndSetPartialData();
-    }
+    if (partialTransaction.sender === "") buildAndSetPartialData();
 
     MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Initiated, {
       transactionId: id,
       chainId,
       transactions: transactionData,
     });
-
-    return () => clearInterval(timer);
   }, [
     transactionData.data,
     transactionData.from,
@@ -703,6 +691,25 @@ export default function Transaction() {
     isInitialized,
     smartAccountAddress,
     provider,
+  ]);
+
+  useEffect(() => {
+    const data: any = Store.getTempState();
+
+    log("Transaction useEffect is this called endless?", {
+      data,
+      transactionData,
+    });
+    if (data) {
+      setTransactionData({
+        ...data.transactionData,
+      });
+    }
+  }, [
+    transactionData.data,
+    transactionData.from,
+    transactionData.to,
+    transactionData.value,
   ]);
 
   return (
