@@ -535,6 +535,8 @@ export type UserSettingsType = {
     recoveryPhrase: {
       seedPhraseBackedUp: boolean;
     };
+    securityReminderTime?: number;
+    recoveryReminderTime?: number;
     addressBook: AddressInAddressBookType[];
     transactionSettings: TransactionSettingsType;
     developerMode: {

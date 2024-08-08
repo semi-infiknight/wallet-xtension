@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 
 interface SecureYourWalletProps {
   showModal: boolean;
-  toggleModal: () => void;
+  toggleModal: (secure?: boolean) => void;
 }
 
 const SecureYourWallet = ({
@@ -58,10 +58,10 @@ const SecureYourWallet = ({
                   Secure Now
                 </button>
                 <button
-                  onClick={() => toggleModal()}
+                  onClick={() => toggleModal(true)}
                   className="p-3 rounded-[2rem] duration-200 w-full hover:bg-card-bg2 hover:text-white whitespace-nowrap"
                 >
-                  Remind me later
+                  Remind me in 1 hour
                 </button>
               </div>
             </motion.div>

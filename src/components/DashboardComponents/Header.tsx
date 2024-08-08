@@ -22,6 +22,7 @@ import {
   copyToClipboard,
   getAccentColor,
   getShortDisplayString,
+  setUserSettingsData,
 } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
 import * as Config from "../../config/env";
@@ -141,11 +142,44 @@ export default function Header({
     };
   }, []);
 
-  const showBackUpWalletModal = () => {
+  const handleDisableReminder = async (isSecurity: boolean) => {
+    try {
+      const usersSettings: UserSettingsType[] = await getUserSettingsData();
+      const userIndex = usersSettings.findIndex(
+        (user: UserSettingsType) => user.address === eoaAddress,
+      );
+
+      if (userIndex !== -1) {
+        if (isSecurity) {
+          usersSettings[userIndex].settings.securityReminderTime = Number(
+            new Date(),
+          );
+        } else {
+          usersSettings[userIndex].settings.recoveryReminderTime = Number(
+            new Date(),
+          );
+        }
+
+        await setUserSettingsData(usersSettings);
+      }
+    } catch (error) {
+      log("Error while reminding later:", error);
+    }
+  };
+
+  const showBackUpWalletModal = (setReminderAfterHour?: boolean) => {
+    if (isBackUpWalletModalOpen && setReminderAfterHour) {
+      handleDisableReminder(false);
+    }
+
     setIsBackUpWalletModalOpen(!isBackUpWalletModalOpen);
   };
 
-  const showSecureYourWalletModal = () => {
+  const showSecureYourWalletModal = (setReminderAfterHour?: boolean) => {
+    if (isBackUpWalletModalOpen && setReminderAfterHour) {
+      handleDisableReminder(true);
+    }
+
     setIsSecureYourWalletModalOpen(!isSecureYourWalletModalOpen);
   };
 
@@ -253,11 +287,16 @@ export default function Header({
         );
 
         if (userIndex !== -1) {
-          const { recoveryPhrase, security } =
+          const { recoveryPhrase, security, recoveryReminderTime } =
             usersSettings[userIndex].settings;
 
           if (!recoveryPhrase.seedPhraseBackedUp) {
-            setIsBackUpWalletModalOpen(true);
+            if (
+              !recoveryReminderTime ||
+              (recoveryReminderTime &&
+                recoveryReminderTime + 1 * 60 * 60 * 1000 < Number(new Date()))
+            )
+              setIsBackUpWalletModalOpen(true);
           }
 
           if (!security.password && !security.biometrics) {
@@ -376,7 +415,7 @@ export default function Header({
         >
           {!isWalletSecured && (
             <ShieldOff
-              onClick={showSecureYourWalletModal}
+              onClick={() => showSecureYourWalletModal()}
               size={20}
               color="red"
               className="animate-pulse cursor-pointer"

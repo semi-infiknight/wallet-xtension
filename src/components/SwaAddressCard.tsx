@@ -20,6 +20,7 @@ interface SmartAccountAddressCardProps {
   isActive: boolean;
   setActiveModal: (address: string | null) => void;
   modalRef: React.RefObject<HTMLDivElement>;
+  setButtonDisabled: (val: boolean) => any;
   isEoa?: boolean;
 }
 
@@ -31,6 +32,7 @@ const SwaAddressCard = ({
   isActive,
   setActiveModal,
   modalRef,
+  setButtonDisabled,
   isEoa,
 }: SmartAccountAddressCardProps) => {
   const [showManageSmartAddressModal, setShowManageSmartAddressModal] =
@@ -80,6 +82,7 @@ const SwaAddressCard = ({
   useEffect(() => {
     if (isLoading && selectedAddress === address) {
       setIsLoading(false);
+      setButtonDisabled(false);
       setTimeout(() => {
         navigate("/");
       }, 200);
@@ -92,6 +95,7 @@ const SwaAddressCard = ({
         if (from === "/setting/edit-account") return;
 
         setIsLoading(true);
+        setButtonDisabled(true);
         if (showManageSmartAddressModal) {
           e.stopPropagation();
         }
