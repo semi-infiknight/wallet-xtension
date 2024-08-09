@@ -3,8 +3,9 @@ import { ethers } from "ethers";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import SignatureScreen from "../components/SignatureScreen";
+
 import {
-  getShortDisplayString,
   log,
   isAddressSame,
   getCoinBalance,
@@ -21,7 +22,6 @@ import {
   DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
-import Web3AvatarComponent from "../../../components/Web3AvatarComponent";
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 type SignatureRequestDataType = {
@@ -229,67 +229,15 @@ export default function SignatureRequest() {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
-          <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
-            <div className="relative w-fit">
-              <Web3AvatarComponent
-                address={smartWalletAddress}
-                className=" w-10 h-10"
-              />
-              <img
-                src={chainData.coinUri}
-                alt="logo"
-                className="h-6 absolute top-[-25%] right-[-25%] rounded-full"
-              />
-            </div>
-
-            <div className="w-full">
-              <div className="flex w-full justify-between mb-2">
-                <p>{chainData.name}</p>
-                <p>Balance</p>
-              </div>
-              <div className="flex w-full justify-between">
-                <p className="font-semibold">
-                  {getShortDisplayString(smartWalletAddress)}
-                </p>
-                <p className="font-semibold">
-                  {Number(balance).toFixed(5)} {chainData.nativeAsset}
-                </p>
-              </div>
-            </div>
-          </div>
-          <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min max-w-full truncate">
-            {storeData?.connect_origin}
-          </p>
-          <p className="mt-4 text-center text-3xl font-bold">
-            Signature request
-          </p>
-          <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
-            Only sign this message if you fully understand the content and trust
-            the requesting site.
-          </p>
-          <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
-            You are signing:
-          </p>
-          <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
-            <p className="mb-2 text-[17px]">Message:</p>
-            <p className="text-wrap text-sm break-words">{actualMessage}</p>
-          </div>
-          <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
-            <button
-              className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
-              onClick={() => rejectSignRequest(null)}
-            >
-              Reject
-            </button>
-            <button
-              className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 shadow-lg text-black rounded-lg"
-              onClick={userSignMessage}
-            >
-              Sign
-            </button>
-          </div>
-        </div>
+        <SignatureScreen
+          smartWalletAddress={smartWalletAddress}
+          chainData={chainData}
+          storeData={storeData}
+          balance={balance}
+          actualMessage={actualMessage}
+          rejectSignRequest={rejectSignRequest}
+          userSignMessage={userSignMessage}
+        />
       )}
       <VerifyPassword
         isOpen={isVerifyPassModalOpen}

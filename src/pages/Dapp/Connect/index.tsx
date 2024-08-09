@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import ConnectScreen from "../components/ConnectScreen";
+
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import {
-  getShortDisplayString,
   getCoinBalance,
   getUserSettingsData,
   log,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
-import eye from "../../../assets/eye.svg";
 import { UserSettingsType } from "../../../constants/Types";
 import {
   ERROR_EVENTS,
@@ -188,51 +188,12 @@ export default function DappConnect() {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
-          <div className="flex items-center py-2"></div>
-          <p className="p-2 w-fit max-w-full  mx-auto mt-4 text-[18px] truncate text-slate-200 border border-slate-500 rounded-full ">
-            {dappData.connect_origin}
-          </p>
-          <p className="text-center text-lg font-bold mt-4">Connect to</p>
-          <p className="text-center ">
-            {getShortDisplayString(
-              userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
-            )}
-          </p>
-          <p className="text-center text-md font-semibold mt-6">
-            Allow this site to:
-          </p>
-          <div className="mt-8 pb-6 flex item-center gap-2 border-b border-slate-500">
-            <img
-              src={eye}
-              alt="eye"
-              className="h-8 p-2 bg-blue-400 bg-opacity-10 rounded-full"
-            />
-            <p className="text-slate-300">
-              See address, account balance, activity and suggest transactions to
-              approve
-            </p>
-          </div>
-          <div className=" absolute left-0 bottom-0 w-full  ">
-            <p className=" mb-2 text-center text-sm text-slate-300">
-              Only connect with sites you trust.
-            </p>
-            <div className="py-4 border-t border-gray-500  flex justify-around gap-2">
-              <button
-                className="w-[46%] p-2 px-4 shadow-lg rounded-lg border hover:border-gray-500"
-                onClick={() => rejectConnectionRequest()}
-              >
-                Cancel
-              </button>
-              <button
-                className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 text-black shadow-lg rounded-lg"
-                onClick={connectWallet}
-              >
-                Connect
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConnectScreen
+          connectOrigin={dappData.connect_origin}
+          smartWalletAddress={smartWalletAddress}
+          rejectConnectionRequest={rejectConnectionRequest}
+          connectWallet={connectWallet}
+        />
       )}
       <VerifyPassword
         isOpen={isVerifyPassModalOpen}
