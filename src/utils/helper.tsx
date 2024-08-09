@@ -10,6 +10,7 @@ import {
   BiconomySmartAccountV2,
   PaymasterMode,
   FeeQuotesOrDataResponse,
+  Transaction,
 } from "@biconomy/account";
 import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
@@ -175,8 +176,10 @@ export const getChainDetails: any = (chainId: number) => {
   return chainData;
 };
 
-export const constructTransactionData: any = (transactions: any) => {
-  const txns: any = [];
+export const constructTransactionData: any = (
+  transactions: any,
+): Transaction[] => {
+  const txns: Transaction[] = [];
 
   transactions.map(({ to, args, value, from, assetType }: any) => {
     let txn: any = {};
@@ -548,7 +551,7 @@ export const getNativeAssetGas = async (
   const bnCallGasLimit = BigNumber.from(callGasLimit || 0);
   const bnMaxFeePerGas = BigNumber.from(maxFeePerGas || 0);
 
-  const gasPrice: any = ethers.utils.formatUnits(
+  const gasPrice: string = ethers.utils.formatUnits(
     bnCallGasLimit.mul(bnMaxFeePerGas).toString(),
     "ether",
   );

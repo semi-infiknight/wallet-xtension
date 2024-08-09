@@ -55,25 +55,25 @@ module.exports = {
       {
         exclude: /node_modules/,
       },
-      {
-        test: /\.m?js/,
-        resolve: {
-          fullySpecified: false,
-        },
-      },
-      {
-        test: /\.(js|mjs)$/,
-        include: [/node_modules\/@biconomy/, /node_modules\/@reduxjs/],
-        use: [
-          {
-            loader: "imports-loader",
-            options: {
-              type: "commonjs",
-              imports: ["single process/browser process"],
-            },
-          },
-        ],
-      },
+      // {
+      //   test: /\.m?js/,
+      //   resolve: {
+      //     fullySpecified: false,
+      //   },
+      // },
+      // {
+      //   test: /\.(js|mjs)$/,
+      //   include: [/node_modules\/@biconomy/, /node_modules\/@reduxjs/],
+      //   use: [
+      //     {
+      //       loader: "imports-loader",
+      //       options: {
+      //         type: "commonjs",
+      //         imports: ["single process/browser process"],
+      //       },
+      //     },
+      //   ],
+      // },
     ],
   },
   plugins: [
@@ -83,7 +83,10 @@ module.exports = {
     }),
     new webpack.ProvidePlugin({
       Buffer: ["buffer", "Buffer"],
-      process: "process/browser",
+      // process: "process/browser",
+    }),
+    new webpack.ProvidePlugin({
+      process: "process",
     }),
 
     new CopyPlugin({
@@ -116,7 +119,8 @@ module.exports = {
     ...getHtmlPlugins(["index"]),
   ],
   resolve: {
-    extensions: [".tsx", ".ts", ".js", ".jsx", ".mjs"],
+    extensions: [".tsx", ".ts", ".js", ".jsx"],
+    // extensions: [".tsx", ".ts", ".js", ".jsx", ".mjs"],
     fallback: {
       fs: false,
       tls: false,
@@ -127,10 +131,11 @@ module.exports = {
       https: false,
       stream: require.resolve("stream-browserify"),
       assert: require.resolve("assert/"),
-      crypto: require.resolve("crypto-browserify"),
+      crypto: false,
+      // crypto: require.resolve("crypto-browserify"),
       "crypto-browserify": require.resolve("crypto-browserify"),
-      process: require.resolve("process/browser"),
-      buffer: require.resolve("buffer/"),
+      // process: require.resolve("process/browser"),
+      // buffer: require.resolve("buffer/"),
     },
   },
   output: {

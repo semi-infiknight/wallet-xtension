@@ -92,8 +92,20 @@ export default function DappConnect() {
   }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainId]);
+    if (provider) {
+      getCoinBalance(
+        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+        provider,
+        setBalance,
+      );
+    }
+  }, [
+    provider,
+    userSettings?.isEoaSelected,
+    eoaAddress,
+    smartAccountAddress,
+    chainId,
+  ]);
 
   useEffect(() => {
     const data: any = Store.getTempState();

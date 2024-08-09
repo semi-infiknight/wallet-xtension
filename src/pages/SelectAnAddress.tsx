@@ -72,6 +72,7 @@ const SelectAnAddress = () => {
   const modalRef = useRef<HTMLDivElement>(null);
   const [dragListenerBoolean, setDragListenerBoolean] = useState(false);
   const [dragCursor, setDragCursor] = useState<string>("grab");
+  const [isButtonDisabled, setIsButtonDisabled] = useState<boolean>(false);
 
   const setAllWalletsFromUserSettings = async () => {
     const allWalletsInStorage: UserSettingsType[] = await getUserSettingsData();
@@ -284,7 +285,7 @@ const SelectAnAddress = () => {
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: 16 }}
                         exit={{ opacity: 0, width: 0 }}
-                        transition={{ duration: 0.3 }}
+                        transition={{ duration: 0.2 }}
                       />
                     )}
                 </AnimatePresence>
@@ -301,6 +302,7 @@ const SelectAnAddress = () => {
                     setActiveModal={setActiveModal}
                     modalRef={modalRef}
                     from={location.state?.from}
+                    setButtonDisabled={setIsButtonDisabled}
                   />
                 </div>
               </motion.div>
@@ -384,6 +386,7 @@ const SelectAnAddress = () => {
                     modalRef={modalRef}
                     from={location.state?.from}
                     isEoa={true}
+                    setButtonDisabled={setIsButtonDisabled}
                   />
                 </div>
               </motion.div>
@@ -430,8 +433,9 @@ const SelectAnAddress = () => {
       />
 
       <div className="px-2 ">
-        <div className="w-full">
+        <div className="w-full flex justify-center items-center">
           <Button
+            disabled={isButtonDisabled}
             onClick={async () => {
               if (chainData?.isOnlyEoa) {
                 toast.error(

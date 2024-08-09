@@ -98,6 +98,8 @@ const GasManagement = ({
     adData();
   }, []);
 
+  const buttonDisableUntilNativeGas = (): boolean => !Number(nativeAssetGas);
+
   const openGasSelectionDrawer = () => {
     setIsGasDrawerVisible(true);
   };
@@ -265,7 +267,10 @@ const GasManagement = ({
 
   const dappConfirmButton = (isGasless: boolean) => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
         else sendBatchTransaction();
@@ -280,7 +285,10 @@ const GasManagement = ({
 
   const xtensionApproveButton = (isGasless: boolean) => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
         else sendBatchTransaction();
@@ -297,7 +305,10 @@ const GasManagement = ({
 
   const watchAdButton = () => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={() => {
         setAdModal({
           isOpen: true,
@@ -481,7 +492,10 @@ const GasManagement = ({
       return (
         <div className="flex pt-0 p-4 pb-2 gap-4">
           <Button
-            disabled={transaction && transaction.transactionInProcess}
+            disabled={
+              buttonDisableUntilNativeGas() ||
+              (transaction && transaction.transactionInProcess)
+            }
             onClick={() => sendBatchTransaction(true)}
             variant={"tsxButton"}
             size={"tsx"}

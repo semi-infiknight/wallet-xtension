@@ -29,10 +29,10 @@ module.exports = [
     },
     plugins: [
       new NodePolyfillPlugin(),
-      new webpack.ProvidePlugin({
-        process: "process/browser",
-        Buffer: ["buffer", "Buffer"],
-      }),
+      // new webpack.ProvidePlugin({
+      //   process: "process/browser",
+      //   Buffer: ["buffer", "Buffer"],
+      // }),
       // new webpack.IgnorePlugin(/^\.\/wordlists\/(?!english)/, /bip39\/src$/),
       new webpack.optimize.LimitChunkCountPlugin({
         maxChunks: 1,
@@ -67,10 +67,10 @@ module.exports = [
     },
     plugins: [
       new NodePolyfillPlugin(),
-      new webpack.ProvidePlugin({
-        process: "process/browser",
-        Buffer: ["buffer", "Buffer"],
-      }),
+      // new webpack.ProvidePlugin({
+      //   process: "process/browser",
+      //   Buffer: ["buffer", "Buffer"],
+      // }),
       // new webpack.IgnorePlugin(/^\.\/wordlists\/(?!english)/, /bip39\/src$/),
       new webpack.optimize.LimitChunkCountPlugin({
         maxChunks: 1,

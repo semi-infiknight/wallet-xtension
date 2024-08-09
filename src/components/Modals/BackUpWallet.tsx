@@ -6,7 +6,7 @@ import warningLogo from "../../assets/signoutWarning.svg";
 
 interface BackUpWalletProps {
   showModal: boolean;
-  toggleModal: () => void;
+  toggleModal: (secure?: boolean) => void;
 }
 
 const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
@@ -64,10 +64,10 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
                   Back Up Now
                 </button>
                 <button
-                  onClick={() => toggleModal()}
+                  onClick={() => toggleModal(true)}
                   className="p-3 rounded-[2rem] duration-200 w-full hover:bg-card-bg2 hover:text-white whitespace-nowrap"
                 >
-                  Remind me later
+                  Remind me in 1 hour
                 </button>
               </div>
             </motion.div>
