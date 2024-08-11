@@ -61,7 +61,7 @@ const SecureYourWallet = ({
                   onClick={() => toggleModal(true)}
                   className="p-3 rounded-[2rem] duration-200 w-full hover:bg-card-bg2 hover:text-white whitespace-nowrap"
                 >
-                  Remind me in 1 hour
+                  Remind me in an hour
                 </button>
               </div>
             </motion.div>

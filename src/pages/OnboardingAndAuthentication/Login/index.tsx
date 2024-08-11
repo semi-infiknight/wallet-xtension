@@ -250,7 +250,7 @@ const LoginPage = () => {
                     placeholder="Password"
                     value={userPassword}
                     onChange={handleUserPasswordChange}
-                    className="border-2 rounded-xl bg-transparent focus:outline-none w-full py-5 pl-2 pr-10"
+                    className="border-2 rounded-xl bg-transparent focus:outline-none w-full py-2.5 pl-2 pr-10 text-sm pl-4"
                     onFocus={() => {
                       setShowImages(false);
                     }}
@@ -278,7 +278,7 @@ const LoginPage = () => {
                 onClick={() => {
                   handleLoginClick(DEVICE_AUTH_TYPE.NONE);
                 }}
-                className="relative z-20 p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+                className="relative z-20 p-3 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
               >
                 <span>Unlock</span>
               </button>
@@ -287,7 +287,7 @@ const LoginPage = () => {
             DEVICE_AUTH_TYPE.PASSKEY ? (
             <button
               onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSKEY)}
-              className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+              className="p-3 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
             >
               <span>Unlock with</span>
               <img
@@ -301,7 +301,7 @@ const LoginPage = () => {
             <>
               <button
                 onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSWORD)}
-                className="p-4 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
+                className="p-3 max-h-14 w-full duration-200 rounded-full bg-white text-black hover:bg-opacity-80 flex justify-center items-center gap-1 "
               >
                 <span>Unlock</span>
               </button>
@@ -310,12 +310,12 @@ const LoginPage = () => {
             <div className="w-full max-h-14 flex justify-between items-center ">
               <button
                 onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSWORD)}
-                className="relative p-4 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
+                className="relative p-3 w-[80%] duration-200 rounded-l-full bg-white text-black hover:bg-opacity-80"
               >
                 Unlock
               </button>
               <button
-                className="rounded-r-full h-full p-3 bg-white"
+                className="rounded-r-full h-full p-2 bg-white hover:bg-opacity-80"
                 onClick={() => handleLoginClick(DEVICE_AUTH_TYPE.PASSKEY)}
               >
                 <img
@@ -326,12 +326,26 @@ const LoginPage = () => {
               </button>
             </div>
           )}
-          <button
-            onClick={() => navigate("/register")}
-            className="p-4 rounded-[2rem] duration-200 w-full hover:bg-zinc-800 whitespace-nowrap"
-          >
-            Create a new wallet
-          </button>
+          <div className="w-full">
+            <button
+              onClick={() => navigate("/register")}
+              className="text-[17px] w-full px-3 py-2 rounded-[2rem] duration-200 hover:bg-zinc-800 whitespace-nowrap"
+            >
+              Create a new Wallet
+            </button>
+            <button
+              onClick={() =>
+                navigate("/import-wallet", {
+                  state: {
+                    goToLogin: true,
+                  },
+                })
+              }
+              className="text-[17px] w-full px-3 py-2 rounded-[2rem] duration-200 hover:bg-zinc-800 whitespace-nowrap"
+            >
+              Import Wallet
+            </button>
+          </div>
         </div>
       </div>
     </div>

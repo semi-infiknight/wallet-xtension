@@ -40,7 +40,7 @@ const DropDown: React.FC<DropDownProps> = ({
       <AnimatePresence>
         <button
           onClick={toggleDropdown}
-          className={`text-white bg-card-bg hover:bg-card-bg2 font-medium text-md rounded-lg  px-5 py-2.5 text-center flex justify-between items-center w-[102%] -ml-1 ${
+          className={`text-white bg-card-bg hover:bg-card-bg2 font-medium text-md rounded-lg  px-5 py-2 text-center flex justify-between items-center w-[102%] -ml-1 ${
             isOpen === true && "rounded-b-none"
           } `}
           type="button"
