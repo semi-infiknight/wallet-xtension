@@ -66,3 +66,6 @@ export const FP_KEY: string = process.env.REACT_APP_FP_KEY || "";
 export const FIAT_API: string = process.env.REACT_APP_FIAT_API || "";
 
 export const FIAT_API_KEY: string = process.env.REACT_APP_FIAT_API_KEY || "";
+
+export const WALLETCONNECT_PROJECT_ID: string =
+  process.env.REACT_APP_WALLETCONNECT_PROJECT_ID || "";

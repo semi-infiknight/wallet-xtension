@@ -63,6 +63,7 @@ function Dashboard() {
     userSettings,
     eoaAddress,
   } = useWallet();
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPosition, setScrollPosition] = useState<any>(0);
 

@@ -17,10 +17,14 @@ import AccountAndKeys from "../pages/AccountAndKeys";
 import WarningPage from "../pages/AccountAndKeys/WarningPage";
 import RecoveryPhrase from "../pages/AccountAndKeys/RecoveryPhrase";
 
-import SignatureRequest from "../pages/Dapp/Signature";
-import DappTransaction from "../pages/Dapp/Transaction";
-import DappConnect from "../pages/Dapp/Connect";
-import SwitchNetwork from "../pages/Dapp/SwitchNetwork";
+import SignatureRequestDapp from "../pages/Dapp/Signature";
+import TransactionRequestDapp from "../pages/Dapp/Transaction";
+import ConnectRequestDapp from "../pages/Dapp/Connect";
+import SwitchNetworkDapp from "../pages/Dapp/SwitchNetwork";
+import SignatureRequestWC from "../pages/WalletConnect/Signature";
+import TransactionRequestWC from "../pages/WalletConnect/Transaction";
+import ConnectRequestWC from "../pages/WalletConnect/Connect";
+import SwitchNetworkWC from "../pages/WalletConnect/SwitchNetwork";
 import AddressBook from "../pages/Settings/AddressBook";
 import UserSupport from "../pages/Settings/UserSupport";
 import Security from "../pages/Settings/Security";
@@ -149,16 +153,34 @@ export default function PrivateRoutes() {
         {/* DAPP connection routes  */}
         <Route
           path="/dashboard/dapp/signature"
-          element={<SignatureRequest />}
+          element={<SignatureRequestDapp />}
         />
         <Route
           path="/dashboard/dapp/transaction"
-          element={<DappTransaction />}
+          element={<TransactionRequestDapp />}
         />
-        <Route path="/dashboard/dapp/connect" element={<DappConnect />} />
+        <Route
+          path="/dashboard/dapp/connect"
+          element={<ConnectRequestDapp />}
+        />
         <Route
           path="/dashboard/dapp/switch-network"
-          element={<SwitchNetwork />}
+          element={<SwitchNetworkDapp />}
+        />
+
+        {/* WalletConnect connection routes */}
+        <Route
+          path="/dashboard/wc/signature"
+          element={<SignatureRequestWC />}
+        />
+        <Route
+          path="/dashboard/wc/transaction"
+          element={<TransactionRequestWC />}
+        />
+        <Route path="/dashboard/wc/connect" element={<ConnectRequestWC />} />
+        <Route
+          path="/dashboard/wc/switch-network"
+          element={<SwitchNetworkWC />}
         />
       </Route>
 

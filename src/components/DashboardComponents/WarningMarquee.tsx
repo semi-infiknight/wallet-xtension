@@ -1,9 +1,13 @@
 import { useState } from "react";
 import Marquee from "react-fast-marquee";
+
 import { checkExtensionApp } from "../../utils/helper";
+import { useConfig } from "../../context/ConfigProvider";
 
 const InfiniteMarquee = () => {
   const [isPaused, setIsPaused] = useState(false);
+
+  const { wcInstance } = useConfig();
 
   const marqueText = (
     <div className="flex items-center font-sans text-sm px-4">
@@ -30,12 +34,32 @@ const InfiniteMarquee = () => {
     </div>
   );
 
+  async function handleSubmit(e: any) {
+    e.preventDefault();
+
+    const url = e.target.uri.value;
+
+    await wcInstance.core.pairing.pair({ uri: url });
+  }
+
   return (
     <div
       className="bg-gradient-to-r bg-white shadow-sm py-1 fixed z-20"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
+      <form onSubmit={(e) => handleSubmit(e)}>
+        <input
+          name="uri"
+          id="uri"
+          type="text"
+          style={{ color: "black" }}
+          placeholder="Enter WalletConnect URI"
+        />
+        <button type="submit" style={{ color: "black", marginLeft: "30px" }}>
+          Start Session
+        </button>
+      </form>
       <Marquee
         gradient={false}
         speed={40}
