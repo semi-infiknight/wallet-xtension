@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ethers, BigNumber } from "ethers";
 import { useRecoilState } from "recoil";
 import { BiconomySmartAccountV2, UserOperationStruct } from "@biconomy/account";
 import { v4 as uuidv4 } from "uuid";
 import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
-import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import TransactionReview from "../../Dapp/components/TransactionReview";
 import {
   checkIsNativeToken,
@@ -23,6 +23,7 @@ import {
   getUSDValue,
   getNativeAssetGasForEoa,
   getEoaSigner,
+  isEoaActive,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import {
@@ -44,6 +45,7 @@ import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 import { saveCompletedTxn } from "../../../utils/api";
+import { useConfig } from "../../../context/ConfigProvider";
 
 export default function Transaction() {
   const [isLoading, setIsLoading] = useState(true);
@@ -88,6 +90,11 @@ export default function Transaction() {
       );
 
   const storeData: any = Store.getState();
+
+  const { wcInstance } = useConfig();
+
+  const { state } = useLocation();
+  const { id: requestId, transaction, topic } = state;
 
   const [transactionGas, setTransactionGas] = useState<SelectedTokenForGasType>(
     chainId
@@ -187,8 +194,14 @@ export default function Transaction() {
     }
   }, [fillStarted]);
 
-  const handleReject = (reason: string | null = null) => {
-    EthProvider.onCancel(reason);
+  const handleReject = async (reason: string | null = null) => {
+    const response = {
+      id: requestId,
+      jsonrpc: "2.0",
+      error: { code: 5000, message: reason },
+    };
+
+    await wcInstance.respondSessionRequest({ topic, response });
   };
 
   const handleError = () => {
@@ -304,7 +317,13 @@ export default function Transaction() {
         transactionDetails.from?.toLowerCase() || eoaAddress?.toLowerCase(),
     });
 
-    EthProvider.onAccept(transactionDetails);
+    const response = {
+      id: requestId,
+      result: transactionDetails.transactionHash,
+      jsonrpc: "2.0",
+    };
+
+    await wcInstance.respondSessionRequest({ topic, response });
   };
 
   const sendTransaction = async (
@@ -388,7 +407,7 @@ export default function Transaction() {
         smartAccountAddress?.toLowerCase(),
     });
 
-    EthProvider.onAccept(transactionDetails);
+    return transactionDetails.receipt.transactionHash;
   };
 
   const sendGaslessTransaction = async (
@@ -424,7 +443,15 @@ export default function Transaction() {
       setTransactionInProcess(true);
       setFillStarted(true);
 
-      await sendTransaction(gaslessTransactionOp, true);
+      const transactionHash = await sendTransaction(gaslessTransactionOp, true);
+
+      const response = {
+        id: requestId,
+        result: transactionHash,
+        jsonrpc: "2.0",
+      };
+
+      await wcInstance.respondSessionRequest({ topic, response });
     } catch (e: any) {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
         transactionId,
@@ -453,7 +480,17 @@ export default function Transaction() {
 
       setProgress(0);
       setFillStarted(false);
-      EthProvider.onCancel(`Error while sending gasless txn: ${e.message}`);
+
+      const response = {
+        id: requestId,
+        jsonrpc: "2.0",
+        error: {
+          code: 5000,
+          message: `Error while sending gasless txn: ${e.message}`,
+        },
+      };
+
+      await wcInstance.respondSessionRequest({ topic, response });
     }
   };
 
@@ -518,7 +555,15 @@ export default function Transaction() {
           );
         }
 
-        await sendTransaction(finalUserOp, false);
+        const transactionHash = await sendTransaction(finalUserOp, false);
+
+        const response = {
+          id: requestId,
+          result: transactionHash,
+          jsonrpc: "2.0",
+        };
+
+        await wcInstance.respondSessionRequest({ topic, response });
       }
     } catch (e: any) {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
@@ -554,7 +599,13 @@ export default function Transaction() {
 
       setProgress(0);
       setFillStarted(false);
-      EthProvider.onCancel(`Error while sending txn: ${e.message}`);
+      const response = {
+        id: requestId,
+        jsonrpc: "2.0",
+        error: { code: 5000, message: `Error while sending txn: ${e.message}` },
+      };
+
+      await wcInstance.respondSessionRequest({ topic, response });
     }
   };
 
@@ -643,7 +694,17 @@ export default function Transaction() {
           { e, msg: e?.message },
           "error",
         );
-        EthProvider.onCancel(`Error while building partial txn: ${e.message}`);
+
+        const response = {
+          id: requestId,
+          jsonrpc: "2.0",
+          error: {
+            code: 5000,
+            message: `Error while building partial txn: ${e.message}`,
+          },
+        };
+
+        wcInstance.respondSessionRequest({ topic, response });
       }
     }
   }
@@ -687,16 +748,8 @@ export default function Transaction() {
   ]);
 
   useEffect(() => {
-    const data: any = Store.getTempState();
-
-    log("Transaction useEffect is this called endless?", {
-      data,
-      transactionData,
-    });
-    if (data) {
-      setTransactionData({
-        ...data.transactionData,
-      });
+    if (transaction) {
+      setTransactionData(transaction);
     }
   }, [
     transactionData.data,

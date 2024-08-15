@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ethers } from "ethers";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
-import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import SignatureScreen from "../../Dapp/components/SignatureScreen";
 
@@ -99,8 +98,14 @@ export default function SignatureRequest() {
     if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
   }, [provider, smartAccountAddress, chainID]);
 
-  const rejectSignRequest = (reason: string | null = null) => {
-    EthProvider.onCancel(reason);
+  const rejectSignRequest = async (reason: string | null = null) => {
+    const response = {
+      id,
+      jsonrpc: "2.0",
+      error: { code: 5000, message: reason },
+    };
+
+    await wcInstance.respondSessionRequest({ topic, response });
   };
 
   const handleError = () => {
