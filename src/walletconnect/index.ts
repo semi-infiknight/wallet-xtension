@@ -18,6 +18,8 @@ export async function WCEventHandler(
   },
   navigation: any,
 ) {
+  console.log("WC Session: ", { params });
+
   if (type === "session_proposal") {
     const {
       proposer: { metadata },

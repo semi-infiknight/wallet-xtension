@@ -170,6 +170,8 @@ export default function SignatureRequest() {
         actualMessage,
       );
 
+      console.log("Signed Message: ", signMessageResponse);
+
       const response = { id, result: signMessageResponse, jsonrpc: "2.0" };
 
       await wcInstance.respondSessionRequest({ topic, response });
