@@ -23,7 +23,6 @@ import {
   getUSDValue,
   getNativeAssetGasForEoa,
   getEoaSigner,
-  isEoaActive,
 } from "../../../utils/helper";
 import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
 import {

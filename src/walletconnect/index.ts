@@ -1,6 +1,6 @@
 import { ethers } from "ethers";
 
-export async function WCEventHandler(
+async function WCEventHandler(
   {
     id,
     params,
@@ -18,8 +18,6 @@ export async function WCEventHandler(
   },
   navigation: any,
 ) {
-  console.log("WC Session: ", { params });
-
   if (type === "session_proposal") {
     const {
       proposer: { metadata },
@@ -57,3 +55,5 @@ export async function WCEventHandler(
     return { id, result: response, jsonrpc: "2.0" };
   }
 }
+
+export default WCEventHandler;

@@ -7,7 +7,6 @@ import SignatureScreen from "../../Dapp/components/SignatureScreen";
 
 import {
   log,
-  isAddressSame,
   getCoinBalance,
   getUserSettingsData,
   getEoaSigner,
@@ -174,8 +173,6 @@ export default function SignatureRequest() {
       const signMessageResponse = await smartAccountProvider?.signMessage(
         actualMessage,
       );
-
-      console.log("Signed Message: ", signMessageResponse);
 
       const response = { id, result: signMessageResponse, jsonrpc: "2.0" };
 
