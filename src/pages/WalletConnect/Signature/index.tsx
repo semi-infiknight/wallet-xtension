@@ -134,15 +134,6 @@ export default function SignatureRequest() {
   const userSignMessage = async () => {
     const smartAccountProvider = await getSmartAccountProvider();
 
-    if (
-      !isAddressSame(
-        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
-      )
-    ) {
-      rejectSignRequest("Not the correct signer address");
-      return;
-    }
-
     let isValid = false;
 
     if (walletAuthType === DEVICE_AUTH_TYPE.BOTH) {

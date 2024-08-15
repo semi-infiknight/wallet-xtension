@@ -52,18 +52,6 @@ export async function WCEventHandler(
       navigation("/dashboard/wc/transaction", { id, transaction, topic });
     }
 
-    switch (reqMethod) {
-      case "eth_sendTransaction":
-        const { to, value, data, from, gasLimit } = reqParams[0];
-
-        return { to, value, data, from, gasLimit };
-
-        break;
-
-      default:
-        throw new Error(`Method ${reqMethod} not supported`);
-    }
-
     return { id, result: response, jsonrpc: "2.0" };
   }
 }
