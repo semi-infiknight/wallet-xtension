@@ -11,7 +11,7 @@ export default function useInit() {
   const navigate = useNavigate();
   const { smartAccountAddress } = useWalletConfig();
 
-  const navigation = (path: string, data: any) => {
+  const navigation = (path, data) => {
     navigate(path, { state: { ...data } });
   };
 
