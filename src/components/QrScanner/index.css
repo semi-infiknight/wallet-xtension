@@ -1,6 +1,6 @@
 .qr-reader {
-  width: 430px;
-  height: 100vh;
+  max-width: 360px;
+  height: 385px;
   margin: 0 auto;
   position: relative;
 }

@@ -4,35 +4,31 @@ import QrScanner from "qr-scanner";
 // Styles
 import "./index.css";
 
-// Qr Scanner
-import QrFrame from "../../assets/NavBarIcons/nft-icon.svg";
-import { useConfig } from "../../context/ConfigProvider";
 import { log } from "../../utils/helper";
 
-const QrReader = ({ closeQrScanner }: any) => {
+const QrReader = ({
+  onScanSuccessful,
+}: {
+  onScanSuccessful: (e: any) => any;
+}) => {
   // QR States
   const scanner = useRef<QrScanner>();
   const videoEl = useRef<HTMLVideoElement>(null);
   const qrBoxEl = useRef<HTMLDivElement>(null);
   const [qrOn, setQrOn] = useState<boolean>(true);
-  const { wcInstance } = useConfig();
-
-  // Result
-  const [scannedResult, setScannedResult] = useState<string | undefined>("");
 
   // Success
-  const onScanSuccess = (result: QrScanner.ScanResult) => {
+  const onScanSuccess = async (result: QrScanner.ScanResult) => {
     // 🖨 Print the "result" to browser console.
     // console.log(result);
     // ✅ Handle success.
     // 😎 You can do whatever you want with the scanned result.
-    setScannedResult(result?.data);
-
-    setTimeout(async () => {
-      //   console.log("result?.data ", result?.data);
-      await wcInstance.core.pairing.pair({ uri: result?.data });
-      closeQrScanner();
-    }, 5000);
+    onScanSuccessful({
+      preventDefault: () => {
+        log("Prevent default from QR scanner");
+      },
+      target: { uri: { value: result?.data } },
+    });
   };
 
   // Fail
@@ -88,30 +84,7 @@ const QrReader = ({ closeQrScanner }: any) => {
     <div className="qr-reader">
       {/* QR */}
       <video ref={videoEl}></video>
-      <div ref={qrBoxEl} className="qr-box">
-        <img
-          src={QrFrame}
-          alt="Qr Frame"
-          width={256}
-          height={256}
-          className="qr-frame"
-        />
-      </div>
-
-      {/* Show Data Result if scan is success */}
-      {scannedResult && (
-        <p
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            zIndex: 99999,
-            color: "white",
-          }}
-        >
-          Scanned Result: {scannedResult}
-        </p>
-      )}
+      <div ref={qrBoxEl} className="qr-box"></div>
     </div>
   );
 };

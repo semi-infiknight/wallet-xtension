@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { ShieldOff, Edit2 } from "react-feather";
+import { ShieldOff, Edit2, Maximize } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -42,7 +42,19 @@ import SecureYourWallet from "../Modals/SecureYourWallet";
 
 import Web3AvatarComponent from "../Web3AvatarComponent";
 import useWallet from "../../../src/lib/store/hooks/useWallet";
+import { useConfig } from "../../context/ConfigProvider";
 import SwitchNetwork from "./SwitchNetwork";
+import Modal from "../common/Modal";
+import QrReader from "../QrScanner";
+
+import { Button } from "../ui/button";
+import LoaderComponent from "../common/LoaderComponent";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../ui/tooltip";
 
 type HeaderProps = {
   scrollPosition: number;
@@ -56,6 +68,7 @@ export default function Header({
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
   const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
+  const { wcInstance } = useConfig();
 
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
     useState<boolean>(false);
@@ -79,6 +92,10 @@ export default function Header({
   const navigate = useNavigate();
   const [accentColor, setAccentColor] = useState("#000000");
   const [copyClicked, setCopyClicked] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
+  const [isQrConnect, setIsQrConnect] = useState(true);
+  const [isLoadingQr, setIsLoadingQr] = useState(false);
+  const [isConnectIcon] = useState(false);
 
   const fetchTheme = async () => {
     const theme = await getAccentColor(chainData?.chainId);
@@ -181,6 +198,10 @@ export default function Header({
     }
 
     setIsSecureYourWalletModalOpen(!isSecureYourWalletModalOpen);
+  };
+
+  const showWalletConnectQrModal = (state: boolean) => {
+    setShowQrScanner(state);
   };
 
   const setUserDevices = async () => {
@@ -352,6 +373,71 @@ export default function Header({
     }
   };
 
+  async function handleSubmitQrUri(e: any) {
+    try {
+      setIsLoadingQr(true);
+      e.preventDefault();
+
+      const url = e.target.uri.value;
+
+      await wcInstance.core.pairing.pair({ uri: url });
+      setIsLoadingQr(false);
+      showWalletConnectQrModal(false);
+    } catch (err: any) {
+      setIsLoadingQr(false);
+
+      log("Wallet connect connection error", err, "error");
+
+      toast.error(
+        "Error while connecting with Wallet connect. Try again later!",
+      );
+    }
+  }
+
+  const qrModalChild = () => {
+    if (isLoadingQr) {
+      return <LoaderComponent />;
+    }
+
+    if (isQrConnect)
+      return (
+        <div className="align-center flex flex-col justify-center">
+          <QrReader onScanSuccessful={handleSubmitQrUri} />
+          <p className="text-[12px] p-2">
+            Can't scan the QR? Click the button below to paste your connect URL
+          </p>
+          <Button onClick={() => setIsQrConnect(false)} variant={"secondary"}>
+            Change to Connection URL
+          </Button>
+        </div>
+      );
+
+    return (
+      <form
+        className="align-center flex flex-col justify-center gap-4"
+        onSubmit={(e) => handleSubmitQrUri(e)}
+      >
+        <input
+          name="uri"
+          id="uri"
+          type="text"
+          placeholder="Enter WalletConnect URI"
+          className="p-2 m-2 text-[12px] text-black"
+        />
+        <Button
+          type="submit"
+          variant={"default"}
+          className=" bg-green-400 hover:bg-green-400 hover:bg-opacity-80"
+        >
+          Submit
+        </Button>
+        <Button variant={"secondary"} onClick={() => setIsQrConnect(true)}>
+          Scan QR
+        </Button>
+      </form>
+    );
+  };
+
   return (
     <>
       <nav
@@ -441,12 +527,31 @@ export default function Header({
               className="animate-pulse cursor-pointer"
             />
           )}
-          <img
-            onClick={disconnectDapp}
-            className="h-[18px] "
-            src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
-            alt="connect dapp icon"
-          />
+          {isConnectIcon ? (
+            <img
+              onClick={disconnectDapp}
+              className="h-[18px] "
+              src={storeData?.connect_origin ? worldConnectIcon : worldIcon}
+              alt="connect dapp icon"
+            />
+          ) : (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Maximize
+                    onClick={() => showWalletConnectQrModal(true)}
+                    size={20}
+                    className="animate-pulse cursor-pointer"
+                  />
+                </TooltipTrigger>
+                <TooltipContent className="bg-secondary-bg text-white border-black ">
+                  <p className="whitespace-nowrap text-sm text-wrap w-[150px]">
+                    Scan Wallet Connect QR
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )}
         </div>
 
         <div className="text-sm w-full h-9 flex justify-center items-center z-10">
@@ -535,6 +640,19 @@ export default function Header({
           scrollPosition={scrollPosition}
         />
       </nav>
+
+      {showQrScanner && (
+        <Modal
+          isOpen={showQrScanner}
+          onClose={() => showWalletConnectQrModal(false)}
+          children={qrModalChild()}
+          headerText={
+            isQrConnect
+              ? "Scan Wallet connect QR"
+              : "Paste your Wallet Connect connection uri"
+          }
+        />
+      )}
 
       {isBackUpWalletModalOpen && (
         <BackUpWallet
