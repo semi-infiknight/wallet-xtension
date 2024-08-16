@@ -19,7 +19,6 @@ import gasState from "../../state/GasState";
 
 import Header from "../../components/DashboardComponents/Header";
 import TokenList from "../../components/DashboardComponents/TokenList";
-
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import MixPanel from "../../utils/MixPanel";
@@ -63,6 +62,7 @@ function Dashboard() {
     userSettings,
     eoaAddress,
   } = useWallet();
+
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPosition, setScrollPosition] = useState<any>(0);
 

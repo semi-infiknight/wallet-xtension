@@ -1,10 +1,10 @@
 import { useState } from "react";
 import Marquee from "react-fast-marquee";
+
 import { checkExtensionApp } from "../../utils/helper";
 
 const InfiniteMarquee = () => {
   const [isPaused, setIsPaused] = useState(false);
-
   const marqueText = (
     <div className="flex items-center font-sans text-sm px-4">
       <span className="text-red-700">This is a test app URL. Please go to</span>

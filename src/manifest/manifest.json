@@ -1,5 +1,5 @@
 {
-  "version": "4.1.0",
+  "version": "4.1.5",
   "manifest_version": 3,
   "description": "A Multi-chain Gasless Smart Wallet for gasless transaction",
   "permissions": [

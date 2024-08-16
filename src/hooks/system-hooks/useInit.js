@@ -1,107 +1,57 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
-import initiateSmartWallet from "./initiateSmartWallet";
-import initiateEOA from "./initiateEOA";
-import {
-  getChainDetails,
-  getUserSettingsData,
-  // getDevicesFromStorage,
-  setChains,
-  log,
-} from "../../utils/helper";
-import { DEFAULT_CHAIN_ID } from "../../constants/Enums";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
+import initializeWC from "./initiateWC";
+import WCEventHandler from "../../walletconnect";
 
 export default function useInit() {
-  const [signer, setSigner] = useState(null);
-  const [smartAccountProvider, setSmartAccountProvider] = useState(null);
-  const [smartAccountAddress, setSmartAccountAddress] = useState(null);
-  const [provider, setProvider] = useState(null);
-  const [device, setDevice] = useState(null);
-  const [rpcUrl, setRpcUrl] = useState(null);
-  const [bundlerUrl, setBundlerUrl] = useState(null);
-  const [chainId, setChainId] = useState(null);
-  const [paymasterApiKey, setPaymasterApiKey] = useState(null);
-  const [EOA, setEOA] = useState(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [isInitialized, setIsInitialized] = useState(false);
-  const [chainData, setChainData] = useState(null);
-  const [accountIndex, setAccountIndex] = useState(0);
+  const [wcInstance, setWcInstance] = useState(null);
 
-  async function init(_chainId, _deviceName, _deviceIndex) {
-    try {
-      setIsConnected(false);
-      await setChains([]);
-      const _chainData = getChainDetails(_chainId || DEFAULT_CHAIN_ID);
+  const navigate = useNavigate();
+  const { smartAccountAddress } = useWalletConfig();
 
-      setRpcUrl(_chainData.rpc);
-      setBundlerUrl(_chainData.bundlerUrl);
-      setChainId(_chainData.chainId);
-      setPaymasterApiKey(_chainData.paymasterApiKey);
-      setChainData(_chainData);
+  const navigation = (path, data) => {
+    navigate(path, { state: { ...data } });
+  };
 
-      const userDevices = await getUserSettingsData();
+  const getWC = initializeWC(setWcInstance);
 
-      if (userDevices && userDevices.length) {
-        const selectedDevice = userDevices.filter(
-          (d) => d.walletName === _deviceName,
-        )[0];
+  useEffect(() => {
+    getWC();
+  }, []);
 
-        if (selectedDevice && selectedDevice.address) {
-          setDevice(selectedDevice);
-          setAccountIndex(_deviceIndex);
-        }
-      }
-    } catch (e) {
-      log(
-        "Error while initializing",
-        { _chainId, _deviceName, _deviceIndex, e },
-        "error",
+  useEffect(() => {
+    if (wcInstance) {
+      wcInstance.on("session_proposal", ({ id, params }) =>
+        WCEventHandler(
+          {
+            id,
+            params,
+            type: "session_proposal",
+            wcInstance,
+            smartAccountAddress,
+          },
+          navigation,
+        ),
+      );
+      wcInstance.on("session_request", ({ id, params, topic }) =>
+        WCEventHandler(
+          {
+            id,
+            params,
+            topic,
+            type: "session_request",
+            wcInstance,
+            smartAccountAddress,
+          },
+          navigation,
+        ),
       );
     }
-  }
-  const getEOA = initiateEOA(device, setSigner, rpcUrl, setProvider, setEOA);
-
-  const getSmartWalletHandler = initiateSmartWallet(
-    rpcUrl,
-    bundlerUrl,
-    chainId,
-    paymasterApiKey,
-    signer,
-    setSmartAccountProvider,
-    setSmartAccountAddress,
-    provider,
-    setIsConnected,
-    isInitialized,
-    device,
-    accountIndex,
-  );
-
-  useEffect(() => {
-    if ((device && device?.id) || chainId) {
-      getEOA();
-    }
-  }, [device, device?.id, chainId]);
-
-  useEffect(() => {
-    if (provider) {
-      setIsInitialized(true);
-      getSmartWalletHandler();
-    }
-  }, [provider]);
+  }, [wcInstance]);
 
   return {
-    smartAccountProvider,
-    smartAccountAddress,
-    provider,
-    getSmartWalletHandler,
-    getEOA,
-    init,
-    EOA,
-    chainId,
-    isConnected,
-    isInitialized,
-    chainData,
-    signer,
-    setSigner,
+    wcInstance,
   };
 }
