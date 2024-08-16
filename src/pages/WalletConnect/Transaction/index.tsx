@@ -7,6 +7,7 @@ import { v4 as uuidv4 } from "uuid";
 import MixPanel from "../../../utils/MixPanel";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import TransactionReview from "../../Dapp/components/TransactionReview";
+import TransactionDrawer from "../../../components/TransactionDrawer";
 import {
   checkIsNativeToken,
   constructFinalUserOp,
@@ -24,11 +25,15 @@ import {
   getNativeAssetGasForEoa,
   getEoaSigner,
 } from "../../../utils/helper";
-import { SelectedTokenForGasDefault } from "../../../constants/TypesDefaults";
+import {
+  SelectedTokenForGasDefault,
+  TransactionDrawerDetailsDefault,
+} from "../../../constants/TypesDefaults";
 import {
   SelectedTokenForGasType,
   TransactionData,
   UserSettingsType,
+  TransactionDrawerDetailsType,
 } from "../../../constants/Types";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
@@ -39,6 +44,7 @@ import {
   STORAGE_KEYS,
   TRANSACTION_STATUS,
   DEVICE_AUTH_TYPE,
+  TRANSACTION_ERROR,
 } from "../../../constants/Enums";
 import { supportedChainsState } from "../../../state/SupportedChainsState";
 import * as Config from "../../../config/env";
@@ -58,6 +64,10 @@ export default function Transaction() {
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>({});
   const [credId, setCredId] = useState<string>("");
+  const [isTransactionModalOpen, setIsTransactionModalOpen] =
+    useState<boolean>(false);
+  const [transactionDrawerDetails, setTransactionDrawerDetails] =
+    useState<TransactionDrawerDetailsType>(TransactionDrawerDetailsDefault);
 
   const biometricAuth = validateBiometric();
   const [transactionInProcess, setTransactionInProcess] =
@@ -200,7 +210,18 @@ export default function Transaction() {
       error: { code: 5000, message: reason },
     };
 
+    setTransactionDrawerDetails({
+      transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+      isError: true,
+      data: reason,
+    });
+
     await wcInstance.respondSessionRequest({ topic, response });
+
+    setProgress(100);
+    setFillStarted(false);
+
+    setTimeout(() => setIsTransactionModalOpen(true), 500);
   };
 
   const handleError = () => {
@@ -323,6 +344,14 @@ export default function Transaction() {
     };
 
     await wcInstance.respondSessionRequest({ topic, response });
+
+    setTransactionDrawerDetails({
+      transactionHash: transactionDetails.transactionHash,
+      isError: false,
+      data: transactionDetails,
+    });
+
+    setTimeout(() => setIsTransactionModalOpen(true), 500);
   };
 
   const sendTransaction = async (
@@ -406,7 +435,7 @@ export default function Transaction() {
         smartAccountAddress?.toLowerCase(),
     });
 
-    return transactionDetails.receipt.transactionHash;
+    return transactionDetails;
   };
 
   const sendGaslessTransaction = async (
@@ -442,15 +471,29 @@ export default function Transaction() {
       setTransactionInProcess(true);
       setFillStarted(true);
 
-      const transactionHash = await sendTransaction(gaslessTransactionOp, true);
+      const transactionDetails = await sendTransaction(
+        gaslessTransactionOp,
+        true,
+      );
 
       const response = {
         id: requestId,
-        result: transactionHash,
+        result: transactionDetails.receipt.transactionHash,
         jsonrpc: "2.0",
       };
 
       await wcInstance.respondSessionRequest({ topic, response });
+
+      setTransactionDrawerDetails({
+        transactionHash: transactionDetails.receipt.transactionHash,
+        isError: false,
+        data: transactionData,
+      });
+
+      setProgress(100);
+      setFillStarted(false);
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
     } catch (e: any) {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
         transactionId,
@@ -477,9 +520,6 @@ export default function Transaction() {
         address: smartAccountAddress?.toLowerCase(),
       });
 
-      setProgress(0);
-      setFillStarted(false);
-
       const response = {
         id: requestId,
         jsonrpc: "2.0",
@@ -490,6 +530,17 @@ export default function Transaction() {
       };
 
       await wcInstance.respondSessionRequest({ topic, response });
+
+      setProgress(100);
+      setFillStarted(false);
+
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
     }
   };
 
@@ -554,15 +605,26 @@ export default function Transaction() {
           );
         }
 
-        const transactionHash = await sendTransaction(finalUserOp, false);
+        const transactionDetails = await sendTransaction(finalUserOp, false);
 
         const response = {
           id: requestId,
-          result: transactionHash,
+          result: transactionDetails.receipt.transactionHash,
           jsonrpc: "2.0",
         };
 
         await wcInstance.respondSessionRequest({ topic, response });
+
+        setTransactionDrawerDetails({
+          transactionHash: transactionDetails.receipt.transactionHash,
+          isError: false,
+          data: transactionDetails,
+        });
+
+        setProgress(100);
+        setFillStarted(false);
+
+        setTimeout(() => setIsTransactionModalOpen(true), 500);
       }
     } catch (e: any) {
       MixPanel.track(MIXPANEL_KEY.Dapp_Transaction_Completed, {
@@ -605,6 +667,17 @@ export default function Transaction() {
       };
 
       await wcInstance.respondSessionRequest({ topic, response });
+
+      setProgress(100);
+      setFillStarted(false);
+
+      setTransactionDrawerDetails({
+        transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+        isError: true,
+        data: e,
+      });
+
+      setTimeout(() => setIsTransactionModalOpen(true), 500);
     }
   };
 
@@ -704,6 +777,17 @@ export default function Transaction() {
         };
 
         wcInstance.respondSessionRequest({ topic, response });
+
+        setProgress(100);
+        setFillStarted(false);
+
+        setTransactionDrawerDetails({
+          transactionHash: TRANSACTION_ERROR.TRANSACTION_FAILED,
+          isError: true,
+          data: e,
+        });
+
+        setTimeout(() => setIsTransactionModalOpen(true), 500);
       }
     }
   }
@@ -758,27 +842,34 @@ export default function Transaction() {
   ]);
 
   return (
-    <TransactionReview
-      isLoading={isLoading}
-      smartWalletAddress={smartWalletAddress}
-      transactionData={transactionData}
-      storeData={storeData}
-      chainDetails={chainDetails}
-      handleReject={handleReject}
-      transactionId={transactionId}
-      transactionInProcess={transactionInProcess}
-      progress={progress}
-      transactionGas={transactionGas}
-      setTransactionGas={setTransactionGas}
-      partialTransaction={partialTransaction}
-      sendGaslessTransaction={sendGaslessTransaction}
-      sendBatchTransaction={sendBatchTransaction}
-      nativeAssetGas={nativeAssetGas}
-      shouldShowAd={shouldShowAd}
-      gasInUSD={gasInUSD}
-      isVerifyPassModalOpen={isVerifyPassModalOpen}
-      isVerifying={isVerifying}
-      showPasswordError={showPasswordError}
-    />
+    <>
+      <TransactionReview
+        isLoading={isLoading}
+        smartWalletAddress={smartWalletAddress}
+        transactionData={transactionData}
+        storeData={storeData}
+        chainDetails={chainDetails}
+        handleReject={handleReject}
+        transactionId={transactionId}
+        transactionInProcess={transactionInProcess}
+        progress={progress}
+        transactionGas={transactionGas}
+        setTransactionGas={setTransactionGas}
+        partialTransaction={partialTransaction}
+        sendGaslessTransaction={sendGaslessTransaction}
+        sendBatchTransaction={sendBatchTransaction}
+        nativeAssetGas={nativeAssetGas}
+        shouldShowAd={shouldShowAd}
+        gasInUSD={gasInUSD}
+        isVerifyPassModalOpen={isVerifyPassModalOpen}
+        isVerifying={isVerifying}
+        showPasswordError={showPasswordError}
+      />
+
+      <TransactionDrawer
+        isOpen={isTransactionModalOpen}
+        transactionDetails={transactionDrawerDetails}
+      />
+    </>
   );
 }
