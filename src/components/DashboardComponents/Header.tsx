@@ -27,8 +27,6 @@ import {
 import { UserSettingsType } from "../../constants/Types";
 import * as Config from "../../config/env";
 
-import Notification from "../../components/DashboardComponents/Notification";
-
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
 import {
@@ -635,10 +633,11 @@ export default function Header({
             <p className="text-xs">Dashboard</p>
           </span>
         </div>
-        <Notification
+        {/* TODO: UN COMMENT NOTIFICATION WHEN COMPLETED WITH BE */}
+        {/* <Notification
           accentColor={accentColor}
           scrollPosition={scrollPosition}
-        />
+        /> */}
       </nav>
 
       {showQrScanner && (
