@@ -19,6 +19,7 @@ import gasState from "../../state/GasState";
 
 import Header from "../../components/DashboardComponents/Header";
 import TokenList from "../../components/DashboardComponents/TokenList";
+import QrReader from "../../components/QrScanner";
 
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
@@ -49,6 +50,7 @@ function Dashboard() {
   const [tokenListHeight, setTokenListHeight] = useState(0);
   const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
   const [marqueeVisible, setMarqueeVisible] = useState<boolean>(false);
+  const [openQr, setOpenQr] = useState<boolean>(false);
 
   const smartAccountFromStorage = getItemFromStorage(
     STORAGE_KEYS.SMART_ACCOUNT,
@@ -233,6 +235,13 @@ function Dashboard() {
             <></>
           ) : (
             <div className="px-2 select-none">
+              <div>
+                <button onClick={() => setOpenQr(!openQr)}>
+                  {openQr ? "Close" : "Open"} QR Scanner
+                </button>
+                {openQr && <QrReader closeQrScanner={() => setOpenQr(false)} />}
+              </div>
+
               <div
                 className={`sticky float-left  w-full flex items-center gap-2 bg-primary-bg h-14 ${
                   marqueeVisible ? "top-[89px]" : "top-[59px]"

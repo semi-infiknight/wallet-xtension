@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 import initializeWC from "./initiateWC";
-import { WCEventHandler } from "../../walletconnect";
+import WCEventHandler from "../../walletconnect";
 
 export default function useInit() {
   const [wcInstance, setWcInstance] = useState(null);
