@@ -122,11 +122,18 @@ class Web3Provider extends EventEmitter {
       }
 
       if (addMethod)
-        this.activeMethod.push({
-          id: this.uniqid,
-          method,
-          params,
-        });
+        this.activeMethod = [
+          {
+            id: this.uniqid,
+            method,
+            params,
+          },
+        ];
+      // this.activeMethod.push({
+      //   id: this.uniqid,
+      //   method,
+      //   params,
+      // });
 
       if (this.activeMethod.length <= 1)
         this._send_message({

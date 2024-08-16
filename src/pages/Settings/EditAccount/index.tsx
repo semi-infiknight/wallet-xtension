@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Edit2 } from "react-feather";
 import { useNavigate } from "react-router";
+import { useLocation } from "react-router-dom";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
 import PageTitle from "../../../components/PageTitle";
@@ -11,8 +12,9 @@ import RenameSmartAddress from "../../../components/Modals/RenameSmartAddress";
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const EditAccount = () => {
-  const [showRenamebox, setShowRenamebox] = useState(false);
+  const [showRenameBox, setShowRenameBox] = useState(false);
   const { smartAccountAddress, eoaAddress } = useWalletConfig();
+  const location = useLocation();
   const [name, setName] = useState<string>("");
   const [showThemeModal, setShowThemeModal] = useState<boolean>(false);
 
@@ -35,7 +37,7 @@ const EditAccount = () => {
 
   useEffect(() => {
     fetchName();
-  }, [showRenamebox]);
+  }, [showRenameBox]);
 
   const navigate = useNavigate();
 
@@ -43,7 +45,7 @@ const EditAccount = () => {
     {
       title: name,
       navigate: "",
-      onclick: () => setShowRenamebox(true),
+      onclick: () => setShowRenameBox(true),
     },
     {
       title: "Smart Addresses",
@@ -70,7 +72,9 @@ const EditAccount = () => {
         title="Account"
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
-        leftDestinationRoute="/dashboard/settings"
+        leftDestinationRoute={
+          location.state?.goToHome ? "/" : "/dashboard/settings"
+        }
       />
       <Web3AvatarComponent
         address={smartAccountAddress}
@@ -98,13 +102,13 @@ const EditAccount = () => {
         ))}
       </div>
 
-      {showRenamebox && (
+      {showRenameBox && (
         <RenameSmartAddress
-          isOpen={showRenamebox}
+          isOpen={showRenameBox}
           name={name}
           address={smartAccountAddress}
           onClose={() => {
-            setShowRenamebox(false);
+            setShowRenameBox(false);
           }}
           isEoa={true}
         />

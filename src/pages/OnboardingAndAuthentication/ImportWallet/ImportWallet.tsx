@@ -32,7 +32,10 @@ const ImportWallet = () => {
 
           <X
             onClick={() => {
-              if (currentState && currentState.from === "login") {
+              if (
+                (currentState && currentState.from === "login") ||
+                currentState.goToLogin
+              ) {
                 navigate("/login");
               } else {
                 navigate("/use-existing-wallet", { state: { back: true } });

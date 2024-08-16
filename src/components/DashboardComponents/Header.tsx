@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { ShieldOff } from "react-feather";
+import { ShieldOff, Edit2 } from "react-feather";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
@@ -344,6 +344,14 @@ export default function Header({
       ? activeWallet.address
       : smartAccountAddress || smartWalletAddress;
 
+  const parentClicked = (e: any) => {
+    e.preventDefault();
+
+    if (e.target.ariaLabel !== "editSmartAccountName") {
+      navigate("/dashboard/select-an-address");
+    }
+  };
+
   return (
     <>
       <nav
@@ -385,7 +393,7 @@ export default function Header({
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center z-20"
-              onClick={() => navigate("/dashboard/select-an-address")}
+              onClick={parentClicked}
             >
               <Web3AvatarComponent
                 address={getAddress()}
@@ -404,6 +412,18 @@ export default function Header({
                   marginLeft: `${interpolate(0.25, 0.2)}rem`,
                   height: `${interpolate(1.5, 1.2)}rem`,
                 }}
+                className="hover:scale-110"
+              />
+              <Edit2
+                aria-label="editSmartAccountName"
+                className="h-3.5 cursor-pointer hover:scale-110 m-px"
+                onClick={() =>
+                  navigate("/setting/edit-account", {
+                    state: {
+                      goToHome: true,
+                    },
+                  })
+                }
               />
             </motion.div>
           </div>
@@ -429,8 +449,19 @@ export default function Header({
           />
         </div>
 
-        <div className="text-sm w-full h-9 flex justify-center items-center ">
+        <div className="text-sm w-full h-9 flex justify-center items-center z-10">
           {activeWallet?.walletName}
+          &nbsp;
+          <Edit2
+            className="h-3.5 pl-2 cursor-pointer hover:scale-110"
+            onClick={() =>
+              navigate("/setting/edit-account", {
+                state: {
+                  goToHome: true,
+                },
+              })
+            }
+          />
         </div>
         <div
           className={`sticky float-start h-16  w-full bg-secondary-bg z-10 rounded-b-xl ${

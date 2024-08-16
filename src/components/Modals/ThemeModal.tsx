@@ -56,7 +56,7 @@ const ThemeModal = ({ isOpen, onClose }: ThemeModalProps) => {
 
       if (userIndex !== -1) {
         const userTheme =
-          usersSettings[userIndex].settings.preferences.theme ||
+          usersSettings[userIndex].settings?.preferences?.theme ||
           THEMECOLOR.DEFAULT;
 
         setSelected(userTheme as THEMECOLOR);
