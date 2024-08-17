@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { FolderMinus } from "react-feather";
+import { DappsConnectionsType } from "../../constants/Types";
+import { getDappConnectionsData, log } from "../../utils/helper";
+import ConnectionsCard from "./ConnectionsCard";
+import useWallet from "../../lib/store/hooks/useWallet";
+import IllustrationLoader from "../IllustrationLoader";
+
+const WalletConnections = () => {
+  const [loader, setLoader] = useState<boolean>(true);
+  const [dappConnections, setDappConnectionsEntries] = useState<
+    DappsConnectionsType[]
+  >([]);
+
+  const { smartAccountAddress } = useWallet();
+
+  const fetchDappConnectionEntries = async (address: string) => {
+    try {
+      const connections: DappsConnectionsType[] = await getDappConnectionsData(
+        address,
+      );
+
+      setDappConnectionsEntries(connections);
+    } catch (error) {
+      log("Error fetching address book entries:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (smartAccountAddress) fetchDappConnectionEntries(smartAccountAddress);
+  }, [smartAccountAddress]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoader(false);
+    }, 1100);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="w-full">
+      {loader ? (
+        <div className="w-full h-full flex justify-center items-center mt-44">
+          <IllustrationLoader height="1.8em" />
+        </div>
+      ) : (
+        <>
+          {dappConnections && dappConnections.length === 0 ? (
+            <>
+              <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-primary-bg   rounded-2xl mt-28">
+                <FolderMinus size={50} className=" text-neutral-200" />
+                <p className="text-lg text-gray-200 "> No DApps Connected</p>
+                <p className="text-sm text-gray-400 font-medium text-center ">
+                  You have not connected to any dApps yet.
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              {dappConnections.map(
+                (dappConnectionsData: DappsConnectionsType, idx: number) => (
+                  <div key={idx}>
+                    <ConnectionsCard
+                      name={dappConnectionsData.name}
+                      icon={dappConnectionsData.icon}
+                      description={dappConnectionsData.description}
+                      hostname={dappConnectionsData.hostname}
+                    />
+                  </div>
+                ),
+              )}
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+};
+
+export default WalletConnections;

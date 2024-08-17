@@ -150,6 +150,7 @@ export enum STORAGE_KEYS {
   USER_SETTINGS = "usersSettings",
   PREVIOUS_TRANSACTIONS = "previousTransactions",
   APP_VERSION = "version",
+  DAPP_CONNECTIONS = "dappConnections",
 }
 
 export enum DEVICE_AUTH_TYPE {

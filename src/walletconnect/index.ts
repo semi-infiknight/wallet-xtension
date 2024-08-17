@@ -25,8 +25,17 @@ async function WCEventHandler(
 
     const dappName = metadata?.name;
     const dappIcon = metadata?.icons?.[0];
+    const dappDescription = metadata?.description;
+    const dappUrl = metadata?.url;
 
-    navigation("/dashboard/wc/connect", { id, dappName, dappIcon, params });
+    navigation("/dashboard/wc/connect", {
+      id,
+      dappName,
+      dappIcon,
+      params,
+      dappDescription,
+      dappUrl,
+    });
   } else if (type === "session_request") {
     const {
       request: { method: reqMethod, params: reqParams },

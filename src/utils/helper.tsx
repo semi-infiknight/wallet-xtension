@@ -43,6 +43,7 @@ import {
   RawTransactionObjectType,
   AssetType,
   UserSettingsType,
+  DappsConnectionsType,
 } from "../constants/Types";
 import { getChains } from "./api";
 import {
@@ -106,6 +107,13 @@ export const getDevelopModeData: any = async () =>
 export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
   (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
   [];
+
+export const getDappConnectionsData = async (smartAccountAddress: string) => {
+  const connectionsData: any =
+    (await localforage.getItem(STORAGE_KEYS.DAPP_CONNECTIONS)) || {};
+
+  return connectionsData?.[smartAccountAddress] || [];
+};
 
 export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
   await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, data);
@@ -602,6 +610,21 @@ export const setTransactionDataInLocal = async (
     STORAGE_KEYS.PREVIOUS_TRANSACTIONS,
     previousTransactions,
   );
+};
+
+export const setDappConnectionsData = async (data: DappsConnectionsType) => {
+  const dappConnections = await getDappConnectionsData(data.connectedWallet);
+
+  if (Object.keys(dappConnections).length === 0) {
+    await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [data.connectedWallet]: [data],
+    });
+    return;
+  }
+
+  await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+    [data.connectedWallet]: [...dappConnections, data],
+  });
 };
 
 export const formatDateFromTimestamp = (timestamp: number) => {
