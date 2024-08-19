@@ -57,7 +57,7 @@ const WalletConnections = () => {
               </div>
             </>
           ) : (
-            <div className="w-full flex flex-col gap-3  max-h-[535px] overflow-auto">
+            <div className="w-full flex flex-col gap-3  max-h-[535px] overflow-auto pb-3">
               {dappConnections.map(
                 (dappConnectionsData: DappsConnectionsType, idx: number) => (
                   <div key={idx}>
