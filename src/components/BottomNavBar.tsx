@@ -77,7 +77,7 @@ const BottomNavBar = () => {
   return (
     <div>
       <div
-        className={`fixed bottom-0 flex justify-center w-full backdrop-blur-sm bg-black bg-opacity-100 ${
+        className={`fixed bottom-0 left-0 flex justify-center w-full backdrop-blur-sm bg-black bg-opacity-100 border ${
           openTransactDrawer ? "z-30 backdrop-blur-sm" : ""
         }`}
         style={{
