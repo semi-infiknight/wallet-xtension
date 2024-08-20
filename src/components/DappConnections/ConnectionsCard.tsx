@@ -20,10 +20,10 @@ const ConnectionsCard = ({
           {name.split(",")[0]}
         </div>
         <div
-          className="w-full h-[45%] text-sm text-gray-400 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300 border"
+          className="w-full h-[45%] text-sm text-gray-400 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300"
           onClick={() => window.open(hostname, "_blank")}
         >
-          <div className="w-fit h-fit overflow-hidden whitespace-nowrap text-ellipsis border">
+          <div className="w-fit h-fit overflow-hidden whitespace-nowrap text-ellipsis">
             {hostname.replace(/^https?:\/\//, "")}
           </div>
           <HiOutlineExternalLink className="ml-1 text-gray-300" />
