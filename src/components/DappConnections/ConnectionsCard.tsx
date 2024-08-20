@@ -16,13 +16,17 @@ const ConnectionsCard = ({
         <img alt="" src={icon} className="w-11 h-11 bg-white rounded-full" />
       </div>
       <div className=" w-[45%] h-full flex flex-col justify-center items-start ">
-        <div className="">{name}</div>
+        <div className="w-[90%] h-[55%] overflow-hidden whitespace-nowrap text-ellipsis py-3">
+          {name.split(",")[0]}
+        </div>
         <div
-          className=" text-sm text-gray-400 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300"
+          className="w-full h-[45%] text-sm text-gray-400 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300 border"
           onClick={() => window.open(hostname, "_blank")}
         >
-          {hostname.replace(/^https?:\/\//, "")}
-          <HiOutlineExternalLink className="ml-1 text-gray-300 mb-1" />
+          <div className="w-fit h-fit overflow-hidden whitespace-nowrap text-ellipsis border">
+            {hostname.replace(/^https?:\/\//, "")}
+          </div>
+          <HiOutlineExternalLink className="ml-1 text-gray-300" />
         </div>
       </div>
       <div className="w-[30%] flex justify-center items-center">
