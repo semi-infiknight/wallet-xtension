@@ -356,6 +356,7 @@ export type AddressInAddressBookType = {
 // ----- WCConnections ----- //
 // ./src/components/AddressBookModal.tsx
 export type DappsConnectionsType = {
+  session: any;
   hostname: string;
   name: string;
   icon: string;
@@ -367,7 +368,9 @@ export type DappConnectionsCardType = {
   hostname: string;
   name: string;
   icon: string;
-  description: string;
+  session: any;
+  connectedWallet: string;
+  disconnectDapp: any;
 };
 
 // ----- END

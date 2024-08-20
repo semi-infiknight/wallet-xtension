@@ -627,6 +627,33 @@ export const setDappConnectionsData = async (data: DappsConnectionsType) => {
   });
 };
 
+export const removeDappConnectionsData = async (
+  connectedWallet: string,
+  hostname: string,
+) => {
+  const dappConnections = await getDappConnectionsData(connectedWallet);
+
+  if (Object.keys(dappConnections).length === 0) {
+    return;
+  }
+
+  const newData = dappConnections.filter(
+    (item: any) => item.hostname !== hostname,
+  );
+
+  if (!newData.length) {
+    await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [connectedWallet]: [],
+    });
+  } else {
+    newData.forEach((item: any) =>
+      localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+        [item.connectedWallet]: [item],
+      }),
+    );
+  }
+};
+
 export const formatDateFromTimestamp = (timestamp: number) => {
   const date = new Date(timestamp * 1000);
   const year = date.getFullYear();
