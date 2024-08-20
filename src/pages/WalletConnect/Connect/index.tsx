@@ -189,7 +189,7 @@ export default function DappConnect() {
         },
       });
 
-      await wcInstance.approveSession({
+      const session = await wcInstance.approveSession({
         id,
         namespaces: approvedNamespaces,
       });
@@ -200,6 +200,7 @@ export default function DappConnect() {
         icon: dappIcon,
         description: dappDescription,
         connectedWallet: smartWalletAddress,
+        session,
       });
 
       navigate("/dashboard");

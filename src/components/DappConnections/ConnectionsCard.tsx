@@ -2,7 +2,14 @@ import { motion } from "framer-motion";
 import { HiOutlineExternalLink } from "react-icons/hi";
 import { DappConnectionsCardType } from "../../constants/Types";
 
-const ConnectionsCard = ({ name, hostname, icon }: DappConnectionsCardType) => (
+const ConnectionsCard = ({
+  name,
+  hostname,
+  icon,
+  session,
+  connectedWallet,
+  disconnectDapp,
+}: DappConnectionsCardType) => (
   <>
     <motion.div className=" w-full h-[70px] flex bg-card-bg rounded-xl group overflow-hidden cursor-default select-none">
       <div className=" w-[25%] h-full flex justify-center items-center">
@@ -23,7 +30,10 @@ const ConnectionsCard = ({ name, hostname, icon }: DappConnectionsCardType) => (
         </div>
       </div>
       <div className="w-[30%] flex justify-center items-center">
-        <button className="w-[80%] text-xs text-black bg-white p-2 rounded-full text-center hover:bg-gray-200">
+        <button
+          className="w-[80%] text-xs text-black bg-white p-2 rounded-full text-center hover:bg-gray-200"
+          onClick={() => disconnectDapp(session, connectedWallet, hostname)}
+        >
           Disconnect
         </button>
       </div>

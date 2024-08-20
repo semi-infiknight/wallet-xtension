@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import { FolderMinus } from "react-feather";
+import { getSdkError } from "@walletconnect/utils";
 import { DappsConnectionsType } from "../../constants/Types";
-import { getDappConnectionsData, log } from "../../utils/helper";
+import {
+  getDappConnectionsData,
+  log,
+  removeDappConnectionsData,
+} from "../../utils/helper";
 import ConnectionsCard from "./ConnectionsCard";
 import useWallet from "../../lib/store/hooks/useWallet";
 import IllustrationLoader from "../IllustrationLoader";
+import { useConfig } from "../../context/ConfigProvider";
 
 const WalletConnections = () => {
   const [loader, setLoader] = useState<boolean>(true);
@@ -13,6 +19,7 @@ const WalletConnections = () => {
   >([]);
 
   const { smartAccountAddress } = useWallet();
+  const { wcInstance } = useConfig();
 
   const fetchDappConnectionEntries = async (address: string) => {
     try {
@@ -21,6 +28,7 @@ const WalletConnections = () => {
       );
 
       setDappConnectionsEntries(connections);
+      setLoader(false);
     } catch (error) {
       log("Error fetching address book entries:", error);
     }
@@ -37,6 +45,23 @@ const WalletConnections = () => {
 
     return () => clearTimeout(timer);
   }, []);
+
+  const disconnectDapp = async (
+    session: any,
+    connectedWallet: string,
+    hostname: string,
+  ) => {
+    setLoader(true);
+
+    await wcInstance.disconnectSession({
+      topic: session.topic,
+      reason: getSdkError("USER_DISCONNECTED"),
+    });
+
+    await removeDappConnectionsData(connectedWallet, hostname);
+
+    fetchDappConnectionEntries(connectedWallet);
+  };
 
   return (
     <div className="w-full">
@@ -64,8 +89,10 @@ const WalletConnections = () => {
                     <ConnectionsCard
                       name={dappConnectionsData.name}
                       icon={dappConnectionsData.icon}
-                      description={dappConnectionsData.description}
                       hostname={dappConnectionsData.hostname}
+                      session={dappConnectionsData.session}
+                      connectedWallet={dappConnectionsData.connectedWallet}
+                      disconnectDapp={disconnectDapp}
                     />
                   </div>
                 ),
