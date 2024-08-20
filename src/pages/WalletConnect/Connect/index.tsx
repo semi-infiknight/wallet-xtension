@@ -10,6 +10,7 @@ import {
   getCoinBalance,
   getUserSettingsData,
   log,
+  setDappConnectionsData,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import { UserSettingsType } from "../../../constants/Types";
@@ -59,7 +60,7 @@ export default function DappConnect() {
   const { wcInstance } = useConfig();
 
   const { state } = useLocation();
-  const { id, dappName, dappIcon, params } = state;
+  const { id, dappName, dappIcon, params, dappDescription, dappUrl } = state;
 
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
@@ -188,9 +189,18 @@ export default function DappConnect() {
         },
       });
 
-      await wcInstance.approveSession({
+      const session = await wcInstance.approveSession({
         id,
         namespaces: approvedNamespaces,
+      });
+
+      await setDappConnectionsData({
+        hostname: dappUrl,
+        name: dappName,
+        icon: dappIcon,
+        description: dappDescription,
+        connectedWallet: smartWalletAddress,
+        session,
       });
 
       navigate("/dashboard");

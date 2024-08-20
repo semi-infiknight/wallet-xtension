@@ -26,6 +26,7 @@ import TransactionRequestWC from "../pages/WalletConnect/Transaction";
 import ConnectRequestWC from "../pages/WalletConnect/Connect";
 import SwitchNetworkWC from "../pages/WalletConnect/SwitchNetwork";
 import AddressBook from "../pages/Settings/AddressBook";
+import WCConnections from "../pages/Settings/WCConnections";
 import UserSupport from "../pages/Settings/UserSupport";
 import Security from "../pages/Settings/Security";
 import About from "../pages/Settings/AboutWalletX";
@@ -121,6 +122,7 @@ export default function PrivateRoutes() {
           element={<ApproveTransaction />}
         />
         <Route path="/settings/address-book" element={<AddressBook />} />
+        <Route path="/settings/connections" element={<WCConnections />} />
         <Route path="/settings/user-support" element={<UserSupport />} />
         <Route path="/settings/security" element={<Security />} />
         <Route path="/settings/security/add-password" element={<Password />} />

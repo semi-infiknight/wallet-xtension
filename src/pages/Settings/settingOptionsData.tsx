@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Info,
   Maximize2,
+  Cast,
 } from "react-feather";
 
 type settingOptionsType = {
@@ -69,7 +70,14 @@ export const settingOptions: settingOptionsType[] = [
     shouldNavigate: true,
     hasFunction: false,
   },
-
+  {
+    logo: <Cast />,
+    title: "Wallet Connections",
+    description: "Manage your dApp connections",
+    navigateTo: "/settings/connections",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
   {
     logo: <HelpCircle />,
     title: "Help",

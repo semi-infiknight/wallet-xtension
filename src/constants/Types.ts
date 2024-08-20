@@ -353,6 +353,26 @@ export type AddressInAddressBookType = {
   name: string;
 };
 
+// ----- WCConnections ----- //
+// ./src/components/AddressBookModal.tsx
+export type DappsConnectionsType = {
+  session: any;
+  hostname: string;
+  name: string;
+  icon: string;
+  description: string;
+  connectedWallet: string;
+};
+
+export type DappConnectionsCardType = {
+  hostname: string;
+  name: string;
+  icon: string;
+  session: any;
+  connectedWallet: string;
+  disconnectDapp: any;
+};
+
 // ----- END
 
 // ----- Add Token  ----- //
@@ -374,6 +394,14 @@ export type AddressCardType = {
   onClick: () => void;
   isAddAddressModalActive?: (_isActive: boolean) => void;
   usersDomainName: string;
+};
+
+// ----- ConnectionsCard  ----- //
+
+export type ConnectionsCardType = {
+  name: string;
+  address: string;
+  isSelected: boolean;
 };
 
 // ----- END
