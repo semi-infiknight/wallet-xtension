@@ -124,6 +124,9 @@ export default function Transaction() {
     showPasswordError,
   } = usePasswordVerification();
 
+  const getActiveAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
+
   useEffect(() => {
     async function getGasInUSD() {
       if (nativeAssetGas !== "loading" && chainId === 1) {
@@ -645,7 +648,7 @@ export default function Transaction() {
       log("Error while sending txn in Dapp Interaction : ", e, "error");
 
       const data = {
-        address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
+        address: getActiveAddress(),
         chainId: chainId.toString(),
         status: TRANSACTION_STATUS.TRANSACTION_FAILED,
         gasFeeType: "GAS",
@@ -682,9 +685,7 @@ export default function Transaction() {
   };
 
   const buildPartialTransaction = async (transferData: any) => {
-    const address = userSettings?.isEoaSelected
-      ? eoaAddress
-      : smartAccountAddress;
+    const address = getActiveAddress();
 
     if (!isAddressSame(transferData?.from, address)) {
       handleReject("Not the correct signer address");
@@ -714,9 +715,7 @@ export default function Transaction() {
   };
 
   const buildEoaPartialTransaction = async (transferData: any) => {
-    const address = userSettings?.isEoaSelected
-      ? eoaAddress
-      : smartAccountAddress;
+    const address = getActiveAddress();
 
     if (!isAddressSame(transferData?.from, address)) {
       handleReject("Not the correct signer address");
@@ -845,7 +844,7 @@ export default function Transaction() {
     <>
       <TransactionReview
         isLoading={isLoading}
-        smartWalletAddress={smartWalletAddress}
+        smartWalletAddress={getActiveAddress()}
         transactionData={transactionData}
         storeData={storeData}
         chainDetails={chainDetails}

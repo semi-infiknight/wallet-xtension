@@ -25,6 +25,7 @@ import {
   getActiveUserDevice,
   getCoinBalance,
   fixPrecisionToDigits,
+  isAddressSame,
 } from "../utils/helper";
 import SwaAddressCard from "../components/SwaAddressCard";
 import { Button } from "../components/ui/button";
@@ -102,8 +103,8 @@ const SelectAnAddress = () => {
   const updateUserSetting = async (sortedAccounts: AccountType[]) => {
     const usersSettings: UserSettingsType[] = allWallets;
 
-    const userIndex = usersSettings.findIndex(
-      (user: UserSettingsType) => user.address === eoaAddress,
+    const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+      isAddressSame(user.address, eoaAddress || ""),
     );
 
     if (userIndex !== -1) {
@@ -173,8 +174,8 @@ const SelectAnAddress = () => {
   const switchAccountsType = async () => {
     const usersSettings: UserSettingsType[] = allWallets;
 
-    const userIndex = usersSettings.findIndex(
-      (user: UserSettingsType) => user.address === eoaAddress,
+    const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+      isAddressSame(user.address, eoaAddress || ""),
     );
 
     if (userIndex !== -1) {
@@ -193,16 +194,16 @@ const SelectAnAddress = () => {
   const updatePositions = async (newOrder: any) => {
     const usersSettings: UserSettingsType[] = allWallets;
 
-    const userIndex = usersSettings.findIndex(
-      (user: UserSettingsType) => user.address === eoaAddress,
+    const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+      isAddressSame(user.address, eoaAddress || ""),
     );
 
     if (userIndex !== -1) {
       const allAccounts = usersSettings[userIndex].accounts;
 
       const updatedAccounts = allAccounts.map((account: any) => {
-        const newPosition = newOrder.findIndex(
-          (newAccount: any) => newAccount.address === account.address,
+        const newPosition = newOrder.findIndex((newAccount: any) =>
+          isAddressSame(newAccount.address, account.address),
         );
 
         if (newPosition !== -1) {
@@ -221,15 +222,16 @@ const SelectAnAddress = () => {
 
     const usersSettings: UserSettingsType[] = allWallets;
 
-    const userIndex = usersSettings.findIndex(
-      (user: UserSettingsType) => user.address === eoaAddress,
+    const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
+      isAddressSame(user.address, eoaAddress || ""),
     );
 
     if (userIndex !== -1) {
       const allAccounts = usersSettings[userIndex].accounts;
 
       const accountIndex = allAccounts.findIndex(
-        (account: { address: string }) => account.address === address,
+        (account: { address: string }) =>
+          isAddressSame(account.address, address),
       );
 
       selectAccount(accountIndex);
@@ -268,7 +270,7 @@ const SelectAnAddress = () => {
               >
                 <AnimatePresence>
                   {addressHovered !== null &&
-                    addressHovered === account.address && (
+                    isAddressSame(addressHovered, account.address) && (
                       <motion.img
                         onHoverStart={() => setDragListenerBoolean(true)}
                         onHoverEnd={() => setDragListenerBoolean(false)}
@@ -298,7 +300,7 @@ const SelectAnAddress = () => {
                     name={account.name}
                     address={account.address}
                     explorerUrl={`${explorerUrl}${account.address}`}
-                    isActive={activeModal === account.address}
+                    isActive={isAddressSame(activeModal || "", account.address)}
                     setActiveModal={setActiveModal}
                     modalRef={modalRef}
                     from={location.state?.from}
@@ -354,26 +356,27 @@ const SelectAnAddress = () => {
                 className="flex items-center p-1 px-2 w-full"
               >
                 <AnimatePresence>
-                  {addressHovered !== null && addressHovered === account && (
-                    <motion.img
-                      onHoverStart={() => setDragListenerBoolean(true)}
-                      onHoverEnd={() => setDragListenerBoolean(false)}
-                      src={dragIcon}
-                      onPointerDown={(event) => {
-                        setDragCursor("grabbing");
-                        dragControls.start(event);
-                      }}
-                      onPointerUp={() => {
-                        setDragCursor("grab");
-                      }}
-                      className={`h-6 w-4 cursor-${dragCursor}`}
-                      draggable="false"
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: 16 }}
-                      exit={{ opacity: 0, width: 0 }}
-                      transition={{ duration: 0.3 }}
-                    />
-                  )}
+                  {addressHovered !== null &&
+                    isAddressSame(addressHovered, account) && (
+                      <motion.img
+                        onHoverStart={() => setDragListenerBoolean(true)}
+                        onHoverEnd={() => setDragListenerBoolean(false)}
+                        src={dragIcon}
+                        onPointerDown={(event) => {
+                          setDragCursor("grabbing");
+                          dragControls.start(event);
+                        }}
+                        onPointerUp={() => {
+                          setDragCursor("grab");
+                        }}
+                        className={`h-6 w-4 cursor-${dragCursor}`}
+                        draggable="false"
+                        initial={{ opacity: 0, width: 0 }}
+                        animate={{ opacity: 1, width: 16 }}
+                        exit={{ opacity: 0, width: 0 }}
+                        transition={{ duration: 0.3 }}
+                      />
+                    )}
                 </AnimatePresence>
 
                 <div className="w-full">
@@ -381,7 +384,7 @@ const SelectAnAddress = () => {
                     name={""}
                     address={account}
                     explorerUrl={`${explorerUrl}${account}`}
-                    isActive={activeModal === account}
+                    isActive={isAddressSame(activeModal || "", account)}
                     setActiveModal={setActiveModal}
                     modalRef={modalRef}
                     from={location.state?.from}

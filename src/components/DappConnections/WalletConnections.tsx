@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FolderMinus } from "react-feather";
 import { getSdkError } from "@walletconnect/utils";
+import toast from "react-hot-toast";
 import { DappsConnectionsType } from "../../constants/Types";
 import {
   getDappConnectionsData,
@@ -51,16 +52,25 @@ const WalletConnections = () => {
     connectedWallet: string,
     hostname: string,
   ) => {
-    setLoader(true);
+    try {
+      setLoader(true);
 
-    await wcInstance.disconnectSession({
-      topic: session.topic,
-      reason: getSdkError("USER_DISCONNECTED"),
-    });
+      await wcInstance.disconnectSession({
+        topic: session.topic,
+        reason: getSdkError("USER_DISCONNECTED"),
+      });
 
-    await removeDappConnectionsData(connectedWallet, hostname);
+      await removeDappConnectionsData(connectedWallet, hostname);
+      toast.success("Disconnected successfully!");
 
-    fetchDappConnectionEntries(connectedWallet);
+      fetchDappConnectionEntries(connectedWallet);
+    } catch (e) {
+      setLoader(false);
+
+      log("Error while disconnecting request ", { e }, "error");
+      toast.error("Unable to disconnect, try again later.");
+      fetchDappConnectionEntries(connectedWallet);
+    }
   };
 
   return (

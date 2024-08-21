@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronRight, Search } from "react-feather";
 import toast from "react-hot-toast";
-import { getExtensionURL, getUserSettingsData, log } from "../../utils/helper";
+import {
+  checkExtensionApp,
+  getExtensionURL,
+  getUserSettingsData,
+  log,
+} from "../../utils/helper";
 import { settingOptions } from "./settingOptionsData";
 import Web3AvatarComponent from "../../components/Web3AvatarComponent";
 import { UserSettingsType } from "../../constants/Types";
@@ -33,34 +38,48 @@ const SettingOptions = () => {
 
   const renderSettingOptions = (renderOptions: any) =>
     renderOptions.map((options: any, index: number) => (
-      <div
-        key={index}
-        onClick={() => {
-          if (options.hasFunction === true) {
-            window.open(getExtensionURL(), "_black");
-          } else if (options.navigateTo === "" && !options.shouldNavigate) {
-            toast("Coming Soon", {
-              icon: "🔥",
-            });
-          } else navigate(options.navigateTo);
-        }}
-        className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg px-2 py-3 w-full`}
-      >
-        <div className="w-[7%] flex justify-center items-center ml-1">
-          {typeof options.logo !== "string" ? (
-            <>{options.logo}</>
-          ) : (
-            <img src={options.logo} alt="" />
-          )}
-        </div>
-        <div className="w-[80%] px-2 my-auto">
-          <h1 className="font-medium text-md">{options.title}</h1>
-          <p className="text-xs pr-1 text-gray-300">{options.description}</p>
-        </div>
-        <div className="flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
-          <ChevronRight />
-        </div>
-      </div>
+      <>
+        {options.hasFunction === true &&
+        options.shouldExpandView &&
+        !checkExtensionApp() ? (
+          <> </>
+        ) : (
+          <div
+            key={index}
+            onClick={() => {
+              if (
+                options.hasFunction === true &&
+                options.shouldExpandView &&
+                checkExtensionApp()
+              ) {
+                window.open(getExtensionURL(), "_black");
+              } else if (options.navigateTo === "" && !options.shouldNavigate) {
+                toast("Coming Soon", {
+                  icon: "🔥",
+                });
+              } else navigate(options.navigateTo);
+            }}
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg px-2 py-3 w-full`}
+          >
+            <div className="w-[7%] flex justify-center items-center ml-1">
+              {typeof options.logo !== "string" ? (
+                <>{options.logo}</>
+              ) : (
+                <img src={options.logo} alt="" />
+              )}
+            </div>
+            <div className="w-[80%] px-2 my-auto">
+              <h1 className="font-medium text-md">{options.title}</h1>
+              <p className="text-xs pr-1 text-gray-300">
+                {options.description}
+              </p>
+            </div>
+            <div className="flex justify-end items-center w-[13%] text-xl font-semibold text-gray-300">
+              <ChevronRight />
+            </div>
+          </div>
+        )}
+      </>
     ));
 
   const searchSettingOptions = () => {

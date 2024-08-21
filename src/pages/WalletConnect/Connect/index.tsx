@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getSdkError, buildApprovedNamespaces } from "@walletconnect/utils";
+import toast from "react-hot-toast";
 
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import ConnectScreen from "../../Dapp/components/ConnectScreen";
 
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
 import {
-  getCoinBalance,
   getUserSettingsData,
   log,
   setDappConnectionsData,
@@ -99,20 +99,8 @@ export default function DappConnect() {
     fetchUserSettings();
   }, [walletAuthType, eoaAddress]);
 
-  useEffect(() => {
-    if (provider) {
-      getCoinBalance(
-        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
-        provider,
-      );
-    }
-  }, [
-    provider,
-    userSettings?.isEoaSelected,
-    eoaAddress,
-    smartAccountAddress,
-    chainId,
-  ]);
+  const getActiveAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
 
   useEffect(() => {
     if (dappName && dappIcon)
@@ -124,12 +112,20 @@ export default function DappConnect() {
   }, [dappName, dappIcon]);
 
   const rejectConnectionRequest = async () => {
-    await wcInstance.rejectSession({
-      id,
-      reason: getSdkError("USER_REJECTED"),
-    });
+    try {
+      await wcInstance.rejectSession({
+        id,
+        reason: getSdkError("USER_REJECTED"),
+      });
 
-    navigate("/dashboard");
+      toast.error("Connection Rejected");
+      navigate("/dashboard");
+    } catch (e: any) {
+      toast.error("Connection Rejected");
+
+      log("Error while rejection connection request ", { e }, "error");
+      navigate("/dashboard");
+    }
   };
 
   const handleError = () => {
@@ -184,7 +180,7 @@ export default function DappConnect() {
             chains: [`eip155:${chainId}`],
             methods,
             events,
-            accounts: [`eip155:${chainId}:${smartAccountAddress}`],
+            accounts: [`eip155:${chainId}:${getActiveAddress()}`],
           },
         },
       });
@@ -199,26 +195,43 @@ export default function DappConnect() {
         name: dappName,
         icon: dappIcon,
         description: dappDescription,
-        connectedWallet: smartWalletAddress,
+        connectedWallet: getActiveAddress(),
         session,
       });
-
+      toast.success("Connection successful");
       navigate("/dashboard");
     } catch (error) {
-      await wcInstance.rejectSession({
-        id,
-        reason: getSdkError("USER_REJECTED"),
-      });
+      try {
+        await wcInstance.rejectSession({
+          id,
+          reason: getSdkError("USER_REJECTED"),
+        });
 
-      navigate("/dashboard");
+        toast.error("Connection rejected");
+        navigate("/dashboard");
+      } catch (e) {
+        toast.error("Unable to connect, try again later.");
+        log("Error while rejection connection request ", { e }, "error");
+        navigate("/dashboard");
+      }
     }
   };
 
   useEffect(() => {
-    if (isInitialized && provider && smartAccountAddress) {
+    if (
+      isInitialized &&
+      provider &&
+      ((userSettings?.isEoaSelected && eoaAddress) || smartAccountAddress)
+    ) {
       setIsLoading(false);
     }
-  }, [isInitialized, smartAccountAddress, provider]);
+  }, [
+    isInitialized,
+    smartAccountAddress,
+    provider,
+    userSettings?.isEoaSelected,
+    eoaAddress,
+  ]);
 
   return (
     <>
@@ -227,7 +240,7 @@ export default function DappConnect() {
       ) : (
         <ConnectScreen
           connectOrigin={dappData.connect_origin}
-          smartWalletAddress={smartWalletAddress}
+          smartWalletAddress={getActiveAddress()}
           rejectConnectionRequest={rejectConnectionRequest}
           connectWallet={connectWallet}
           connectOriginIcon={dappData.connect_origin_icon}

@@ -59,7 +59,7 @@ const TransactionSetting = () => {
     <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute="/setting/edit-account"
+        leftDestinationRoute="/settings/security"
         title="Transaction Settings"
         backRouteState={true}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

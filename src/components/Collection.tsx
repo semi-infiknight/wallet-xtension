@@ -29,7 +29,7 @@ const Collection = ({
   };
 
   return (
-    <div className=" bg-card-bg rounded-lg">
+    <div className=" p-2 bg-card-bg rounded-lg">
       <motion.div>
         <div>
           <div className="flex items-center justify-between gap-2 p-2 px-4 rounded-lg">

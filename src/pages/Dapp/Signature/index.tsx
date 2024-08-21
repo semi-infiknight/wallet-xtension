@@ -71,6 +71,9 @@ export default function SignatureRequest() {
   );
   const storeData: any = Store.getState();
 
+  const getActiveAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
+
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
@@ -172,12 +175,7 @@ export default function SignatureRequest() {
   const userSignMessage = async () => {
     const smartAccountProvider = await getSmartAccountProvider();
 
-    if (
-      !isAddressSame(
-        dappData.address,
-        userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
-      )
-    ) {
+    if (!isAddressSame(dappData.address, getActiveAddress())) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
@@ -230,7 +228,7 @@ export default function SignatureRequest() {
         <Loader />
       ) : (
         <SignatureScreen
-          smartWalletAddress={smartWalletAddress}
+          smartWalletAddress={getActiveAddress()}
           chainData={chainData}
           storeData={storeData}
           balance={balance}

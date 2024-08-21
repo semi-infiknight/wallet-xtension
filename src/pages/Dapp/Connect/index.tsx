@@ -190,7 +190,9 @@ export default function DappConnect() {
       ) : (
         <ConnectScreen
           connectOrigin={dappData.connect_origin}
-          smartWalletAddress={smartWalletAddress}
+          smartWalletAddress={
+            userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress
+          }
           rejectConnectionRequest={rejectConnectionRequest}
           connectWallet={connectWallet}
         />

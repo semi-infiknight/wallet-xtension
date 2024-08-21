@@ -64,6 +64,9 @@ export default function SignatureRequest() {
     setActualMessage(message);
   }, []);
 
+  const getActiveAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
+
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
@@ -94,8 +97,14 @@ export default function SignatureRequest() {
   }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainID]);
+    if (provider) getCoinBalance(getActiveAddress(), provider, setBalance);
+  }, [
+    provider,
+    smartAccountAddress,
+    chainID,
+    userSettings?.isEoaSelected,
+    eoaAddress,
+  ]);
 
   const rejectSignRequest = async (reason: string | null = null) => {
     const response = {
@@ -183,10 +192,20 @@ export default function SignatureRequest() {
   };
 
   useEffect(() => {
-    if (isInitialized && provider && smartAccountAddress) {
+    if (
+      isInitialized &&
+      provider &&
+      ((userSettings?.isEoaSelected && eoaAddress) || smartAccountAddress)
+    ) {
       setIsLoading(false);
     }
-  }, [isInitialized, smartAccountAddress, provider]);
+  }, [
+    isInitialized,
+    smartAccountAddress,
+    provider,
+    userSettings?.isEoaSelected,
+    eoaAddress,
+  ]);
 
   return (
     <>
@@ -194,7 +213,7 @@ export default function SignatureRequest() {
         <Loader />
       ) : (
         <SignatureScreen
-          smartWalletAddress={smartWalletAddress}
+          smartWalletAddress={getActiveAddress()}
           chainData={chainData}
           storeData={storeData}
           balance={balance}

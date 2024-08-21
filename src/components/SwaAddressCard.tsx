@@ -99,6 +99,13 @@ const SwaAddressCard = ({
         if (showManageSmartAddressModal) {
           e.stopPropagation();
         }
+
+        if (
+          (isAddressSame(eoaAddress, address) && isEoa) ||
+          isAddressSame(selectedAddress, address)
+        ) {
+          navigate("/dashboard");
+        }
       }}
       className="w-auto z-10 pl-1"
     >

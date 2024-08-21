@@ -18,11 +18,10 @@ export default function ConnectScreen({
 }: ConnectScreenProps) {
   return (
     <div className="p-2 mx-auto w-[341px] h-[600px] text-white  relative top-1/2 translate-y-[-50%]">
-      <div className="flex items-center py-2"></div>
-      {connectOriginIcon && (
-        <img alt="" src={connectOriginIcon} height="20px" width="20px" />
-      )}
-      <p className="p-2 w-fit max-w-full  mx-auto mt-4 text-[18px] truncate text-slate-200 border border-slate-500 rounded-full ">
+      <p className="flex gap-3 p-2 px-4 w-fit max-w-full  mx-auto mt-4 text-[18px] truncate text-slate-200 border border-slate-500 rounded-full ">
+        {connectOriginIcon && (
+          <img alt="" src={connectOriginIcon} height="30px" width="30px" />
+        )}
         {connectOrigin}
       </p>
       <p className="text-center text-lg font-bold mt-4">Connect to</p>

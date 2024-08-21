@@ -91,7 +91,6 @@ export default function Header({
   const [accentColor, setAccentColor] = useState("#000000");
   const [copyClicked, setCopyClicked] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
-  const [isQrConnect, setIsQrConnect] = useState(true);
   const [isLoadingQr, setIsLoadingQr] = useState(false);
   const [isConnectIcon] = useState(false);
 
@@ -397,42 +396,36 @@ export default function Header({
       return <LoaderComponent />;
     }
 
-    if (isQrConnect)
-      return (
-        <div className="align-center flex flex-col justify-center">
-          <QrReader onScanSuccessful={handleSubmitQrUri} />
-          <p className="text-[12px] p-2">
-            Can't scan the QR? Click the button below to paste your connect URL
-          </p>
-          <Button onClick={() => setIsQrConnect(false)} variant={"secondary"}>
-            Change to Connection URL
-          </Button>
-        </div>
-      );
-
     return (
-      <form
-        className="align-center flex flex-col justify-center gap-4"
-        onSubmit={(e) => handleSubmitQrUri(e)}
-      >
-        <input
-          name="uri"
-          id="uri"
-          type="text"
-          placeholder="Enter WalletConnect URI"
-          className="p-2 m-2 text-[12px] text-black"
-        />
-        <Button
-          type="submit"
-          variant={"default"}
-          className=" bg-green-400 hover:bg-green-400 hover:bg-opacity-80"
+      <div className="align-center flex flex-col justify-center">
+        <QrReader onScanSuccessful={handleSubmitQrUri} />
+        <p className="text-[12px] p-2">
+          Can't scan the QR?<br></br>
+          <span className="underline pt-1">
+            Paste your connection URI below and Connect
+          </span>
+        </p>
+
+        <form
+          className="align-center flex flex-col justify-center gap-4"
+          onSubmit={(e) => handleSubmitQrUri(e)}
         >
-          Submit
-        </Button>
-        <Button variant={"secondary"} onClick={() => setIsQrConnect(true)}>
-          Scan QR
-        </Button>
-      </form>
+          <input
+            name="uri"
+            id="uri"
+            type="text"
+            placeholder="Enter WalletConnect URI"
+            className="p-2 m-2 text-[12px] text-black"
+          />
+          <Button
+            type="submit"
+            variant={"default"}
+            className=" bg-green-400 hover:bg-green-400 hover:bg-opacity-80"
+          >
+            Connect
+          </Button>
+        </form>
+      </div>
     );
   };
 
@@ -645,11 +638,7 @@ export default function Header({
           isOpen={showQrScanner}
           onClose={() => showWalletConnectQrModal(false)}
           children={qrModalChild()}
-          headerText={
-            isQrConnect
-              ? "Scan Wallet connect QR"
-              : "Paste your Wallet Connect connection uri"
-          }
+          headerText={"Scan Wallet connect QR"}
         />
       )}
 

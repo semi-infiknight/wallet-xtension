@@ -228,7 +228,7 @@ const Nfts = () => {
           <>
             {nftSource.length > 0 ? (
               <>
-                <div className="mb-4">
+                <div className="mb-4 gap-2">
                   {nftSource.map((collection: CollectionType, index) => (
                     <Collection
                       name={collection.name}

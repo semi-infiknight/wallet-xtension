@@ -108,11 +108,16 @@ export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
   (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
   [];
 
-export const getDappConnectionsData = async (smartAccountAddress: string) => {
+export const getDappConnectionsData = async (
+  connectedAccountAddress: string,
+  getAll?: boolean,
+) => {
   const connectionsData: any =
     (await localforage.getItem(STORAGE_KEYS.DAPP_CONNECTIONS)) || {};
 
-  return connectionsData?.[smartAccountAddress] || [];
+  if (getAll) return connectionsData;
+
+  return connectionsData?.[connectedAccountAddress] || [];
 };
 
 export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
@@ -613,25 +618,27 @@ export const setTransactionDataInLocal = async (
 };
 
 export const setDappConnectionsData = async (data: DappsConnectionsType) => {
-  const dappConnections = await getDappConnectionsData(data.connectedWallet);
+  const allConnectedDapps = await getDappConnectionsData(
+    data.connectedWallet,
+    true,
+  );
+  const dappConnections = allConnectedDapps[data.connectedWallet];
 
   if (Object.keys(dappConnections).length === 0) {
-    await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
-      [data.connectedWallet]: [data],
-    });
-    return;
+    allConnectedDapps[data.connectedWallet] = [data];
+  } else {
+    allConnectedDapps[data.connectedWallet] = [...dappConnections, data];
   }
 
-  await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
-    [data.connectedWallet]: [...dappConnections, data],
-  });
+  await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, allConnectedDapps);
 };
 
 export const removeDappConnectionsData = async (
   connectedWallet: string,
   hostname: string,
 ) => {
-  const dappConnections = await getDappConnectionsData(connectedWallet);
+  const allConnectedDapps = await getDappConnectionsData(connectedWallet, true);
+  const dappConnections = allConnectedDapps[connectedWallet];
 
   if (Object.keys(dappConnections).length === 0) {
     return;
