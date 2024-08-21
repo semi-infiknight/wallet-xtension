@@ -6,7 +6,7 @@ interface Web3AvatarComponentProps {
   address: string;
   className?: string;
   style?: object;
-  onClickAvatar?: () => any;
+  onClickAvatar?: (e: any) => any;
 }
 const Web3AvatarComponent: React.FC<Web3AvatarComponentProps> = ({
   address,

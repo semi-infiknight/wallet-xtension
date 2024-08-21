@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { ShieldOff, Edit2, Maximize } from "react-feather";
 import { useNavigate } from "react-router-dom";
@@ -65,7 +65,14 @@ export default function Header({
 }: HeaderProps) {
   const [storeData, setStoreData] = useState<any>(Store.getState());
   const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const { eoaAddress, init, logout, userSettings, chainData } = useWallet();
+  const {
+    eoaAddress,
+    init,
+    logout,
+    userSettings,
+    chainData,
+    updateUserSettings,
+  } = useWallet();
   const { wcInstance } = useConfig();
 
   const [isBackUpWalletModalOpen, setIsBackUpWalletModalOpen] =
@@ -73,6 +80,11 @@ export default function Header({
   const [isSecureYourWalletModalOpen, setIsSecureYourWalletModalOpen] =
     useState<boolean>(false);
   const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
+  const editWalletNameInput = useRef(null);
+  const [showEditWalletName, setShowEditWalletName] = useState<boolean>(false);
+  const editAccountNameInput = useRef(null);
+  const [showEditAccountName, setShowEditAccountName] =
+    useState<boolean>(false);
 
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
@@ -338,6 +350,30 @@ export default function Header({
     smartWalletAddress,
   ]);
 
+  useEffect(() => {
+    const closeDrawerOnOutsideClick = (e: any) => {
+      if (
+        !(editAccountNameInput.current as any)?.contains(e.target) &&
+        showEditAccountName
+      ) {
+        setShowEditAccountName(false);
+      }
+
+      if (
+        !(editWalletNameInput.current as any)?.contains(e.target) &&
+        showEditWalletName
+      ) {
+        setShowEditWalletName(false);
+      }
+    };
+
+    document.addEventListener("mousedown", closeDrawerOnOutsideClick);
+
+    return () => {
+      document.removeEventListener("mousedown", closeDrawerOnOutsideClick);
+    };
+  });
+
   const interpolate = (
     start: number,
     end: number,
@@ -362,10 +398,11 @@ export default function Header({
       ? activeWallet.address
       : smartAccountAddress || smartWalletAddress;
 
-  const parentClicked = (e: any) => {
+  const parentClicked = (e: any, isAvatar: boolean) => {
     e.preventDefault();
+    if (showEditAccountName || showEditWalletName) return;
 
-    if (e.target.ariaLabel !== "editSmartAccountName") {
+    if (isAvatar || e.target.ariaLabel !== "editSmartAccountName") {
       navigate("/dashboard/select-an-address");
     }
   };
@@ -429,6 +466,56 @@ export default function Header({
     );
   };
 
+  const updateNameInUserSettings = async (
+    _name: string,
+    isEoa: boolean,
+    _address?: string,
+  ) => {
+    const usersSettings: UserSettingsType[] = await getUserSettingsData();
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoaAddress,
+    );
+
+    if (userIndex !== -1) {
+      if (isEoa) {
+        usersSettings[userIndex].walletName = _name;
+        await setUserSettingsData(usersSettings);
+        updateUserSettings(usersSettings[userIndex]);
+        setShowEditWalletName(false);
+      } else {
+        usersSettings[userIndex].accounts.forEach((smartAccount) => {
+          if (isAddressSame(smartAccount.address, _address || "")) {
+            smartAccount.name = _name;
+          }
+        });
+        await setUserSettingsData(usersSettings);
+        updateUserSettings(usersSettings[userIndex]);
+        setShowEditAccountName(false);
+      }
+    } else {
+      log("User not found");
+    }
+
+    await setUserDevices();
+  };
+
+  const editNameBox = (isWallet: boolean) => {
+    if (isWallet) setShowEditWalletName(!showEditWalletName);
+    else setShowEditAccountName(!showEditAccountName);
+  };
+
+  const handleUpdateName = (e: any, isWallet: boolean) => {
+    if (isWallet) {
+      updateNameInUserSettings(e.target.value, isWallet);
+    } else {
+      updateNameInUserSettings(
+        e.target.value,
+        isWallet,
+        smartAccountAddress || smartWalletAddress,
+      );
+    }
+  };
+
   return (
     <>
       <nav
@@ -461,7 +548,7 @@ export default function Header({
               }}
               className="rounded-full object-cover cursor-pointer z-20"
               address={getAddress()}
-              onClickAvatar={() => navigate("/dashboard/select-an-address")}
+              onClickAvatar={(e: any) => parentClicked(e, true)}
             />
             <motion.div
               style={{
@@ -470,7 +557,7 @@ export default function Header({
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center z-20"
-              onClick={parentClicked}
+              onClick={(e) => parentClicked(e, false)}
             >
               <Web3AvatarComponent
                 address={getAddress()}
@@ -481,7 +568,23 @@ export default function Header({
                   opacity: scrollPosition > 128 ? `${interpolate(-1, 1)}` : 0,
                 }}
               />
-              {activeSmartAccountName}
+              {showEditAccountName ? (
+                <input
+                  ref={editAccountNameInput}
+                  type="text"
+                  placeholder={activeSmartAccountName || ""}
+                  className="w-[100px] h-[25px] bg-transparent text-sm w-full h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+                  width="100px"
+                  height="25px"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleUpdateName(e, false);
+
+                    if (e.key === "Escape") editNameBox(false);
+                  }}
+                ></input>
+              ) : (
+                activeSmartAccountName
+              )}
               <img
                 src={angleDown}
                 alt="dropdown"
@@ -494,13 +597,7 @@ export default function Header({
               <Edit2
                 aria-label="editSmartAccountName"
                 className="h-3.5 cursor-pointer hover:scale-110 m-px"
-                onClick={() =>
-                  navigate("/setting/edit-account", {
-                    state: {
-                      goToHome: true,
-                    },
-                  })
-                }
+                onClick={() => editNameBox(false)}
               />
             </motion.div>
           </div>
@@ -546,17 +643,27 @@ export default function Header({
         </div>
 
         <div className="text-sm w-full h-9 flex justify-center items-center z-10">
-          {activeWallet?.walletName}
+          {showEditWalletName ? (
+            <input
+              ref={editWalletNameInput}
+              type="text"
+              placeholder={activeWallet?.walletName}
+              className="w-[100px] h-[25px] bg-transparent text-sm w-full h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+              width="100px"
+              height="25px"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleUpdateName(e, true);
+
+                if (e.key === "Escape") editNameBox(true);
+              }}
+            ></input>
+          ) : (
+            activeWallet?.walletName
+          )}
           &nbsp;
           <Edit2
             className="h-3.5 pl-2 cursor-pointer hover:scale-110"
-            onClick={() =>
-              navigate("/setting/edit-account", {
-                state: {
-                  goToHome: true,
-                },
-              })
-            }
+            onClick={() => editNameBox(true)}
           />
         </div>
         <div
