@@ -573,7 +573,7 @@ export default function Header({
                   ref={editAccountNameInput}
                   type="text"
                   placeholder={activeSmartAccountName || ""}
-                  className="w-[100px] h-[25px] bg-transparent text-sm w-full h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+                  className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
                   width="100px"
                   height="25px"
                   onKeyDown={(e) => {
@@ -594,11 +594,15 @@ export default function Header({
                 }}
                 className="hover:scale-110"
               />
-              <Edit2
-                aria-label="editSmartAccountName"
-                className="h-3.5 cursor-pointer hover:scale-110 m-px"
-                onClick={() => editNameBox(false)}
-              />
+              {userSettings?.isEoaSelected ? (
+                <></>
+              ) : (
+                <Edit2
+                  aria-label="editSmartAccountName"
+                  className="h-3.5 cursor-pointer hover:scale-110 m-px"
+                  onClick={() => editNameBox(false)}
+                />
+              )}
             </motion.div>
           </div>
         </motion.div>
@@ -648,7 +652,7 @@ export default function Header({
               ref={editWalletNameInput}
               type="text"
               placeholder={activeWallet?.walletName}
-              className="w-[100px] h-[25px] bg-transparent text-sm w-full h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+              className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
               width="100px"
               height="25px"
               onKeyDown={(e) => {
