@@ -3,6 +3,8 @@ import { X } from "react-feather";
 import { useNavigate, useLocation } from "react-router-dom";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
 import GradientBg from "../../../components/GradientBg";
+import paste from "../../../assets/paste.svg";
+import { log } from "../../../utils/helper";
 
 const ImportWallet = () => {
   const navigate = useNavigate();
@@ -21,6 +23,16 @@ const ImportWallet = () => {
     navigate("/import-wallet/create-smart-wallet", {
       state: { mnemonic },
     });
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+
+      setMnemonic(text);
+    } catch (err) {
+      log("Failed to read clipboard contents: ", err);
+    }
   };
 
   return (
@@ -56,7 +68,13 @@ const ImportWallet = () => {
               placeholder="Recovery Phrase"
               value={mnemonic}
               onChange={handleMnemonicChange}
-              className="bg-transparent focus:outline-none w-full  pl-3 pr-2 py-5  rounded-xl"
+              className="bg-transparent focus:outline-none w-full  pl-3 pr-2 py-5  rounded-s-xl"
+            />
+            <img
+              src={paste}
+              alt="paste"
+              onClick={handlePaste}
+              className="h-5 w-5 mx-2 hover:bg-card-bg2 cursor-pointer"
             />
           </div>
           <span className="text-blue-500 text-sm ml-2 ">

@@ -75,6 +75,11 @@ const SelectAnAddress = () => {
   const [dragCursor, setDragCursor] = useState<string>("grab");
   const [isButtonDisabled, setIsButtonDisabled] = useState<boolean>(false);
 
+  const buttonVariants = {
+    selected: { flex: 1, opacity: 1 },
+    notSelected: { flex: 0.5, opacity: 0.5 },
+  };
+
   const setAllWalletsFromUserSettings = async () => {
     const allWalletsInStorage: UserSettingsType[] = await getUserSettingsData();
 
@@ -171,16 +176,17 @@ const SelectAnAddress = () => {
     await setAllWalletsFromUserSettings();
   };
 
-  const switchAccountsType = async () => {
-    const usersSettings: UserSettingsType[] = allWallets;
-
+  const switchAccountsType = async (isEoa: boolean) => {
+    const usersSettings: UserSettingsType[] = [...allWallets];
     const userIndex = usersSettings.findIndex((user: UserSettingsType) =>
       isAddressSame(user.address, eoaAddress || ""),
     );
 
     if (userIndex !== -1) {
-      usersSettings[userIndex].isEoaSelected =
-        !usersSettings[userIndex].isEoaSelected;
+      usersSettings[userIndex] = {
+        ...usersSettings[userIndex],
+        isEoaSelected: isEoa,
+      };
     }
 
     await setUserSettingsData(usersSettings);
@@ -435,11 +441,50 @@ const SelectAnAddress = () => {
         rightDestinationRoute={location.state?.from || "/dashboard"}
       />
 
-      <div className="px-2 ">
-        <div className="w-full flex justify-center items-center">
-          <Button
+      <div className="">
+        <div className="w-full flex gap-2">
+          <motion.button
             disabled={isButtonDisabled}
-            onClick={async () => {
+            onClick={() => {
+              if (!activeWallet.isEoaSelected) switchAccountsType(true);
+            }}
+            className={`p-2 rounded bg-card-bg2 whitespace-nowrap `}
+            variants={buttonVariants}
+            animate={activeWallet.isEoaSelected ? "selected" : "notSelected"}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+          >
+            <p
+              className={` flex items-center justify-center duration-300 ${
+                !activeWallet.isEoaSelected && "text-sm"
+              }`}
+            >
+              <span
+                className={`${
+                  isButtonDisabled || !activeWallet.isEoaSelected
+                    ? "opacity-50"
+                    : ""
+                }`}
+              >
+                General Acc
+              </span>
+              <motion.span
+                initial={{ width: 0, opacity: 0 }}
+                animate={{
+                  width: activeWallet.isEoaSelected ? "auto" : 0,
+                  opacity: activeWallet.isEoaSelected ? 1 : 0,
+                }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+                style={{ display: "inline-block", overflow: "hidden" }}
+                className={``}
+              >
+                ounts
+              </motion.span>
+            </p>
+          </motion.button>
+
+          <motion.button
+            disabled={isButtonDisabled}
+            onClick={() => {
               if (chainData?.isOnlyEoa) {
                 toast.error(
                   `${chainData.name} network doesn't support smart accounts.`,
@@ -447,15 +492,41 @@ const SelectAnAddress = () => {
                 return;
               }
 
-              switchAccountsType();
+              if (activeWallet.isEoaSelected) switchAccountsType(false);
             }}
-            variant={"tsxButton"}
-            size={"lg"}
+            className={`p-2 rounded bg-card-bg2 whitespace-nowrap `}
+            variants={buttonVariants}
+            animate={!activeWallet.isEoaSelected ? "selected" : "notSelected"}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
           >
-            {activeWallet.isEoaSelected
-              ? "Switch to Smart Accounts"
-              : "Switch to EOA"}
-          </Button>
+            <p
+              className={` flex items-center justify-center duration-300 ${
+                activeWallet.isEoaSelected && "text-sm"
+              }`}
+            >
+              <span
+                className={`${
+                  isButtonDisabled || activeWallet.isEoaSelected
+                    ? "opacity-50"
+                    : ""
+                }`}
+              >
+                Smart Acc
+              </span>
+              <motion.span
+                initial={{ width: 0, opacity: 0 }}
+                animate={{
+                  width: !activeWallet.isEoaSelected ? "auto" : 0,
+                  opacity: !activeWallet.isEoaSelected ? 1 : 0,
+                }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+                style={{ display: "inline-block", overflow: "hidden" }}
+                className={``}
+              >
+                ounts
+              </motion.span>
+            </p>
+          </motion.button>
         </div>
 
         <div className="flex items-center border border-gray-300 rounded-lg mt-4  p-2 text-sm">

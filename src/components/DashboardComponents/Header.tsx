@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { ShieldOff, Edit2, Maximize } from "react-feather";
+import { ShieldOff, Edit2, Maximize, X } from "react-feather";
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
 import worldIcon from "../../assets/world.svg";
 import worldConnectIcon from "../../assets/world-connect.svg";
@@ -82,10 +82,12 @@ export default function Header({
   const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
   const editWalletNameInput = useRef(null);
   const [showEditWalletName, setShowEditWalletName] = useState<boolean>(false);
+  const [showEditIconWallet, setshowEditIconWallet] = useState<boolean>(false);
+  const [showEditIconSmartAccont, setshowEditIconSmartAccount] =
+    useState<boolean>(false);
   const editAccountNameInput = useRef(null);
   const [showEditAccountName, setShowEditAccountName] =
     useState<boolean>(false);
-
   const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
 
   const [activeWallet, setActiveWallet] = useState<UserSettingsType | null>(
@@ -105,6 +107,11 @@ export default function Header({
   const [showQrScanner, setShowQrScanner] = useState(false);
   const [isLoadingQr, setIsLoadingQr] = useState(false);
   const [isConnectIcon] = useState(false);
+
+  const iconVariants = {
+    hidden: { x: -10, opacity: 0 },
+    visible: { x: 0, opacity: 1 },
+  };
 
   const fetchTheme = async () => {
     const theme = await getAccentColor(chainData?.chainId);
@@ -557,7 +564,6 @@ export default function Header({
                 fontSize: `${interpolate(1.167, 0.889)}rem`,
               }}
               className="text-center w-fit max-w-[200px] truncate cursor-pointer flex items-center z-20"
-              onClick={(e) => parentClicked(e, false)}
             >
               <Web3AvatarComponent
                 address={getAddress()}
@@ -568,41 +574,100 @@ export default function Header({
                   opacity: scrollPosition > 128 ? `${interpolate(-1, 1)}` : 0,
                 }}
               />
-              {showEditAccountName ? (
-                <input
-                  ref={editAccountNameInput}
-                  type="text"
-                  placeholder={activeSmartAccountName || ""}
-                  className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
-                  width="100px"
-                  height="25px"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") handleUpdateName(e, false);
 
-                    if (e.key === "Escape") editNameBox(false);
-                  }}
-                ></input>
-              ) : (
-                activeSmartAccountName
-              )}
-              <img
-                src={angleDown}
-                alt="dropdown"
-                style={{
-                  marginLeft: `${interpolate(0.25, 0.2)}rem`,
-                  height: `${interpolate(1.5, 1.2)}rem`,
+              <motion.div
+                className="flex relative"
+                onHoverStart={() => {
+                  if (!userSettings?.isEoaSelected) {
+                    setshowEditIconSmartAccount(true);
+                  }
                 }}
-                className="hover:scale-110"
-              />
-              {userSettings?.isEoaSelected ? (
-                <></>
-              ) : (
-                <Edit2
-                  aria-label="editSmartAccountName"
-                  className="h-3.5 cursor-pointer hover:scale-110 m-px"
-                  onClick={() => editNameBox(false)}
+                onHoverEnd={() => setshowEditIconSmartAccount(false)}
+                tabIndex={0}
+                onFocus={() => {
+                  if (!userSettings?.isEoaSelected) {
+                    setshowEditIconSmartAccount(true);
+                  }
+                }}
+                onBlur={() => setshowEditIconSmartAccount(false)}
+              >
+                {showEditAccountName ? (
+                  <input
+                    ref={editAccountNameInput}
+                    type="text"
+                    placeholder={activeSmartAccountName || ""}
+                    className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+                    width="100px"
+                    height="25px"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") handleUpdateName(e, false);
+
+                      if (e.key === "Escape") editNameBox(false);
+                    }}
+                  ></input>
+                ) : (
+                  <motion.p
+                    className="flex justify-center relative"
+                    // onHoverStart={() => {
+                    //   if (!userSettings?.isEoaSelected) {
+                    //     setshowEditIconSmartAccount(true);
+                    //   }
+                    // }}
+                    // onHoverEnd={() =>
+                    //   !showEditAccountName && setshowEditIconSmartAccount(false)
+                    // }
+                  >
+                    {activeSmartAccountName}
+                  </motion.p>
+                )}
+
+                <motion.div className="z-50 my-auto ">
+                  <AnimatePresence>
+                    {(showEditIconSmartAccont || showEditAccountName) && (
+                      <motion.div
+                        className=""
+                        variants={iconVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="hidden"
+                        transition={{ duration: 0.2 }}
+                      >
+                        {showEditAccountName ? (
+                          <X
+                            aria-label="closeEditSmartAccountName"
+                            className=" pl-2 cursor-pointer hover:scale-110"
+                            onClick={() => editNameBox(false)}
+                            style={{
+                              marginLeft: `${interpolate(0.25, 0.2)}rem`,
+                              height: `${interpolate(1.5, 1.2)}rem`,
+                            }}
+                          />
+                        ) : (
+                          <Edit2
+                            aria-label="editSmartAccountName"
+                            className="pl-2 py-1 cursor-pointer hover:scale-110"
+                            onClick={() => editNameBox(false)}
+                            style={{
+                              marginLeft: `${interpolate(0.25, 0.2)}rem`,
+                              height: `${interpolate(1.5, 1.2)}rem`,
+                            }}
+                          />
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+                <img
+                  src={angleDown}
+                  alt="dropdown"
+                  style={{
+                    marginLeft: `${interpolate(0.25, 0.2)}rem`,
+                    height: `${interpolate(1.5, 1.2)}rem`,
+                  }}
+                  className="hover:scale-110"
+                  onClick={(e) => parentClicked(e, false)}
                 />
-              )}
+              </motion.div>
             </motion.div>
           </div>
         </motion.div>
@@ -646,30 +711,66 @@ export default function Header({
           )}
         </div>
 
-        <div className="text-sm w-full h-9 flex justify-center items-center z-10">
-          {showEditWalletName ? (
-            <input
-              ref={editWalletNameInput}
-              type="text"
-              placeholder={activeWallet?.walletName}
-              className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
-              width="100px"
-              height="25px"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleUpdateName(e, true);
+        <div className="text-sm w-full h-9 flex justify-center items-center z-10 relative">
+          <div className="w-fit flex items-center  relative">
+            {showEditWalletName ? (
+              <input
+                ref={editWalletNameInput}
+                type="text"
+                placeholder={activeWallet?.walletName}
+                className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
+                width="100px"
+                height="25px"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleUpdateName(e, true);
 
-                if (e.key === "Escape") editNameBox(true);
-              }}
-            ></input>
-          ) : (
-            activeWallet?.walletName
-          )}
-          &nbsp;
-          <Edit2
-            className="h-3.5 pl-2 cursor-pointer hover:scale-110"
-            onClick={() => editNameBox(true)}
-          />
+                  if (e.key === "Escape") editNameBox(false);
+                }}
+              />
+            ) : (
+              <motion.p
+                className="flex justify-center relative"
+                tabIndex={0}
+                onHoverStart={() => setshowEditIconWallet(true)}
+                onHoverEnd={() =>
+                  !showEditWalletName && setshowEditIconWallet(false)
+                }
+                onFocus={() => setshowEditIconWallet(true)}
+                onBlur={() => setshowEditIconWallet(false)}
+              >
+                {activeWallet?.walletName}
+              </motion.p>
+            )}
+
+            <motion.div className="absolute left-[100%] top-1/2 -translate-y-1/2 ">
+              <AnimatePresence>
+                {(showEditIconWallet || showEditWalletName) && (
+                  <motion.div
+                    className=""
+                    variants={iconVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="hidden"
+                    transition={{ duration: 0.1 }}
+                  >
+                    {showEditWalletName ? (
+                      <X
+                        className="h-5 pl-2 cursor-pointer hover:scale-110"
+                        onClick={() => editNameBox(false)}
+                      />
+                    ) : (
+                      <Edit2
+                        className="h-3.5 pl-2 cursor-pointer hover:scale-110"
+                        onClick={() => editNameBox(true)}
+                      />
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </div>
         </div>
+
         <div
           className={`sticky float-start h-16  w-full bg-secondary-bg z-10 rounded-b-xl ${
             marqueeVisible ? "top-[29px]" : "top-0"
