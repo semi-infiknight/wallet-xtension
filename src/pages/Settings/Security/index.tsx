@@ -454,6 +454,18 @@ const Security = () => {
               }
             </div>
           </div>
+
+          <div
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+          >
+            <div>
+              <h1 className="font-medium text-md">WalletX Guard</h1>
+              <p className="text-xs text-gray-400 w-4/5">Coming Soon</p>
+            </div>
+            <div className="flex justify-center items-center">
+              <ChevronRight />
+            </div>
+          </div>
         </div>
       </div>
       <AddPasswordAndPasskeys

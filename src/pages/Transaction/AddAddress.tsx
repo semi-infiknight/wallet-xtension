@@ -9,6 +9,7 @@ import { useResolveAddress } from "@lens-protocol/react-web";
 import { ChevronDown } from "react-feather";
 import Web3 from "web3";
 import { motion, AnimatePresence } from "framer-motion";
+import paste from "../../assets/paste.svg";
 
 import AddressesCard from "../../components/AddressCard";
 import { transferState } from "../../state/TransferState";
@@ -121,6 +122,17 @@ const AddAddresses = () => {
     }
 
     return false;
+  };
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+
+      setEnteredAddresses(text);
+      setCardAddress(text);
+    } catch (err) {
+      log("Failed to read clipboard contents: ", err);
+    }
   };
 
   const resolveOneId = async (_oneId: string) => {
@@ -535,6 +547,12 @@ const AddAddresses = () => {
             value={enteredAddresses}
             onChange={handleInputChange}
             onFocus={handleFocus}
+          />
+          <img
+            src={paste}
+            alt="paste"
+            onClick={handlePaste}
+            className="h-5 w-5 hover:bg-card-bg2 cursor-pointer"
           />
         </div>
         <div className="w-full h-full overflow-hidden">
