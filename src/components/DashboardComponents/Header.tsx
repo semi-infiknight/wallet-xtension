@@ -82,8 +82,8 @@ export default function Header({
   const [isWalletSecured, setIsWalletSecured] = useState<boolean>(false);
   const editWalletNameInput = useRef(null);
   const [showEditWalletName, setShowEditWalletName] = useState<boolean>(false);
-  const [showEditIconWallet, setshowEditIconWallet] = useState<boolean>(false);
-  const [showEditIconSmartAccont, setshowEditIconSmartAccount] =
+  const [showEditIconWallet, setShowEditIconWallet] = useState<boolean>(false);
+  const [showEditIconSmartAccount, setShowEditIconSmartAccount] =
     useState<boolean>(false);
   const editAccountNameInput = useRef(null);
   const [showEditAccountName, setShowEditAccountName] =
@@ -579,17 +579,17 @@ export default function Header({
                 className="flex relative"
                 onHoverStart={() => {
                   if (!userSettings?.isEoaSelected) {
-                    setshowEditIconSmartAccount(true);
+                    setShowEditIconSmartAccount(true);
                   }
                 }}
-                onHoverEnd={() => setshowEditIconSmartAccount(false)}
+                onHoverEnd={() => setShowEditIconSmartAccount(false)}
                 tabIndex={0}
                 onFocus={() => {
                   if (!userSettings?.isEoaSelected) {
-                    setshowEditIconSmartAccount(true);
+                    setShowEditIconSmartAccount(true);
                   }
                 }}
-                onBlur={() => setshowEditIconSmartAccount(false)}
+                onBlur={() => setShowEditIconSmartAccount(false)}
               >
                 {showEditAccountName ? (
                   <input
@@ -606,24 +606,14 @@ export default function Header({
                     }}
                   ></input>
                 ) : (
-                  <motion.p
-                    className="flex justify-center relative"
-                    // onHoverStart={() => {
-                    //   if (!userSettings?.isEoaSelected) {
-                    //     setshowEditIconSmartAccount(true);
-                    //   }
-                    // }}
-                    // onHoverEnd={() =>
-                    //   !showEditAccountName && setshowEditIconSmartAccount(false)
-                    // }
-                  >
+                  <motion.p className="flex justify-center relative">
                     {activeSmartAccountName}
                   </motion.p>
                 )}
 
                 <motion.div className="z-50 my-auto ">
                   <AnimatePresence>
-                    {(showEditIconSmartAccont || showEditAccountName) && (
+                    {(showEditIconSmartAccount || showEditAccountName) && (
                       <motion.div
                         className=""
                         variants={iconVariants}
@@ -712,7 +702,16 @@ export default function Header({
         </div>
 
         <div className="text-sm w-full h-9 flex justify-center items-center z-10 relative">
-          <div className="w-fit flex items-center  relative">
+          <motion.div
+            className="w-fit flex items-center  relative"
+            tabIndex={0}
+            onHoverStart={() => setShowEditIconWallet(true)}
+            onHoverEnd={() =>
+              !showEditWalletName && setShowEditIconWallet(false)
+            }
+            onFocus={() => setShowEditIconWallet(true)}
+            onBlur={() => setShowEditIconWallet(false)}
+          >
             {showEditWalletName ? (
               <input
                 ref={editWalletNameInput}
@@ -728,16 +727,7 @@ export default function Header({
                 }}
               />
             ) : (
-              <motion.p
-                className="flex justify-center relative"
-                tabIndex={0}
-                onHoverStart={() => setshowEditIconWallet(true)}
-                onHoverEnd={() =>
-                  !showEditWalletName && setshowEditIconWallet(false)
-                }
-                onFocus={() => setshowEditIconWallet(true)}
-                onBlur={() => setshowEditIconWallet(false)}
-              >
+              <motion.p className="flex justify-center relative">
                 {activeWallet?.walletName}
               </motion.p>
             )}
@@ -768,7 +758,7 @@ export default function Header({
                 )}
               </AnimatePresence>
             </motion.div>
-          </div>
+          </motion.div>
         </div>
 
         <div
