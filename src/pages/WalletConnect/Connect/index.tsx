@@ -11,6 +11,8 @@ import {
   getUserSettingsData,
   log,
   setDappConnectionsData,
+  getEIP1193Chains,
+  getEIP1193Accounts,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import { UserSettingsType } from "../../../constants/Types";
@@ -177,10 +179,10 @@ export default function DappConnect() {
         proposal: params,
         supportedNamespaces: {
           eip155: {
-            chains: [`eip155:${chainId}`],
+            chains: getEIP1193Chains(),
             methods,
             events,
-            accounts: [`eip155:${chainId}:${getActiveAddress()}`],
+            accounts: getEIP1193Accounts(getActiveAddress()),
           },
         },
       });
