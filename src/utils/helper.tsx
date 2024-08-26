@@ -1095,3 +1095,15 @@ export const getEoaSigner = (pk: any, provider: any) => {
 
   return signer;
 };
+
+export const getEIP1193Chains = () => {
+  const result = Chains.map((chain) => `eip155:${chain.chainId}`);
+
+  return result;
+};
+
+export const getEIP1193Accounts = (address: string) => {
+  const result = Chains.map((chain) => `eip155:${chain.chainId}:${address}`);
+
+  return result;
+};
