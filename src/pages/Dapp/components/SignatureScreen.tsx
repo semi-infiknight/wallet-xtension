@@ -22,7 +22,7 @@ export default function SignatureScreen({
 }: SignatureScreenProps) {
   return (
     <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
-      <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
+      <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-500">
         <div className="relative w-fit">
           <Web3AvatarComponent
             address={smartWalletAddress}
@@ -54,14 +54,14 @@ export default function SignatureScreen({
         {storeData?.connect_origin}
       </p>
       <p className="mt-4 text-center text-3xl font-bold">Signature request</p>
-      <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
+      <p className="mt-2 mx-auto w-[90%] text-center text-slate-500 text-[14px] ">
         Only sign this message if you fully understand the content and trust the
         requesting site.
       </p>
-      <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
+      <p className="mt-4 mb-2 text-slate-500 text-[17px] text-center ">
         You are signing:
       </p>
-      <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
+      <div className="p-4 border-y border-slate-500 text-slate-500 max-h-[207px] overflow-y-scroll">
         <p className="mb-2 text-[17px]">Message:</p>
         <p className="text-wrap text-sm break-words">{actualMessage}</p>
       </div>

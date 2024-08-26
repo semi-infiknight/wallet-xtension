@@ -58,7 +58,7 @@ const IllustrationLoader = ({
               src={illustrations[relativeIndex]}
               alt={`illustration-${relativeIndex}`}
               className={`${sizeClass} ${
-                bgColor || "bg-black"
+                bgColor || "bg-primary-bg"
               } w-fit object-scale-down px-[2px]`}
               layout
             />

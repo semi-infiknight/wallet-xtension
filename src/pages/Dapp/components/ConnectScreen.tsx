@@ -35,7 +35,7 @@ export default function ConnectScreen({
         <img
           src={eye}
           alt="eye"
-          className="h-8 p-2 bg-blue-400 bg-opacity-10 rounded-full"
+          className="h-8 p-2 bg-blue-500 bg-opacity-10 rounded-full"
         />
         <p className="text-slate-300">
           See address, account balance, activity and suggest transactions to

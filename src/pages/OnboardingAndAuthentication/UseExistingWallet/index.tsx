@@ -37,7 +37,7 @@ const UseExistingWallet = () => {
             className="opacity-80 hover:opacity-100"
           />
         </div>
-        <p className=" text-gray-400  px-2 text-wrap mt-5">
+        <p className=" text-gray-500  px-2 text-wrap mt-5">
           Select how you want to your existing wallet.
         </p>
 
@@ -48,7 +48,7 @@ const UseExistingWallet = () => {
           >
             <div>
               <p> Login </p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 Login to your already existing wallet.
               </p>
             </div>
@@ -60,7 +60,7 @@ const UseExistingWallet = () => {
           >
             <div>
               <p> Enter recovery phrase</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 Securely import your wallet using your recovery phrase.
               </p>
             </div>
@@ -77,7 +77,7 @@ const UseExistingWallet = () => {
           >
             <div className={showComingSoon ? "opacity-0 duration-300" : ""}>
               <p> Connect Ledger wallet</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 Approve transaction using a ledger device.
               </p>
             </div>
@@ -90,7 +90,7 @@ const UseExistingWallet = () => {
             />
             <p
               className={`${
-                !showComingSoon && "!opacity-0 duration-400 "
+                !showComingSoon && "!opacity-0 duration-500 "
               } absolute top-0 left-0 flex justify-center items-center h-full w-full rounded-xl font-semibold`}
             >
               {" "}

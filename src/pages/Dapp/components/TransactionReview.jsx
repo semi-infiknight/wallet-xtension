@@ -78,7 +78,7 @@ const TransactionReview = ({
           <div className="flex items-center justify-between mt-2 px-2">
             <div className="w-fit py-2">
               <p className="text-sm">{storeData?.connect_origin}</p>
-              <p className="px-3 py-1 mt-2 border text-slate-400 border-slate-400 rounded text-sm">
+              <p className="px-3 py-1 mt-2 border text-slate-500 border-slate-500 rounded text-sm">
                 CONTRACT INTERACTION
               </p>
             </div>

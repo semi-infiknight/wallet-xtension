@@ -152,7 +152,7 @@ const Activity = () => {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll bg-primary-bg">
+        <div className="pt-0 pb-20 h-[450px] flex flex-col overflow-y-scroll ">
           {allPreviousTransactions[userAccount] &&
           allPreviousTransactions[userAccount][chainId] &&
           Object.keys(allPreviousTransactions[userAccount][chainId]).length >
@@ -182,7 +182,7 @@ const Activity = () => {
                 alt="no nfts found"
               />
               <p className="text-lg text-gray-200 "> No Recent Activity</p>
-              <p className="text-sm text-gray-400 font-medium text-center ">
+              <p className="text-sm text-gray-500 font-medium text-center ">
                 Your transactions and app activity will show up here when you
                 start using WalletX
               </p>

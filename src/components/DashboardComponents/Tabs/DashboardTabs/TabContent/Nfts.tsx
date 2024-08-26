@@ -250,7 +250,7 @@ const Nfts = () => {
             ) : (
               <div className="flex justify-center h-full w-full">
                 <div className="h-fit w-full pt-[25%]">
-                  <div className="px-5 py-6 bg-secondary-bg bg-opacity-50 rounded-2xl">
+                  <div className="px-5 py-6 bg-opacity-50 rounded-2xl">
                     <div className="flex flex-col gap-2 justify-center items-center">
                       <div className="flex items-center gap-4 mb-4">
                         <img
@@ -260,7 +260,7 @@ const Nfts = () => {
                         />
                         <p className="text-lg text-gray-200">No NFTs</p>
                       </div>
-                      <p className="text-sm text-center text-gray-400 font-medium">
+                      <p className="text-sm text-center text-gray-500 font-medium">
                         Get started with your first NFT by visiting your
                         favorite marketplace
                       </p>

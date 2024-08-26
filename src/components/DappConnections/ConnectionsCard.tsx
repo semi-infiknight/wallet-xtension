@@ -20,7 +20,7 @@ const ConnectionsCard = ({
           {name.split(",")[0]}
         </div>
         <div
-          className="w-full h-[45%] text-sm text-gray-400 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300"
+          className="w-full h-[45%] text-sm text-gray-500 flex items-center cursor-pointer hover:text-gray-200 transition-all duration-300"
           onClick={() => window.open(hostname, "_blank")}
         >
           <div className="w-fit h-fit overflow-hidden whitespace-nowrap text-ellipsis">

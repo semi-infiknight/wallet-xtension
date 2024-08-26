@@ -64,7 +64,7 @@ const Collection = ({
                         <motion.img
                           layoutId={`nft-image-${nft.id}`}
                           src={nft.imageUrl}
-                          className="h-20 w-20 bg-black overflow-hidden aspect-square object-cover object-center border border-card-bg2 rounded"
+                          className="h-20 w-20 bg-primary-bg overflow-hidden aspect-square object-cover object-center border border-card-bg2 rounded"
                         />
                         <div
                           onClick={() => {

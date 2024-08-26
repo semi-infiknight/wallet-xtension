@@ -99,7 +99,7 @@ const DeveloperOptions = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Testnet</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Make testnet visible in the chain selection modal.
               </p>
             </div>
@@ -115,7 +115,7 @@ const DeveloperOptions = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Turn Off Ads</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Turn Off Ads on testnets for developer experience.
               </p>
             </div>

@@ -86,7 +86,7 @@ const WalletConnections = () => {
               <div className="flex flex-col gap-2 justify-center items-center my-auto w-full h-fit px-5 py-6 bg-primary-bg rounded-2xl mt-28">
                 <FolderMinus size={50} className=" text-neutral-200" />
                 <p className="text-lg text-gray-200 "> No DApps Connected</p>
-                <p className="text-sm text-gray-400 font-medium text-center ">
+                <p className="text-sm text-gray-500 font-medium text-center ">
                   You have not connected to any dApps yet.
                 </p>
               </div>

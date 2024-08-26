@@ -138,7 +138,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onChange={(e) => {
                     handleInputChange(INPUT_VALUE.NAME, e);
                   }}
-                  className="w-full rounded-md  text-sm px-2 py-2 focus:outline-none bg-transparent border border-neutral-600"
+                  className="w-full rounded-md  text-sm px-2 py-2 focus:outline-none bg-transparent border border-neutral-500"
                   type="text"
                   placeholder="Satoshi"
                   maxLength={15}
@@ -150,7 +150,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onChange={(e) => {
                     handleInputChange(INPUT_VALUE.ADDRESS, e);
                   }}
-                  className="w-full rounded-md text-sm  px-2 py-2 focus:outline-none bg-transparent border border-neutral-600"
+                  className="w-full rounded-md text-sm  px-2 py-2 focus:outline-none bg-transparent border border-neutral-500"
                   type="text"
                   placeholder=" Enter address"
                 />
@@ -166,7 +166,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 enteredAddress === ""
                   ? "bg-card-bg2  hover:bg-card-bg2 "
                   : ` ${
-                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-600"
+                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-500"
                     }
                   `
               }  `}

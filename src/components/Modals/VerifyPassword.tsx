@@ -49,7 +49,7 @@ const VerifyPassword: React.FC<VerifyPasswordProps> = ({
       <div className="relative flex flex-col gap-3 p-4 w-[90%] max-w-md justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
         <div className="flex flex-col justify-center items-center gap-2">
           <p className="text-md tracking-wide">Enter your Password</p>
-          <p className="text-gray-400 text-sm">
+          <p className="text-gray-500 text-sm">
             Continue with your current password
           </p>
         </div>
@@ -90,7 +90,7 @@ const VerifyPassword: React.FC<VerifyPasswordProps> = ({
           </Button>
           <Button
             onClick={handleConfirmClick}
-            className="group w-full transition-transform font-semibold tracking-wider bg-green-600 hover:bg-green-500"
+            className="group w-full transition-transform font-semibold tracking-wider bg-green-500 hover:bg-green-500"
             disabled={isVerifying}
           >
             {isVerifying ? "Verifying..." : "Continue"}

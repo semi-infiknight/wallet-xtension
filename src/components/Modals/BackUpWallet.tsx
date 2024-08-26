@@ -43,7 +43,7 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
               />
               <div className="flex flex-col justify-center items-center gap-5 mb-10">
                 <p>Your Wallet isn't Backed Up</p>
-                <p className="text-center text-gray-400 text-sm ">
+                <p className="text-center text-gray-500 text-sm ">
                   You wallet is not backed up. Back up so you can regain access
                   to your wallets if you lose access to this device.
                 </p>

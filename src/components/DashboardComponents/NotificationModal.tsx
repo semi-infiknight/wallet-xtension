@@ -163,7 +163,7 @@ export default function NotificationModal({
                   transition: { duration: 0.2, ease: "easeInOut" },
                 }}
                 transition={{ duration: 0.5, delay: 0.3 }}
-                className="absolute bottom-3 w-[90%] py-2 rounded-lg bg-black text-white"
+                className="absolute bottom-3 w-[90%] py-2 rounded-lg bg-primary-bg text-white"
                 onClick={() => {
                   if (adDetails.redirectLink) {
                     window.open(adDetails.redirectLink, "_blank");

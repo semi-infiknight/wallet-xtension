@@ -44,12 +44,12 @@ const SingleNftModal = ({
       />
       <div className="px-2">
         <p className="text-slate-200">{tokenName}</p>
-        <p className="text-slate-400 text-sm"># {tokenId}</p>
+        <p className="text-slate-500 text-sm"># {tokenId}</p>
 
         {tokenDescription !== "" && (
           <>
             <p className="text-slate-200 mt-4">Description </p>
-            <p className="text-slate-400 text-sm max-h-[75px] overflow-y-scroll">
+            <p className="text-slate-500 text-sm max-h-[75px] overflow-y-scroll">
               {tokenDescription}
             </p>
           </>

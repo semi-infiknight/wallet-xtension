@@ -270,10 +270,6 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
               className={`flex flex-col w-full ${
                 showTestNet ? "h-[380px]" : "h-[430px]"
               }  overflow-y-scroll`}
-              style={{
-                maskImage:
-                  "linear-gradient(to bottom, hsl(0 0% 0% / 0), hsl(0 0% 0% / 1) 10%, hsl(0 0% 0% / 1) 80%, hsl(0 0% 0% / 0))",
-              }}
             >
               {Chains.filter((chain) => chain.isMainnet && chain.isEnabled)
                 .length <= 0 ? (

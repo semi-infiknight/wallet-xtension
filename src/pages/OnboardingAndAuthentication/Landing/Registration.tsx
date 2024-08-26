@@ -345,10 +345,10 @@ const Registration = () => {
                         duration: 1, // Adjust opacity animation duration as needed
                       },
                     }}
-                    className="relative click-me-btn border-2 border-yellow-400 rounded-lg bg-white"
+                    className="relative click-me-btn border-2 border-yellow-500 rounded-lg bg-white"
                   >
                     <p className="whitespace-nowrap  p-[2px] px-1">click me</p>
-                    <div className="border-b-2 border-r-2 border-yellow-400 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>
+                    <div className="border-b-2 border-r-2 border-yellow-500 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>
                   </motion.div>
                 </div>
               )}

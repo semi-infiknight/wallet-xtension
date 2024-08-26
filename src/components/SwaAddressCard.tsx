@@ -121,7 +121,7 @@ const SwaAddressCard = ({
         </div>
         <div className="flex flex-col flex-grow">
           <p className="text-center w-fit max-w-[200px] truncate">{name}</p>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-gray-500">
             {getShortDisplayString(address)}
           </p>
         </div>

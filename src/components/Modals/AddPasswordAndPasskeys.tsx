@@ -192,7 +192,7 @@ const AddPasswordAndPasskeys = ({
                 }}
               />
             </div>
-            <div className="relative w-full text-center text-gray-400 text-xs">
+            <div className="relative w-full text-center text-gray-500 text-xs">
               {`Enable ${
                 modalType === DEVICE_AUTH_TYPE.PASSWORD
                   ? " Password"

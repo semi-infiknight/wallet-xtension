@@ -360,7 +360,7 @@ const Security = () => {
           >
             <div>
               <h1 className="font-medium text-md">DApp Connection Settings</h1>
-              <p className="text-xs text-gray-400 w-4/5">
+              <p className="text-xs text-gray-500 w-4/5">
                 Select the authentication method you want to use for dapp
                 interaction
               </p>
@@ -375,7 +375,7 @@ const Security = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Password</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Secure your wallet and also you can use it as an added
                 authentication for your transactions.
               </p>
@@ -424,7 +424,7 @@ const Security = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Passkeys</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Secure your wallet and also you can use it as an added
                 authentication for your transactions.
               </p>
@@ -460,7 +460,7 @@ const Security = () => {
           >
             <div>
               <h1 className="font-medium text-md">WalletX Guard</h1>
-              <p className="text-xs text-gray-400 w-4/5">Coming Soon</p>
+              <p className="text-xs text-gray-500 w-4/5">Coming Soon</p>
             </div>
             <div className="flex justify-center items-center">
               <ChevronRight />

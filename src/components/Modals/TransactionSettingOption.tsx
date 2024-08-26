@@ -118,12 +118,12 @@ const TransactionSettingOption = ({
             <p className="px-2 text-center font-semibold">
               {getTransactionTypeText(transactionType)} Settings
             </p>
-            <p className="text-sm text-gray-400 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
+            <p className="text-sm text-gray-500 w-4/5 mx-auto text-center leading-tightest tracking-tighter">
               Select the authentication method you want to use for{" "}
               {getTransactionTypeText(transactionType)}.
             </p>
             {currentAuthType === DEVICE_AUTH_TYPE.NONE && (
-              <p className="text-xs text-red-600 font-semibold text-center px-4">
+              <p className="text-xs text-red-500 font-semibold text-center px-4">
                 Enable authentication method in security
                 <span
                   className="text-blue-500 font-semibold cursor-pointer"
@@ -143,8 +143,8 @@ const TransactionSettingOption = ({
               className={`p-2 rounded-xl  flex gap-2 items-center justify-center ${
                 currentAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
                 currentAuthType === DEVICE_AUTH_TYPE.NONE
-                  ? "text-black font-semibold bg-gray-400 cursor-not-allowed"
-                  : "bg-card-bg2 hover:bg-green-400 hover:text-black duration-300 hover:font-semibold"
+                  ? "text-black font-semibold bg-gray-500 cursor-not-allowed"
+                  : "bg-card-bg2 hover:bg-green-500 hover:text-black duration-300 hover:font-semibold"
               }`}
             >
               Passkeys
@@ -163,8 +163,8 @@ const TransactionSettingOption = ({
               className={`p-2 rounded-xl  flex gap-2 items-center justify-center ${
                 currentAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
                 currentAuthType === DEVICE_AUTH_TYPE.NONE
-                  ? "text-black font-semibold bg-gray-400 cursor-not-allowed"
-                  : "bg-card-bg2 hover:bg-amber-400 hover:text-black duration-300 hover:font-semibold"
+                  ? "text-black font-semibold bg-gray-500 cursor-not-allowed"
+                  : "bg-card-bg2 hover:bg-amber-500 hover:text-black duration-300 hover:font-semibold"
               }`}
             >
               Password
@@ -176,7 +176,7 @@ const TransactionSettingOption = ({
 
             <button
               onClick={() => handleOptionClick(DEVICE_AUTH_TYPE.NONE)}
-              className="p-2 rounded-xl bg-card-bg2 hover:bg-red-400 hover:text-black duration-300 hover:font-semibold"
+              className="p-2 rounded-xl bg-card-bg2 hover:bg-red-500 hover:text-black duration-300 hover:font-semibold"
             >
               None
             </button>

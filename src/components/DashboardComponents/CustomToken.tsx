@@ -202,7 +202,7 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
           />
         ) : (
           <>
-            <div className="font-medium mx-auto max-w-[80%] text-sm text-gray-400 text-center">
+            <div className="font-medium mx-auto max-w-[80%] text-sm text-gray-500 text-center">
               Search using token address and then click on add token to add it
               to the token list
             </div>

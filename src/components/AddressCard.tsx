@@ -105,7 +105,7 @@ const AddressCard = ({
             sendAddress();
             onClick();
           }}
-          className={`flex flex-row gap-3 h-16 max-h-16 items-center bg-card-bg text-white rounded-xl shadow-md pl-3 pr-2 py-2 border-2 border-black hover:border-neutral-400 ${
+          className={`flex flex-row gap-3 h-16 max-h-16 items-center bg-card-bg text-white rounded-xl shadow-md pl-3 pr-2 py-2 border-2 border-black hover:border-neutral-500 ${
             isSelected ? "border-2 border-solid border-gray-300 " : ""
           }`}
         >

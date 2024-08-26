@@ -82,7 +82,7 @@ const RecoveryPhrase = () => {
           <div className="ml-2">
             {arr1.map((word: string, index: any) => (
               <div key={index} className="flex gap-2 w-24 my-1 ">
-                <span className="w-[20%] text-center text-neutral-400">
+                <span className="w-[20%] text-center text-neutral-500">
                   {1 + index * 3}
                 </span>
                 <span>{word}</span>
@@ -92,7 +92,7 @@ const RecoveryPhrase = () => {
           <div>
             {arr2.map((word: string, index: any) => (
               <div key={index} className="flex gap-2 w-24 ml-2 my-1">
-                <span className="w-[20%] text-center text-neutral-400">
+                <span className="w-[20%] text-center text-neutral-500">
                   {2 + index * 3}
                 </span>
                 <span>{word}</span>
@@ -102,7 +102,7 @@ const RecoveryPhrase = () => {
           <div>
             {arr3.map((word: string, index: any) => (
               <div key={index} className="flex gap-2 w-24 ml-2 my-1">
-                <span className="w-[20%] text-center text-neutral-400">
+                <span className="w-[20%] text-center text-neutral-500">
                   {3 + index * 3}
                 </span>
                 <span>{word}</span>
@@ -135,7 +135,7 @@ const RecoveryPhrase = () => {
             </p>
           </div>
 
-          <div className="w-[95%] mx-auto flex gap-3 justify-center items-center py-4 px-2 bg-card-bg rounded-xl divide-x divide-neutral-400 divide-opacity-50 mt-10 ">
+          <div className="w-[95%] mx-auto flex gap-3 justify-center items-center py-4 px-2 bg-card-bg rounded-xl divide-x divide-neutral-500 divide-opacity-50 mt-10 ">
             {generateMnemonicView()}
           </div>
 

@@ -150,7 +150,7 @@ const WarningPage = () => {
             </p>
           </div>
           <div className="flex gap-5 justify-center items-center">
-            <EyeOff size={22} className="text-purple-400" />
+            <EyeOff size={22} className="text-purple-500" />
             <p className="text-sm w-[90%]">
               Make sure nobody can view your screen when viewing your Secret
               Recovery Phrase.

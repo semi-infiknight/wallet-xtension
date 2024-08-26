@@ -178,7 +178,7 @@ const Password = () => {
               </span>
             </div>
             {password !== confirmPassword && confirmPassword !== "" && (
-              <span className="text-gray-400 text-sm">
+              <span className="text-gray-500 text-sm">
                 Passwords do not match
               </span>
             )}

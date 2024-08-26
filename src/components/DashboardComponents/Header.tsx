@@ -97,9 +97,8 @@ export default function Header({
 
   const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const signerAccountAddress = getItemFromStorage(STORAGE_KEYS.SIGNER);
-  const [activeSmartAccountName, setActiveSmartAccountName] = useState<
-    string | null
-  >(null);
+  const [activeSmartAccountName, setActiveSmartAccountName] =
+    useState<string>("");
 
   const navigate = useNavigate();
   const [accentColor, setAccentColor] = useState("#000000");
@@ -237,7 +236,7 @@ export default function Header({
     if (activeWalletInUserSettings.isEoaSelected) {
       setActiveSmartAccountName(`${getShortDisplayString(addressToUse, true)}`);
     } else {
-      setActiveSmartAccountName(activeSmartAccName ?? null);
+      setActiveSmartAccountName(activeSmartAccName ?? "");
     }
 
     setActiveWallet(activeWalletInUserSettings);
@@ -459,12 +458,12 @@ export default function Header({
             id="uri"
             type="text"
             placeholder="Enter WalletConnect URI"
-            className="p-2 m-2 text-[12px] text-black"
+            className="p-2 m-2 text-[12px] text-black focus:outline-black"
           />
           <Button
             type="submit"
             variant={"default"}
-            className=" bg-green-400 hover:bg-green-400 hover:bg-opacity-80"
+            className=" bg-green-500 hover:bg-green-500 hover:bg-opacity-80"
           >
             Connect
           </Button>
@@ -595,7 +594,7 @@ export default function Header({
                   <input
                     ref={editAccountNameInput}
                     type="text"
-                    placeholder={activeSmartAccountName || ""}
+                    placeholder={activeSmartAccountName}
                     className="w-[100px] h-[25px] bg-transparent text-sm h-9 flex justify-center items-center z-10 border-b focus:outline-none focus:border-b-2"
                     width="100px"
                     height="25px"
@@ -607,7 +606,9 @@ export default function Header({
                   ></input>
                 ) : (
                   <motion.p className="flex justify-center relative">
-                    {activeSmartAccountName}
+                    {activeSmartAccountName?.length > 15
+                      ? `${activeSmartAccountName.substr(0, 10)}...`
+                      : activeSmartAccountName}
                   </motion.p>
                 )}
 
@@ -654,7 +655,7 @@ export default function Header({
                     marginLeft: `${interpolate(0.25, 0.2)}rem`,
                     height: `${interpolate(1.5, 1.2)}rem`,
                   }}
-                  className="hover:scale-110"
+                  className="hover:scale-110 my-auto"
                   onClick={(e) => parentClicked(e, false)}
                 />
               </motion.div>
@@ -691,7 +692,10 @@ export default function Header({
                     className="animate-pulse cursor-pointer"
                   />
                 </TooltipTrigger>
-                <TooltipContent className="bg-secondary-bg text-white border-black ">
+                <TooltipContent
+                  className="bg-secondary-bg text-white border-black "
+                  side={"left"}
+                >
                   <p className="whitespace-nowrap text-sm text-wrap w-[150px]">
                     Scan Wallet Connect QR
                   </p>

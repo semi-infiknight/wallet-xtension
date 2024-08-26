@@ -58,7 +58,7 @@ const TransactionDrawer = ({
           Status:
           <span
             className={
-              transactionDetails.isError ? "text-red-400" : `text-green-400`
+              transactionDetails.isError ? "text-red-500" : `text-green-500`
             }
           >
             {" "}

@@ -13,7 +13,7 @@ const InfiniteMarquee = () => {
         target="_blank"
         rel="noopener noreferrer"
         onClick={(e) => e.stopPropagation()}
-        className="text-blue-600 hover:text-blue-800 underline mx-2 font-medium"
+        className="text-blue-500 hover:text-blue-800 underline mx-2 font-medium"
       >
         app.getwalletx.com
       </a>

@@ -41,7 +41,7 @@ const SecureYourWallet = ({
               <ShieldOff size={50} color="red" className="mx-auto my-8" />
               <div className="flex flex-col justify-center items-center gap-5 mb-10">
                 <p>Your Wallet isn't Secured</p>
-                <p className="text-center text-gray-400 text-sm ">
+                <p className="text-center text-gray-500 text-sm ">
                   Your wallet is not secured yet. Secure your wallet by adding
                   password or passkeys.
                 </p>
