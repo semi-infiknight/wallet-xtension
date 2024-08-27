@@ -653,11 +653,9 @@ export const removeDappConnectionsData = async (
       [connectedWallet]: [],
     });
   } else {
-    newData.forEach((item: any) =>
-      localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
-        [item.connectedWallet]: [item],
-      }),
-    );
+    localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [connectedWallet]: [...newData],
+    });
   }
 };
 
