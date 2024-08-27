@@ -698,8 +698,8 @@ export default function Header({
                   />
                 </TooltipTrigger>
                 <TooltipContent
-                  className="bg-secondary-bg text-white border-black "
-                  side={"left"}
+                  className="bg-secondary-bg text-white border-black mt-[20px]"
+                  side="left"
                 >
                   <p className="whitespace-nowrap text-sm text-wrap w-[150px]">
                     Scan Wallet Connect QR
