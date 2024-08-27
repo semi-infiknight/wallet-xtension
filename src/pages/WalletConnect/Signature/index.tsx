@@ -165,30 +165,32 @@ export default function SignatureRequest() {
       return;
     }
 
+    let messageHashBytes: any = actualMessage;
+
+    try {
+      messageHashBytes = ethers.utils.arrayify(actualMessage);
+    } catch (e: any) {
+      log("Cannot arrayify string for EOA ", e, "error");
+    }
+
+    let signMessageResponse;
+
     if (userSettings?.isEoaSelected) {
       const signer = getEoaSigner(eoaPrivateKey, provider);
 
-      const messageHashBytes = ethers.utils.arrayify(actualMessage);
-
       // Sign the binary data
-      const flatSig = await signer.signMessage(messageHashBytes);
-
-      const response = { id, result: flatSig, jsonrpc: "2.0" };
-
-      await wcInstance.respondSessionRequest({ topic, response });
-
-      navigate("/dashboard");
+      signMessageResponse = await signer.signMessage(messageHashBytes);
     } else {
-      const signMessageResponse = await smartAccountProvider?.signMessage(
-        actualMessage,
+      signMessageResponse = await smartAccountProvider?.signMessage(
+        messageHashBytes,
       );
-
-      const response = { id, result: signMessageResponse, jsonrpc: "2.0" };
-
-      await wcInstance.respondSessionRequest({ topic, response });
-
-      navigate("/dashboard");
     }
+
+    const response = { id, result: signMessageResponse, jsonrpc: "2.0" };
+
+    await wcInstance.respondSessionRequest({ topic, response });
+
+    navigate("/dashboard");
   };
 
   useEffect(() => {
