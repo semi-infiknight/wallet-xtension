@@ -605,7 +605,12 @@ export default function Header({
                     }}
                   ></input>
                 ) : (
-                  <motion.p className="flex justify-center relative">
+                  <motion.p
+                    className="flex justify-center relative"
+                    onClick={(e) => {
+                      if (userSettings?.isEoaSelected) parentClicked(e, true);
+                    }}
+                  >
                     {activeSmartAccountName?.length > 15
                       ? `${activeSmartAccountName.substr(0, 10)}...`
                       : activeSmartAccountName}

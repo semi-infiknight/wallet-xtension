@@ -267,3 +267,17 @@ export enum THEMECOLOR {
   LIME_ZEST = "#bef264",
   DEFAULT = "default",
 }
+
+export enum NFT_IMPORT_MODAL_FIELD_ERROR {
+  NULL,
+  BOTH,
+  ADDRESS,
+  TOKEN_ID,
+}
+
+export enum NFT_IMPORT_MODAL_RESPONSE_ERROR {
+  NULL,
+  TRY_AGAIN = "Error while importing NFT, try again later!",
+  NOT_FOUND = `NFT not found on this network.<br>Please verify the address and tokenId.`,
+  INVALID_OWNER = "This NFT doesn't belongs to you!",
+}

@@ -6,20 +6,16 @@ import { log } from "../../utils/helper";
 import { NFT } from "../../constants/Types";
 import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 import { Button } from "../ui/button";
+import {
+  NFT_IMPORT_MODAL_FIELD_ERROR,
+  NFT_IMPORT_MODAL_RESPONSE_ERROR,
+} from "../../constants/Enums";
 
 type ImportNftsModalParams = {
   isOpen: boolean;
   onClose: () => any;
   updateSingleImportedNftData: (data: any) => void;
 };
-
-// eslint-disable-next-line no-shadow
-enum FIELD_ERROR {
-  NULL,
-  BOTH,
-  ADDRESS,
-  TOKEN_ID,
-}
 
 const ImportNfts = ({
   isOpen,
@@ -28,33 +24,78 @@ const ImportNfts = ({
 }: ImportNftsModalParams) => {
   const [address, setAddress] = useState("");
   const [tokenId, setTokenId] = useState("");
-  const [showError, setShowError] = useState(false);
+  const [showError, setShowError] = useState<{
+    hasError: boolean;
+    errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR;
+  }>({ hasError: false, errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.NULL });
   const { smartAccountAddress, chainID } = useWalletConfig();
-  const [hasError, setHasError] = useState<FIELD_ERROR>(FIELD_ERROR.NULL);
+  const [hasError, setHasError] = useState<NFT_IMPORT_MODAL_FIELD_ERROR>(
+    NFT_IMPORT_MODAL_FIELD_ERROR.NULL,
+  );
 
   const handleAddressChange = (event: any) => {
     setAddress(event.target.value);
+    setShowError({
+      hasError: false,
+      errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.NULL,
+    });
+
+    if (!event.target.value) {
+      if (
+        hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH ||
+        hasError === NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID
+      )
+        setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.BOTH);
+      else setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS);
+    } else if (
+      hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH ||
+      hasError === NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID
+    )
+      setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID);
+    else setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.NULL);
   };
 
   const handleTokenIdChange = (event: any) => {
     setTokenId(event.target.value);
+    setShowError({
+      hasError: false,
+      errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.NULL,
+    });
+
+    if (!event.target.value) {
+      if (
+        hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH ||
+        hasError === NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS
+      )
+        setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.BOTH);
+      else setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID);
+    } else if (
+      hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH ||
+      hasError === NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS
+    )
+      setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS);
+    else setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.NULL);
   };
 
   const handleClose = () => {
     setAddress("");
     setTokenId("");
-    setShowError(false);
+    setShowError({
+      hasError: false,
+      errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.NULL,
+    });
     onClose();
   };
 
   const importSingleNft = async (e: any) => {
     e.preventDefault();
     try {
-      if (!address && tokenId === "") setHasError(FIELD_ERROR.BOTH);
-      else if (!address) setHasError(FIELD_ERROR.ADDRESS);
-      else if (tokenId === "" || !tokenId) setHasError(FIELD_ERROR.TOKEN_ID);
+      if (!address && tokenId === "")
+        setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.BOTH);
+      else if (!address) setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS);
+      else if (!tokenId) setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID);
       else {
-        setHasError(FIELD_ERROR.NULL);
+        setHasError(NFT_IMPORT_MODAL_FIELD_ERROR.NULL);
         const response: any = await Moralis.EvmApi.nft.getNFTMetadata({
           chain: chainID,
           format: "decimal",
@@ -63,6 +104,14 @@ const ImportNfts = ({
           address,
           tokenId,
         });
+
+        if (!response) {
+          setShowError({
+            hasError: true,
+            errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.NOT_FOUND,
+          });
+          return;
+        }
 
         if (smartAccountAddress === response.raw.owner_of) {
           const fetchedData: NFT = {
@@ -79,10 +128,17 @@ const ImportNfts = ({
           setTokenId("");
           onClose();
         } else {
-          setShowError(true);
+          setShowError({
+            hasError: true,
+            errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.INVALID_OWNER,
+          });
         }
       }
     } catch (error: any) {
+      setShowError({
+        hasError: true,
+        errorMessage: NFT_IMPORT_MODAL_RESPONSE_ERROR.TRY_AGAIN,
+      });
       log("Error in ImportNfts", error, "error");
     }
   };
@@ -92,7 +148,9 @@ const ImportNfts = ({
       {isOpen && (
         <div className="fixed top-0 left-0 w-full h-full flex items-center z-50 bg-primary-bg bg-opacity-80 p-4 text-md">
           <form
-            className="rounded-xl shadow-lg bg-secondary-bg w-full p-4 my-auto"
+            className={`rounded-xl shadow-lg bg-secondary-bg w-full p-4 my-auto ${
+              showError.hasError && " border border-red-700 "
+            }`}
             onSubmit={importSingleNft}
           >
             <div className="flex justify-between mb-5 px-4">
@@ -109,8 +167,8 @@ const ImportNfts = ({
               <p className="mb-1 ml-2 text-sm">Address</p>
               <input
                 className={`p-2 text-[12px] rounded w-full text-black ${
-                  hasError === FIELD_ERROR.ADDRESS ||
-                  hasError === FIELD_ERROR.BOTH
+                  hasError === NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS ||
+                  hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH
                     ? " border border-2 border-red-700 "
                     : " focus:outline-black "
                 } `}
@@ -118,8 +176,8 @@ const ImportNfts = ({
                 value={address}
                 onChange={handleAddressChange}
               />
-              {(hasError === FIELD_ERROR.ADDRESS ||
-                hasError === FIELD_ERROR.BOTH) && (
+              {(hasError === NFT_IMPORT_MODAL_FIELD_ERROR.ADDRESS ||
+                hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH) && (
                 <label className="text-[10px] text-red-700">
                   Token Address is required
                 </label>
@@ -130,26 +188,30 @@ const ImportNfts = ({
               <p className="mb-1 ml-2 text-sm">Token ID</p>
               <input
                 className={`p-2 text-[12px] rounded w-full text-black ${
-                  hasError === FIELD_ERROR.TOKEN_ID ||
-                  hasError === FIELD_ERROR.BOTH
+                  hasError === NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID ||
+                  hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH
                     ? " border border-2 border-red-700 "
                     : " focus:outline-black "
                 }  `}
-                type="number"
+                type="text"
                 value={tokenId}
                 onChange={handleTokenIdChange}
               />
-              {(hasError === FIELD_ERROR.TOKEN_ID ||
-                hasError === FIELD_ERROR.BOTH) && (
+              {(hasError === NFT_IMPORT_MODAL_FIELD_ERROR.TOKEN_ID ||
+                hasError === NFT_IMPORT_MODAL_FIELD_ERROR.BOTH) && (
                 <label className="text-[10px] text-red-700">
                   Token ID is required
                 </label>
               )}
             </div>
 
-            {showError && (
-              <p className="mt-4 text-center text-red-500 font-semibold">
-                This NFT doesn't belongs to you!
+            {showError.hasError && (
+              <p className="mt-4 text-center text-red-500 font-semibold text-sm">
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: `${showError.errorMessage}`,
+                  }}
+                />
               </p>
             )}
 
