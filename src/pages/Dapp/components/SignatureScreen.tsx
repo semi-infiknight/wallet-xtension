@@ -9,6 +9,7 @@ type SignatureScreenProps = {
   actualMessage: string;
   rejectSignRequest: (reason: string | null) => void;
   userSignMessage: () => void;
+  dappName?: string;
 };
 
 export default function SignatureScreen({
@@ -19,6 +20,7 @@ export default function SignatureScreen({
   actualMessage,
   rejectSignRequest,
   userSignMessage,
+  dappName,
 }: SignatureScreenProps) {
   return (
     <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
@@ -51,7 +53,7 @@ export default function SignatureScreen({
         </div>
       </div>
       <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min max-w-full truncate">
-        {storeData?.connect_origin}
+        {dappName || storeData?.connect_origin}
       </p>
       <p className="mt-4 text-center text-3xl font-bold">Signature request</p>
       <p className="mt-2 mx-auto w-[90%] text-center text-slate-500 text-[14px] ">

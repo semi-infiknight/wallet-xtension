@@ -56,7 +56,7 @@ export default function SignatureRequest() {
   const storeData: any = Store.getState();
 
   const { state } = useLocation();
-  const { id, message, topic } = state;
+  const { id, message, topic, dappName } = state;
   const { wcInstance } = useConfig();
   const navigate = useNavigate();
 
@@ -220,6 +220,7 @@ export default function SignatureRequest() {
           actualMessage={actualMessage}
           rejectSignRequest={rejectSignRequest}
           userSignMessage={userSignMessage}
+          dappName={dappName}
         />
       )}
       <VerifyPassword
