@@ -232,7 +232,7 @@ export default function Transaction() {
     finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
     const tx = await signer.sendTransaction(finalUserOp);
-    const transactionDetails = await tx.wait(2);
+    const transactionDetails = await tx.wait();
     const currentTimestamp: number = Math.floor(Date.now() / 1000);
 
     const explorerUrl: string = getExplorerTxUrl(chainId);
