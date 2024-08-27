@@ -622,9 +622,9 @@ export const setDappConnectionsData = async (data: DappsConnectionsType) => {
     data.connectedWallet,
     true,
   );
-  const dappConnections = allConnectedDapps[data.connectedWallet];
+  const dappConnections = allConnectedDapps[data.connectedWallet] || {};
 
-  if (Object.keys(dappConnections).length === 0) {
+  if (dappConnections && Object.keys(dappConnections).length === 0) {
     allConnectedDapps[data.connectedWallet] = [data];
   } else {
     allConnectedDapps[data.connectedWallet] = [...dappConnections, data];
@@ -638,7 +638,7 @@ export const removeDappConnectionsData = async (
   hostname: string,
 ) => {
   const allConnectedDapps = await getDappConnectionsData(connectedWallet, true);
-  const dappConnections = allConnectedDapps[connectedWallet];
+  const dappConnections = allConnectedDapps[connectedWallet] || {};
 
   if (Object.keys(dappConnections).length === 0) {
     return;
@@ -653,11 +653,9 @@ export const removeDappConnectionsData = async (
       [connectedWallet]: [],
     });
   } else {
-    newData.forEach((item: any) =>
-      localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
-        [item.connectedWallet]: [item],
-      }),
-    );
+    localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [connectedWallet]: [...newData],
+    });
   }
 };
 

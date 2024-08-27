@@ -1,5 +1,7 @@
 import { ethers } from "ethers";
 
+let DappName = "";
+
 async function WCEventHandler(
   {
     id,
@@ -28,6 +30,8 @@ async function WCEventHandler(
     const dappDescription = metadata?.description;
     const dappUrl = metadata?.url;
 
+    DappName = dappName;
+
     navigation("/dashboard/wc/connect", {
       id,
       dappName,
@@ -52,7 +56,12 @@ async function WCEventHandler(
 
       message = ethers.utils.toUtf8String(message);
 
-      navigation("/dashboard/wc/signature", { id, message, topic });
+      navigation("/dashboard/wc/signature", {
+        id,
+        message,
+        topic,
+        dappName: DappName,
+      });
     } else if (reqMethod === "eth_sendTransaction") {
       const { to, value, data, from, gasLimit } = reqParams[0];
 
