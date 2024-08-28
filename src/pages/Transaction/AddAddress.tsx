@@ -539,7 +539,7 @@ const AddAddresses = () => {
           onRightButtonClick={() => goToAddTokens()}
         />
 
-        <div className="flex  justify-between  items-center max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
+        <div className="flex  justify-between  items-center gap-2 max-w-[325px] mx-auto border border-gray-300 rounded-lg mt-4 mb-1 p-2">
           <input
             type="text"
             placeholder={placeholderValue}
