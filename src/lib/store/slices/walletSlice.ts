@@ -37,6 +37,7 @@ interface WalletState {
   isConnected: boolean;
   isInitialized: boolean;
   userSettings: UserSettingsType | null;
+  provider: ethers.providers.JsonRpcProvider | null;
   auth: AuthState;
   activeSmartAccountIndex: number;
 }
@@ -51,10 +52,22 @@ const initialState: WalletState = {
   isConnected: false,
   isInitialized: false,
   userSettings: null,
+  provider: null,
   activeSmartAccountIndex: 0,
   auth: {
     isLoggedIn: !!getItemFromStorage(STORAGE_KEYS.IS_LOGGED_IN),
   },
+};
+
+const getRpcProvider = (
+  provider: ethers.providers.JsonRpcProvider | null,
+  rpc: string | undefined,
+) => {
+  if (provider && provider?.connection?.url === rpc) {
+    return provider;
+  }
+
+  return new ethers.providers.JsonRpcProvider(rpc);
 };
 
 export const initializeWallet = createAsyncThunk(
@@ -106,7 +119,7 @@ export const initializeEOA = createAsyncThunk(
     { getState },
   ) => {
     const state = getState() as { wallet: WalletState };
-    const { chainData, userSettings } = state.wallet;
+    const { chainData, userSettings, provider: stateProvider } = state.wallet;
     let EOA = null;
 
     if (seedPhrase !== undefined) {
@@ -122,7 +135,8 @@ export const initializeEOA = createAsyncThunk(
       EOA = eoa;
     }
 
-    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
+    const provider = getRpcProvider(stateProvider, chainData?.rpc);
+
     const balance = await getCoinBalance(EOA.address, provider);
 
     setItemInStorage(STORAGE_KEYS.SIGNER, EOA.address);
@@ -132,6 +146,7 @@ export const initializeEOA = createAsyncThunk(
       eoaAddress: EOA.address,
       eoaPrivateKey: EOA.privateKey,
       balance,
+      provider,
     };
   },
 );
@@ -150,9 +165,10 @@ export const initializeSmartWallet = createAsyncThunk(
       eoaPrivateKey,
       activeSmartAccountIndex,
       userSettings,
+      provider: stateProvider,
     } = state.wallet;
 
-    const provider = new ethers.providers.JsonRpcProvider(chainData?.rpc);
+    const provider = getRpcProvider(stateProvider, chainData?.rpc);
 
     if (!eoaPrivateKey || !provider) {
       log("Signer or provider not initialized");
@@ -257,7 +273,12 @@ export const addNewSmartAccount = createAsyncThunk(
   "wallet/addNewSmartAccount",
   async (_, { getState, dispatch }) => {
     const state = getState() as { wallet: WalletState };
-    const { chainData, eoaPrivateKey, userSettings } = state.wallet;
+    const {
+      chainData,
+      eoaPrivateKey,
+      userSettings,
+      provider: stateProvider,
+    } = state.wallet;
 
     if (!chainData || !eoaPrivateKey || !userSettings) {
       throw new Error("Required wallet data is missing");
@@ -265,7 +286,7 @@ export const addNewSmartAccount = createAsyncThunk(
 
     const signer = new ethers.Wallet(
       eoaPrivateKey,
-      new ethers.providers.JsonRpcProvider(chainData.rpc),
+      getRpcProvider(stateProvider, chainData.rpc),
     );
 
     const newSmartAccountIndex = userSettings.accounts.length;
@@ -368,6 +389,7 @@ const walletSlice = createSlice({
           state.eoaAddress = action.payload.eoaAddress;
           state.eoaPrivateKey = action.payload.eoaPrivateKey;
           state.eoaBalance = action.payload.balance;
+          state.provider = action.payload.provider;
           state.isInitialized = true;
         }
       })

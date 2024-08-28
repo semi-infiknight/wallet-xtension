@@ -25,7 +25,19 @@ const useWalletConfig = () => {
       provider,
       chainID,
     };
-  }, [walletState]);
+  }, [
+    walletState.chainData,
+    walletState.eoaAddress,
+    walletState.eoaBalance,
+    walletState.eoaPrivateKey,
+    walletState.smartAccountAddress,
+    walletState.smartAccountBalance,
+    walletState.isConnected,
+    walletState.isInitialized,
+    walletState.userSettings,
+    walletState.activeSmartAccountIndex,
+    walletState.auth.isLoggedIn,
+  ]);
 
   return combinedWalletState;
 };

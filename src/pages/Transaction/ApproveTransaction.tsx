@@ -254,7 +254,7 @@ const ApproveTransaction = () => {
       finalUserOp.value = BigNumber.from(finalUserOp?.value);
 
       const tx = await signer.sendTransaction(finalUserOp);
-      const transactionDetails = await tx.wait(2);
+      const transactionDetails = await tx.wait();
       const currentTimestamp: number = Math.floor(Date.now() / 1000);
       const explorerUrl: string = getExplorerTxUrl(chainId);
       const rawTransaction: RawTransactionObjectType[] = [];
@@ -397,7 +397,7 @@ const ApproveTransaction = () => {
     }
   };
 
-  const sendTransaction = async (
+  const sendSCTransaction = async (
     finalUserOp: Partial<UserOperationStruct>,
     _isGasless: boolean,
   ) => {
@@ -608,7 +608,7 @@ const ApproveTransaction = () => {
           );
         }
 
-        await sendTransaction(finalUserOp, false);
+        await sendSCTransaction(finalUserOp, false);
       }
     } catch (e) {
       toast.error("Transaction was cancelled.");
@@ -672,7 +672,7 @@ const ApproveTransaction = () => {
       setTransactionInProcess(true);
       setFillStarted(true);
 
-      await sendTransaction(gaslessTransactionOp, true);
+      await sendSCTransaction(gaslessTransactionOp, true);
     } catch (e) {
       toast.error("Gasless Transaction was cancelled.");
 

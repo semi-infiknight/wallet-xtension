@@ -365,37 +365,98 @@ export const getTokenData = async (
   return { name, symbol, balance, decimals };
 };
 
+const tokenBalance: any = {};
+
 export const getTokenBalance = async (
   tokenAddress: string,
   provider: any,
   userAddress: string,
   setBalance?: any,
 ) => {
-  const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
-  const decimals = await contract.decimals();
+  if (
+    !tokenBalance ||
+    !tokenBalance[`${userAddress}`] ||
+    !tokenBalance[`${userAddress}`][`${tokenAddress}`] ||
+    tokenBalance[`${userAddress}`][`${tokenAddress}`]?.time <
+      Number(new Date()) - 5000
+  ) {
+    const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
 
-  let balance = await contract.balanceOf(userAddress);
+    let decimals;
 
-  balance = ethers.utils.formatUnits(balance, decimals);
-  if (setBalance) {
-    setBalance(balance.toString());
+    if (
+      tokenBalance &&
+      tokenBalance[`${userAddress}`] &&
+      tokenBalance[`${userAddress}`][`${tokenAddress}`] &&
+      tokenBalance[`${userAddress}`][`${tokenAddress}`]?.decimals
+    )
+      decimals = tokenBalance[`${userAddress}`][`${tokenAddress}`]?.decimals;
+    else decimals = await contract.decimals();
+
+    let balance = await contract.balanceOf(userAddress);
+
+    tokenBalance[`${userAddress}`] = {
+      ...tokenBalance[`${userAddress}`],
+      [`${tokenAddress}`]: {
+        time: Number(new Date()),
+        balance,
+        decimals,
+      },
+    };
+    balance = ethers.utils.formatUnits(balance, decimals);
+    if (setBalance) {
+      setBalance(balance.toString());
+    }
+
+    return balance.toString();
   }
 
-  return balance.toString();
+  if (setBalance) {
+    setBalance(
+      ethers.utils.formatUnits(
+        tokenBalance[`${userAddress}`][`${tokenAddress}`].balance,
+        tokenBalance[`${userAddress}`][`${tokenAddress}`].decimals,
+      ),
+    );
+  }
+
+  return ethers.utils.formatUnits(
+    tokenBalance[`${userAddress}`][`${tokenAddress}`].balance,
+    tokenBalance[`${userAddress}`][`${tokenAddress}`].decimals,
+  );
 };
+
+const coinBalance: any = {};
 
 export const getCoinBalance = async (
   userAddress: string,
   provider: any,
   setBalance?: any,
 ) => {
-  const balance = await provider.getBalance(userAddress);
+  if (
+    !coinBalance ||
+    !coinBalance[`${userAddress}`] ||
+    coinBalance[`${userAddress}`]?.time < Number(new Date()) - 5000
+  ) {
+    const balance = await provider.getBalance(userAddress);
 
-  if (setBalance) {
-    setBalance(ethers.utils.formatEther(balance));
+    coinBalance[`${userAddress}`] = {
+      time: Number(new Date()),
+      balance,
+    };
+
+    if (setBalance) {
+      setBalance(ethers.utils.formatEther(balance));
+    }
+
+    return ethers.utils.formatEther(balance);
   }
 
-  return ethers.utils.formatEther(balance);
+  if (setBalance) {
+    setBalance(ethers.utils.formatEther(coinBalance[`${userAddress}`].balance));
+  }
+
+  return ethers.utils.formatEther(coinBalance[`${userAddress}`].balance);
 };
 
 export const generateSHA256Hash = (data: string) => sha256(data);
@@ -517,7 +578,6 @@ export const getAccentColor = async (_chainId: any): Promise<string> => {
   try {
     const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
-    console.log("eoa", eoa);
     const userIndex = usersSettings.findIndex(
       (user: UserSettingsType) => user.address === eoa,
     );

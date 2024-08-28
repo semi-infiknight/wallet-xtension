@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { fetchAssets } from "../slices/assetsSlice";
 import { getItemFromStorage } from "../../../utils/helper";
 import { STORAGE_KEYS } from "../../../constants/Enums";
@@ -7,9 +7,18 @@ import { useAppDispatch, useAppSelector } from "../../store/hooks";
 
 const useAssets = () => {
   const dispatch = useAppDispatch();
+  const [assetsTimerStart, setAssetsTimerStart] = useState(false);
   const { tokens, loading, error } = useAppSelector((state) => state.assets);
   const { smartAccountAddress, getProvider, userSettings, eoaAddress } =
     useWallet();
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setAssetsTimerStart(false);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const fetchAssetsData = async () => {
@@ -27,7 +36,10 @@ const useAssets = () => {
         : smartAccountAddressInStorage || smartAccountAddress;
 
       if (chainId && provider && userAddress) {
-        dispatch(fetchAssets({ chainId, userAddress, provider }));
+        if (!assetsTimerStart) {
+          dispatch(fetchAssets({ chainId, userAddress, provider }));
+          setAssetsTimerStart(true);
+        }
       }
     };
 

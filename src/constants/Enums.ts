@@ -281,3 +281,9 @@ export enum NFT_IMPORT_MODAL_RESPONSE_ERROR {
   NOT_FOUND = `NFT not found on this network.<br>Please verify the address and tokenId.`,
   INVALID_OWNER = "This NFT doesn't belongs to you!",
 }
+
+export enum TRANSACTION_APP_TYPE {
+  IN_APP,
+  WALLET_CONNECT,
+  DAPP_INTERACTION,
+}

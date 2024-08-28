@@ -67,6 +67,12 @@ const useWallet = () => {
   }, [dispatch]);
 
   const getProvider = useCallback(() => {
+    const { provider } = wallet;
+
+    if (provider && provider?.connection?.url === wallet?.chainData?.rpc) {
+      return provider;
+    }
+
     if (wallet.chainData && wallet.chainData.rpc) {
       return new ethers.providers.JsonRpcProvider(wallet.chainData.rpc);
     }
