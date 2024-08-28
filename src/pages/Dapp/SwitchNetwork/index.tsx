@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
-import { useConfig } from "../../../context/ConfigProvider";
 import logo from "../../../assets/tokens/eth.png";
 import angleRight from "../../../assets/angle-right.svg";
 import { validateBiometric } from "../../../hooks/functional-hooks";
@@ -18,6 +17,7 @@ import { STORAGE_KEYS, DEVICE_AUTH_TYPE } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const SwitchNetwork = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -27,9 +27,16 @@ const SwitchNetwork = () => {
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
   );
-
-  const { smartAccountAddress, provider, init, smartAccountProvider, EOA } =
-    useConfig();
+  const [activeSmartWallet, setActiveSmartWallet] =
+    useState<UserSettingsType | null>(null);
+  const {
+    smartAccountAddress,
+    provider,
+    init,
+    isInitialized,
+    eoaAddress,
+    userSettings,
+  } = useWalletConfig();
 
   const {
     isVerifyPassModalOpen,
@@ -38,7 +45,6 @@ const SwitchNetwork = () => {
     showPasswordError,
   } = usePasswordVerification();
 
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
   const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
   const [chainDetails, setChainDetails] = useState(
     getChainDetails(chainIDFromStorage),
@@ -46,18 +52,17 @@ const SwitchNetwork = () => {
 
   const storeData: any = Store.getTempState();
 
-  const [SCW] = useState(item || null);
-
   useEffect(() => {
     const fetchUserSettings = async () => {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
+          setActiveSmartWallet(usersSettings[userIndex]);
           const { authenticationType, biometrics } =
             usersSettings[userIndex].settings.security;
 
@@ -72,7 +77,7 @@ const SwitchNetwork = () => {
     };
 
     fetchUserSettings();
-  }, [walletAuthType, EOA]);
+  }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
     const _chainDetails = getChainDetails(chainIDFromStorage);
@@ -81,8 +86,7 @@ const SwitchNetwork = () => {
   }, [chainIDFromStorage]);
 
   useEffect(() => {
-    if (provider)
-      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
+    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
   }, [provider, smartAccountAddress, chainIDFromStorage]);
 
   const rejectConnectionRequest = (reason: string | null = null) => {
@@ -116,7 +120,10 @@ const SwitchNetwork = () => {
       return;
     }
 
-    init(Number(storeData?.requestedChainId));
+    init({
+      walletName: activeSmartWallet?.walletName || "",
+      chainId: Number(storeData?.requestedChainId || 0),
+    });
     await setItemInStorage(
       STORAGE_KEYS.NETWORK,
       Number(storeData?.requestedChainId),
@@ -124,7 +131,7 @@ const SwitchNetwork = () => {
 
     setTimeout(() => {
       EthProvider.onAccept({
-        address: SCW || smartAccountAddress,
+        address: userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress,
         chainId: Number(storeData?.requestedChainId),
         isConnected: true,
         balance,
@@ -134,10 +141,10 @@ const SwitchNetwork = () => {
   };
 
   useEffect(() => {
-    if (smartAccountProvider && provider && smartAccountAddress) {
+    if (isInitialized && provider && smartAccountAddress) {
       setIsLoading(false);
     }
-  }, [smartAccountProvider, smartAccountAddress, provider]);
+  }, [isInitialized, smartAccountAddress, provider]);
 
   return (
     <>
@@ -152,7 +159,7 @@ const SwitchNetwork = () => {
           <p className=" mt-8 text-center text-lg font-semibold">
             Allow this site to switch the network?
           </p>
-          <p className="text-gray-400 mt-2 text-center text-sm">
+          <p className="text-gray-500 mt-2 text-center text-sm">
             This will switch the selected network within WalletX to a previously
             added network:
           </p>

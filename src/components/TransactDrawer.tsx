@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -11,15 +12,25 @@ import sendIcon from "../assets/arrow-up.png";
 import swapIcon from "../assets/swap.png";
 import bridgeIcon from "../assets/bridge.png";
 import { getAccentColor } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 type TransactParam = {
   isOpen: boolean;
 };
 const TransactDrawer = ({ isOpen }: TransactParam) => {
   const navigate = useNavigate();
-  const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
+  const { chainID } = useWalletConfig();
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainID);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainID]);
 
   const menu = [
     {
@@ -50,7 +61,7 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
       <div
         className={`${
           isOpen ? "bottom-0 " : " translate-y-full bg-transparent"
-        }   fixed flex justify-center items-end bottom-0 left-1/2 translate-x-[-50%]  w-full h-[110%] bg-primary-bg   text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform bg-opacity-90 pb-24`}
+        }   fixed flex justify-center items-end bottom-0 left-1/2 translate-x-[-50%]  w-full h-[110%] bg-primary-bg   text-white  rounded-t-3xl  mt-10 px-4 py-5 transition duration-1000  transform bg-opacity-90 pb-24 z-20`}
       >
         <div className="flex flex-col gap-3 w-full justify-center text-md ">
           <h1 className="text-lg font-semibold tracking-wide mb-2 mx-auto">
@@ -72,9 +83,9 @@ const TransactDrawer = ({ isOpen }: TransactParam) => {
                   >
                     <div
                       key={index}
-                      onClick={() => {
-                        navigate(item.navigateTo);
-                      }}
+                      onClick={() =>
+                        item.navigateTo && navigate(item.navigateTo)
+                      }
                       className={`w-full flex justify-start items-center gap-3  `}
                     >
                       <img

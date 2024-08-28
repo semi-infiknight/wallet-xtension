@@ -15,8 +15,8 @@ import {
   ManageAddressModalType,
   UserSettingsType,
 } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
 import { STORAGE_KEYS } from "../../constants/Enums";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const ManageAddressModal = ({
   isOpen,
@@ -29,7 +29,7 @@ const ManageAddressModal = ({
   const [isDeleteAddressModalOpen, setIsDeleteAddressModalOpen] =
     useState<boolean>(false);
   const modal = useRef(null);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const openRenameAddressModal = () => {
     setIsRenameAddressModalOpen(true);
@@ -55,7 +55,7 @@ const ManageAddressModal = ({
         await getUserSettingsData();
 
       const userIndex = currentAddressBook.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       const addressBookOfEOA =

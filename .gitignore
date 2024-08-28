@@ -26,3 +26,5 @@ yarn-error.log*
 
 .env*
 src/config/env.js
+
+.vscode/launch.json

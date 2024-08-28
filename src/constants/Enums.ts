@@ -150,6 +150,7 @@ export enum STORAGE_KEYS {
   USER_SETTINGS = "usersSettings",
   PREVIOUS_TRANSACTIONS = "previousTransactions",
   APP_VERSION = "version",
+  DAPP_CONNECTIONS = "dappConnections",
 }
 
 export enum DEVICE_AUTH_TYPE {
@@ -250,3 +251,39 @@ export const LOCK_TIME = {
     minutes: -1,
   },
 };
+
+export enum THEMECOLOR {
+  BLAZE_RED = "#dc2626",
+  ORANGE_EMBER = "#f97316",
+  GOLDRUSH_YELLOW = "#fcd34d",
+  GREEN_SURGE = "#4ade80",
+  AQUA_CYAN = "#22d3ee",
+  BLUE_WAVE = "#3b82f6",
+  INDIGO_ABYSS = "#6366f1",
+  VIOLET_VORTEX = "#8b5cf6",
+  PURPLE_MYSTIC = "#a855f7",
+  FUCHSIA_FIZZ = "#d946ef",
+  PINK_PULSE = "#f472b6",
+  LIME_ZEST = "#bef264",
+  DEFAULT = "default",
+}
+
+export enum NFT_IMPORT_MODAL_FIELD_ERROR {
+  NULL,
+  BOTH,
+  ADDRESS,
+  TOKEN_ID,
+}
+
+export enum NFT_IMPORT_MODAL_RESPONSE_ERROR {
+  NULL,
+  TRY_AGAIN = "Error while importing NFT, try again later!",
+  NOT_FOUND = `NFT not found on this network.<br>Please verify the address and tokenId.`,
+  INVALID_OWNER = "This NFT doesn't belongs to you!",
+}
+
+export enum TRANSACTION_APP_TYPE {
+  IN_APP,
+  WALLET_CONNECT,
+  DAPP_INTERACTION,
+}

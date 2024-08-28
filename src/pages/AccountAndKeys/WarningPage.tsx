@@ -11,9 +11,7 @@ import {
 import usePasswordVerification from "../../hooks/functional-hooks/usePasswordVerification";
 import {
   generateMnemonicAndEoa,
-  // getActiveDevice,
   getActiveUserDevice,
-  // getDevicesFromStorage,
   getUserSettingsData,
   log,
 } from "../../utils/helper";
@@ -29,9 +27,9 @@ import {
   // DeviceDefault,
   UserSettingsDefault,
 } from "../../constants/TypesDefaults";
-import { useConfig } from "../../context/ConfigProvider";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
 import VerifyPassword from "../../components/Modals/VerifyPassword";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 declare global {
   interface Window {
@@ -48,7 +46,7 @@ const WarningPage = () => {
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE>(
     DEVICE_AUTH_TYPE.PASSWORD,
   );
-  const { SCW, smartAccountAddress, EOA } = useConfig();
+  const { smartAccountAddress, eoaAddress } = useWalletConfig();
   // const devices = getDevicesFromStorage();
   const navigate = useNavigate();
   const biometricAuth = validateBiometric();
@@ -94,12 +92,12 @@ const WarningPage = () => {
   };
 
   async function setUserDevices() {
-    setActiveDevice(await getActiveUserDevice(EOA));
+    setActiveDevice(await getActiveUserDevice(eoaAddress));
   }
 
   useEffect(() => {
     setUserDevices();
-  }, [SCW, smartAccountAddress, EOA]);
+  }, [smartAccountAddress, eoaAddress]);
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -107,7 +105,7 @@ const WarningPage = () => {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -130,7 +128,7 @@ const WarningPage = () => {
     <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute={!fromRoute ? "/dashboard/settings" : "/"}
+        leftDestinationRoute={!fromRoute ? "/setting/edit-account" : "/"}
         title=""
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}
         backRouteState={!fromRoute}
@@ -152,7 +150,7 @@ const WarningPage = () => {
             </p>
           </div>
           <div className="flex gap-5 justify-center items-center">
-            <EyeOff size={22} className="text-purple-400" />
+            <EyeOff size={22} className="text-purple-500" />
             <p className="text-sm w-[90%]">
               Make sure nobody can view your screen when viewing your Secret
               Recovery Phrase.

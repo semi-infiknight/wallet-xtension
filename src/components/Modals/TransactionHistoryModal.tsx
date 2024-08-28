@@ -48,7 +48,7 @@ const TransactionHistoryModal = ({
           <p className="font-semibold">Status</p>
           {txnDetails.explorer ? (
             <p
-              className="text-blue-600 cursor-pointer"
+              className="text-blue-500 cursor-pointer"
               onClick={() =>
                 window.open(
                   `${txnDetails.explorer + txnDetails.transaction_id}`,
@@ -60,7 +60,7 @@ const TransactionHistoryModal = ({
             </p>
           ) : (
             <p
-              className="text-blue-600"
+              className="text-blue-500"
               onClick={() => setAddABlockExplorer(true)}
             >
               Add on block explorer
@@ -74,7 +74,7 @@ const TransactionHistoryModal = ({
             <p className="text-red-500 text-sm">Rejected</p>
           )}
           <p
-            className="text-blue-600 cursor-pointer"
+            className="text-blue-500 cursor-pointer"
             onClick={() => copyToClipboard(txnDetails.transaction_id || "")}
           >
             Copy transaction ID
@@ -99,13 +99,13 @@ const TransactionHistoryModal = ({
 
         <div>
           <p className="font-semibold mb-2">Transaction</p>
-          <div className="flex justify-between mb-1 text-gray-400">
+          <div className="flex justify-between mb-1 text-gray-500">
             <p>Nonce</p>
             <p>{txnDetails.nonce}</p>
           </div>
-          <div className="flex justify-between mb-1 text-gray-400">
+          <div className="flex justify-between mb-1 text-gray-500">
             <p>Amount</p>
-            <p className="text-gray-400">
+            <p className="text-gray-500">
               <p>
                 {txnDetails.label.includes("Sent")
                   ? `- ${correctAmount(txnDetails.amount)}`
@@ -114,19 +114,19 @@ const TransactionHistoryModal = ({
             </p>
           </div>
           {txnDetails.gas_limit && (
-            <div className="flex justify-between mb-1 text-gray-400">
+            <div className="flex justify-between mb-1 text-gray-500">
               <p>Gas Limit</p>
               <p>{txnDetails.gas_limit}</p>
             </div>
           )}
           {txnDetails.gas_price && (
-            <div className="flex justify-between mb-1 text-gray-400">
+            <div className="flex justify-between mb-1 text-gray-500">
               <p>Gas Price</p>
               <p>{txnDetails.gas_price}</p>
             </div>
           )}
           {txnDetails.gas_used && (
-            <div className="flex justify-between mb-1 text-gray-400">
+            <div className="flex justify-between mb-1 text-gray-500">
               <p>Gas Used</p>
               <p>{txnDetails.gas_used}</p>
             </div>
@@ -156,13 +156,13 @@ const TransactionHistoryModal = ({
             </div>
             <div className="flex justify-around gap-2">
               <button
-                className="w-[48%] bg-blue-600 p-2 rounded"
+                className="w-[48%] bg-blue-500 p-2 rounded"
                 onClick={() => setAddABlockExplorer(false)}
               >
                 Add
               </button>
               <button
-                className="w-[48%] bg-blue-600 p-2 rounded"
+                className="w-[48%] bg-blue-500 p-2 rounded"
                 onClick={() => setAddABlockExplorer(false)}
               >
                 Cancel

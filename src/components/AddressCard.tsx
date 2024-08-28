@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { MoreVertical, UserPlus } from "react-feather";
 import {
-  generateAddressIcon,
   getShortDisplayString,
   getUserSettingsData,
   log,
@@ -14,7 +13,8 @@ import {
   AddressCardType,
   UserSettingsType,
 } from "../constants/Types";
-import { useConfig } from "../context/ConfigProvider";
+import Web3AvatarComponent from "./Web3AvatarComponent";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
 
 const AddressCard = ({
   name,
@@ -25,7 +25,6 @@ const AddressCard = ({
   isAddAddressModalActive,
   usersDomainName: userHandle,
 }: AddressCardType) => {
-  const [addressIcon, setAddressIcon] = useState("");
   const [isManageAddressModalOpen, setIsManageAddressModalOpen] =
     useState<boolean>(false);
   const [isRenameAddressModalOpen, setIsRenameAddressModalOpen] =
@@ -33,11 +32,8 @@ const AddressCard = ({
   const [isAddressPresentInAddressBook, setIsAddressPresentInAddressBook] =
     useState<boolean>(false);
   const [showButton, setShowButton] = useState<boolean>(false);
-  const [addressBookEntries, setAddressBookEntries] = useState<
-    AddressInAddressBookType[]
-  >([]);
 
-  const { smartAccountAddress, EOA } = useConfig();
+  const { smartAccountAddress, eoaAddress } = useWalletConfig();
   const location = useLocation();
   const currentPath = location.pathname;
 
@@ -73,7 +69,7 @@ const AddressCard = ({
         await getUserSettingsData();
 
       const userIndex = currentAddressBook.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       const addressBookOfEOA =
@@ -89,33 +85,9 @@ const AddressCard = ({
     }
   };
 
-  const fetchAddressBookEntries = async () => {
-    try {
-      const usersSettings: UserSettingsType[] = await getUserSettingsData();
-
-      const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
-      );
-
-      if (userIndex !== -1) {
-        const userAddressBook = usersSettings[userIndex].settings.addressBook;
-
-        setAddressBookEntries(userAddressBook);
-      } else {
-        setAddressBookEntries([]);
-      }
-    } catch (error) {
-      log("Error fetching address book entries:", error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries]);
-
   useEffect(() => {
     checkAddressInAddressBook(address);
-  }, [address, smartAccountAddress, addressBookEntries]);
+  }, [address, smartAccountAddress]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -125,10 +97,6 @@ const AddressCard = ({
     return () => clearTimeout(timer);
   }, []);
 
-  useEffect(() => {
-    setAddressIcon(generateAddressIcon(address));
-  }, [address]);
-
   return (
     <>
       <div className=" relative max-w-[92%] mx-auto m-3 ">
@@ -137,16 +105,11 @@ const AddressCard = ({
             sendAddress();
             onClick();
           }}
-          className={`flex flex-row gap-3 h-16 max-h-16 items-center bg-card-bg text-white rounded-xl shadow-md pl-3 pr-2 py-2 border-2 border-black hover:border-neutral-400 ${
+          className={`flex flex-row gap-3 h-16 max-h-16 items-center bg-card-bg text-white rounded-xl shadow-md pl-3 pr-2 py-2 border-2 border-black hover:border-neutral-500 ${
             isSelected ? "border-2 border-solid border-gray-300 " : ""
           }`}
         >
-          <img
-            // src={generateAddressIcon(address)}
-            src={addressIcon}
-            alt="Address Logo"
-            className=" h-10 rounded-xl object-cover  border-2 border-gray-100 "
-          />
+          <Web3AvatarComponent address={address} className=" w-11 h-9" />
 
           <div className="w-full flex justify-between items-center leading-[1.2em]">
             <div>

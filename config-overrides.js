@@ -14,6 +14,7 @@ module.exports = function override(config) {
     url: require.resolve("url"),
     "process/browser": require.resolve("process/browser"),
   });
+
   config.resolve.fallback = fallback;
   config.plugins = (config.plugins || []).concat([
     new webpack.ProvidePlugin({
@@ -21,5 +22,6 @@ module.exports = function override(config) {
       Buffer: ["buffer", "Buffer"],
     }),
   ]);
+
   return config;
 };

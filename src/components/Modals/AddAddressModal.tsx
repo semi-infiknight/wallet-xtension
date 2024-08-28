@@ -3,14 +3,8 @@ import { ethers } from "ethers";
 import { X } from "react-feather";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
+import { INPUT_VALUE } from "../../constants/Enums";
 import {
-  DEVICE_AUTH_TYPE,
-  INPUT_VALUE,
-  TIME,
-  WALLET_TYPE,
-} from "../../constants/Enums";
-import {
-  getTime,
   getUserSettingsData,
   log,
   setUserSettingsData,
@@ -20,14 +14,14 @@ import {
   AddAddressModalType,
   UserSettingsType,
 } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
   const isModalOpen = isOpen;
   const [enteredAddress, setEnteredAddress] = useState<string>("");
   const [enteredName, setEnteredName] = useState<string>("");
   const [isValid, setIsValid] = useState<boolean>(false);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const isValidAddresses = (address: any) => {
     if (ethers.utils.isAddress(address)) {
@@ -49,53 +43,17 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
 
   const updateAddressBook = async (
     _accountDetails: AddressInAddressBookType,
-    _EOA: string,
+    _eoaAddress: string,
   ) => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: any) => user.address === _EOA,
+        (user: any) => user.address === _eoaAddress,
       );
 
-      if (userIndex === -1) {
+      if (userIndex !== -1) {
         // TODO delete it before pushing to production and show some error User not found, create a new entry
-        const time = getTime(TIME.IMMEDIATELY);
-        const newUser: UserSettingsType = {
-          address: _EOA,
-          id: "",
-          hashCode: "",
-          walletType: WALLET_TYPE.GENERATED,
-          walletName: "Generated Wallet",
-          activeSmartAccountAddress: "",
-          accounts: [],
-          settings: {
-            security: {
-              autoLockTimer: time.minutes,
-              autoLockTimerLabel: time.time,
-              authenticationType: DEVICE_AUTH_TYPE.BOTH,
-              password: "",
-              biometrics: "",
-            },
-            recoveryPhrase: {
-              seedPhraseBackedUp: false,
-            },
-            transactionSettings: {
-              connect: DEVICE_AUTH_TYPE.NONE,
-              signMsg: DEVICE_AUTH_TYPE.NONE,
-              approveTransaction: DEVICE_AUTH_TYPE.PASSKEY,
-            },
-            addressBook: [_accountDetails],
-            developerMode: {
-              showTestnet: false,
-              turnOffAds: false,
-            },
-          },
-        };
-
-        usersSettings.push(newUser);
-        log("EOA address might not be generated properly ");
-      } else {
         // User found, update the address book
         const userAddressBook = usersSettings[userIndex].settings.addressBook;
 
@@ -142,7 +100,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
     const name = enteredName;
     const accountDetails = { address, name };
 
-    updateAddressBook(accountDetails, EOA);
+    updateAddressBook(accountDetails, eoaAddress);
     onClose();
   };
 
@@ -157,7 +115,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div className="fixed top-0 w-full h-full  bg-primary-bg bg-opacity-50 z-50 flex justify-center items-center">
           <div className=" flex flex-col gap-3 p-4 w-[90%]  justify-center items-center  rounded-xl shadow-lg bg-secondary-bg ">
             <div className="relative w-full text-center m-auto">
               <span className=" text-md font-bold text-neutral-200 ">
@@ -180,7 +138,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onChange={(e) => {
                     handleInputChange(INPUT_VALUE.NAME, e);
                   }}
-                  className="w-full rounded-md  text-sm px-2 py-2 focus:outline-none bg-transparent border border-neutral-600"
+                  className="w-full rounded-md  text-sm px-2 py-2 focus:outline-none bg-transparent border border-neutral-500"
                   type="text"
                   placeholder="Satoshi"
                   maxLength={15}
@@ -192,7 +150,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                   onChange={(e) => {
                     handleInputChange(INPUT_VALUE.ADDRESS, e);
                   }}
-                  className="w-full rounded-md text-sm  px-2 py-2 focus:outline-none bg-transparent border border-neutral-600"
+                  className="w-full rounded-md text-sm  px-2 py-2 focus:outline-none bg-transparent border border-neutral-500"
                   type="text"
                   placeholder=" Enter address"
                 />
@@ -208,7 +166,7 @@ const AddAddressModal = ({ isOpen, onClose }: AddAddressModalType) => {
                 enteredAddress === ""
                   ? "bg-card-bg2  hover:bg-card-bg2 "
                   : ` ${
-                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-600"
+                      isValid ? "bg-card-bg2  hover:bg-card-bg2 " : "bg-red-500"
                     }
                   `
               }  `}

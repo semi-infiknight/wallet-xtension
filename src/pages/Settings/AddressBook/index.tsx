@@ -9,9 +9,9 @@ import {
   UserSettingsType,
 } from "../../../constants/Types";
 import { getUserSettingsData, log } from "../../../utils/helper";
-import { useConfig } from "../../../context/ConfigProvider";
 import AddressBookEntries from "../../../components/AddressBookEntries";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const AddressBook = () => {
   const [isAddAddressModalOpen, setIsAddAddressModalOpen] =
@@ -20,7 +20,7 @@ const AddressBook = () => {
     AddressInAddressBookType[]
   >([]);
 
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const openAddAddressModal = () => {
     setIsAddAddressModalOpen(true);
@@ -35,7 +35,7 @@ const AddressBook = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -52,7 +52,7 @@ const AddressBook = () => {
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [EOA, addressBookEntries]);
+  }, [eoaAddress, addressBookEntries]);
 
   return (
     <PageTransitionWrapper>

@@ -1,21 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ethers } from "ethers";
-import { getAccentColor } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
+import { getAccentColor, getItemFromStorage } from "../../utils/helper";
 import arrow from "../../assets/diagonal-right-up-arrow.svg";
 import TransactionHistoryModal from "../Modals/TransactionHistoryModal";
 import { TransactionData } from "../../constants/Types";
 import confirmed from "../../assets/confiremed.png";
 import rejected from "../../assets/failed.png";
+import useWallet from "../../lib/store/hooks/useWallet";
+import { STORAGE_KEYS } from "../../constants/Enums";
 
 const TransactionHistory = ({
   transaction,
 }: {
   transaction: TransactionData;
 }) => {
-  const { chainId } = useConfig();
-  const accentColor = getAccentColor(chainId);
+  const { chainData } = useWallet();
+  const chianIdInStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const chainId = chainData?.chainId || chianIdInStorage;
   const [showTransactionDetail, setShowTransactionDetail] = useState(false);
+
+  const [accentColor, setAccentColor] = useState("#000000");
+
+  const fetchTheme = async () => {
+    const theme = await getAccentColor(chainId);
+
+    setAccentColor(theme);
+  };
+
+  useEffect(() => {
+    fetchTheme();
+  }, [chainId]);
 
   const toggleTransactionDetail = () => {
     setShowTransactionDetail(!showTransactionDetail);
@@ -69,7 +83,7 @@ const TransactionHistory = ({
       </div>
 
       {showTransactionDetail && (
-        <div className="absolute top-0 left-0 h-full w-full p-2 bg-black bg-opacity-90 z-50">
+        <div className="absolute top-0 left-0 h-full w-full p-2 bg-primary-bg bg-opacity-90 z-50">
           <TransactionHistoryModal
             txnDetails={transaction}
             onClose={toggleTransactionDetail}

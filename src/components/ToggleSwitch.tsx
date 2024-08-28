@@ -42,7 +42,7 @@ const ToggleSwitch = ({
     >
       <motion.div
         className={`absolute rounded-full ${
-          isDisable ? "bg-green-300" : "bg-green-400 shadow-lg"
+          isDisable ? "bg-green-300" : "bg-green-500 shadow-lg"
         }`}
         style={{ width: `${width}px`, height: `${height}px` }}
         variants={{ off: { scale: 0 }, on: { scale: 1 } }}

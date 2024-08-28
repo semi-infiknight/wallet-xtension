@@ -8,9 +8,9 @@ import {
 } from "../../../constants/Enums";
 import TransactionSettingOption from "../../../components/Modals/TransactionSettingOption";
 import { UserSettingsType } from "../../../constants/Types";
-import { useConfig } from "../../../context/ConfigProvider";
 import { getUserSettingsData, log } from "../../../utils/helper";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const TransactionSetting = () => {
   const [showModal, setShowModal] = useState(false);
@@ -23,14 +23,14 @@ const TransactionSetting = () => {
     useState<DEVICE_AUTH_TYPE>(DEVICE_AUTH_TYPE.NONE);
   const [selectedTransactionType, setSelectedTransactionType] =
     useState<TRANSACTION_TYPE>(TRANSACTION_TYPE.NONE);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -51,7 +51,7 @@ const TransactionSetting = () => {
     authMethodForApproveTransaction,
     authMethodForSign,
     authMethodForConnect,
-    EOA,
+    eoaAddress,
     showModal,
   ]);
 
@@ -59,7 +59,7 @@ const TransactionSetting = () => {
     <PageTransitionWrapper>
       <PageTitle
         leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.ARROW_LEFT}
-        leftDestinationRoute="/dashboard/settings"
+        leftDestinationRoute="/settings/security"
         title="Transaction Settings"
         backRouteState={true}
         rightButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

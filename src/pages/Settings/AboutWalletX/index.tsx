@@ -49,7 +49,7 @@ const About = () => {
             transition={{ duration: 1 }}
             className="flex justify-center items-center mt-10 mb-5"
           >
-            <img className="h-16 bg-black z-20" src={logo} alt="walletx" />
+            <img className="h-16 bg-primary-bg z-20" src={logo} alt="walletX" />
           </motion.div>
         )}
 
@@ -186,7 +186,7 @@ const About = () => {
           <img className="h-8" src={discordLogo} alt="discord logo" />
         </a>
       </div>
-      <p className="text-gray-400  absolute bottom-4 left-1/2 translate-x-[-50%] text-xs text-center">
+      <p className="text-gray-500  absolute bottom-4 left-1/2 translate-x-[-50%] text-xs text-center">
         Version {manifest.version}
       </p>
     </PageTransitionWrapper>

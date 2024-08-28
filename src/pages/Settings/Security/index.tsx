@@ -8,7 +8,6 @@ import {
   PAGE_TITLE_BUTTON_TYPE,
 } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
-import { useConfig } from "../../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
@@ -32,6 +31,7 @@ import settingIcon from "../../../assets/setting.svg";
 import trashIconFilled from "../../../assets/trashFilled.svg";
 import settingIconFilled from "../../../assets/settingFilled.svg";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const Security = () => {
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
@@ -59,7 +59,7 @@ const Security = () => {
     useState<boolean>(false);
   const [settingHovered, setSettingHovered] = useState<boolean>(false);
 
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
   const {
     isVerifyPassModalOpen,
     isVerifying,
@@ -132,7 +132,7 @@ const Security = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -182,17 +182,14 @@ const Security = () => {
 
         await setUserSettingsData(usersSettings);
 
-        const updatedAuthType =
+        const updatedAuthType: DEVICE_AUTH_TYPE =
           usersSettings[userIndex].settings.security.authenticationType;
 
-        setIsPasswordEnabled(
-          updatedAuthType === DEVICE_AUTH_TYPE.PASSWORD ||
-            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
-        );
-        setIsPasskeysEnabled(
-          updatedAuthType === DEVICE_AUTH_TYPE.PASSKEY ||
-            updatedAuthType === DEVICE_AUTH_TYPE.BOTH,
-        );
+        if (updatedAuthType === DEVICE_AUTH_TYPE.PASSWORD) {
+          setIsPasswordEnabled(true);
+        } else if (updatedAuthType === DEVICE_AUTH_TYPE.PASSKEY) {
+          setIsPasskeysEnabled(true);
+        }
       }
 
       setIsDisablePasswordAndPasskeysModalOpen(false);
@@ -209,7 +206,7 @@ const Security = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -297,7 +294,7 @@ const Security = () => {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -325,7 +322,7 @@ const Security = () => {
 
     fetchSecuritySettings();
   }, [
-    EOA,
+    eoaAddress,
     isPasskeysEnabled,
     isPasswordEnabled,
     isDisablePasswordAndPasskeysModalOpen,
@@ -356,12 +353,29 @@ const Security = () => {
               <ChevronRight />
             </div>
           </Link>
+
+          <Link
+            to="/setting/security/transaction-setting"
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+          >
+            <div>
+              <h1 className="font-medium text-md">DApp Connection Settings</h1>
+              <p className="text-xs text-gray-500 w-4/5">
+                Select the authentication method you want to use for dapp
+                interaction
+              </p>
+            </div>
+            <div className="flex justify-center items-center">
+              <ChevronRight />
+            </div>
+          </Link>
+
           <div
             className={`flex justify-between items-center gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Password</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Secure your wallet and also you can use it as an added
                 authentication for your transactions.
               </p>
@@ -410,7 +424,7 @@ const Security = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Passkeys</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Secure your wallet and also you can use it as an added
                 authentication for your transactions.
               </p>
@@ -438,6 +452,18 @@ const Security = () => {
                   </div>
                 )
               }
+            </div>
+          </div>
+
+          <div
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+          >
+            <div>
+              <h1 className="font-medium text-md">WalletX Guard</h1>
+              <p className="text-xs text-gray-500 w-4/5">Coming Soon</p>
+            </div>
+            <div className="flex justify-center items-center">
+              <ChevronRight />
             </div>
           </div>
         </div>
