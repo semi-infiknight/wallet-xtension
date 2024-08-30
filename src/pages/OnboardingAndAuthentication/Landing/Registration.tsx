@@ -1,32 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ethers } from "ethers";
 import * as Config from "../../../config/env";
-
-import { useConfig } from "../../../context/ConfigProvider";
+import useWallet from "../../../lib/store/hooks/useWallet";
 import mainLogoX from "../../../assets/icons/main-logoX.png";
 import wallet from "../../../assets/icons/walletFull.png";
-
-import { DeviceType, UserSettingsType } from "../../../constants/Types";
-import { UserSettingsDefault } from "../../../constants/TypesDefaults";
-import { MIXPANEL_KEY, STORAGE_KEYS } from "../../../constants/Enums";
 import {
-  createUserSettingsFromDevice,
-  generateEoaWithCredentialId,
-  generateSHA256Hash,
-  getItemFromStorage,
+  DEVICE_AUTH_TYPE,
+  MIXPANEL_KEY,
+  TIME,
+  WALLET_TYPE,
+} from "../../../constants/Enums";
+import { UserSettingsType } from "../../../constants/Types";
+import {
   getUserSettingsData,
-  hashFingerPrint,
+  getTime,
   log,
-  migrateOldDevices,
-  setAppVersion,
-  setItemInStorage,
   setUserSettingsData,
 } from "../../../utils/helper";
-import { useAuth } from "../../../hooks/system-hooks/useAuth";
 import MixPanel from "../../../utils/MixPanel";
 import illustrations from "../../../constants/RegistrationIconData";
 
@@ -44,31 +37,18 @@ const features = [
     point2: "User Dashboard",
   },
 ];
+const fpPromise = FingerprintJS.load();
 
 const Registration = () => {
   const navigate = useNavigate();
-  const fingerPrint = FingerprintJS.load();
+  const { init, login, smartAccountAddress, eoaAddress, isConnected } =
+    useWallet();
 
-  const [allDevicesData, setAllDevicesData] = useState<UserSettingsType[]>([
-    UserSettingsDefault,
-  ]);
-
-  async function setDevices() {
-    setAllDevicesData(await getUserSettingsData());
-  }
-  useEffect(() => {
-    setDevices();
-  }, [allDevicesData.length]);
-
-  const [signer, setSigner] = useState<any>(null);
-  const [deviceName, setDeviceName] = useState<string | null>(null);
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const { init } = useConfig();
-  const [eaoAddress, setEaoAddress] = useState<string>("");
-  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const { login } = useAuth();
-
+  const [walletName, setWalletName] = useState<string | null>(null);
+  const [credId, setCredId] = useState<string | null>(null);
+  const [defaultChainId] = useMemo(() => [Config.DEFAULT_NETWORK.CHAIN_ID], []);
   const [buttonTitle, setButtonTitle] = useState("Create new Wallet");
+
   const [logoClass, setLogoClass] = useState("w-[60%] mt-[20%] pl-5");
   const [showWalletLogo, setShowWalletLogo] = useState(false);
   const [showText, setShowText] = useState(false);
@@ -81,78 +61,94 @@ const Registration = () => {
   const [shouldStartInterval, setShouldStartInterval] = useState(false);
   const [showClickBtn, setShowClickBtn] = useState(false);
 
-  useEffect(() => {
-    migrateOldDevices();
-  }, []);
+  const saveUsersSettings = async (_deviceName: string, _credID: string) => {
+    const time = getTime(TIME.HOUR_24);
 
-  useEffect(() => {
-    setAppVersion();
-  }, []);
-
-  const generateFingerPrint = async () => {
-    const fp = await fingerPrint;
-    const result = await fp.get();
-
-    return hashFingerPrint(result.visitorId);
-  };
-
-  const generateEOA = async (credentialId: string, data: any) => {
-    setButtonTitle("Creating Wallet...");
-    const { eoa } = generateEoaWithCredentialId(credentialId);
-    const newData: DeviceType = {
-      ...data,
-      signer: eoa.address,
+    const newUserSettings: UserSettingsType = {
+      address: eoaAddress ?? "",
+      walletType: WALLET_TYPE.GENERATED,
+      walletName: _deviceName,
+      activeSmartAccountAddress: smartAccountAddress ?? "",
+      id: _credID,
+      mnemonic: null,
+      accounts: [
+        {
+          address: smartAccountAddress ?? "",
+          name: "Account 1",
+          position: 1,
+        },
+      ],
+      settings: {
+        preferences: {
+          theme: "default",
+          currency: null,
+        },
+        security: {
+          autoLockTimer: time.minutes,
+          autoLockTimerLabel: time.time,
+          authenticationType: DEVICE_AUTH_TYPE.NONE,
+          password: null,
+          biometrics: null,
+        },
+        recoveryPhrase: {
+          seedPhraseBackedUp: false,
+        },
+        transactionSettings: {
+          connect: DEVICE_AUTH_TYPE.NONE,
+          signMsg: DEVICE_AUTH_TYPE.NONE,
+          approveTransaction: DEVICE_AUTH_TYPE.NONE,
+        },
+        addressBook: [],
+        developerMode: {
+          showTestnet: false,
+          turnOffAds: false,
+        },
+      },
     };
-    const newUser = createUserSettingsFromDevice(newData, true, true);
 
     try {
       const existingSettings = await getUserSettingsData();
 
       if (!existingSettings || !existingSettings.length) {
-        await setUserSettingsData([newUser]);
-
+        await setUserSettingsData([newUserSettings]);
         log("Users settings saved to IndexedDB");
       } else {
-        await setUserSettingsData([...existingSettings, newUser]);
-        log("Users settings already exist in IndexedDB");
+        await setUserSettingsData([...existingSettings, newUserSettings]);
+        log("Users settings added to existing settings in IndexedDB");
       }
     } catch (error) {
       log("Error saving users settings to IndexedDB:", error);
     }
-
-    const provider = new ethers.providers.JsonRpcProvider(
-      Config.DEFAULT_NETWORK.RPC,
-    );
-
-    const localSigner = eoa.connect(provider);
-
-    setEaoAddress(eoa.address);
-    setSigner(localSigner);
   };
 
-  const getSmartWalletAddress = async () => {
-    await init(defaultChainId, deviceName);
-  };
+  const generateFingerPrint = useMemo(
+    () => async () => {
+      const fp = await fpPromise;
+      const result = await fp.get();
+
+      return result.visitorId;
+    },
+    [],
+  );
 
   const createNewWallet = async () => {
     try {
       const fingerPrintID = await generateFingerPrint();
+      const existingSettings = await getUserSettingsData();
+      const uniqueId = `${fingerPrintID}-${existingSettings.length + 1}`;
+      const name = `Wallet ${existingSettings.length + 1}`;
 
-      const uniqueId = `${fingerPrintID}-${allDevicesData.length + 1}`;
-
-      const name = `Wallet ${allDevicesData.length + 1}`;
-
-      setDeviceName(name);
+      setWalletName(name);
+      setCredId(uniqueId);
 
       if (fingerPrintID) {
-        const deviceData = {
-          hashCode: generateSHA256Hash(uniqueId),
-          name,
-          id: uniqueId,
-        };
-
-        setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
-        await generateEOA(uniqueId, deviceData);
+        setButtonTitle("Creating Wallet...");
+        // Initialize wallet with the new uniqueId as credentialId
+        await init({
+          walletName: name,
+          credentialId: uniqueId,
+          chainId: defaultChainId,
+        });
       }
     } catch (error) {
       toast.error("Error generating fingerprint", { id: "fingerprint-error" });
@@ -160,38 +156,34 @@ const Registration = () => {
   };
 
   useEffect(() => {
-    if (signer) {
-      getSmartWalletAddress();
-    }
-  }, [signer]);
+    async function initializeWallet() {
+      if (smartAccountAddress && walletName && credId && eoaAddress) {
+        setButtonTitle("Done");
 
-  useEffect(() => {
-    if (smartAccountAddress && deviceName && eaoAddress) {
-      setButtonTitle("Done");
-      // saveUsersSettings(eaoAddress, deviceName);
+        await saveUsersSettings(walletName, credId);
 
-      login();
+        login();
 
-      if (deviceName) {
-        MixPanel.identify(smartAccountAddress);
+        if (walletName) {
+          MixPanel.identify(smartAccountAddress);
+          MixPanel.register({
+            name: walletName,
+            walletAddress: smartAccountAddress,
+          });
+          MixPanel.track(MIXPANEL_KEY.Register_Successful, {
+            name: walletName,
+          });
+        }
 
-        MixPanel.register({
-          name: deviceName,
-          walletAddress: smartAccountAddress,
-        });
-
-        MixPanel.track(MIXPANEL_KEY.Register_Successful, {
-          name: deviceName,
+        navigate(`/welcome`, {
+          state: {
+            showWelcome: true,
+          },
         });
       }
-
-      navigate(`/welcome`, {
-        state: {
-          showWelcome: true,
-        },
-      });
     }
-  }, [smartAccountAddress, eaoAddress, deviceName]);
+    initializeWallet();
+  }, [smartAccountAddress, eoaAddress, walletName, isConnected]);
 
   const getIllustrationClass = (index: number) => {
     if (selectedIllustration === null) {
@@ -279,7 +271,7 @@ const Registration = () => {
   }, [showClickBtn]);
 
   return (
-    <div className="bg-black h-full w-full flex flex-col justify-between">
+    <div className="bg-primary-bg h-full w-full flex flex-col justify-between select-none">
       {selectedIllustration === null && (
         <motion.div
           className="flex justify-center items-center w-full"
@@ -336,19 +328,27 @@ const Registration = () => {
               {index === 0 && selectedIllustration !== 0 && showClickBtn && (
                 <div className="absolute h-fit w-fit  text-sm top-0  mt-[-3.5em] ml-[-0.5em] rounded-lg text-black">
                   <motion.div
+                    initial={{ y: 10, opacity: 0 }}
                     animate={{
-                      translateY: [0, -10, 0],
-                      transition: {
+                      y: [0, -10, 0],
+                      opacity: 1,
+                    }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      y: {
                         repeat: 2,
                         repeatType: "reverse",
                         duration: 1,
                         ease: "easeInOut",
                       },
+                      opacity: {
+                        duration: 1, // Adjust opacity animation duration as needed
+                      },
                     }}
-                    className="relative clickme-btn border-2 border-yellow-400 rounded-lg bg-white"
+                    className="relative click-me-btn border-2 border-yellow-500 rounded-lg bg-white"
                   >
                     <p className="whitespace-nowrap  p-[2px] px-1">click me</p>
-                    <div className="border-b-2 border-r-2 border-yellow-400 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>
+                    <div className="border-b-2 border-r-2 border-yellow-500 rounded-br-[1px] bg-white absolute  bottom-[-1px] left-1/2 -translate-x-1/2 translate-y-1/2 h-3 w-3 rotate-45"></div>
                   </motion.div>
                 </div>
               )}
@@ -385,6 +385,7 @@ const Registration = () => {
                       ? "h-[10rem] pb-0 p-5 mt-16"
                       : "h-[3em]"
                   }`}
+                  key={index}
                 />
               </motion.div>
             )}

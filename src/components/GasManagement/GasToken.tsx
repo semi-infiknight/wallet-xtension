@@ -1,4 +1,3 @@
-import { BeatLoader } from "react-spinners";
 import {
   Tooltip,
   TooltipContent,
@@ -8,6 +7,7 @@ import {
 import { checkIsNativeToken } from "../../utils/helper";
 import selectArrow from "../../assets/angle-down.svg";
 import { GasTokenType } from "../../constants/Types";
+import IllustrationLoader from "../IllustrationLoader";
 
 const GasToken = ({
   transactionInProcess,
@@ -27,7 +27,7 @@ const GasToken = ({
           <>
             {nativeAssetGas === "loading" ? (
               <>
-                <BeatLoader size={8} color="gray" />
+                <IllustrationLoader height="1.4em" />
               </>
             ) : (
               <>{`< ${Number(nativeAssetGas).toFixed(6)}`}</>

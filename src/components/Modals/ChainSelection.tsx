@@ -12,7 +12,6 @@ import {
   setItemInStorage,
 } from "../../utils/helper";
 import { supportedChainsState } from "../../state/SupportedChainsState";
-import { useConfig } from "../../context/ConfigProvider";
 import ComingSoon from "../common/ComingSoon";
 import {
   ERROR_MESSAGE,
@@ -23,10 +22,11 @@ import {
 } from "../../constants/Enums";
 import MixPanel from "../../utils/MixPanel";
 import { UserSettingsType } from "../../constants/Types";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 type chainSelectionModalParams = {
   isOpen: boolean;
-  onClose: () => any;
+  onClose: () => void;
 };
 
 const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
@@ -35,7 +35,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   const [showTestNet, setShowTestNet] = useState<boolean>(false);
   const [searchValue, setSearchValue] = useState<string>("");
   const storageChainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const { init, EOA } = useConfig();
+  const { init, eoaAddress, userSettings } = useWallet();
 
   useEffect(() => {
     const fetchShowTestNet = async () => {
@@ -43,7 +43,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: any) => user.address === EOA,
+          (user: any) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -78,7 +78,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
     }
 
     await setItemInStorage(STORAGE_KEYS.OLD_NETWORK, storageChainId);
-    init(chainId);
+    init({ chainId, walletName: userSettings?.walletName || "" });
 
     MixPanel.track(MIXPANEL_KEY.Chains_Switched, {
       chainId,
@@ -93,10 +93,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
   };
 
   const renderChains = (chain: any) => (
-    <motion.div
-      // layout
-      key={chain.chainId} // Use chainId for key instead of index for better animation tracking
-    >
+    <motion.div key={chain.chainId}>
       <div
         className={`flex w-full mx-auto py-4 bg-secondary-bg hover:bg-card-bg2 hover:bg-opacity-50 cursor-pointer select-none ${
           Number(chain.chainId) === Number(storageChainId)
@@ -138,9 +135,8 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         score = 1000 - chainNameLower.indexOf(valueLower);
         if (chain.isEnabled) {
           score += 100;
+          matchingChains.push({ ...chain, score });
         }
-
-        matchingChains.push({ ...chain, score });
       } else {
         // Keep non-matching chains separate without a score
         nonMatchingChains.push(chain);
@@ -175,9 +171,8 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
         score = 1000 - chainNameLower.indexOf(valueLower);
         if (chain.isEnabled) {
           score += 100;
+          matchingChains.push({ ...chain, score });
         }
-
-        matchingChains.push({ ...chain, score });
       } else {
         // Keep non-matching chains separate without a score
         nonMatchingChains.push(chain);
@@ -198,13 +193,17 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
 
   return (
     <>
-      <div
-        className={`fixed inset-0 flex items-start justify-center z-50   py-2 px-2  rounded-lg ${
+      <motion.div
+        initial={{ y: "0.8%" }}
+        animate={{ y: isOpen ? 0 : "100%" }}
+        exit={{ y: "100%" }}
+        transition={{ type: "tween", duration: 0.3 }}
+        className={`absolute h-[600px] inset-0 flex items-start justify-center py-2 px-2  rounded-lg z-30 ${
           isOpen ? "" : "hidden"
         }`}
       >
-        <div className="fixed inset-0 bg-black opacity-50 "></div>
-        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md overflow-y-auto">
+        <div className="fixed inset-0 bg-primary-bg opacity-50 "></div>
+        <div className="bg-secondary-bg h-full w-full shadow-lg relative rounded-md ">
           <div className="flex justify-between mb-5 px-4 pt-3">
             <div className="text-lg font-bold m-auto select-none">
               Select a Network
@@ -261,11 +260,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
           </div>
 
           {activeTab === TAB_LIST.TESTNET && showTestNet ? (
-            <div
-              className={`flex flex-col w-full ${
-                showTestNet ? "h-[500px]" : "h-[380px]"
-              }  overflow-y-scroll`}
-            >
+            <div className={`flex flex-col w-full h-[380px] overflow-y-scroll`}>
               <AnimatePresence>
                 {renderFilteredChainsTestnet(searchValue)}
               </AnimatePresence>
@@ -287,7 +282,7 @@ const ChainSelection = ({ isOpen, onClose }: chainSelectionModalParams) => {
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
     </>
   );
 };

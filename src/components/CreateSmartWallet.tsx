@@ -1,100 +1,121 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ethers } from "ethers";
 import toast from "react-hot-toast";
 import FingerprintJS from "@fingerprintjs/fingerprintjs";
-
-import * as Config from "../config/env";
-
 import dappConnection from "../assets/illustrations/dapp-connection.png";
 import gasless from "../assets/illustrations/gasless.png";
 import multiChain from "../assets/illustrations/multiChain.png";
 import smartWallet from "../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../assets/illustrations/state-of-art.png";
 import {
-  createUserSettingsFromDevice,
   encryptData,
-  generateEoaWithMnemonic,
-  generateSHA256Hash,
+  getTime,
   getItemFromStorage,
   getUserSettingsData,
   hashFingerPrint,
   log,
-  setItemInStorage,
   setUserSettingsData,
 } from "../utils/helper";
-import { DeviceType } from "../constants/Types";
-import { MIXPANEL_KEY, STORAGE_KEYS } from "../constants/Enums";
+import {
+  DEVICE_AUTH_TYPE,
+  MIXPANEL_KEY,
+  STORAGE_KEYS,
+  TIME,
+  WALLET_TYPE,
+} from "../constants/Enums";
 import MixPanel from "../utils/MixPanel";
-import { useConfig } from "../context/ConfigProvider";
-import { useAuth } from "../hooks/system-hooks/useAuth";
+import useWallet from "../lib/store/hooks/useWallet";
+import { UserSettingsType } from "../constants/Types";
+import * as Config from "../config/env";
 
 const CreateSmartWallet = () => {
   const fingerPrint = FingerprintJS.load();
 
-  const [buttonTitle, setButtonTitle] = useState("Continue with Smart Wallet");
-  const [eaoAddress, setEaoAddress] = useState<string | null>(null);
-  const [deviceName, setDeviceName] = useState<string | null>(null);
-  const [signer, setSigner] = useState<any>(null);
-  const { init } = useConfig();
-  const { login } = useAuth();
-
-  const [defaultChainId] = useState<number>(Config.DEFAULT_NETWORK.CHAIN_ID);
-  const smartAccountAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-
-  const [exciteImages, setExciteImages] = useState(false);
-
+  const navigate = useNavigate();
   const location = useLocation();
   const mnemonicPhrase = location.state.mnemonic;
 
-  const navigate = useNavigate();
+  const { init, login, smartAccountAddress, eoaAddress, isConnected } =
+    useWallet();
+
+  const [defaultChainId] = useMemo(() => [Config.DEFAULT_NETWORK.CHAIN_ID], []);
+  const [credId, setCredId] = useState<string | null>(null);
+
+  const [buttonTitle, setButtonTitle] = useState("Continue with Smart Wallet");
+  const [walletName, setWalletName] = useState<string | null>(null);
+
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+
+  const [exciteImages, setExciteImages] = useState(false);
+
+  const saveUsersSettings = async (_deviceName: string, _credID: string) => {
+    const time = getTime(TIME.HOUR_24);
+
+    const newUserSettings: UserSettingsType = {
+      address: eoaAddress ?? "",
+      walletType: WALLET_TYPE.IMPORTED,
+      walletName: _deviceName,
+      activeSmartAccountAddress: smartAccountAddress ?? "",
+      id: _credID,
+      mnemonic: encryptData(mnemonicPhrase, _credID),
+      accounts: [
+        {
+          address: smartAccountAddress ?? "",
+          name: "Account 1",
+          position: 1,
+        },
+      ],
+      settings: {
+        preferences: {
+          theme: "default",
+          currency: null,
+        },
+        security: {
+          autoLockTimer: time.minutes,
+          autoLockTimerLabel: time.time,
+          authenticationType: DEVICE_AUTH_TYPE.NONE,
+          password: null,
+          biometrics: null,
+        },
+        recoveryPhrase: {
+          seedPhraseBackedUp: true,
+        },
+        transactionSettings: {
+          connect: DEVICE_AUTH_TYPE.NONE,
+          signMsg: DEVICE_AUTH_TYPE.NONE,
+          approveTransaction: DEVICE_AUTH_TYPE.NONE,
+        },
+        addressBook: [],
+        developerMode: {
+          showTestnet: false,
+          turnOffAds: false,
+        },
+      },
+    };
+
+    try {
+      const existingSettings = await getUserSettingsData();
+
+      if (!existingSettings || !existingSettings.length) {
+        await setUserSettingsData([newUserSettings]);
+        log("Users settings saved to IndexedDB");
+      } else {
+        await setUserSettingsData([...existingSettings, newUserSettings]);
+        log("Users settings added to existing settings in IndexedDB");
+      }
+    } catch (error) {
+      log("Error saving users settings to IndexedDB:", error);
+    }
+  };
 
   const generateFingerPrint = async () => {
     const fp = await fingerPrint;
     const result = await fp.get();
 
     return hashFingerPrint(result.visitorId);
-  };
-
-  const getSmartWalletAddress = async () => {
-    await init(defaultChainId, deviceName);
-  };
-
-  const generateEOA = async (_mnemonic: any, data: any) => {
-    setButtonTitle("Creating...");
-
-    const eoa = generateEoaWithMnemonic(_mnemonic);
-
-    const newData: DeviceType = {
-      ...data,
-      signer: eoa.address,
-    };
-    const newUser = createUserSettingsFromDevice(newData, false, true);
-
-    setUserSettingsData(newUser);
-
-    try {
-      const existingSettings = await getUserSettingsData();
-
-      if (!existingSettings || !existingSettings.length) {
-        await setUserSettingsData([newUser]);
-        log("Users settings saved to IndexedDB");
-      } else {
-        await setUserSettingsData([...existingSettings, newUser]);
-        log("Users settings already exist in IndexedDB");
-      }
-    } catch (error) {
-      log("Error saving users settings to IndexedDB:", error);
-    }
-
-    const provider = new ethers.providers.JsonRpcProvider(
-      Config.DEFAULT_NETWORK.RPC,
-    );
-    const localSigner = eoa.connect(provider);
-
-    setEaoAddress(eoa.address);
-    setSigner(localSigner);
   };
 
   const createNewWallet = async () => {
@@ -105,29 +126,28 @@ const CreateSmartWallet = () => {
       }
 
       const fingerPrintID = await generateFingerPrint();
+      const existingSettings = await getUserSettingsData();
 
-      const allDevicesData = await getUserSettingsData();
+      const uniqueId = `${fingerPrintID}-${existingSettings.length + 1}`;
 
-      const uniqueId = `${fingerPrintID}-${allDevicesData.length + 1}`;
+      const name = `Wallet ${existingSettings.length + 1}`;
 
-      const name = `Wallet ${allDevicesData.length + 1}`;
-
-      setDeviceName(name);
+      setWalletName(name);
+      setCredId(uniqueId);
 
       if (fingerPrintID) {
-        const deviceData = {
-          hashCode: generateSHA256Hash(uniqueId),
-          mnemonic: encryptData(mnemonicPhrase, uniqueId),
-          name,
-          id: uniqueId,
-        };
+        setButtonTitle("Creating...");
 
-        MixPanel.track(MIXPANEL_KEY.Successful_Import, {
-          name: deviceName?.toString(),
+        await init({
+          walletName: name,
+          credentialId: uniqueId,
+          seedPhrase: mnemonicPhrase,
+          chainId: defaultChainId,
         });
 
-        setItemInStorage(STORAGE_KEYS.IS_LOGGED_IN, true);
-        generateEOA(mnemonicPhrase, deviceData);
+        MixPanel.track(MIXPANEL_KEY.Successful_Import, {
+          name: walletName?.toString(),
+        });
       }
     } catch (error) {
       log("Error creating new wallet:", error);
@@ -135,28 +155,22 @@ const CreateSmartWallet = () => {
   };
 
   useEffect(() => {
-    if (signer) {
-      getSmartWalletAddress();
-    }
-  }, [signer]);
+    async function initializeWallet() {
+      if (smartAccountAddressInStorage && walletName && credId && eoaAddress) {
+        setButtonTitle("Done");
+        await saveUsersSettings(walletName, credId);
 
-  useEffect(() => {
-    if (smartAccountAddress && deviceName && eaoAddress) {
-      setButtonTitle("Done");
-      // saveUsersSettings(eaoAddress, deviceName);
+        login();
 
-      login();
-      toast.success("Account Imported Successfully !", {
-        icon: "🚀",
-        duration: 3000,
-      });
-      navigate(`/welcome`, {
-        state: {
-          showWelcome: true,
-        },
-      });
+        navigate(`/welcome`, {
+          state: {
+            showWelcome: true,
+          },
+        });
+      }
     }
-  }, [smartAccountAddress, deviceName, eaoAddress]);
+    initializeWallet();
+  }, [smartAccountAddressInStorage, eoaAddress, walletName, isConnected]);
 
   const imgVariants1 = {
     bounce: {
@@ -181,12 +195,12 @@ const CreateSmartWallet = () => {
   };
 
   return (
-    <div className="bg-black px-4 h-full ">
+    <div className="bg-primary-bg px-4 h-full ">
       <div className="flex justify-center gap-1 pt-12">
         <motion.img
           src={multiChain}
           alt="multiChain"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />
@@ -194,28 +208,28 @@ const CreateSmartWallet = () => {
         <motion.img
           src={stateOfArt}
           alt="stateOfArt"
-          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants2}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={gasless}
           alt="gasless"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={smartWallet}
           alt="smartWallet"
-          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mb-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants2}
           animate={exciteImages ? "bounce" : ""}
         />
         <motion.img
           src={dappConnection}
           alt="dappConnection"
-          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-greyscale"}`}
+          className={`h-12 w-12 mt-4 ${exciteImages ? "" : "img-grey-scale"}`}
           variants={imgVariants1}
           animate={exciteImages ? "bounce" : ""}
         />

@@ -3,7 +3,6 @@ import localforage from "localforage";
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
-import { useConfig } from "../../../../context/ConfigProvider";
 import { transferState } from "../../../../state/TransferState";
 import Collection from "../../../Collection";
 import { log } from "../../../../utils/helper";
@@ -14,6 +13,7 @@ import {
   NFT,
   TransferStateType,
 } from "../../../../constants/Types";
+import useWalletConfig from "../../../../lib/store/hooks/useWalletConfig";
 
 const NftsForAssetSelection = ({
   transactionUID,
@@ -22,13 +22,12 @@ const NftsForAssetSelection = ({
 }: AssetSelectionType) => {
   // If assetUID is present then update the array of asset in the transactionUId with the same assetUID
   const [nftData, setNftData] = useState<any>();
-  const { smartAccountAddress, chainId } = useConfig();
+  const { smartAccountAddress, chainID } = useWalletConfig();
   const [transferData, setTransferData] = useRecoilState(transferState);
 
   const getNftDataFromIndexedDB = async () => {
     try {
       const userAccount = smartAccountAddress;
-      const chainID = chainId;
 
       const storedNftData: any = (await localforage.getItem("NftData")) || {};
 

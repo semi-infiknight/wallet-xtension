@@ -7,19 +7,7 @@ const ConfigProvider = ({ children }) => {
   const initParams = useInit();
 
   const providerValues = {
-    smartAccountProvider: initParams.smartAccountProvider,
-    smartAccountAddress: initParams.smartAccountAddress,
-    provider: initParams.provider,
-    getSmartWalletHandler: initParams.getSmartWalletHandler,
-    getEOA: initParams.getEOA,
-    isLoggedIn: initParams.isLoggedIn,
-    init: initParams.init,
-    EOA: initParams.EOA,
-    chainId: initParams.chainId,
-    isConnected: initParams.isConnected,
-    isInitialized: initParams.isInitialized,
-    signer: initParams.signer,
-    setSigner: initParams.setSigner,
+    wcInstance: initParams.wcInstance,
   };
 
   return (

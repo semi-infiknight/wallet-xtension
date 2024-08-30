@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { BeatLoader } from "react-spinners";
 import { FolderMinus, Plus } from "react-feather";
 
 import { AddressInAddressBookType, UserSettingsType } from "../constants/Types";
 import { getUserSettingsData, log } from "../utils/helper";
-import { useConfig } from "../context/ConfigProvider";
 import AddressCard from "./AddressCard";
 import { Button } from "./ui/button";
 import AddAddressModal from "./Modals/AddAddressModal";
+import useWallet from "../lib/store/hooks/useWallet";
+import IllustrationLoader from "./IllustrationLoader";
 
 type AddressBookEntriesType = {
   onClickOfAddressCard: (_address: string, _name: string) => void;
@@ -25,7 +25,7 @@ const AddressBookEntries = ({
     useState<boolean>(false);
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWallet();
 
   const openAddAddressModal = () => {
     setIsAddAddressModalOpen(true);
@@ -40,7 +40,7 @@ const AddressBookEntries = ({
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -65,13 +65,13 @@ const AddressBookEntries = ({
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [EOA, addressBookEntries]);
+  }, [eoaAddress, addressBookEntries]);
 
   return (
     <div className="w-full">
       {loader ? (
         <div className="w-full h-full flex justify-center items-center mt-44">
-          <BeatLoader color="gray" className=" text-neutral-200 " size={15} />
+          <IllustrationLoader height="1.8em" />
         </div>
       ) : (
         <>
@@ -80,7 +80,7 @@ const AddressBookEntries = ({
               <div className="flex flex-col gap-2 justify-center items-center    my-auto w-full h-fit px-5 py-6 bg-primary-bg   rounded-2xl mt-28">
                 <FolderMinus size={50} className=" text-neutral-200" />
                 <p className="text-lg text-gray-200 "> No Addresses Found</p>
-                <p className="text-sm text-gray-400 font-medium text-center ">
+                <p className="text-sm text-gray-500 font-medium text-center ">
                   Your address book is currently empty. <br />
                   Click below to add an address
                 </p>

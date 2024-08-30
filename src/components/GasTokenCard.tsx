@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { BeatLoader } from "react-spinners";
 import { getTokenBalance } from "../utils/helper";
 import { SelectedTokenForGasType, GasTokenCardType } from "../constants/Types";
 import gas from "../assets/gas.svg";
-import { useConfig } from "../context/ConfigProvider";
 import { NATIVE_ADDRESS } from "../constants/Enums";
+import useWalletConfig from "../lib/store/hooks/useWalletConfig";
+import IllustrationLoader from "./IllustrationLoader";
 
 const GasTokenCard = ({
   tokenAddress,
@@ -26,7 +26,7 @@ const GasTokenCard = ({
   };
 
   const [balance, setBalance] = useState<any>(null);
-  const { provider, smartAccountAddress } = useConfig();
+  const { provider, smartAccountAddress } = useWalletConfig();
 
   useEffect(() => {
     async function getBalance() {
@@ -79,9 +79,9 @@ const GasTokenCard = ({
               ) : (
                 <>
                   {balance === null ? (
-                    <>
-                      <BeatLoader size={5} loading={true} color="#ffffff" />
-                    </>
+                    <div className="w-fit mx-auto">
+                      <IllustrationLoader height="1.2em" />
+                    </div>
                   ) : (
                     <>
                       {Number(balance) === 0 ? (

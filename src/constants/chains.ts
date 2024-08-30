@@ -1,4 +1,6 @@
-const supportedChains: any = [
+import { SupportedChainType } from "./Types";
+
+const supportedChains: SupportedChainType[] = [
   {
     name: "Ethereum",
     chainId: 1,
@@ -19,6 +21,7 @@ const supportedChains: any = [
     isGaslessEnabled: false,
     explorerUrl: "https://etherscan.io",
     accentColor: "#828384",
+    isOnlyEoa: false,
   },
   {
     name: "Ethereum Sepolia",
@@ -40,6 +43,7 @@ const supportedChains: any = [
     isGaslessEnabled: false,
     explorerUrl: "https://sepolia.etherscan.io",
     accentColor: "#828384",
+    isOnlyEoa: false,
   },
   {
     name: "Polygon",
@@ -62,6 +66,7 @@ const supportedChains: any = [
     isGaslessEnabled: true,
     explorerUrl: "https://polygonscan.com",
     accentColor: "#7342dc",
+    isOnlyEoa: false,
   },
   {
     name: "Polygon Amoy",
@@ -84,6 +89,7 @@ const supportedChains: any = [
     isGaslessEnabled: true,
     explorerUrl: "https://www.oklink.com/amoy",
     accentColor: "#7342dc",
+    isOnlyEoa: false,
   },
 ];
 

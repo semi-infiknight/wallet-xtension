@@ -8,11 +8,13 @@
  * 5. Start and end type of a file with // -----
  */
 
-import { UserOperation } from "@biconomy/core-types";
+import { ethers } from "ethers";
+import { BiconomySmartAccountV2, UserOperationStruct } from "@biconomy/account";
 import {
   ASSET_TYPE,
   DEVICE_AUTH_TYPE,
   PAGE_TITLE_BUTTON_TYPE,
+  TRANSACTION_APP_TYPE,
   WALLET_TYPE,
 } from "./Enums";
 
@@ -26,7 +28,7 @@ export type Token = {
   symbol: string;
   balance: number;
   amount?: number;
-  tempBalance?: number;
+  tokenBalance?: number;
 };
 
 export type Tokens = {
@@ -85,6 +87,8 @@ export type SupportedChainType = {
   isGaslessEnabled: boolean;
   explorerUrl: string;
   accentColor: string;
+  paymasterApiKey: string;
+  isOnlyEoa: boolean;
 };
 
 // ----- END
@@ -219,6 +223,7 @@ export type AdType = {
 };
 
 export type GaslessType = {
+  isEoa: boolean;
   isGaslessDisabled: boolean;
   isGaslessActive: boolean;
   toggleGaslessSwitch: () => any;
@@ -245,8 +250,8 @@ export type GasManagementType = {
   setSelectedTokenForGas: (token: SelectedTokenForGasType) => any;
   isDappTransaction: boolean;
   transferDataList: TransferStateType[] | any[];
-  partialTransaction: Partial<UserOperation>; // import { UserOperation } from "@biconomy/core-types";
-  sendGaslessTransaction: (txn: Partial<UserOperation>) => any;
+  partialTransaction: Partial<UserOperationStruct>; // import { UserOperationStruct } from "biconomy/account";
+  sendGaslessTransaction: (txn: Partial<UserOperationStruct>) => any;
   sendBatchTransaction: (reject?: boolean) => any;
   nativeAssetGas: string;
   shouldShowAd: () => boolean;
@@ -287,7 +292,7 @@ export type TokenCardTransactionType = {
   tokenDecimal?: number;
   userAddress: string;
   clickedTokenData: (data?: any) => any;
-  tempBalance?: number;
+  tokenBalance?: number;
 };
 
 export type TokenListType = {
@@ -350,6 +355,26 @@ export type AddressInAddressBookType = {
   name: string;
 };
 
+// ----- WCConnections ----- //
+// ./src/components/AddressBookModal.tsx
+export type DappsConnectionsType = {
+  session: any;
+  hostname: string;
+  name: string;
+  icon: string;
+  description: string;
+  connectedWallet: string;
+};
+
+export type DappConnectionsCardType = {
+  hostname: string;
+  name: string;
+  icon: string;
+  session: any;
+  connectedWallet: string;
+  disconnectDapp: any;
+};
+
 // ----- END
 
 // ----- Add Token  ----- //
@@ -371,6 +396,14 @@ export type AddressCardType = {
   onClick: () => void;
   isAddAddressModalActive?: (_isActive: boolean) => void;
   usersDomainName: string;
+};
+
+// ----- ConnectionsCard  ----- //
+
+export type ConnectionsCardType = {
+  name: string;
+  address: string;
+  isSelected: boolean;
 };
 
 // ----- END
@@ -493,24 +526,35 @@ export type TransactionSettingsType = {
 export type AccountType = {
   address: string;
   name: string;
+  tokenData?: Token[];
+  position?: number;
 };
 
+// TODO - Add the missing types credID and the id of the fingerPrint
+// activeEOAAddress: string; // this will be used if we enable EOA in the app and also for the gasless transaction.
+// preferences: {
+//   currency: string;
+//   theme: string; // it will be enum type
+//   quickSettings: boolean; // it will be another object type with booleans
+// };
+// walletVersion: string;
+// also add menomic in the recovery object
 export type UserSettingsType = {
   id: string;
-  hashCode: string;
+  hashCode?: string;
+  isEoaSelected?: boolean; // to enable EOA support
   address: string; // EOA
   activeSmartAccountAddress: string;
   walletName: string;
   walletType: WALLET_TYPE;
-  mnemonic?: string;
+  mnemonic: string | null;
   // walletVersion: string;
   accounts: AccountType[];
   settings: {
-    // preferences: {
-    //   currency: string;
-    //   theme: string; // it will be enum type
-    //   quickSettings: boolean; // it will be another object type with booleans
-    // };
+    preferences: {
+      theme: string; // it will be enum type
+      currency?: string | null;
+    };
     security: {
       autoLockTimer: number;
       autoLockTimerLabel: string;
@@ -521,6 +565,8 @@ export type UserSettingsType = {
     recoveryPhrase: {
       seedPhraseBackedUp: boolean;
     };
+    securityReminderTime?: number;
+    recoveryReminderTime?: number;
     addressBook: AddressInAddressBookType[];
     transactionSettings: TransactionSettingsType;
     developerMode: {
@@ -543,6 +589,141 @@ export type CompletedTxnAPIType = {
   transactionId: string;
   receipt?: object;
   transactions: Array<object>;
+};
+
+// ----- END
+
+// ----- DashboardAdAPI  ----- //
+// ./src/utils/api.tsx
+export type PointsType = {
+  iconImageLink: string;
+  title: string;
+  description: string;
+};
+
+export type DashboardAdAPIType = {
+  title: string;
+  description: string;
+  bannerImageLink: string;
+  actionButtonText: string;
+  redirectLink: string;
+  navigateRoute: string;
+  points: Array<PointsType>;
+};
+
+// ----- END
+
+// ----- Transaction Services  ----- //
+// ../src/services/transaction.ts
+
+export type SendEoaTransactionParams = {
+  transactionType: TRANSACTION_APP_TYPE;
+  finalUserOp: Partial<UserOperationStruct> & { value?: any };
+  _isGasless: boolean;
+  eoaAddress: string;
+  eoaPrivateKey: string | null;
+  provider: ethers.providers.JsonRpcProvider | null;
+  chainId: number;
+  transferDataList: TransferStateType[];
+  setProgress: React.Dispatch<React.SetStateAction<number>>;
+  setFillStarted: React.Dispatch<React.SetStateAction<boolean>>;
+  setTransactionDrawerDetails: React.Dispatch<
+    React.SetStateAction<TransactionDrawerDetailsType>
+  >;
+  transactionId: string;
+  selectedTokenForGas: SelectedTokenForGasType;
+  setIsTransactionModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
+};
+
+export type SendSCGaslessTransactionParams = {
+  transactionType: TRANSACTION_APP_TYPE;
+  gaslessTransactionOp: Partial<UserOperationStruct>;
+  transactionId: string;
+  chainId: number;
+  transferDataList: TransferStateType[];
+  walletAuthType: DEVICE_AUTH_TYPE;
+  credId: string;
+  SCW: string;
+  smartAccountAddress: any;
+  selectedTokenForGas: SelectedTokenForGasType;
+  biometricAuth: (deviceId: string) => Promise<boolean>;
+  verifyPassword: () => Promise<boolean>;
+  setAuthError: (value: React.SetStateAction<string | null>) => void;
+  setTransactionInProcess: (value: React.SetStateAction<boolean>) => void;
+  setFillStarted: (value: React.SetStateAction<boolean>) => void;
+  getSmartAccountProvider: () => Promise<BiconomySmartAccountV2 | null>;
+  setTransactionDrawerDetails: (
+    value: React.SetStateAction<TransactionDrawerDetailsType>,
+  ) => void;
+  setProgress: (value: React.SetStateAction<number>) => void;
+  setIsTransactionModalOpen: (value: React.SetStateAction<boolean>) => void;
+};
+
+export type SendBatchTransactionParams = {
+  transactionType: TRANSACTION_APP_TYPE;
+  transactionId: string;
+  partialTransaction: Partial<UserOperationStruct>;
+  selectedTokenForGas: SelectedTokenForGasType;
+  userSettings: UserSettingsType | null;
+  chainId: number;
+  transferDataList: TransferStateType[];
+  eoaAddress: string;
+  eoaPrivateKey: string | null;
+  provider: ethers.providers.JsonRpcProvider | null;
+  walletAuthType: DEVICE_AUTH_TYPE;
+  credId: string;
+  smartAccountAddress: string;
+  SCW: any;
+  getSmartAccountProvider: () => Promise<BiconomySmartAccountV2 | null>;
+  biometricAuth: (deviceId: string) => Promise<boolean>;
+  verifyPassword: () => Promise<boolean>;
+  setAuthError: (value: React.SetStateAction<string | null>) => void;
+  setTransactionInProcess: (value: React.SetStateAction<boolean>) => void;
+  setFillStarted: (value: React.SetStateAction<boolean>) => void;
+  setTransactionDrawerDetails: (
+    value: React.SetStateAction<TransactionDrawerDetailsType>,
+  ) => void;
+  setProgress: (value: React.SetStateAction<number>) => void;
+  setIsTransactionModalOpen: (value: React.SetStateAction<boolean>) => void;
+};
+
+export type SendSCTransactionParams = {
+  transactionType: TRANSACTION_APP_TYPE;
+  finalUserOp: Partial<UserOperationStruct>;
+  _isGasless: boolean;
+  chainId: number;
+  transferDataList: TransferStateType[];
+  smartAccountAddress: string;
+  SCW: any;
+  transactionId: string;
+  selectedTokenForGas: SelectedTokenForGasType;
+  getSmartAccountProvider: () => Promise<BiconomySmartAccountV2 | null>;
+  setFillStarted: (value: React.SetStateAction<boolean>) => void;
+  setTransactionDrawerDetails: (
+    value: React.SetStateAction<TransactionDrawerDetailsType>,
+  ) => void;
+  setProgress: (value: React.SetStateAction<number>) => void;
+  setIsTransactionModalOpen: (value: React.SetStateAction<boolean>) => void;
+};
+
+export type BuildPartialTransactionParams = {
+  transferData: TransferStateType[];
+  smartAccountAddress: string;
+  getSmartAccountProvider: () => Promise<BiconomySmartAccountV2 | null>;
+  setPartialTransaction: (
+    value: React.SetStateAction<Partial<UserOperationStruct>>,
+  ) => void;
+  setNativeAssetGas: React.Dispatch<React.SetStateAction<string>>;
+};
+
+export type BuildEoaPartialTransactionParams = {
+  transferData: TransferStateType[];
+  eoaAddress: string;
+  provider: ethers.providers.JsonRpcProvider | null;
+  setPartialTransaction: (
+    value: React.SetStateAction<Partial<UserOperationStruct>>,
+  ) => void;
+  setNativeAssetGas: React.Dispatch<React.SetStateAction<string>>;
 };
 
 // ----- END

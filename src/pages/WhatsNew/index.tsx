@@ -54,7 +54,7 @@ const index = () => {
             />
             <div className="flex-grow">
               <p className="mb-1">User Dashboard</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 We have created a new user dashboard for the user to reward them
                 with exps
               </p>
@@ -68,7 +68,7 @@ const index = () => {
             />
             <div className="flex-grow">
               <p className="mb-1">User Dashboard</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 We have created a new user dashboard for the user to reward them
                 with exps
               </p>
@@ -82,7 +82,7 @@ const index = () => {
             />
             <div className="flex-grow">
               <p className="mb-1">User Dashboard</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 We have created a new user dashboard for the user to reward them
                 with exps
               </p>
@@ -96,7 +96,7 @@ const index = () => {
             />
             <div className="flex-grow">
               <p className="mb-1">User Dashboard</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 We have created a new user dashboard for the user to reward them
                 with exps
               </p>
@@ -110,7 +110,7 @@ const index = () => {
             />
             <div className="flex-grow">
               <p className="mb-1">User Dashboard</p>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-gray-500">
                 We have created a new user dashboard for the user to reward them
                 with exps
               </p>

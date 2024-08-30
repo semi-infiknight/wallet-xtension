@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { useRecoilState } from "recoil";
 import toast from "react-hot-toast";
+import {
+  BiconomySmartAccountV2,
+  IHybridPaymaster,
+  PaymasterMode,
+  SponsorUserOperationDto,
+  UserOperationStruct,
+} from "@biconomy/account";
 import { PaymasterFeeQuote } from "@biconomy/paymaster";
 import { v4 } from "uuid";
 import { AnimatePresence, easeOut, motion } from "framer-motion";
@@ -21,7 +28,6 @@ import {
   getRawTransactionObject,
   constructFinalUserOpForGasless,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
 import MixPanel from "../../utils/MixPanel";
 import { supportedChainsState } from "../../state/SupportedChainsState";
 import { Button } from "../../components/ui/button";
@@ -37,6 +43,7 @@ import dappConnection from "../../assets/illustrations/dapp-connection.png";
 import multiChain from "../../assets/illustrations/multiChain.png";
 import smartWallets from "../../assets/illustrations/smart-wallets.png";
 import stateOfArt from "../../assets/illustrations/state-of-art.png";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const GasManagement = ({
   transaction,
@@ -67,10 +74,19 @@ const GasManagement = ({
   const [gasSupportedTokens, setGasSupportedTokens] = useState<
     GasStateType[] | null
   >([]);
-  const { smartAccountProvider, smartAccountAddress, chainId } = useConfig();
+  const {
+    getSmartAccountProvider,
+    smartAccountAddress,
+    chainID,
+    userSettings,
+  } = useWalletConfig();
+
   const { isERC20GasPaymentSupported } = chains.filter(
-    (d) => d.chainId === chainId,
+    (d) => d.chainId === chainID,
   )[0];
+
+  const checkSupportForErc20Payment = () =>
+    userSettings?.isEoaSelected ? false : isERC20GasPaymentSupported;
 
   useEffect(() => {
     async function adData() {
@@ -81,6 +97,8 @@ const GasManagement = ({
 
     adData();
   }, []);
+
+  const buttonDisableUntilNativeGas = (): boolean => !Number(nativeAssetGas);
 
   const openGasSelectionDrawer = () => {
     setIsGasDrawerVisible(true);
@@ -113,6 +131,12 @@ const GasManagement = ({
   const supportedTokensForGas = async (
     transferData: TransferStateType[] | any[],
   ) => {
+    if (userSettings?.isEoaSelected) {
+      setIsGaslessDisabled(true);
+      setGasSupportedTokens(null);
+      return;
+    }
+
     try {
       const rawTransaction: RawTransactionObjectType[] = [];
       const dappRawTransactions: any[] = [];
@@ -144,36 +168,43 @@ const GasManagement = ({
         txns = constructTransactionData(rawTransaction);
       }
 
-      const userOp = await smartAccountProvider.buildUserOp(txns);
+      // TODO please check if the types are proper or not
+      const smartAccountProvider = await getSmartAccountProvider();
+      const userOp = (await smartAccountProvider?.buildUserOp(
+        txns,
+      )) as Partial<UserOperationStruct>;
+      const paymaster =
+        smartAccountProvider?.paymaster as IHybridPaymaster<SponsorUserOperationDto>;
 
-      const { paymaster } = smartAccountProvider;
       const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
         userOp,
-        { mode: "ERC20", tokenList: [] },
+        { mode: PaymasterMode.ERC20, tokenList: [] },
       );
 
       const supportedTokens: GasStateType[] = [];
 
-      feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
-        const tokenObj: GasStateType = {
-          tokenUID: v4(),
-          tokenLogo: token.logoUrl || "",
-          tokenName: token.symbol,
-          tokenSymbol: token.symbol,
-          tokenAddress: token.tokenAddress,
-          tokenBalance: 0,
-          tokenGas: token.maxGasFee,
-          tokenGasValue: token.maxGasFeeUSD || 0,
-        };
+      if (feeQuotesResponse.feeQuotes) {
+        feeQuotesResponse.feeQuotes.map((token: PaymasterFeeQuote) => {
+          const tokenObj: GasStateType = {
+            tokenUID: v4(),
+            tokenLogo: token.logoUrl || "",
+            tokenName: token.symbol,
+            tokenSymbol: token.symbol,
+            tokenAddress: token.tokenAddress,
+            tokenBalance: 0,
+            tokenGas: token.maxGasFee,
+            tokenGasValue: token.maxGasFeeUSD || 0,
+          };
 
-        return supportedTokens.push(tokenObj);
-      });
+          return supportedTokens.push(tokenObj);
+        });
+      }
 
       setGasSupportedTokens(supportedTokens);
 
       try {
         await paymaster.getPaymasterFeeQuotesOrData(userOp, {
-          mode: "SPONSORED",
+          mode: PaymasterMode.SPONSORED,
           tokenList: [],
         });
       } catch (e: any) {
@@ -201,6 +232,16 @@ const GasManagement = ({
   }, [transferDataList.length]);
 
   const processGaslessTransaction = async () => {
+    if (userSettings?.isEoaSelected) return;
+
+    const smartAccountProvider: BiconomySmartAccountV2 | null =
+      await getSmartAccountProvider();
+
+    if (!smartAccountProvider)
+      throw new Error(
+        "Unable to initialize SC provider while processing gasless transaction",
+      );
+
     const finalUserOp = await constructFinalUserOpForGasless(
       smartAccountProvider,
       partialTransaction,
@@ -217,7 +258,7 @@ const GasManagement = ({
     MixPanel.track(MIXPANEL_KEY.Advertisement_Served, {
       transactionId: transaction.transactionId,
       adCompany: adDetails.advertiserName,
-      chainId,
+      chainID,
       transactions: transferDataList,
     });
     setIsAdComplete(true);
@@ -226,7 +267,10 @@ const GasManagement = ({
 
   const dappConfirmButton = (isGasless: boolean) => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
         else sendBatchTransaction();
@@ -241,7 +285,10 @@ const GasManagement = ({
 
   const xtensionApproveButton = (isGasless: boolean) => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={async () => {
         if (isGasless) await processGaslessTransaction();
         else sendBatchTransaction();
@@ -258,7 +305,10 @@ const GasManagement = ({
 
   const watchAdButton = () => (
     <Button
-      disabled={transaction && transaction.transactionInProcess}
+      disabled={
+        buttonDisableUntilNativeGas() ||
+        (transaction && transaction.transactionInProcess)
+      }
       onClick={() => {
         setAdModal({
           isOpen: true,
@@ -275,7 +325,7 @@ const GasManagement = ({
         MixPanel.track(MIXPANEL_KEY.Advertisement_Started, {
           transactionId: transaction.transactionId,
           adCompany: adDetails.advertiserName,
-          chainId,
+          chainID,
           transactions: transferDataList,
         });
       }}
@@ -442,7 +492,10 @@ const GasManagement = ({
       return (
         <div className="flex pt-0 p-4 pb-2 gap-4">
           <Button
-            disabled={transaction && transaction.transactionInProcess}
+            disabled={
+              buttonDisableUntilNativeGas() ||
+              (transaction && transaction.transactionInProcess)
+            }
             onClick={() => sendBatchTransaction(true)}
             variant={"tsxButton"}
             size={"tsx"}
@@ -472,12 +525,13 @@ const GasManagement = ({
           transition={{ duration: 0.3 }}
         >
           <Gasless
+            isEoa={Boolean(userSettings?.isEoaSelected)}
             isGaslessDisabled={isGaslessDisabled}
             isGaslessActive={isGaslessActive}
             toggleGaslessSwitch={toggleGaslessSwitch}
             adModal={adModal}
             handleAdComplete={handleAdComplete}
-            rewardInfo={adDetails?.advertiserChains.includes(Number(chainId))}
+            rewardInfo={adDetails?.advertiserChains.includes(Number(chainID))}
           />
           <AnimatePresence>
             {!isGaslessActive && (
@@ -494,7 +548,7 @@ const GasManagement = ({
                   }
                   openGasSelectionDrawer={openGasSelectionDrawer}
                   selectedTokenForGas={selectedTokenForGas}
-                  isERC20TokenGasSupported={isERC20GasPaymentSupported}
+                  isERC20TokenGasSupported={checkSupportForErc20Payment()}
                   nativeAssetGas={nativeAssetGas}
                 />
               </motion.div>
@@ -502,7 +556,7 @@ const GasManagement = ({
           </AnimatePresence>
         </motion.div>
 
-        {isERC20GasPaymentSupported && (
+        {checkSupportForErc20Payment() && (
           <GasTokenSelectionDrawer
             isOpen={isGasDrawerVisible}
             updateGasToken={updateSelectedTokenForGas}

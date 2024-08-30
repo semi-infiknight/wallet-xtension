@@ -1,17 +1,16 @@
 import { useEffect, useState } from "react";
+import { ethers } from "ethers";
 import Store from "../../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../../dapp-connection/js/services/EthProvider";
-import { useConfig } from "../../../context/ConfigProvider";
 import VerifyPassword from "../../../components/Modals/VerifyPassword";
+import SignatureScreen from "../components/SignatureScreen";
+
 import {
-  generateAddressIcon,
-  getChainDetails,
-  getItemFromStorage,
-  getShortDisplayString,
   log,
   isAddressSame,
   getCoinBalance,
   getUserSettingsData,
+  getEoaSigner,
 } from "../../../utils/helper";
 import { validateBiometric } from "../../../hooks/functional-hooks";
 import usePasswordVerification from "../../../hooks/functional-hooks/usePasswordVerification";
@@ -20,10 +19,10 @@ import {
   DAPP_INTERACTION_METHODS,
   ERROR_EVENTS,
   ERROR_MESSAGE,
-  STORAGE_KEYS,
   DEVICE_AUTH_TYPE,
 } from "../../../constants/Enums";
 import Loader from "../../../components/common/Loader";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 type SignatureRequestDataType = {
   address: string;
@@ -53,27 +52,27 @@ export default function SignatureRequest() {
     showPasswordError,
   } = usePasswordVerification();
   const [credId, setCredId] = useState<string>("");
-
+  const [activeSmartWallet, setActiveSmartWallet] =
+    useState<UserSettingsType | null>(null);
   const {
-    smartAccountProvider,
-    getSmartWalletHandler,
-    smartAccountAddress,
+    getSmartAccountProvider,
+    isInitialized,
     init,
+    smartAccountAddress,
     provider,
-    EOA,
-  } = useConfig();
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chainIDFromStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [chainDetails, setChainDetails] = useState(
-    getChainDetails(chainIDFromStorage),
-  );
+    eoaAddress,
+    chainData,
+    chainID,
+    userSettings,
+    eoaPrivateKey,
+  } = useWalletConfig();
   const [walletAuthType, setWalletAuthType] = useState<DEVICE_AUTH_TYPE | null>(
     null,
   );
   const storeData: any = Store.getState();
 
-  const [SCW] = useState(item || null);
-  const [chainId] = useState(chainIDFromStorage || null);
+  const getActiveAddress = () =>
+    userSettings?.isEoaSelected ? eoaAddress : smartAccountAddress;
 
   useEffect(() => {
     const fetchUserSettings = async () => {
@@ -81,10 +80,11 @@ export default function SignatureRequest() {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
+          setActiveSmartWallet(usersSettings[userIndex]);
           const { biometrics } = usersSettings[userIndex].settings.security;
 
           const { signMsg } =
@@ -101,18 +101,11 @@ export default function SignatureRequest() {
     };
 
     fetchUserSettings();
-  }, [walletAuthType, EOA]);
+  }, [walletAuthType, eoaAddress]);
 
   useEffect(() => {
-    const _chainDetails = getChainDetails(chainIDFromStorage);
-
-    setChainDetails(_chainDetails);
-  }, [chainIDFromStorage]);
-
-  useEffect(() => {
-    if (provider)
-      getCoinBalance(SCW || smartAccountAddress, provider, setBalance);
-  }, [provider, smartAccountAddress, chainIDFromStorage]);
+    if (provider) getCoinBalance(smartAccountAddress, provider, setBalance);
+  }, [provider, smartAccountAddress, chainID]);
 
   useEffect(() => {
     const data: any = Store.getTempState();
@@ -165,20 +158,24 @@ export default function SignatureRequest() {
   useEffect(() => {
     async function initializeSmartWallet() {
       if (!smartAccountAddress) {
-        init(chainId);
+        init({
+          walletName: activeSmartWallet?.walletName || "",
+          chainId: chainID,
+        });
       }
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
+    setSmartWalletAddress(smartAccountAddress);
 
     initializeSmartWallet();
-    getSmartWalletHandler();
 
     // if (provider && smartAccountAddress) setIsLoading(false);
   }, [smartAccountAddress, smartWalletAddress]);
 
   const userSignMessage = async () => {
-    if (!isAddressSame(dappData.address, SCW || smartAccountAddress)) {
+    const smartAccountProvider = await getSmartAccountProvider();
+
+    if (!isAddressSame(dappData.address, getActiveAddress())) {
       rejectSignRequest("Not the correct signer address");
       return;
     }
@@ -201,86 +198,44 @@ export default function SignatureRequest() {
       return;
     }
 
-    const signMessageResponse = await smartAccountProvider.signMessage(
-      dappData.message,
-    );
+    if (userSettings?.isEoaSelected) {
+      const signer = getEoaSigner(eoaPrivateKey, provider);
 
-    EthProvider.onAccept(signMessageResponse);
+      const messageHashBytes = ethers.utils.arrayify(dappData.message);
+
+      // Sign the binary data
+      const flatSig = await signer.signMessage(messageHashBytes);
+
+      EthProvider.onAccept(flatSig);
+    } else {
+      const signMessageResponse = await smartAccountProvider?.signMessage(
+        dappData.message,
+      );
+
+      EthProvider.onAccept(signMessageResponse);
+    }
   };
 
   useEffect(() => {
-    if (smartAccountProvider && provider && smartAccountAddress) {
+    if (isInitialized && provider && smartAccountAddress) {
       setIsLoading(false);
     }
-  }, [smartAccountProvider, smartAccountAddress, provider]);
+  }, [isInitialized, smartAccountAddress, provider]);
 
   return (
     <>
       {isLoading ? (
         <Loader />
       ) : (
-        <div className=" mx-auto w-[341px] h-[600px] relative top-1/2 translate-y-[-50%] text-white  ">
-          <div className=" py-2 flex items-center gap-4 w-full border-b border-slate-400">
-            <div className="relative w-fit">
-              <img
-                src={generateAddressIcon(SCW || smartWalletAddress)}
-                alt="pfp"
-                className="h-12"
-              />
-              <img
-                src={chainDetails.coinUri}
-                alt="logo"
-                className="h-6 absolute top-[-25%] right-[-25%] rounded-full"
-              />
-            </div>
-
-            <div className="w-full">
-              <div className="flex w-full justify-between mb-2">
-                <p>{chainDetails.name}</p>
-                <p>Balance</p>
-              </div>
-              <div className="flex w-full justify-between">
-                <p className="font-semibold">
-                  {getShortDisplayString(SCW || smartWalletAddress)}
-                </p>
-                <p className="font-semibold">
-                  {Number(balance).toFixed(5)} {chainDetails.nativeAsset}
-                </p>
-              </div>
-            </div>
-          </div>
-          <p className="p-2 px-4 mt-6 mx-auto rounded-full border w-min max-w-full truncate">
-            {storeData?.connect_origin}
-          </p>
-          <p className="mt-4 text-center text-3xl font-bold">
-            Signature request
-          </p>
-          <p className="mt-2 mx-auto w-[90%] text-center text-slate-400 text-[14px] ">
-            Only sign this message if you fully understand the content and trust
-            the requesting site.
-          </p>
-          <p className="mt-4 mb-2 text-slate-400 text-[17px] text-center ">
-            You are signing:
-          </p>
-          <div className="p-4 border-y border-slate-400 text-slate-400 max-h-[207px] overflow-y-scroll">
-            <p className="mb-2 text-[17px]">Message:</p>
-            <p className="text-wrap text-sm break-words">{actualMessage}</p>
-          </div>
-          <div className="py-4 absolute left-0 bottom-0 w-full border-t border-gray-500  flex justify-around gap-2">
-            <button
-              className="w-[46%] p-2 px-4  border hover:border-gray-500 shadow-lg rounded-lg"
-              onClick={() => rejectSignRequest(null)}
-            >
-              Reject
-            </button>
-            <button
-              className="w-[46%] p-2 px-4 bg-gray-300 hover:bg-gray-500 shadow-lg text-black rounded-lg"
-              onClick={userSignMessage}
-            >
-              Sign
-            </button>
-          </div>
-        </div>
+        <SignatureScreen
+          smartWalletAddress={getActiveAddress()}
+          chainData={chainData}
+          storeData={storeData}
+          balance={balance}
+          actualMessage={actualMessage}
+          rejectSignRequest={rejectSignRequest}
+          userSignMessage={userSignMessage}
+        />
       )}
       <VerifyPassword
         isOpen={isVerifyPassModalOpen}

@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EyeOff, Eye, Shield, AlertTriangle } from "react-feather";
 import CryptoJS from "crypto-js";
 import toast from "react-hot-toast";
-import { useConfig } from "../../context/ConfigProvider";
 import { UserSettingsType } from "../../constants/Types";
 import {
   PAGE_TITLE_BUTTON_TYPE,
@@ -15,6 +14,7 @@ import {
   log,
 } from "../../utils/helper";
 import PageTitle from "../../components/PageTitle";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const isPasswordStrong = (password: string): boolean => {
   // Basic strength check: at least 8 characters, one uppercase, one lowercase, one number
@@ -29,7 +29,10 @@ const Password = () => {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
-  const { EOA } = useConfig();
+  const [isPasswordMatch, setIsPasswordMatch] = useState<boolean>(false);
+  const [isPasswordValid, setIsPasswordValid] = useState<boolean>(false);
+
+  const { eoaAddress } = useWalletConfig();
   const navigate = useNavigate();
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -41,9 +44,6 @@ const Password = () => {
   ) => {
     setConfirmPassword(e.target.value);
   };
-
-  const isPasswordMatch = password === confirmPassword;
-  const isPasswordValid = isPasswordStrong(password) && password.length >= 8;
 
   const toggleShowPassword = () => {
     setShowPassword((prevState) => !prevState);
@@ -66,7 +66,7 @@ const Password = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -81,12 +81,19 @@ const Password = () => {
   };
 
   const handleSubmit = async () => {
-    await encryptPassword(EOA, password);
+    await encryptPassword(eoaAddress, password);
     setPassword("");
     setConfirmPassword("");
     toast.success("Password set successfully");
     navigate("/settings/security");
   };
+
+  useEffect(() => {
+    setIsPasswordMatch(() => password === confirmPassword);
+    setIsPasswordValid(
+      () => isPasswordStrong(password) && password.length >= 8,
+    );
+  }, [password, confirmPassword]);
 
   return (
     <>
@@ -171,7 +178,7 @@ const Password = () => {
               </span>
             </div>
             {password !== confirmPassword && confirmPassword !== "" && (
-              <span className="text-gray-400 text-sm">
+              <span className="text-gray-500 text-sm">
                 Passwords do not match
               </span>
             )}

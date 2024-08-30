@@ -13,7 +13,7 @@ const ImportToken = ({ isOpen, onClose }: ImportTokenModalParams) => {
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 w-full h-full bg-black bg-opacity-80 z-50 flex justify-center items-center">
+        <div className="fixed top-0 w-full h-full bg-primary-bg bg-opacity-80 z-50 flex justify-center items-center">
           <div className="flex flex-col gap-3 p-4 w-[90%] max-w-md justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
             <div className="relative w-full text-center m-auto">
               <span className="text-md font-bold text-neutral-200">

@@ -3,7 +3,6 @@ import PageTitle from "../../../components/PageTitle";
 import { PAGE_TITLE_BUTTON_TYPE, LOCK_TIME } from "../../../constants/Enums";
 import check from "../../../assets/check.svg";
 
-import { useConfig } from "../../../context/ConfigProvider";
 import { UserSettingsType } from "../../../constants/Types";
 import {
   getUserSettingsData,
@@ -11,18 +10,19 @@ import {
   setUserSettingsData,
 } from "../../../utils/helper";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const AutoLock = () => {
   const [selectedTime, setSelectedTime] = useState<null | number>(null);
 
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   useEffect(() => {
     const fetchAutoLockSettings = async () => {
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -36,13 +36,13 @@ const AutoLock = () => {
     };
 
     fetchAutoLockSettings();
-  }, [EOA]);
+  }, [eoaAddress]);
 
   const updateAutoLockTime = async (_time: number, _label: string) => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {

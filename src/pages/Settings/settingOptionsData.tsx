@@ -4,10 +4,9 @@ import {
   Lock,
   Terminal,
   HelpCircle,
-  Eye,
   Info,
   Maximize2,
-  Target,
+  Cast,
 } from "react-feather";
 
 type settingOptionsType = {
@@ -30,22 +29,22 @@ export const settingOptions: settingOptionsType[] = [
     shouldNavigate: true,
     hasFunction: false,
   },
-  {
-    logo: <Target />,
-    title: "Transaction Settings",
-    description: "Authentcation method for Sign, Approve & Transact",
-    navigateTo: "/settings/transaction-setting",
-    shouldNavigate: true,
-    hasFunction: false,
-  },
-  {
-    logo: <Eye />,
-    title: "Recovery Phrase",
-    description: "Social Recovery, Seed Phrase",
-    navigateTo: "/settings/recovery/warning-page",
-    shouldNavigate: true,
-    hasFunction: false,
-  },
+  // {
+  //   logo: <Target />,
+  //   title: "Transaction Settings",
+  //   description: "Authentcation method for Sign, Approve & Transact",
+  //   navigateTo: "/account/transaction-setting",
+  //   shouldNavigate: true,
+  //   hasFunction: false,
+  // },
+  // {
+  //   logo: <Eye />,
+  //   title: "Recovery Phrase",
+  //   description: "Social Recovery, Seed Phrase",
+  //   navigateTo: "/account/recovery/warning-page",
+  //   shouldNavigate: true,
+  //   hasFunction: false,
+  // },
   {
     logo: <Maximize2 />,
     title: "Expand View",
@@ -71,7 +70,14 @@ export const settingOptions: settingOptionsType[] = [
     shouldNavigate: true,
     hasFunction: false,
   },
-
+  {
+    logo: <Cast />,
+    title: "Wallet Connections",
+    description: "Manage your dApp connections",
+    navigateTo: "/settings/connections",
+    shouldNavigate: true,
+    hasFunction: false,
+  },
   {
     logo: <HelpCircle />,
     title: "Help",

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, RefObject } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate } from "react-router-dom";
 import ConfettiExplosion from "react-confetti-explosion";
@@ -22,6 +22,18 @@ const WelcomePage = () => {
   useEffect(() => {
     if (location.state && location.state.showWelcome) setIsExploding(true);
     else navigate("/");
+  }, []);
+
+  const divRef: RefObject<HTMLDivElement> = useRef(null);
+
+  useEffect(() => {
+    const focusInterval = setInterval(() => {
+      if (divRef.current && document.activeElement !== divRef.current) {
+        divRef.current.focus();
+      }
+    }, 100);
+
+    return () => clearInterval(focusInterval);
   }, []);
 
   const handleKeyDown = (event: any) => {
@@ -118,10 +130,12 @@ const WelcomePage = () => {
   return (
     <PageTransitionWrapper>
       <div
+        ref={divRef}
+        autoFocus
         tabIndex={0}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
-        className="bg-black h-full w-full flex flex-col px-4 pt-6  focus:outline-none overflow-hidden"
+        className="bg-primary-bg h-full w-full flex flex-col px-4 pt-6  focus:outline-none overflow-hidden"
       >
         {isExploding && (
           <ConfettiExplosion
@@ -260,7 +274,7 @@ const WelcomePage = () => {
                   className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
                     shiftPressed
                       ? "bg-white bg-opacity-40 left-0 bottom-0"
-                      : "bottom-1 left-1 bg-black"
+                      : "bottom-1 left-1 bg-primary-bg"
                   }`}
                 >
                   Shift
@@ -272,7 +286,7 @@ const WelcomePage = () => {
                   className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
                     ctrlPressed
                       ? "bg-white bg-opacity-40 left-0 bottom-0"
-                      : "bottom-1 left-1 bg-black"
+                      : "bottom-1 left-1 bg-primary-bg"
                   }`}
                 >
                   CTRL
@@ -284,7 +298,7 @@ const WelcomePage = () => {
                   className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
                     xPressed
                       ? "bg-white bg-opacity-40 left-0 bottom-0"
-                      : "bottom-1 left-1 bg-black"
+                      : "bottom-1 left-1 bg-primary-bg"
                   }`}
                 >
                   X
@@ -305,7 +319,7 @@ const WelcomePage = () => {
                   className={`px-4 p-2 rounded-2xl border relative  duration-300 ${
                     shiftPressed
                       ? "bg-white bg-opacity-40 left-0 bottom-0"
-                      : "bottom-1 left-1 bg-black"
+                      : "bottom-1 left-1 bg-primary-bg"
                   }`}
                 >
                   Add to Home screen

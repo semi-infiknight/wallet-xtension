@@ -11,12 +11,12 @@ export const StepHeader: FC<stepProps> = ({ completedSteps }): JSX.Element => (
   >
     <li
       className={`flex items-center ${
-        completedSteps.includes(1) ? "text-blue-600" : ""
+        completedSteps.includes(1) ? "text-blue-500" : ""
       }`}
     >
       <span
         className={`flex items-center justify-center w-5 h-5 me-2 text-xs border rounded-full shrink-0
-           ${completedSteps.includes(1) ? "border-blue-600" : ""} `}
+           ${completedSteps.includes(1) ? "border-blue-500" : ""} `}
       >
         1
       </span>
@@ -40,12 +40,12 @@ export const StepHeader: FC<stepProps> = ({ completedSteps }): JSX.Element => (
     </li>
     <li
       className={`flex items-center  ${
-        completedSteps.includes(2) ? "text-blue-600" : ""
+        completedSteps.includes(2) ? "text-blue-500" : ""
       }`}
     >
       <span
-        className={`flex items-center justify-center w-5 h-5 me-2 text-xs border border-gray-500 rounded-full shrink-0 dark:border-gray-400  ${
-          completedSteps.includes(2) ? "border-blue-600" : ""
+        className={`flex items-center justify-center w-5 h-5 me-2 text-xs border border-gray-500 rounded-full shrink-0 dark:border-gray-500  ${
+          completedSteps.includes(2) ? "border-blue-500" : ""
         }`}
       >
         2
@@ -70,12 +70,12 @@ export const StepHeader: FC<stepProps> = ({ completedSteps }): JSX.Element => (
     </li>
     <li
       className={`flex items-center  ${
-        completedSteps.includes(3) ? "text-blue-600" : ""
+        completedSteps.includes(3) ? "text-blue-500" : ""
       }`}
     >
       <span
-        className={`flex items-center justify-center w-5 h-5 me-2 text-xs border border-gray-500 rounded-full shrink-0 dark:border-gray-400 
-         ${completedSteps.includes(3) ? "border-blue-600" : ""}`}
+        className={`flex items-center justify-center w-5 h-5 me-2 text-xs border border-gray-500 rounded-full shrink-0 dark:border-gray-500 
+         ${completedSteps.includes(3) ? "border-blue-500" : ""}`}
       >
         3
       </span>
