@@ -60,6 +60,7 @@ export const buildNewSmartAccount = async (
       {
         address: smartAccountAddress,
         name: `Account ${biconomySmartAccountConfig.index}`,
+        position: biconomySmartAccountConfig.index,
       },
     ],
   };

@@ -24,6 +24,8 @@ const DropDown: React.FC<DropDownProps> = ({
   );
 
   const toggleDropdown = () => {
+    if (listOfWallets.length === 0) return;
+
     setIsOpen(!isOpen);
   };
 
@@ -38,14 +40,18 @@ const DropDown: React.FC<DropDownProps> = ({
       <AnimatePresence>
         <button
           onClick={toggleDropdown}
-          className={`text-white bg-card-bg hover:bg-card-bg2 font-medium text-md rounded-lg  px-5 py-2.5 text-center flex justify-between items-center w-[102%] -ml-1 ${
+          className={`text-white bg-card-bg hover:bg-card-bg2 font-medium text-md rounded-lg  px-5 py-2 text-center flex justify-between items-center w-[102%] -ml-1 ${
             isOpen === true && "rounded-b-none"
           } `}
           type="button"
           key="buttonToOpenDropdown"
         >
-          <span>{selectedOption?.walletName || "Select a wallet"}</span>
-          <ChevronDown />
+          <span>
+            {listOfWallets.length === 0
+              ? "No Wallets Found"
+              : selectedOption?.walletName || "Select Wallet"}
+          </span>
+          {listOfWallets.length > 0 && <ChevronDown />}
         </button>
 
         <motion.div

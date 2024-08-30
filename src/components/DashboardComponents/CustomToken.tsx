@@ -2,21 +2,27 @@ import { useEffect, useState } from "react";
 import { ethers } from "ethers";
 import localforage from "localforage";
 import toast from "react-hot-toast";
-import { BeatLoader } from "react-spinners";
 
-import { useConfig } from "../../context/ConfigProvider";
 import { getTokenData, getItemFromStorage, log } from "../../utils/helper";
 import { STORAGE_KEYS } from "../../constants/Enums";
 import TokenCardTransaction from "../TokenCardTransaction";
 import { Token } from "../../constants/Types";
+import useWallet from "../../lib/store/hooks/useWallet";
+import IllustrationLoader from "../IllustrationLoader";
 
 const CustomToken = ({ onClose }: { onClose: () => void }) => {
   const [isValidAddress, setIsValidAddress] = useState<any>(null);
   const [tokenAddress, setTokenAddress] = useState<string>("");
   const [isValidTokenContract, setIsValidTokenContract] = useState<any>(null);
 
-  const { chainId, provider, smartAccountAddress } = useConfig();
-  const SCW = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const { smartAccountAddress, getProvider, chainData } = useWallet();
+  const provider = getProvider();
+
+  const smartAccountAddressInStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const chainIDInStorage = getItemFromStorage(STORAGE_KEYS.NETWORK);
+  const chainId = chainData?.chainId || chainIDInStorage;
 
   const [tokenData, setTokenData] = useState<Token>({
     address: "",
@@ -52,7 +58,7 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
     const _tokenData = await getTokenData(
       inputAddress,
       provider,
-      smartAccountAddress,
+      smartAccountAddress || smartAccountAddressInStorage,
     );
 
     if (!_tokenData) {
@@ -153,7 +159,11 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
 
   const getButtonText = () => {
     if (isValidTokenContract === "LOADING") {
-      return <BeatLoader size={5} loading={true} color="#ffffff" />;
+      return (
+        <div className="flex justify-center">
+          <IllustrationLoader height="1.4em" bgColor="bg-card-bg2" />
+        </div>
+      );
     }
 
     if (isValidAddress === false && tokenData.address) {
@@ -187,12 +197,12 @@ const CustomToken = ({ onClose }: { onClose: () => void }) => {
             tokenName={tokenData.name}
             tokenSymbol={tokenData.symbol}
             tokenAddress={tokenData.address}
-            userAddress={SCW || smartAccountAddress}
+            userAddress={smartAccountAddressInStorage || smartAccountAddress}
             clickedTokenData={() => null}
           />
         ) : (
           <>
-            <div className="font-medium mx-auto max-w-[80%] text-sm text-gray-400 text-center">
+            <div className="font-medium mx-auto max-w-[80%] text-sm text-gray-500 text-center">
               Search using token address and then click on add token to add it
               to the token list
             </div>

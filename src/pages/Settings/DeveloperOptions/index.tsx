@@ -4,24 +4,24 @@ import PageTitle from "../../../components/PageTitle";
 import ToggleSwitch from "../../../components/ToggleSwitch";
 import { PAGE_TITLE_BUTTON_TYPE } from "../../../constants/Enums";
 import { UserSettingsType } from "../../../constants/Types";
-import { useConfig } from "../../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
 } from "../../../utils/helper";
 import PageTransitionWrapper from "../../../components/PageTransitionWrapper";
+import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const DeveloperOptions = () => {
   const [showTestnet, setShowTestnet] = useState(false);
   const [turnOffAds, setTurnOffAds] = useState(false);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   useEffect(() => {
     async function getDeveloperOptions() {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -33,7 +33,7 @@ const DeveloperOptions = () => {
       }
     }
     getDeveloperOptions();
-  }, [EOA]);
+  }, [eoaAddress]);
 
   const updateUserSettings = async (
     updatedSettings: Partial<UserSettingsType["settings"]["developerMode"]>,
@@ -41,7 +41,7 @@ const DeveloperOptions = () => {
     try {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -99,7 +99,7 @@ const DeveloperOptions = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Testnet</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Make testnet visible in the chain selection modal.
               </p>
             </div>
@@ -115,7 +115,7 @@ const DeveloperOptions = () => {
           >
             <div className="max-w-[75%]">
               <h1 className="font-medium text-md">Turn Off Ads</h1>
-              <p className="text-xs text-gray-400">
+              <p className="text-xs text-gray-500">
                 Turn Off Ads on testnets for developer experience.
               </p>
             </div>

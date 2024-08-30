@@ -40,7 +40,7 @@ const Ad = ({ adModal, handleAdComplete, rewardInfo }: AdType) => {
         adModal.isOpen && adModal?.adDetails?.advertiserAdUrl !== ""
           ? ""
           : "hidden"
-      } fixed top-0 left-0 w-full h-full flex items-center justify-center bg-black z-50 bg-opacity-85 text-white`}
+      } fixed top-0 left-0 w-full h-full flex items-center justify-center bg-primary-bg z-50 bg-opacity-85 text-white`}
     >
       <div className="absolute top-4 right-4  flex justify-center items-center">
         <button

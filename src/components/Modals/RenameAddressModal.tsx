@@ -5,7 +5,6 @@ import { useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Button } from "../ui/button";
 import {
-  generateAddressIcon,
   getShortDisplayString,
   getUserSettingsData,
   log,
@@ -15,8 +14,9 @@ import {
   RenameAddressModalType,
   UserSettingsType,
 } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
 import { STORAGE_KEYS } from "../../constants/Enums";
+import Web3AvatarComponent from "../Web3AvatarComponent";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 const RenameAddressModal = ({
   isOpen,
@@ -27,7 +27,7 @@ const RenameAddressModal = ({
   const [enteredName, setEnteredName] = useState<string>("");
   const location = useLocation();
   const currentRoute = location.pathname;
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const updateNameInAddressBook = async (_name: string, _address: string) => {
     try {
@@ -35,7 +35,7 @@ const RenameAddressModal = ({
         await getUserSettingsData();
 
       const userIndex = currentAddressBook.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       const addressBookOfEOA =
@@ -114,7 +114,7 @@ const RenameAddressModal = ({
   return (
     <>
       {isOpen && (
-        <div className="fixed top-0 left-0 w-full h-full  bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div className="fixed top-0 left-0 w-full h-full  bg-primary-bg bg-opacity-50 z-50 flex justify-center items-center">
           <div className=" flex flex-col gap-3 p-4 w-[85%]  justify-center items-center  rounded-xl shadow-lg bg-secondary-bg ">
             <div className="relative w-full text-center m-auto">
               <span className=" text-md font-bold text-neutral-200 ">
@@ -131,11 +131,7 @@ const RenameAddressModal = ({
             </div>
 
             <div className="flex flex-col gap-2 justify-center items-center">
-              <img
-                src={generateAddressIcon(address)}
-                alt="AddressIcon"
-                className="h-20 rounded-2xl border-2 border-neutral-200 "
-              />
+              <Web3AvatarComponent address={address} className=" w-20 h-20" />
 
               <label className="w-fit flex  flex-col">
                 <input

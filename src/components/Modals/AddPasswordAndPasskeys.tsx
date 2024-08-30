@@ -7,12 +7,12 @@ import { v4 } from "uuid";
 import { Button } from "../ui/button";
 import { DEVICE_AUTH_TYPE } from "../../constants/Enums";
 import { UserSettingsType } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
 import {
   getUserSettingsData,
   log,
   setUserSettingsData,
 } from "../../utils/helper";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 interface AddPasswordAndPasskeysProps {
   isModalOpen: boolean;
@@ -30,7 +30,7 @@ const AddPasswordAndPasskeys = ({
   isPasswordEnabled,
 }: AddPasswordAndPasskeysProps) => {
   const navigate = useNavigate();
-  const { EOA, smartAccountAddress } = useConfig();
+  const { eoaAddress, smartAccountAddress } = useWalletConfig();
 
   const [isPasswordNull, setIsPasswordNull] = useState<boolean>(true);
   const [isPasskeysNull, setIsPasskeysNull] = useState<boolean>(true);
@@ -56,7 +56,7 @@ const AddPasswordAndPasskeys = ({
 
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -108,7 +108,7 @@ const AddPasswordAndPasskeys = ({
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -146,7 +146,7 @@ const AddPasswordAndPasskeys = ({
       try {
         const usersSettings: UserSettingsType[] = await getUserSettingsData();
         const userIndex = usersSettings.findIndex(
-          (user: UserSettingsType) => user.address === EOA,
+          (user: UserSettingsType) => user.address === eoaAddress,
         );
 
         if (userIndex !== -1) {
@@ -164,7 +164,7 @@ const AddPasswordAndPasskeys = ({
 
     fetchSecuritySettings();
   }, [
-    EOA,
+    eoaAddress,
     isPasswordNull,
     isPasskeysNull,
     authType,
@@ -176,7 +176,7 @@ const AddPasswordAndPasskeys = ({
   return (
     <>
       {isModalOpen && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black bg-opacity-50 z-50 flex justify-center items-center">
+        <div className="fixed top-0 left-0 w-full h-full bg-primary-bg bg-opacity-50 z-50 flex justify-center items-center">
           <div className="relative flex flex-col gap-3 p-4 w-[90%] mx-auto justify-center items-center rounded-xl shadow-lg bg-secondary-bg">
             <div className="mb-2">
               <p className="text-md tracking-wide">
@@ -192,7 +192,7 @@ const AddPasswordAndPasskeys = ({
                 }}
               />
             </div>
-            <div className="relative w-full text-center text-gray-400 text-xs">
+            <div className="relative w-full text-center text-gray-500 text-xs">
               {`Enable ${
                 modalType === DEVICE_AUTH_TYPE.PASSWORD
                   ? " Password"

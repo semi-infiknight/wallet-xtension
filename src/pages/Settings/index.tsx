@@ -7,10 +7,10 @@ import PageTitle from "../../components/PageTitle";
 import logoutIcon from "../../assets/logout.svg";
 
 import Modal from "../../components/Modal";
-import { useAuth } from "../../hooks/system-hooks/useAuth";
 import { removeItemFromStorage, setItemInStorage } from "../../utils/helper";
 import MixPanel from "../../utils/MixPanel";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
+import useWallet from "../../lib/store/hooks/useWallet";
 
 const Settings = () => {
   const [showLock, setShowLock] = useState<boolean>(false);
@@ -19,7 +19,7 @@ const Settings = () => {
 
   const location = useLocation();
 
-  const { logout } = useAuth();
+  const { logout } = useWallet();
 
   const closeLogOutModal = () => {
     setIsLogOutModalOpen(false);
@@ -37,7 +37,7 @@ const Settings = () => {
 
   return (
     <PageTransitionWrapper back={location.state?.back}>
-      <div className=" max-w-[350px] mx-auto  bg-black relative">
+      <div className=" max-w-[350px] mx-auto  bg-primary-bg relative select-none">
         <PageTitle
           title="Settings"
           leftButtonIcon={PAGE_TITLE_BUTTON_TYPE.NONE}

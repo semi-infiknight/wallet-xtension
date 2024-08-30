@@ -6,7 +6,7 @@ import warningLogo from "../../assets/signoutWarning.svg";
 
 interface BackUpWalletProps {
   showModal: boolean;
-  toggleModal: () => void;
+  toggleModal: (secure?: boolean) => void;
 }
 
 const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
@@ -26,7 +26,7 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
             initial={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
             animate={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
             exit={{ backgroundColor: "rgba(0, 0, 0, 0)" }}
-            className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg"
+            className="fixed inset-0 pb-4 z-50 flex items-end justify-center w-full transparent-bg select-none"
             onClick={handleOutsideClick}
           >
             <motion.div
@@ -43,19 +43,19 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
               />
               <div className="flex flex-col justify-center items-center gap-5 mb-10">
                 <p>Your Wallet isn't Backed Up</p>
-                <p className="text-center text-gray-400 text-sm ">
+                <p className="text-center text-gray-500 text-sm ">
                   You wallet is not backed up. Back up so you can regain access
                   to your wallets if you lose access to this device.
                 </p>
               </div>
               <X
-                className="absolute top-3 right-4"
+                className="absolute top-3 right-4 cursor-pointer"
                 onClick={() => toggleModal()}
               />
               <div className="flex flex-col gap-4 text-md font-semibold pt-0 max-w-[90%] mx-auto">
                 <button
                   onClick={() =>
-                    navigate("/settings/recovery/warning-page", {
+                    navigate("/setting/edit-account/recovery/warning-page", {
                       state: { from: "/" },
                     })
                   }
@@ -64,10 +64,10 @@ const BackUpWallet = ({ showModal, toggleModal }: BackUpWalletProps) => {
                   Back Up Now
                 </button>
                 <button
-                  onClick={() => toggleModal()}
+                  onClick={() => toggleModal(true)}
                   className="p-3 rounded-[2rem] duration-200 w-full hover:bg-card-bg2 hover:text-white whitespace-nowrap"
                 >
-                  Remind me later
+                  Remind me in an hour
                 </button>
               </div>
             </motion.div>

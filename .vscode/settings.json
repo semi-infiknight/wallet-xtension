@@ -16,8 +16,10 @@
     "middlewares",
     "Moralis",
     "recoveryphrase",
+    "reduxjs",
     "tailwindcss",
-    "txns"
+    "txns",
+    "Uids"
   ],
   "editor.acceptSuggestionOnEnter": "on"
 }

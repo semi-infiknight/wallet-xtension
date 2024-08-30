@@ -1,151 +1,171 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef, RefObject } from "react";
 import { useSetRecoilState } from "recoil";
 import {
   customEventHandler,
   getChainDetails,
-  // getDevicesFromStorage,
   getItemFromStorage,
   getUserSettingsData,
   isAddressSame,
   log,
+  setAppVersion,
   setChains,
   setItemInStorage,
 } from "../../utils/helper";
-import { useConfig } from "../../context/ConfigProvider";
-import {
-  AccountType,
-  // DeviceType,
-  SupportedChainType,
-  UserSettingsType,
-} from "../../constants/Types";
+import { SupportedChainType, UserSettingsType } from "../../constants/Types";
 import Loader from "../../components/common/Loader";
-import AccountCard from "../../components/DashboardComponents/AccountCard";
-import Header from "../../components/DashboardComponents/Header";
 import { transferState } from "../../state/TransferState";
 import amountAndBalanceState from "../../state/AmountAndBalanceState";
 import gasState from "../../state/GasState";
-import { supportedChainsState } from "../../state/SupportedChainsState";
-import TokenList from "../../components/DashboardComponents/TokenList";
 
+import Header from "../../components/DashboardComponents/Header";
+import TokenList from "../../components/DashboardComponents/TokenList";
 import Store from "../../dapp-connection/js/components/StoreComponent";
 import EthProvider from "../../dapp-connection/js/services/EthProvider";
-import { getChains } from "../../utils/api";
 import MixPanel from "../../utils/MixPanel";
+
+import refreshIcon from "../../assets/refresh.svg";
+import useWallet from "../../lib/store/hooks/useWallet";
+import { getChains } from "../../utils/api";
+import { supportedChainsState } from "../../state/SupportedChainsState";
 import {
   CUSTOM_EVENTS,
   ENVIRONMENT,
   STORAGE_KEYS,
 } from "../../constants/Enums";
-import refresh from "../../assets/refresh.svg";
-import { UserSettingsDefault } from "../../constants/TypesDefaults";
+
 import WarningMarquee from "../../components/DashboardComponents/WarningMarquee";
 import { NODE_ENV } from "../../config/env";
 
 function Dashboard() {
-  const [smartWalletAddress, setSmartWalletAddress] = useState<string>("");
   const setTransferData = useSetRecoilState(transferState);
   const setAmountAndBalanceState = useSetRecoilState(amountAndBalanceState);
   const setGasState = useSetRecoilState(gasState);
   const setSupportedChains = useSetRecoilState(supportedChainsState);
 
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [refresh, setRefresh] = useState<boolean>(true);
+  const [renderKey, setRenderKey] = useState(0);
+  const [tokenListHeight, setTokenListHeight] = useState(0);
+  const tokenListRef: RefObject<HTMLDivElement> = useRef(null);
+  const [marqueeVisible, setMarqueeVisible] = useState<boolean>(false);
 
-  const item = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-  const chain = getItemFromStorage(STORAGE_KEYS.NETWORK);
-  const [SCW] = useState(item || null);
-  const [chainId] = useState(chain || null);
+  const smartAccountFromStorage = getItemFromStorage(
+    STORAGE_KEYS.SMART_ACCOUNT,
+  );
+  const chainId = getItemFromStorage(STORAGE_KEYS.NETWORK);
 
   const {
-    getSmartWalletHandler,
     smartAccountAddress,
-    provider,
     init,
     isConnected,
-  } = useConfig();
-  const [allSettingsDevices, setAllSettingsDevices] = useState<
-    Array<UserSettingsType>
-  >([UserSettingsDefault]);
+    isInitialized,
+    userSettings,
+    eoaAddress,
+  } = useWallet();
 
-  const chainDetails = getChainDetails(chain);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollPosition, setScrollPosition] = useState<any>(0);
 
-  async function setUserDevices() {
-    const userDevices: UserSettingsType[] = await getUserSettingsData();
+  const [allWallets, setAllWallets] = useState<UserSettingsType[] | null>(null);
 
-    setAllSettingsDevices(userDevices);
-  }
+  const chainDetails = getChainDetails(chainId);
 
   useEffect(() => {
-    setUserDevices();
+    setAppVersion();
   }, []);
 
-  useEffect(() => {
-    let smartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+  const resetStates = () => {
+    setTransferData([]);
+    setAmountAndBalanceState([]);
+    setGasState([]);
+    setSupportedChains([]);
+  };
 
-    if (!allSettingsDevices.length || allSettingsDevices[0].address === "")
-      return;
+  const handleRefresh = () => {
+    if (tokenListRef.current) {
+      const height = tokenListRef.current.offsetHeight;
 
-    MixPanel.register({
-      name: allSettingsDevices?.filter((d: UserSettingsType) =>
-        isAddressSame(d?.activeSmartAccountAddress, smartAddress),
-      )?.[0]?.walletName,
-      walletAddress: smartAccountAddress,
-    });
-
-    async function initializeSmartWallet() {
-      try {
-        if (!smartAccountAddress || smartAddress !== smartAccountAddress) {
-          if (allSettingsDevices.length) {
-            let userDev = allSettingsDevices?.filter((d: UserSettingsType) =>
-              isAddressSame(d?.activeSmartAccountAddress, smartAddress),
-            )?.[0];
-
-            if (!userDev) {
-              setItemInStorage(
-                STORAGE_KEYS.SMART_ACCOUNT,
-                allSettingsDevices[0].activeSmartAccountAddress,
-              );
-              smartAddress = allSettingsDevices[0].activeSmartAccountAddress;
-              getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
-
-              [userDev] = allSettingsDevices;
-            }
-
-            const data2 = userDev?.accounts.find((dd: AccountType) =>
-              isAddressSame(dd.address, smartAddress),
-            );
-
-            let idx = 0;
-
-            if (data2) idx = userDev?.accounts.indexOf(data2);
-
-            init(chainId, userDev?.walletName, idx);
-          }
-        }
-      } catch (e) {
-        log("Error while Initializing Smart Wallet ", e);
-      }
+      setTokenListHeight(height);
     }
 
-    setSmartWalletAddress(SCW || smartAccountAddress);
-    initializeSmartWallet();
-    getSmartWalletHandler();
-    if (provider && smartAccountAddress) setIsLoading(false);
-  }, [
-    smartAccountAddress,
-    smartWalletAddress,
-    allSettingsDevices.length,
-    allSettingsDevices[0].address,
-    allSettingsDevices[0].id,
-    allSettingsDevices[0].activeSmartAccountAddress,
-  ]);
+    setRefresh(!refresh);
+    resetStates();
+
+    setTimeout(() => {
+      setTokenListHeight(0);
+    }, 2000);
+
+    setRenderKey((prevKey) => prevKey + 1);
+  };
 
   useEffect(() => {
     setTransferData([]);
     setAmountAndBalanceState([]);
     setGasState([]);
-  }, []);
+
+    async function getSupportedChains() {
+      const chainsData: SupportedChainType[] = await getChains();
+
+      setSupportedChains(chainsData);
+      await setChains(chainsData);
+    }
+    getSupportedChains();
+
+    const getAllWalletsFromIndexedDB = async () => {
+      const allWalletsInIndexedDB: UserSettingsType[] =
+        await getUserSettingsData();
+
+      setAllWallets(allWalletsInIndexedDB);
+    };
+
+    getAllWalletsFromIndexedDB();
+  }, [refresh]);
+
+  useEffect(() => {
+    const initializeSmartWallet = async () => {
+      if (!allWallets || allWallets.length === 0) return;
+
+      const storedSmartAddress = getItemFromStorage(STORAGE_KEYS.SMART_ACCOUNT);
+
+      const activeWallet: UserSettingsType =
+        allWallets.find((wallet) =>
+          isAddressSame(wallet.activeSmartAccountAddress, storedSmartAddress),
+        ) ?? allWallets[0];
+
+      if (
+        !isAddressSame(
+          activeWallet.activeSmartAccountAddress,
+          storedSmartAddress,
+        )
+      ) {
+        setItemInStorage(
+          STORAGE_KEYS.SMART_ACCOUNT,
+          activeWallet.activeSmartAccountAddress,
+        );
+      }
+
+      // Initialize wallet
+      if (isInitialized && isConnected) {
+        setIsLoading(false);
+        return;
+      }
+
+      await init({
+        walletName: activeWallet.walletName,
+        chainId,
+      });
+
+      // Register with MixPanel
+      MixPanel.register({
+        name: activeWallet.walletName || "",
+        walletAddress: activeWallet.activeSmartAccountAddress || "",
+      });
+    };
+
+    initializeSmartWallet().catch((error) =>
+      log("Error while Initializing Smart Wallet", error),
+    );
+  }, [allWallets, chainId, isConnected, isInitialized, refresh]);
 
   useEffect(() => {
     async function dappConnect() {
@@ -155,7 +175,7 @@ function Dashboard() {
       if (tempData?.shouldNotRedirect) {
         const data = {
           chainId,
-          addresses: [SCW || smartAccountAddress],
+          addresses: [smartAccountFromStorage || smartAccountAddress],
           nodeUri: chainDetails.rpc,
           method: tempData?.method,
         };
@@ -164,55 +184,84 @@ function Dashboard() {
       }
     }
     dappConnect();
-  }, [chainId, SCW, smartAccountAddress]);
-
-  useEffect(() => {
-    async function getSupportedChains() {
-      const chainsData: [SupportedChainType] = await getChains();
-
-      setSupportedChains(chainsData);
-      await setChains(chainsData);
-    }
-    getSupportedChains();
-  }, []);
+  }, [chainId, smartAccountFromStorage, smartAccountAddress, refresh]);
 
   useEffect(() => {
     const tempData: any = Store.getTempState();
 
     if (!Object.keys(tempData).length)
       customEventHandler(
-        { newAddress: smartAccountAddress },
+        {
+          newAddress: userSettings?.isEoaSelected
+            ? eoaAddress
+            : smartAccountAddress,
+        },
         CUSTOM_EVENTS.ACCOUNT_CHANGE,
       );
-  }, [smartAccountAddress]);
+  }, [smartAccountAddress, refresh, userSettings?.isEoaSelected]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.addEventListener("scroll", () => {
+        setScrollPosition(scrollRef.current?.scrollTop);
+      });
+    }
+  }, [scrollRef]);
+
+  useEffect(() => {
+    if (NODE_ENV === ENVIRONMENT.PRODUCTION) {
+      setMarqueeVisible(false);
+    } else {
+      setMarqueeVisible(true);
+    }
+  }, [NODE_ENV]);
 
   return (
     <>
-      {NODE_ENV === ENVIRONMENT.PRODUCTION ? <></> : <WarningMarquee />}
-      <Header />
-      <div className="overflow-y-scroll bg-black">
-        <AccountCard />
-        {isLoading || !isConnected ? (
-          <></>
-        ) : (
-          <div className="select-none">
-            <div className="sticky float-left w-full top-12  flex items-center gap-2 bg-black">
-              <p className="font-semibold text-lg pl-4 py-2">Assets</p>
-              <span className=" text-gray-200 rounded-full">
-                <img
-                  onClick={() => navigate("/dashboard")}
-                  className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
-                  src={refresh}
-                  alt="refresh btn"
-                />
-              </span>
+      <div className="overflow-hidden">
+        {marqueeVisible && <WarningMarquee />}
+        <div
+          ref={scrollRef}
+          className="overflow-y-scroll h-[600px] bg-primary-bg"
+        >
+          <Header
+            scrollPosition={scrollPosition}
+            marqueeVisible={marqueeVisible}
+          />
+          {isLoading || !isConnected ? (
+            <></>
+          ) : (
+            <div className="px-2 select-none">
+              <div
+                className={`sticky float-left  w-full flex items-center gap-2 bg-primary-bg h-14 ${
+                  marqueeVisible ? "top-[89px]" : "top-[59px]"
+                }`}
+              >
+                <p className="font-semibold text-lg pl-4 py-2">Assets</p>
+                <span className=" text-gray-200 rounded-full">
+                  <img
+                    onClick={handleRefresh}
+                    className="h-4 ml-1 m-auto cursor-pointer hover:rotate-180 duration-1000"
+                    src={refreshIcon}
+                    alt="refresh btn"
+                  />
+                </span>
+              </div>
+
+              <div
+                ref={tokenListRef}
+                key={renderKey}
+                style={{ minHeight: `${tokenListHeight}px` }}
+                className="px-2"
+              >
+                <TokenList isImportTokenDrawerAvailable={true} />
+              </div>
             </div>
-            <TokenList isImportTokenDrawerAvailable={true} />
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      {isLoading || !isConnected ? <Loader /> : <></>}
+      {isLoading ? <Loader /> : <></>}
     </>
   );
 }

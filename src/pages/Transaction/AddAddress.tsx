@@ -6,7 +6,6 @@ import { ethers } from "ethers";
 import { useRecoilState } from "recoil";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useResolveAddress } from "@lens-protocol/react-web";
-import { BeatLoader } from "react-spinners";
 import { ChevronDown } from "react-feather";
 import Web3 from "web3";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,10 +24,11 @@ import {
 } from "../../constants/Types";
 import { ASSET_TYPE, PAGE_TITLE_BUTTON_TYPE } from "../../constants/Enums";
 import { ERROR_MESSAGES } from "../../constants/Messages";
-import { useConfig } from "../../context/ConfigProvider";
 import PageTitle from "../../components/PageTitle";
 import AddressBookEntries from "../../components/AddressBookEntries";
 import PageTransitionWrapper from "../../components/PageTransitionWrapper";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
+import IllustrationLoader from "../../components/IllustrationLoader";
 
 const AddAddresses = () => {
   const [transferData, setTransferData] = useRecoilState(transferState);
@@ -57,7 +57,12 @@ const AddAddresses = () => {
   >([]);
 
   const { execute } = useResolveAddress();
-  const { chainId, provider, smartAccountAddress, EOA } = useConfig();
+  const {
+    chainID: chainId,
+    provider,
+    smartAccountAddress,
+    eoaAddress,
+  } = useWalletConfig();
   const navigate = useNavigate();
   const location = useLocation();
   const locationState: NFT = location.state?.nftData;
@@ -178,7 +183,7 @@ const AddAddresses = () => {
 
   const resolveENSId = async (_ensId: string) => {
     try {
-      const address = await provider.resolveName(_ensId);
+      const address = (await provider?.resolveName(_ensId)) ?? "";
 
       if (address !== null) {
         setUserHandle(_ensId);
@@ -428,7 +433,7 @@ const AddAddresses = () => {
       const usersSettings: UserSettingsType[] = await getUserSettingsData();
 
       const userIndex = usersSettings.findIndex(
-        (user: UserSettingsType) => user.address === EOA,
+        (user: UserSettingsType) => user.address === eoaAddress,
       );
 
       if (userIndex !== -1) {
@@ -475,17 +480,14 @@ const AddAddresses = () => {
 
   useEffect(() => {
     fetchAddressBookEntries();
-  }, [smartAccountAddress, addressBookEntries.length]);
+  }, [smartAccountAddress]);
 
   const showLoaders = () => {
     if (inputLoader)
       return (
-        <>
-          <BeatLoader
-            color="#2563eb"
-            cssOverride={{ display: "flex", justifyContent: "center" }}
-          />
-        </>
+        <div className="w-fit mx-auto mt-5">
+          <IllustrationLoader height="1.4em" time={0.35} />
+        </div>
       );
 
     if (loader === true || errorMessage !== "")
@@ -498,12 +500,9 @@ const AddAddresses = () => {
               </p>
             </>
           ) : (
-            <>
-              <BeatLoader
-                color="#2563eb"
-                cssOverride={{ display: "flex", justifyContent: "center" }}
-              />
-            </>
+            <div className="w-fit mx-auto mt-6">
+              <IllustrationLoader height="1.4em" time={0.35} />
+            </div>
           )}
         </div>
       );

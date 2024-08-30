@@ -2,13 +2,13 @@ import { useState } from "react";
 import CryptoJS from "crypto-js";
 import { getUserSettingsData, log } from "../../utils/helper";
 import { UserSettingsType } from "../../constants/Types";
-import { useConfig } from "../../context/ConfigProvider";
+import useWalletConfig from "../../lib/store/hooks/useWalletConfig";
 
 export const usePasswordVerification = () => {
   const [isVerifyPassModalOpen, setIsVerifyPassModalOpen] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const [showPasswordError, setShowPasswordError] = useState(false);
-  const { EOA } = useConfig();
+  const { eoaAddress } = useWalletConfig();
 
   const verifyPassword = (): Promise<boolean> =>
     new Promise((resolve) => {
@@ -21,7 +21,7 @@ export const usePasswordVerification = () => {
           setShowPasswordError(false);
           const usersSettings: UserSettingsType[] = await getUserSettingsData();
           const userIndex = usersSettings.findIndex(
-            (user: UserSettingsType) => user.address === EOA,
+            (user: UserSettingsType) => user.address === eoaAddress,
           );
 
           if (userIndex !== -1) {
@@ -30,7 +30,7 @@ export const usePasswordVerification = () => {
 
             if (encryptedPassword) {
               const bytes = CryptoJS.AES.decrypt(encryptedPassword, password);
-              const isValid = bytes.toString(CryptoJS.enc.Utf8) === EOA;
+              const isValid = bytes.toString(CryptoJS.enc.Utf8) === eoaAddress;
 
               if (isValid) {
                 setIsVerifyPassModalOpen(false);

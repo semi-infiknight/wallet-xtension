@@ -2,8 +2,16 @@
 /* eslint-disable no-console */
 /* eslint-disable array-callback-return */
 import { AuthType } from "@passwordless-id/webauthn/dist/esm/types";
-import { UserOperation } from "@biconomy/core-types";
-import { toSvg } from "jdenticon";
+import {
+  IHybridPaymaster,
+  SponsorUserOperationDto,
+  UserOperationStruct,
+  PaymasterAndDataResponse,
+  BiconomySmartAccountV2,
+  PaymasterMode,
+  FeeQuotesOrDataResponse,
+  Transaction,
+} from "@biconomy/account";
 import { BigNumber, ethers } from "ethers";
 import { sha256 } from "js-sha256";
 import chalk from "chalk";
@@ -35,6 +43,7 @@ import {
   RawTransactionObjectType,
   AssetType,
   UserSettingsType,
+  DappsConnectionsType,
 } from "../constants/Types";
 import { getChains } from "./api";
 import {
@@ -46,6 +55,7 @@ import {
 } from "../config/env";
 
 import manifest from "../manifest/manifest.json";
+import { UserSettingsDefault } from "../constants/TypesDefaults";
 
 export const sleep = (ms: number) =>
   // eslint-disable-next-line no-promise-executor-return
@@ -98,6 +108,18 @@ export const getUserSettingsData = async (): Promise<UserSettingsType[]> =>
   (await localforage.getItem<UserSettingsType[]>(STORAGE_KEYS.USER_SETTINGS)) ||
   [];
 
+export const getDappConnectionsData = async (
+  connectedAccountAddress: string,
+  getAll?: boolean,
+) => {
+  const connectionsData: any =
+    (await localforage.getItem(STORAGE_KEYS.DAPP_CONNECTIONS)) || {};
+
+  if (getAll) return connectionsData;
+
+  return connectionsData?.[connectedAccountAddress] || [];
+};
+
 export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
   await localforage.setItem(STORAGE_KEYS.USER_SETTINGS, data);
 };
@@ -105,11 +127,13 @@ export const setUserSettingsData: any = async (data: UserSettingsType[]) => {
 export const getActiveUserDevice = async (
   EOA: string,
 ): Promise<UserSettingsType> => {
-  const userDevices: UserSettingsType[] = await getUserSettingsData();
+  const userWallets: UserSettingsType[] = await getUserSettingsData();
 
-  return userDevices.filter((device: UserSettingsType) =>
-    isAddressSame(device.address, EOA),
-  )[0];
+  const activeWallet = userWallets.find((wallet) =>
+    isAddressSame(wallet.address, EOA),
+  );
+
+  return activeWallet || UserSettingsDefault;
 };
 
 export const getDeveloperAdOption = async (EOA: string): Promise<boolean> => {
@@ -130,23 +154,20 @@ export const getDeveloperAdOption = async (EOA: string): Promise<boolean> => {
 export const getDevicesFromStorage = () =>
   getItemFromStorage(STORAGE_KEYS.DEVICES) || [];
 
-export const getShortDisplayString: any = (address: string) => {
+export const getShortDisplayString: any = (
+  address: string,
+  showValue: boolean,
+) => {
   const firstFourDigit = address?.slice(0, 4);
   const lastFourDigit = address?.slice(Number(address?.length) - 4);
+
+  if (showValue) return `${firstFourDigit}...${lastFourDigit}`;
 
   return (
     <>
       {firstFourDigit}...{lastFourDigit}
     </>
   );
-};
-
-export const generateAddressIcon = (address: string) => {
-  const svgString = toSvg(address, 100);
-  const svg = new Blob([svgString], { type: "image/svg+xml" });
-  const url = URL.createObjectURL(svg);
-
-  return url;
 };
 
 let Chains: any[] = [];
@@ -168,8 +189,10 @@ export const getChainDetails: any = (chainId: number) => {
   return chainData;
 };
 
-export const constructTransactionData: any = (transactions: any) => {
-  const txns: any = [];
+export const constructTransactionData: any = (
+  transactions: any,
+): Transaction[] => {
+  const txns: Transaction[] = [];
 
   transactions.map(({ to, args, value, from, assetType }: any) => {
     let txn: any = {};
@@ -212,32 +235,45 @@ export const constructTransactionData: any = (transactions: any) => {
 };
 
 export const constructFinalUserOp: any = async (
-  smartAccountInstance: any,
-  partialUserOp: any,
+  smartAccountInstance: BiconomySmartAccountV2,
+  partialUserOp: Partial<UserOperationStruct>,
   gasFeeAddress: string,
 ) => {
-  const { paymaster } = smartAccountInstance;
-  const feeQuotesResponse = await paymaster.getPaymasterFeeQuotesOrData(
-    partialUserOp,
-    { mode: "ERC20", tokenList: [gasFeeAddress] },
-  );
+  const paymaster =
+    smartAccountInstance.paymaster as IHybridPaymaster<SponsorUserOperationDto>;
+  const feeQuotesResponse: FeeQuotesOrDataResponse =
+    await paymaster.getPaymasterFeeQuotesOrData(partialUserOp, {
+      mode: PaymasterMode.ERC20,
+      tokenList: [gasFeeAddress],
+    });
+
+  if (
+    !feeQuotesResponse.feeQuotes ||
+    !feeQuotesResponse.feeQuotes.length ||
+    !feeQuotesResponse.feeQuotes[0]
+  ) {
+    return null;
+  }
+
+  if (!feeQuotesResponse.tokenPaymasterAddress) {
+    return null;
+  }
+
   const requiredFeeQuotes = feeQuotesResponse.feeQuotes[0];
-  const spender = feeQuotesResponse.tokenPaymasterAddress || "";
+  const spender = feeQuotesResponse.tokenPaymasterAddress;
 
   const finalUserOp = await smartAccountInstance.buildTokenPaymasterUserOp(
     partialUserOp,
     { feeQuote: requiredFeeQuotes, spender, maxApproval: false },
   );
   const paymasterServiceData = {
-    mode: "ERC20",
+    mode: PaymasterMode.ERC20,
     feeTokenAddress: requiredFeeQuotes.tokenAddress,
   };
 
   try {
-    const paymasterAndDataWithLimits = await paymaster.getPaymasterAndData(
-      finalUserOp,
-      paymasterServiceData,
-    );
+    const paymasterAndDataWithLimits: PaymasterAndDataResponse =
+      await paymaster.getPaymasterAndData(finalUserOp, paymasterServiceData);
 
     finalUserOp.paymasterAndData = paymasterAndDataWithLimits.paymasterAndData;
 
@@ -261,19 +297,18 @@ export const constructFinalUserOp: any = async (
 };
 
 export const constructFinalUserOpForGasless: any = async (
-  smartAccountInstance: any,
-  partialUserOp: any,
+  smartAccountInstance: BiconomySmartAccountV2,
+  partialUserOp: Partial<UserOperationStruct>,
 ) => {
-  const { paymaster } = smartAccountInstance;
+  const paymaster =
+    smartAccountInstance.paymaster as IHybridPaymaster<SponsorUserOperationDto>;
 
-  const paymasterServiceData = { mode: "SPONSORED" };
+  const paymasterServiceData = { mode: PaymasterMode.SPONSORED };
   const finalUserOp = partialUserOp;
 
   try {
-    const paymasterAndDataWithLimits = await paymaster.getPaymasterAndData(
-      partialUserOp,
-      paymasterServiceData,
-    );
+    const paymasterAndDataWithLimits: PaymasterAndDataResponse =
+      await paymaster.getPaymasterAndData(partialUserOp, paymasterServiceData);
 
     finalUserOp.paymasterAndData = paymasterAndDataWithLimits.paymasterAndData;
 
@@ -330,37 +365,98 @@ export const getTokenData = async (
   return { name, symbol, balance, decimals };
 };
 
+const tokenBalance: any = {};
+
 export const getTokenBalance = async (
   tokenAddress: string,
   provider: any,
   userAddress: string,
   setBalance?: any,
 ) => {
-  const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
-  const decimals = await contract.decimals();
+  if (
+    !tokenBalance ||
+    !tokenBalance[`${userAddress}`] ||
+    !tokenBalance[`${userAddress}`][`${tokenAddress}`] ||
+    tokenBalance[`${userAddress}`][`${tokenAddress}`]?.time <
+      Number(new Date()) - 5000
+  ) {
+    const contract = new ethers.Contract(tokenAddress, erc20ABI, provider);
 
-  let balance = await contract.balanceOf(userAddress);
+    let decimals;
 
-  balance = ethers.utils.formatUnits(balance, decimals);
-  if (setBalance) {
-    setBalance(balance.toString());
+    if (
+      tokenBalance &&
+      tokenBalance[`${userAddress}`] &&
+      tokenBalance[`${userAddress}`][`${tokenAddress}`] &&
+      tokenBalance[`${userAddress}`][`${tokenAddress}`]?.decimals
+    )
+      decimals = tokenBalance[`${userAddress}`][`${tokenAddress}`]?.decimals;
+    else decimals = await contract.decimals();
+
+    let balance = await contract.balanceOf(userAddress);
+
+    tokenBalance[`${userAddress}`] = {
+      ...tokenBalance[`${userAddress}`],
+      [`${tokenAddress}`]: {
+        time: Number(new Date()),
+        balance,
+        decimals,
+      },
+    };
+    balance = ethers.utils.formatUnits(balance, decimals);
+    if (setBalance) {
+      setBalance(balance.toString());
+    }
+
+    return balance.toString();
   }
 
-  return balance.toString();
+  if (setBalance) {
+    setBalance(
+      ethers.utils.formatUnits(
+        tokenBalance[`${userAddress}`][`${tokenAddress}`].balance,
+        tokenBalance[`${userAddress}`][`${tokenAddress}`].decimals,
+      ),
+    );
+  }
+
+  return ethers.utils.formatUnits(
+    tokenBalance[`${userAddress}`][`${tokenAddress}`].balance,
+    tokenBalance[`${userAddress}`][`${tokenAddress}`].decimals,
+  );
 };
+
+const coinBalance: any = {};
 
 export const getCoinBalance = async (
   userAddress: string,
   provider: any,
   setBalance?: any,
 ) => {
-  const balance = await provider.getBalance(userAddress);
+  if (
+    !coinBalance ||
+    !coinBalance[`${userAddress}`] ||
+    coinBalance[`${userAddress}`]?.time < Number(new Date()) - 5000
+  ) {
+    const balance = await provider.getBalance(userAddress);
 
-  if (setBalance) {
-    setBalance(ethers.utils.formatEther(balance));
+    coinBalance[`${userAddress}`] = {
+      time: Number(new Date()),
+      balance,
+    };
+
+    if (setBalance) {
+      setBalance(ethers.utils.formatEther(balance));
+    }
+
+    return ethers.utils.formatEther(balance);
   }
 
-  return ethers.utils.formatEther(balance);
+  if (setBalance) {
+    setBalance(ethers.utils.formatEther(coinBalance[`${userAddress}`].balance));
+  }
+
+  return ethers.utils.formatEther(coinBalance[`${userAddress}`].balance);
 };
 
 export const generateSHA256Hash = (data: string) => sha256(data);
@@ -394,7 +490,7 @@ export const copyToClipboard = async (data: any, msg?: string) => {
       textMsg = msg;
     }
 
-    toast.success(textMsg);
+    toast.success(textMsg, { id: "address copied" });
   } catch (error) {
     log("Copy failed due to: ", error, "error");
   }
@@ -476,18 +572,47 @@ export const mouseMoveWhilstDown = (target: any, whileMove: any) => {
   });
 };
 
-export const getAccentColor = (_chainId: any): string => {
-  const currentChainDetails = getChainDetails(_chainId);
+export const getAccentColor = async (_chainId: any): Promise<string> => {
+  const eoa = getItemFromStorage(STORAGE_KEYS.SIGNER);
 
-  if (currentChainDetails) {
-    return currentChainDetails.accentColor;
+  try {
+    const usersSettings: UserSettingsType[] = await getUserSettingsData();
+
+    const userIndex = usersSettings.findIndex(
+      (user: UserSettingsType) => user.address === eoa,
+    );
+
+    if (userIndex !== -1) {
+      const userTheme = usersSettings[userIndex].settings.preferences?.theme;
+
+      if (!userTheme || userTheme === "default") {
+        const currentChainDetails = getChainDetails(_chainId);
+
+        if (currentChainDetails) {
+          return currentChainDetails.accentColor;
+        }
+
+        return "#000000";
+      }
+
+      return userTheme;
+    }
+
+    const currentChainDetails = getChainDetails(_chainId);
+
+    if (currentChainDetails) {
+      return currentChainDetails.accentColor;
+    }
+
+    return "#000000";
+  } catch (error) {
+    log("Error fetching address book entries:", error);
+    return "#000000";
   }
-
-  return "#000000";
 };
 
 export const getNativeAssetGas = async (
-  partialUserOp: Partial<UserOperation>,
+  partialUserOp: Partial<UserOperationStruct>,
   setNativeAssetGas: React.Dispatch<React.SetStateAction<string>>,
 ) => {
   if (!partialUserOp) setNativeAssetGas("0");
@@ -499,8 +624,27 @@ export const getNativeAssetGas = async (
   const bnCallGasLimit = BigNumber.from(callGasLimit || 0);
   const bnMaxFeePerGas = BigNumber.from(maxFeePerGas || 0);
 
-  const gasPrice: any = ethers.utils.formatUnits(
+  const gasPrice: string = ethers.utils.formatUnits(
     bnCallGasLimit.mul(bnMaxFeePerGas).toString(),
+    "ether",
+  );
+
+  setNativeAssetGas(gasPrice);
+};
+
+export const getNativeAssetGasForEoa = async (
+  provider: any,
+  tx: any,
+  setNativeAssetGas: React.Dispatch<React.SetStateAction<string>>,
+) => {
+  if (!provider) setNativeAssetGas("0");
+
+  const feeData = await provider?.getFeeData();
+
+  const fees = await provider.estimateGas(tx);
+
+  const gasPrice = ethers.utils.formatUnits(
+    feeData.gasPrice.mul(fees).toString(),
     "ether",
   );
 
@@ -531,6 +675,48 @@ export const setTransactionDataInLocal = async (
     STORAGE_KEYS.PREVIOUS_TRANSACTIONS,
     previousTransactions,
   );
+};
+
+export const setDappConnectionsData = async (data: DappsConnectionsType) => {
+  const allConnectedDapps = await getDappConnectionsData(
+    data.connectedWallet,
+    true,
+  );
+  const dappConnections = allConnectedDapps[data.connectedWallet] || {};
+
+  if (dappConnections && Object.keys(dappConnections).length === 0) {
+    allConnectedDapps[data.connectedWallet] = [data];
+  } else {
+    allConnectedDapps[data.connectedWallet] = [...dappConnections, data];
+  }
+
+  await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, allConnectedDapps);
+};
+
+export const removeDappConnectionsData = async (
+  connectedWallet: string,
+  hostname: string,
+) => {
+  const allConnectedDapps = await getDappConnectionsData(connectedWallet, true);
+  const dappConnections = allConnectedDapps[connectedWallet] || {};
+
+  if (Object.keys(dappConnections).length === 0) {
+    return;
+  }
+
+  const newData = dappConnections.filter(
+    (item: any) => item.hostname !== hostname,
+  );
+
+  if (!newData.length) {
+    await localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [connectedWallet]: [],
+    });
+  } else {
+    localforage.setItem(STORAGE_KEYS.DAPP_CONNECTIONS, {
+      [connectedWallet]: [...newData],
+    });
+  }
 };
 
 export const formatDateFromTimestamp = (timestamp: number) => {
@@ -566,6 +752,8 @@ export const generateEoaWithCredentialId = (
   return { mnemonic, eoa };
 };
 
+// TODO this function can be removed as we will not be using it.
+// update it in the recover phrase page as well
 export const generateMnemonicAndEoa = (
   device: UserSettingsType,
 ): { eoa: any; mnemonic: any } => {
@@ -717,12 +905,14 @@ const getExplorer = (chainId: number, allChains?: any) => {
 
 export const getExplorerAddressUrl = (
   chainId: number,
-  address: string,
   allChains?: any,
+  address?: string,
 ): string => {
   const url = getExplorer(chainId, allChains);
 
-  return `${url}/address/${address}`;
+  if (address) return `${url}/address/${address}`;
+
+  return `${url}/address/`;
 };
 
 export const getExplorerTxUrl = (chainId: number, allChains?: any): string => {
@@ -797,6 +987,10 @@ export const setupMigrationData = async (): Promise<UserSettingsType[]> => {
       accounts: [],
       settings: {
         // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
+        preferences: {
+          theme: "default",
+        },
+
         security: {
           autoLockTimer: time.minutes,
           autoLockTimerLabel: time.time,
@@ -852,6 +1046,9 @@ export const createUserSettingsFromDevice = (
     mnemonic: data.mnemonic || "",
     accounts: [],
     settings: {
+      preferences: {
+        theme: "default",
+      },
       // TODO update the accounts array and save all the smart accounts present of a perticular EOA and also generate different User Settings based on different eoa and when new eoa is change then update the user settings and delete all the things related to it in the local storage
       security: {
         autoLockTimer: time.minutes,
@@ -943,4 +1140,28 @@ export const getUSDValue = async ({
   const data = await response.json();
 
   return data.USD;
+};
+
+export const isEoaActive = (data: UserSettingsType) => data.isEoaSelected;
+
+export const getEoaSigner = (pk: any, provider: any) => {
+  if (!pk) throw new Error("Private key not defined");
+
+  if (!provider) throw new Error("Provider not defined");
+
+  const signer = new ethers.Wallet(pk, provider);
+
+  return signer;
+};
+
+export const getEIP1193Chains = () => {
+  const result = Chains.map((chain) => `eip155:${chain.chainId}`);
+
+  return result;
+};
+
+export const getEIP1193Accounts = (address: string) => {
+  const result = Chains.map((chain) => `eip155:${chain.chainId}:${address}`);
+
+  return result;
 };
