@@ -84,8 +84,12 @@ let contentTabId = false;
 let web3 = false;
 
 function hidePopup() {
-  chrome.windows.remove(win?.id || 1, () => {
-    log("In background:hidePopup() - removing popup window", { line: 90 });
+  chrome.windows.getCurrent((currentWindow) => {
+    if (currentWindow.type === "popup") {
+      chrome.windows.remove(currentWindow.id, () => {
+        log("In background:hidePopup() - removed popup window", { line: 90 });
+      });
+    }
   });
 }
 
