@@ -90,13 +90,6 @@ function hidePopup() {
         log("In background:hidePopup() - removed popup window", { line: 90 });
       });
     }
-    // uncomment else if above doesn't work on mac
-
-    // else {
-    //   chrome.windows.remove(win?.id || 1, () => {
-    //     log("In background:hidePopup() - removing popup window", { line: 94 });
-    //   });
-    // }
   });
 }
 
