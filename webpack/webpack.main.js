@@ -89,11 +89,12 @@ module.exports = {
       process: "process",
     }),
 
+    // Copy blink css for content-script
     new CopyPlugin({
       patterns: [
         {
-          from: "./src/dapp-connection/content-script.js",
-          to: "content-script.js",
+          from: "./src/dapp-connection/css/blinks.css",
+          to: "css/blinks.css",
         },
       ],
     }),

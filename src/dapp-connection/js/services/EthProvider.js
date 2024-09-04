@@ -39,6 +39,52 @@ class EthProvider {
       setTimeout(
         (ev) => {
           log("message from bg (eth-provider)", { ev, state });
+          if (ev.data.type === "FROM_BG_BLINK") {
+            log(
+              "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{eth_sign || personal_sign || eth_signTypedData_v4} ",
+              {
+                ev,
+                state,
+                line: 111,
+              },
+            );
+
+            Store.saveTempState({
+              data: ev.data.payload,
+              connect_title: ev.data?.from?.title,
+              connect_origin: ev.data?.from?.origin,
+            });
+
+            this.navigateFunc("/dashboard/blink");
+
+            ref.onInteraction(
+              (resp) => {
+                Store.clearTempState();
+                ref.respond(ev.data.id, { ...resp, reqType: "BLINK" });
+              },
+              (reason) => {
+                Store.clearTempState();
+                ref.respond(ev.data.id, {
+                  reqType: "BLINK",
+                  error: {
+                    message: "User Rejected Request",
+                    code: 4001,
+                    data: reason || "The user rejected the request.",
+                  },
+                });
+              },
+              () => {
+                Store.clearTempState();
+                ref.respond(ev.data.id, {
+                  message: "closing",
+                  reqType: "BLINK",
+                });
+              },
+            );
+
+            return;
+          }
+
           if (ev.data.type === "FROM_BG") {
             log(
               "In EthProvider:chrome.runtime.onMessage.addListener():setTimeout():if{} ",
@@ -565,7 +611,7 @@ class EthProvider {
     ) {
       chrome.runtime.sendMessage({
         store: storageState,
-        type: "FROM_POPUP",
+        type: data.reqType === "BLINK" ? "FROM_POPUP_BLINK" : "FROM_POPUP",
         id: evId,
         payload: data,
         ...events,

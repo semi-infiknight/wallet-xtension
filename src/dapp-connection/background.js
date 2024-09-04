@@ -376,6 +376,38 @@ function handleMessage(ev, sender) {
   // if( State.requestTypes.hasOwnProperty( ev.payload.method ) ){
   //     return;
   // }
+
+  if (ev.type === "FROM_CS_BLINK") {
+    chrome.windows.create(
+      {
+        url: `js/index.html#opened`,
+        type: "popup",
+        width: 360,
+        height: 628,
+        left: 50,
+        top: 50,
+        // left: window.screen.availWidth - 360,
+        // top: window.screen.availHeight - 628,
+      },
+      // { url: "js/index.html#opened", type: "popup", state: "maximized" },
+      async (w) => {
+        console.log("SADFASFASAS , ", ev);
+        win = await chrome.windows.getCurrent();
+
+        setTimeout(() => {
+          chrome.runtime.sendMessage({
+            type: "FROM_BG_BLINK",
+            payload: ev.payload,
+            from: { title: sender?.tab?.title, origin: sender?.origin },
+            id: ev.id,
+          });
+        }, 5000);
+      },
+    );
+
+    return;
+  }
+
   if (!checkAuthorized(sender.origin)) {
     log("In background:handleMessage():if{}", {
       isNotAuthorized: !checkAuthorized(sender.origin),
@@ -451,6 +483,8 @@ function handleMessage(ev, sender) {
             height: 628,
             left: 50,
             top: 50,
+            // left: chrome.windows.screen.availWidth - 360,
+            // top: chrome.windows.screen.availHeight - 628,
           },
           // { url: "js/index.html#opened", type: "popup", state: "maximized" },
           async (w) => {
@@ -652,6 +686,16 @@ function handleResponse(ev, sender) {
   State.isAuthorizing = false;
 }
 
+function handleBlinkResponse(ev, sender) {
+  chrome.tabs.sendMessage(contentTabId, {
+    type: "FROM_BG_BLINK",
+    payload: ev.payload,
+    event: ev?.event,
+    id: ev.id,
+  });
+  hidePopup();
+}
+
 function removeEventType(method) {
   log(`In background:removeEventType():`, {
     requestTypes: State.requestTypes,
@@ -768,7 +812,7 @@ chrome.runtime.onMessage.addListener((ev, sender, sendResponse) => {
     line: 687,
   });
 
-  if (ev.type === "FROM_CS") {
+  if (ev.type === "FROM_CS" || ev.type === "FROM_CS_BLINK") {
     contentTabId = sender.tab.id;
 
     handleMessage(ev, sender);
@@ -776,6 +820,10 @@ chrome.runtime.onMessage.addListener((ev, sender, sendResponse) => {
 
   if (ev.type === "FROM_POPUP") {
     handleResponse(ev, sender);
+  }
+
+  if (ev.type === "FROM_POPUP_BLINK") {
+    handleBlinkResponse(ev, sender);
   }
 
   // sendResponse({received: true});

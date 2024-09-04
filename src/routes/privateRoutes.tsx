@@ -21,6 +21,7 @@ import SignatureRequestDapp from "../pages/Dapp/Signature";
 import TransactionRequestDapp from "../pages/Dapp/Transaction";
 import ConnectRequestDapp from "../pages/Dapp/Connect";
 import SwitchNetworkDapp from "../pages/Dapp/SwitchNetwork";
+import BlinkConnect from "../pages/Blinks";
 import SignatureRequestWC from "../pages/WalletConnect/Signature";
 import TransactionRequestWC from "../pages/WalletConnect/Transaction";
 import ConnectRequestWC from "../pages/WalletConnect/Connect";
@@ -184,6 +185,9 @@ export default function PrivateRoutes() {
           path="/dashboard/wc/switch-network"
           element={<SwitchNetworkWC />}
         />
+
+        {/* Blinks routes */}
+        <Route path="/dashboard/blink" element={<BlinkConnect />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
