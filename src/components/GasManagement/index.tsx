@@ -58,6 +58,7 @@ const GasManagement = ({
   shouldShowAd,
   gasInUSD,
   authError,
+  setAdURL,
 }: GasManagementType) => {
   const [chains] = useRecoilState(supportedChainsState);
   const [adDetails, setAdDetails] = useState<AdvertiserDetails>(
@@ -92,6 +93,7 @@ const GasManagement = ({
     async function adData() {
       const data = await getAdvertiserDetails();
 
+      setAdURL(data.advertiserAdUrl);
       setAdDetails(data);
     }
 

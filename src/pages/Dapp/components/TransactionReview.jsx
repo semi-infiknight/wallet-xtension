@@ -29,6 +29,7 @@ const TransactionReview = ({
   isVerifyPassModalOpen,
   isVerifying,
   showPasswordError,
+  setAdURL,
 }) => {
   const getShortDisplayString = (address) =>
     `${address.slice(0, 6)}...${address.slice(-4)}`;
@@ -143,6 +144,7 @@ const TransactionReview = ({
               nativeAssetGas={nativeAssetGas}
               shouldShowAd={shouldShowAd}
               gasInUSD={gasInUSD}
+              setAdURL={setAdURL}
             />
           </div>
         </div>
