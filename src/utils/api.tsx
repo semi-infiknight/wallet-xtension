@@ -72,3 +72,23 @@ export const getDashboardAdData = async (): Promise<DashboardAdAPIType[]> => {
 
   return data?.data.banners || [];
 };
+
+export const createUserData = async ({
+  address,
+  userName,
+}: {
+  address: string;
+  userName: string;
+}) => {
+  try {
+    await axios.post(`${config.BASE_API_URL}/user/data`, {
+      address,
+      userName,
+      role: "USER",
+    });
+  } catch (error) {
+    MixPanel.track(MIXPANEL_KEY.Backend_Update_Failed, {
+      error,
+    });
+  }
+};

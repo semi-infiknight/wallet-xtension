@@ -56,6 +56,14 @@ const localStorage = {
   },
 };
 
+chrome.runtime.setUninstallURL("https://getwalletx.com", () => {
+  if (chrome.runtime.lastError) {
+    log("Error setting uninstall URL:", chrome.runtime.lastError);
+  } else {
+    log("Uninstall URL set successfully");
+  }
+});
+
 const State = {
   // isFirstTime: true,
   lockTimer: false,
@@ -437,37 +445,45 @@ function handleMessage(ev, sender) {
         return;
       }
 
-      const _w = parseInt(curr.width, 10);
-      const lpos = Number(_w - 341);
-
       // launch confirmation
-
       if (!State.popup_visible) {
-        chrome.windows.create(
-          {
-            url: `js/index.html#opened`,
-            type: "popup",
-            width: 360,
-            height: 628,
-            left: 50,
-            top: 50,
-          },
-          // { url: "js/index.html#opened", type: "popup", state: "maximized" },
-          async (w) => {
-            win = await chrome.windows.getCurrent();
+        chrome.system.display.getInfo((displays) => {
+          if (displays && displays.length > 0) {
+            const primaryDisplay = displays[0];
+            const popupWidth = 360;
+            const popupHeight = 628;
 
-            // State.isAuthorizing = true;
-            setTimeout(() => {
-              chrome.runtime.sendMessage({
-                type: "FROM_BG",
-                payload: ev.payload,
-                from: { title: sender?.tab?.title, origin: sender?.origin },
-                id: ev.id,
-              });
-            }, 1000);
-          },
-        );
-        // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no");
+            chrome.windows.create(
+              {
+                url: `js/index.html#opened`,
+                type: "popup",
+                width: popupWidth,
+                height: popupHeight,
+                left:
+                  primaryDisplay.workArea.left +
+                  primaryDisplay.workArea.width -
+                  popupWidth -
+                  50,
+                top: primaryDisplay.workArea.top + 50,
+              },
+              // { url: "js/index.html#opened", type: "popup", state: "maximized" },
+              async (w) => {
+                win = await chrome.windows.getCurrent();
+
+                // State.isAuthorizing = true;
+                setTimeout(() => {
+                  chrome.runtime.sendMessage({
+                    type: "FROM_BG",
+                    payload: ev.payload,
+                    from: { title: sender?.tab?.title, origin: sender?.origin },
+                    id: ev.id,
+                  });
+                }, 1000);
+              },
+            );
+          }
+        });
+        // "extension_popup", "width=340,height=620,status=no,scrollbars=no,resizable=no")
       }
     });
   }

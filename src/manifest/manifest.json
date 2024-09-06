@@ -7,7 +7,9 @@
     "tabs",
     "activeTab",
     "storage",
-    "scripting"
+    "scripting",
+    "runtime",
+    "system.display"
   ],
 
   "web_accessible_resources": [

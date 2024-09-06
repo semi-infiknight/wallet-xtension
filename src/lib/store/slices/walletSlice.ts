@@ -22,6 +22,7 @@ import {
   ERROR_EVENTS,
 } from "../../../constants/Enums";
 import { SupportedChainType, UserSettingsType } from "../../../constants/Types";
+import { createUserData } from "../../../utils/api";
 
 interface AuthState {
   isLoggedIn: boolean;
@@ -310,6 +311,15 @@ export const addNewSmartAccount = createAsyncThunk(
       name: `Account ${newSmartAccountIndex + 1}`,
       position: newSmartAccountIndex + 1,
     };
+
+    try {
+      await createUserData({
+        address: smartAccountAddress && smartAccountAddress,
+        userName: `Account ${newSmartAccountIndex + 1}`,
+      });
+    } catch (error) {
+      log("Error creating user data:", error);
+    }
 
     const allUserSettings = await getUserSettingsData();
 

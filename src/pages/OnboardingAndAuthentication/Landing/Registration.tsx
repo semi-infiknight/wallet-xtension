@@ -22,6 +22,7 @@ import {
 } from "../../../utils/helper";
 import MixPanel from "../../../utils/MixPanel";
 import illustrations from "../../../constants/RegistrationIconData";
+import { createUserData } from "../../../utils/api";
 
 const features = [
   {
@@ -161,6 +162,15 @@ const Registration = () => {
         setButtonTitle("Done");
 
         await saveUsersSettings(walletName, credId);
+
+        try {
+          await createUserData({
+            address: smartAccountAddress && smartAccountAddress,
+            userName: "Account 1",
+          });
+        } catch (error) {
+          log("Error creating user data:", error);
+        }
 
         login();
 
