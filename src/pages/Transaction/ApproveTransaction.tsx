@@ -90,6 +90,7 @@ const ApproveTransaction = () => {
   const [SCW] = useState(item || null);
   const [gasInUSD, setGasInUSD] = useState<number>(0);
   const [nativeAssetInUSD, setNativeAssetInUSD] = useState<number>(0);
+  const [adURL, setAdURL] = useState<string | null>(null);
 
   const biometricAuth = validateBiometric();
 
@@ -690,6 +691,7 @@ const ApproveTransaction = () => {
         chainId: chainId.toString(),
         status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
         gasFeeType: "GASLESS",
+        adURL,
         transactionId,
         transactions: transferDataList,
       };
@@ -898,6 +900,7 @@ const ApproveTransaction = () => {
                   shouldShowAd={shouldShowAd}
                   gasInUSD={gasInUSD}
                   authError={authError}
+                  setAdURL={setAdURL}
                 />
               </div>
             </div>

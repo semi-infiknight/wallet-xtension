@@ -101,6 +101,8 @@ export default function Transaction() {
   const [progress, setProgress] = useState<number>(0);
   const [fillStarted, setFillStarted] = useState<boolean>(false);
 
+  const [adURL, setAdURL] = useState<string | null>(null);
+
   const {
     isVerifyPassModalOpen,
     verifyPassword,
@@ -443,6 +445,7 @@ export default function Transaction() {
         status: TRANSACTION_STATUS.TRANSACTION_FAILED,
         gasFeeType: "GASLESS",
         transactionId,
+        adURL,
         transactions: [transactionData],
       };
 
@@ -727,6 +730,7 @@ export default function Transaction() {
       isVerifyPassModalOpen={isVerifyPassModalOpen}
       isVerifying={isVerifying}
       showPasswordError={showPasswordError}
+      setAdURL={setAdURL}
     />
   );
 }

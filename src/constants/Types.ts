@@ -255,6 +255,7 @@ export type GasManagementType = {
   shouldShowAd: () => boolean;
   gasInUSD: number;
   authError?: string | null;
+  setAdURL: (adURL: string | null) => any;
 };
 
 export type RawTransactionObjectType = {
