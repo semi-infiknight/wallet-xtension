@@ -583,13 +583,16 @@ export type UserSettingsType = {
 // ./src/utils/api.tsx
 export type CompletedTxnAPIType = {
   address: string;
-  chainId: string;
-  transactionHash?: string;
-  status: string;
-  gasFeeType: string;
-  transactionId: string;
-  receipt?: object;
-  transactions: Array<object>;
+  transactions: Array<{
+    chainId: string;
+    transactionHash?: string;
+    status: string;
+    gasFeeType: string;
+    transactionId: string;
+    receipt?: object;
+    adURL: string | null;
+    transactions: Array<object>; // Transfer data list
+  }>;
 };
 
 // ----- END

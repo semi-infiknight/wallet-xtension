@@ -335,13 +335,18 @@ const ApproveTransaction = () => {
 
       const data = {
         address: transactionDetails.from,
-        chainId: chainId.toString(),
-        transactionHash: transactionDetails.transactionHash,
-        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
-        gasFeeType: _isGasless ? "GASLESS" : "GAS",
-        transactionId,
-        receipt: transactionDetails,
-        transactions: transferDataList,
+        transactions: [
+          {
+            chainId: chainId.toString(),
+            transactionHash: transactionDetails.transactionHash,
+            status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+            gasFeeType: _isGasless ? "GASLESS" : "GAS",
+            transactionId,
+            receipt: transactionDetails,
+            adURL: _isGasless ? adURL : null,
+            transactions: transferDataList,
+          },
+        ],
       };
 
       saveCompletedTxn({
@@ -374,11 +379,16 @@ const ApproveTransaction = () => {
 
       const data = {
         address: eoaAddress,
-        chainId: chainId.toString(),
-        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
-        gasFeeType: _isGasless ? "GASLESS" : "GAS",
-        transactionId,
-        transactions: transferDataList,
+        transactions: [
+          {
+            chainId: chainId.toString(),
+            status: TRANSACTION_STATUS.TRANSACTION_FAILED,
+            gasFeeType: _isGasless ? "GASLESS" : "GAS",
+            transactionId,
+            adURL: _isGasless ? adURL : null,
+            transactions: transferDataList,
+          },
+        ],
       };
 
       saveCompletedTxn({
@@ -491,13 +501,18 @@ const ApproveTransaction = () => {
 
       const data = {
         address: SCW || smartAccountAddress,
-        chainId: chainId.toString(),
-        transactionHash: transactionDetails.receipt.transactionHash,
-        status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
-        gasFeeType: _isGasless ? "GASLESS" : "GAS",
-        transactionId,
-        receipt: transactionDetails,
-        transactions: transferDataList,
+        transactions: [
+          {
+            chainId: chainId.toString(),
+            transactionHash: transactionDetails.receipt.transactionHash,
+            status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+            gasFeeType: _isGasless ? "GASLESS" : "GAS",
+            transactionId,
+            receipt: transactionDetails,
+            adURL: _isGasless ? adURL : null,
+            transactions: transferDataList,
+          },
+        ],
       };
 
       saveCompletedTxn({
@@ -529,11 +544,16 @@ const ApproveTransaction = () => {
 
       const data = {
         address: SCW || smartAccountAddress,
-        chainId: chainId.toString(),
-        status: TRANSACTION_STATUS.TRANSACTION_FAILED,
-        gasFeeType: _isGasless ? "GASLESS" : "GAS",
-        transactionId,
-        transactions: transferDataList,
+        transactions: [
+          {
+            chainId: chainId.toString(),
+            status: TRANSACTION_STATUS.TRANSACTION_SUCCESS,
+            gasFeeType: _isGasless ? "GASLESS" : "GAS",
+            transactionId,
+            adURL,
+            transactions: transferDataList,
+          },
+        ],
       };
 
       saveCompletedTxn({
@@ -688,12 +708,16 @@ const ApproveTransaction = () => {
 
       const data = {
         address: SCW || smartAccountAddress,
-        chainId: chainId.toString(),
-        status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
-        gasFeeType: "GASLESS",
-        adURL,
-        transactionId,
-        transactions: transferDataList,
+        transactions: [
+          {
+            chainId: chainId.toString(),
+            status: TRANSACTION_STATUS.TRANSACTION_CANCELLED,
+            gasFeeType: "GASLESS",
+            transactionId,
+            adURL,
+            transactions: transferDataList,
+          },
+        ],
       };
 
       saveCompletedTxn({
