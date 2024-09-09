@@ -319,9 +319,10 @@ const GasManagement = ({
             advertiserName: adDetails.advertiserName || config.DUMMY_AD_NAME,
             advertiserWebsite:
               adDetails.advertiserWebsite || config.DUMMY_AD_WEBSITE,
-            advertiserChains: adDetails.advertiserChains.length
-              ? adDetails.advertiserChains
-              : config.DUMMY_AD_CHAINS,
+            advertiserChains:
+              adDetails.advertiserChains && adDetails.advertiserChains.length
+                ? adDetails.advertiserChains
+                : config.DUMMY_AD_CHAINS,
           },
         });
         MixPanel.track(MIXPANEL_KEY.Advertisement_Started, {
@@ -533,7 +534,7 @@ const GasManagement = ({
             toggleGaslessSwitch={toggleGaslessSwitch}
             adModal={adModal}
             handleAdComplete={handleAdComplete}
-            rewardInfo={adDetails?.advertiserChains.includes(Number(chainID))}
+            rewardInfo={adDetails?.advertiserChains?.includes(Number(chainID))}
           />
           <AnimatePresence>
             {!isGaslessActive && (

@@ -18,7 +18,7 @@ const Web3AvatarComponent: React.FC<Web3AvatarComponentProps> = ({
 
   useEffect(() => {
     if (avatarRef.current && address) {
-      createWeb3Avatar(avatarRef.current, address);
+      createWeb3Avatar(avatarRef.current, address.toLowerCase());
     }
   }, [address]);
 
