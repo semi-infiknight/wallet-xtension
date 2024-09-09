@@ -1165,3 +1165,62 @@ export const getEIP1193Accounts = (address: string) => {
 
   return result;
 };
+
+function bufferToHex(buffer: any) {
+  return [...new Uint8Array(buffer)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+export const generateKeystore = async (password: string, data: string) => {
+  const encoder = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(password),
+    { name: "PBKDF2" },
+    false,
+    ["deriveBits", "deriveKey"],
+  );
+
+  const key = await crypto.subtle.deriveKey(
+    {
+      name: "PBKDF2",
+      salt,
+      iterations: 100000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt"],
+  );
+
+  const encryptedContent = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    key,
+    encoder.encode(data),
+  );
+
+  const keystore = {
+    version: 1,
+    crypto: {
+      cipher: "aes-256-gcm",
+      ciphertext: bufferToHex(new Uint8Array(encryptedContent)),
+      cipherparams: {
+        iv: bufferToHex(iv),
+      },
+      kdf: "pbkdf2",
+      kdfparams: {
+        dklen: 32,
+        c: 100000,
+        prf: "hmac-sha256",
+        salt: bufferToHex(salt),
+      },
+    },
+  };
+
+  return JSON.stringify(keystore, null, 2);
+};

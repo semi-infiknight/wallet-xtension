@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { ChevronRight } from "react-feather";
+import { ChevronRight, Download } from "react-feather";
 import { motion } from "framer-motion";
+import QRCode from "qrcode";
+import FingerprintJS from "@fingerprintjs/fingerprintjs";
+
 import PageTitle from "../../../components/PageTitle";
 import {
   DEVICE_AUTH_TYPE,
@@ -12,7 +15,10 @@ import {
   getUserSettingsData,
   log,
   setUserSettingsData,
+  generateKeystore,
+  hashFingerPrint,
 } from "../../../utils/helper";
+import * as Config from "../../../config/env";
 import ToggleSwitch from "../../../components/ToggleSwitch";
 import AddPasswordAndPasskeys from "../../../components/Modals/AddPasswordAndPasskeys";
 import RemoveModal from "../../../components/Modal";
@@ -34,6 +40,8 @@ import usePasswordVerification from "../../../hooks/functional-hooks/usePassword
 import useWalletConfig from "../../../lib/store/hooks/useWalletConfig";
 
 const Security = () => {
+  const fingerPrint = FingerprintJS.load();
+
   const [isPasswordEnabled, setIsPasswordEnabled] = useState<boolean>(false);
   const [isPasskeysEnabled, setIsPasskeysEnabled] = useState<boolean>(false);
   const [autoLockTimer, setAutoLockTimer] = useState<string>("");
@@ -289,6 +297,50 @@ const Security = () => {
     }
   };
 
+  const getKey = async () => {
+    const fp = await fingerPrint;
+    const result = await fp.get();
+
+    return hashFingerPrint(result.visitorId);
+  };
+
+  const downloadEncryptedWallet = async () => {
+    const data = await getKey();
+    const keystore = await generateKeystore(Config.ENCRYPTION_PASSWORD, data);
+
+    const blob = new Blob([keystore], {
+      type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "[Private]Data.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const downloadEncryptedWalletQR = async () => {
+    const data = await getKey();
+    const keystore = await generateKeystore(Config.ENCRYPTION_PASSWORD, data);
+
+    const qrDataUrl = await QRCode.toDataURL(keystore, {
+      width: 1024,
+      margin: 2,
+    });
+
+    const link = document.createElement("a");
+
+    link.href = qrDataUrl;
+    link.download = "[Private]Data.png";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   useEffect(() => {
     const fetchSecuritySettings = async () => {
       try {
@@ -452,6 +504,38 @@ const Security = () => {
                   </div>
                 )
               }
+            </div>
+          </div>
+
+          <div
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+            onClick={() => downloadEncryptedWallet()}
+          >
+            <div>
+              <h1 className="font-medium text-md">Download Vault (File)</h1>
+              <p className="text-xs text-gray-500 w-4/5">
+                Download your encrypted wallet file and upload it to another
+                device to import your wallet
+              </p>
+            </div>
+            <div className="flex justify-center items-center">
+              <Download />
+            </div>
+          </div>
+
+          <div
+            className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
+            onClick={() => downloadEncryptedWalletQR()}
+          >
+            <div>
+              <h1 className="font-medium text-md">Download Vault (QR)</h1>
+              <p className="text-xs text-gray-500 w-4/5">
+                Download your encrypted wallet as QR and scan to sync it with
+                another device
+              </p>
+            </div>
+            <div className="flex justify-center items-center">
+              <Download />
             </div>
           </div>
 
