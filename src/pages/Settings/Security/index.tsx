@@ -304,7 +304,7 @@ const Security = () => {
     return hashFingerPrint(result.visitorId);
   };
 
-  const downloadEncryptedWallet = async () => {
+  const downloadEncryptedWalletJSON = async () => {
     const data = await getKey();
     const keystore = await generateKeystore(Config.ENCRYPTION_PASSWORD, data);
 
@@ -509,7 +509,7 @@ const Security = () => {
 
           <div
             className={`flex justify-between gap-1 text-gray-100 hover:bg-card-bg cursor-pointer rounded-lg pl-4 pr-2 py-3 w-full`}
-            onClick={() => downloadEncryptedWallet()}
+            onClick={() => downloadEncryptedWalletJSON()}
           >
             <div>
               <h1 className="font-medium text-md">Download Vault (File)</h1>
